@@ -63,6 +63,7 @@
   if(activity)return {modelo:'sintoma_com_circunstancia',predicado:activity[2],circunstancia:activity[1],corpo:body};
   const descriptor=/^(?:(?:(?:o|a) paciente|paciente)\s+(?:refere que\s+|relata que\s+)?)?(?:o|a)\s+(.+?)\s+(?:está|esta|permanece)\s+(dolorid[oa]|adormecid[oa]|inchad[oa])([\s\S]*)$/iu.exec(body);
   if(descriptor)return {modelo:'descritor_local_relatado',local:descriptor[1],predicado:descriptor[2],complemento:descriptor[3],corpo:body};
+  if(/^dor\s+[^,.;!?]+?\s+é\s+antiga\b/iu.test(body))return {modelo:'cronologia_explicita',corpo:body};
   const m=symptoms.exec(body);
   if(m)return {modelo:'sintoma_referido',predicado:m[1],complemento:m[2],corpo:body};
   const course=/^(?:o mesmo |a mesma )?(a dor(?:[^.;]*?)?|os sintomas(?:[^.;]*?)?)\s+(piora(?:m)?|melhora(?:m)?|aumenta(?:m)?|irradia(?:m)?|persiste(?:m)?|iniciou|começou)\b([\s\S]*)$/iu.exec(body);
@@ -71,6 +72,7 @@
  }
  function realize(model){
   if(model.modelo==='localizacao_explicita')return sentence(model.sujeito+' localiza-se '+model.complemento);
+  if(model.modelo==='cronologia_explicita')return sentence('Relata que a '+model.corpo[0].toLowerCase()+model.corpo.slice(1));
   if(model.modelo==='ocorrencia_explicita')return sentence(model.sujeito+(model.adicao?' também':'')+' ocorre '+model.complemento);
   if(model.modelo==='modificador_nominal')return sentence(model.sujeito+' '+model.predicado+' '+model.complemento);
   if(model.modelo==='rotina_computador')return sentence('A rotina de trabalho inclui o uso de '+model.equipamento);

@@ -2,7 +2,7 @@
  * source-bound references. No model, external service, diagnosis or learning. */
 (function(root){
  'use strict';
- const VERSION='1.3.0',norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),copy=v=>JSON.parse(JSON.stringify(v));
+ const VERSION='1.4.0',norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),copy=v=>JSON.parse(JSON.stringify(v));
  function tokens(text){return Array.from(String(text||'').matchAll(/[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*|\d+(?:[.,]\d+)?|[^\s]/gu)).map(m=>({texto:m[0],normalizado:norm(m[0]),inicio:m.index,fim:m.index+m[0].length}));}
  const anatomy=[
   ['glutea','quadril','','glutea',['região dos dois glúteos','região dos dois gluteos','região glútea bilateral','glúteos','gluteos','glútea','glutea']],
@@ -15,6 +15,8 @@
   ['dedo_minimo_pe','tornozelo_pe','','dedo_minimo_pe',['dedinho do pé','mindinho do pé','dedo mínimo do pé']],
   ['panturrilha','','perna','panturrilha',['batata da perna','panturrilha','panturrilhas']],
   ['cervical','cervical','','',['parte de trás do pescoço','parte de tras do pescoco']],
+  ['ombro','ombro','','',['onbro']],
+  ['joelho','joelho','','',['joelo']],
   ['lombar','lombar','','',['região lombar','parte lombar']],
   ['calcanhar','tornozelo_pe','','',['calcanhar do pé']],
   ['palma','punho_mao','','',['palma da mão']],
@@ -25,7 +27,9 @@
   ['parestesia','formigamento',['formigando','formigação','formigacoes']],
   ['parestesia','dormencia',['adormecida','adormecido','adormecidas','adormecidos']],
   ['edema','',['inchada','inchadas','inchados','inchando']],
-  ['dor','',['dolorida','dolorido','doloridas','doloridos']]
+  ['dor','',['dolorida','dolorido','doloridas','doloridos']],
+  ['queixa_inespecifica','',['zoado','zoada','zoando']],
+  ['travamento','',['travou']]
  ];
  const uncertain=[
   ['dedão','Você se refere ao dedão da mão ou ao dedão do pé?'],

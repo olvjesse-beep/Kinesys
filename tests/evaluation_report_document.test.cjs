@@ -273,7 +273,7 @@ console.log('Segunda rodada de dez casos executada: preservação das origens/me
  assert(historia(18).includes('hipersensibilidade na cicatriz da palma da mão direita'));assert(porId(18).texto.includes('Motivo da avaliação (conforme relato): Dor e hipersensibilidade'));
  assert(porId(19).texto.includes('Motivo da avaliação (conforme relato): Queimação na sola dos dois pés'));assert(porId(19).semantica.proposicoes.some(p=>p.conceito==='queimacao'&&p.lado==='bilateral'));
  assert(porId(20).texto.includes('Motivo da avaliação (conforme relato): Tontura ao virar para a direita'));
- assert(porId(20).texto.includes('No exame vestibular,'));assert(!porId(20).texto.includes('exame de exame'));
+ assert(porId(20).texto.includes('Exame vestibular:'));assert(!porId(20).texto.includes('exame de exame'));
  assert(!/VPPB|vertigem posicional paroxística benigna|labirintite/i.test(porId(20).texto),'Dix-Hallpike não autoriza diagnóstico presumido');
  assert(!porId(12).semantica.validacao.significado.introduzidas.length,'rótulo do exame não é sintoma novo');
  const validar=segundaRodadaDez.find(x=>x.id===12).validarTexto,originalTeste='O teste de Finkelstein reproduziu dor típica.';

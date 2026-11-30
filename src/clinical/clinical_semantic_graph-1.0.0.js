@@ -6,7 +6,7 @@
  */
 (function(root){
  'use strict';
- const VERSION='1.6.0',norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const VERSION='1.7.0',norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const uniq=a=>Array.from(new Set(a.filter(Boolean))),copy=o=>JSON.parse(JSON.stringify(o));
  const natural=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a.at(-1);
  const sentence=t=>{t=String(t||'').trim().replace(/[.;,\s]+$/,'');return t?t[0].toUpperCase()+t.slice(1)+'.':'';};
@@ -43,20 +43,21 @@
  function lados(text){return uniq((norm(text).match(/\b(?:direit[oa]s?|esquerd[oa]s?|bilateral(?:mente)?|ambos|ambas)\b/g)||[]).map(x=>/^direit/.test(x)?'direito':/^esquerd/.test(x)?'esquerdo':'bilateral'));}
  function tempo(text){
   const t=norm(text),expressoes=matches(t,/\b(?:ha|desde|por|durante)\s+(?:(?:cerca de|mais de|menos de)\s+)?(?:\d+(?:[.,]\d+)?|um|uma|dois|duas|tres|quatro|cinco)\s+(?:dias?|semanas?|mes(?:es)?|anos?|horas?|minutos?)\b/g).map(x=>text.slice(x.inicio,x.fim));
-  const estado=/\b(?:atualmente|hoje|agora|persiste|continua)\b/.test(t)?'atual':/\b(?:no passado|antigamente|previamente|historico|historia de|antecedente|ja teve|tinha|era)\b/.test(t)?'anterior':'nao_especificada';
+  const estado=/\b(?:atualmente|hoje|agora|persiste|continua)\b/.test(t)?'atual':/\b(?:no passado|antigamente|previamente|historico|historia de|antecedente|ja teve|ja sentiu|tinha|era)\b/.test(t)?'anterior':'nao_especificada';
   return {estado,expressoes,marcadores:uniq((t.match(/\b(?:ontem|hoje|atualmente|ao dormir|ao deitar|a noite|anoite|noturn[oa]s?|ao acordar|de manha|pela manha|a tarde|no passado)\b/g)||[]).map(m=>/^(?:a noite|anoite|noturn)/.test(m)?'noturno':m==='pela manha'?'de manha':m))};
  }
  function escopo(text,inicio,fim){
   const t=norm(text),antes=t.slice(0,inicio),depois=t.slice(fim);
-  const triggers=matches(antes,/\b(?:nao nega|nao sabe se|nega que|nao pode excluir|nao descarta|(?:sem|nega) (?:piora|melhora|aumento|reducao|mudanca)|nega|negou|sem|ausencia de|nao apresenta|nao refere|nao relata|nao sente|nao tem|nao houve|nao evidenciou|nao foi identificado|nao foi identificada|refere|relata|apresenta|sente|evidenciou|identificou)\b/g);
+  const proposicao=antes.split(/\b(?:mas|porem|contudo|entretanto|todavia)\b/).at(-1);
+  const triggers=matches(proposicao,/\b(?:nao neg[ao]|nao sabe se|neg[ao] que|nao pode excluir|nao descarta|(?:sem|neg[ao]) (?:piora|melhora|aumento|reducao|mudanca)|neg[ao]|negou|sem|ausencia de|nao (?:apresent[ao]|refere|refiro|relat[ao]|sente|sinto|tem|tenho|teve|tive|houve|evidenciou|foi identificad[oa])|refere|refiro|relat[ao]|apresent[ao]|sente|sinto|tenho|tive|evidenciou|identificou|e com)\b/g);
   const trigger=triggers.at(-1)?.texto||'',declaracao=matches(antes,/\b(?:possivel|possibilidade de|suspeita de|hipotese de|talvez|a investigar|se apresentar|se houver)\b/g).at(-1);
   const inicioNegado=/\b(?:nega|negou|sem)\s+(?:inicio|instalacao)\s+(?:subit[oa]|abrupt[oa])\s+(?:d[ao]|de)\s*$/.test(antes);
-  let estado=inicioNegado||/^(?:nao nega|nao sabe se|nega que|nao pode excluir|nao descarta|(?:sem|nega) (?:piora|melhora|aumento|reducao|mudanca))$/.test(trigger)?'indeterminado':/^(?:nega|negou|sem|ausencia|nao)/.test(trigger)?'negado':'relatado';
+  let estado=inicioNegado||/^(?:nao neg[ao]|nao sabe se|neg[ao] que|nao pode excluir|nao descarta|(?:sem|neg[ao]) (?:piora|melhora|aumento|reducao|mudanca))$/.test(trigger)?'indeterminado':/^(?:neg[ao]|negou|sem|ausencia|nao)/.test(trigger)||/\bnao\s*$/.test(antes)?'negado':'relatado';
   // Negativa pós-conceito só quando explicitamente predicada; não cruza outro sintoma.
   if(/^\s*(?:(?:foi|esta|e)\s+)?(?:ausente|negad[oa])\b/.test(depois))estado='negado';
-  const sujeitos=matches(antes,/\b(?:o paciente|a paciente|paciente|em si|comigo|minha mae|meu pai|minha irma|meu irmao|irma|irmao|mae|pai|historico familiar|antecedente familiar)\b/g);
+  const sujeitos=matches(antes,/\b(?:o paciente|a paciente|paciente|em si|comigo|eu|irma|irmao|mae|pai|avo|filh[oa]|companheir[oa]|historico familiar|antecedente familiar)\b/g);
   const ultimoSujeito=sujeitos.at(-1)?.texto||'';
-  const sujeito=ultimoSujeito&&!/^(?:o paciente|a paciente|paciente|em si|comigo)$/.test(ultimoSujeito)||!ultimoSujeito&&/^\s+(?:na|no|em|da|do)\s+(?:minha |meu |sua |seu )?(?:mae|pai|irma|irmao)\b/.test(depois)?'outra_pessoa':'paciente';
+  const sujeito=ultimoSujeito&&!/^(?:o paciente|a paciente|paciente|em si|comigo|eu)$/.test(ultimoSujeito)||/^\s+(?:na|no|em|da|do)\s+(?:minha |meu |sua |seu )?(?:mae|pai|irma|irmao|avo|filh[oa])\b/.test(depois)?'outra_pessoa':'paciente';
   return {estado,sujeito,certeza:declaracao?'hipotetica':estado==='indeterminado'?'indeterminada':'relatada',modificadorNegado:/^(?:sem|nega) (?:piora|melhora|aumento|reducao|mudanca)$/.test(trigger)?trigger.replace(/^(?:sem|nega) /,''):''};
  }
  function recortes(texto){
@@ -68,7 +69,12 @@
    if(/\b(?:dr|dra|sr|sra|prof|aprox|min|max)\.$/i.test(antes)&&m[0]==='.')continue;
    cuts.add(m.index+m[0].length);
   }
-  for(const m of raw.matchAll(/\b(?:mas|porém|porem|entretanto|enquanto|além disso|alem disso)\b|(?<![\p{L}\p{N}_])e\s+(?=(?:nega|negou|refere|relata|informa|apresenta|hoje|atualmente)\b)/giu))cuts.add(m.index);
+  for(const m of raw.matchAll(/\b(?:mas|porém|porem|entretanto|enquanto|além disso|alem disso)\b|(?<![\p{L}\p{N}_])e\s+(?=(?:neg[ao]|negou|refere|relata|informa|apresenta|hoje|atualmente)\b)/giu)){
+   const anterior=raw.slice(0,m.index).split(/[.!?;\n]/).at(-1);
+   const complemento=raw.slice(m.index+m[0].length);
+   if(/^(?:mas|por[eé]m)$/i.test(m[0])&&/\bcirurgia\b/i.test(anterior)&&/^\s+(?:ainda não|nunca|não)\s+(?:fiz|foi realizada|realizou)\b/i.test(complemento))continue;
+   cuts.add(m.index);
+  }
   // Clinical notes often omit the period before a new, capitalized report
   // clause. Split only an explicit sentence opener, outside quoted speech and
   // outside a dependent denial. Offsets still refer to the untouched source.
@@ -91,6 +97,12 @@
    let inicio=xs[i-1],fim=xs[i];while(inicio<fim&&/\s/.test(raw[inicio]))inicio++;
    const trecho=raw.slice(inicio,fim).trim();if(trecho&&!/^(?:,|e)$/i.test(trecho))out.push({inicio,fim,trecho});
   }
+  for(let i=0;i<out.length-1;i++){
+   const trecho=out[i],seguinte=out[i+1];
+   if(!/^(?:refere|relata) que durante [^.!?;]+\.$/iu.test(trecho.trecho)||
+      !/^(?:refere|relata) que (?:sofreu uma (?:fisgada|pontada)|sentiu|não sentia)\b/iu.test(seguinte.trecho))continue;
+   out.splice(i,2,{inicio:trecho.inicio,fim:seguinte.fim,trecho:raw.slice(trecho.inicio,seguinte.fim).trim()});
+  }
   return out;
  }
  function proposicoesDaFrase(texto,base=0,fatoId=''){
@@ -106,6 +118,8 @@
    const fimContexto=next?next.inicio:texto.length;
    const local=texto.slice(inicioContexto,fimContexto),apos=site?texto.slice(b,fimContexto):'';
    let lado=site?lados(apos):[];
+   const ladoAbreviado=/^\s+(dir|esq)\b/.exec(norm(apos));
+   if(!lado.length&&site?.regiaoId&&ladoAbreviado)lado=[ladoAbreviado[1]==='dir'?'direito':'esquerdo'];
    if(!lado.length&&site&&/\b(?:bilateral(?:mente)?(?: nos| nas)?|ambos os|ambas as)\s+$/.test(t.slice(prev?.fim||0,a)))lado=['bilateral'];
    if(!lado.length&&site&&/\b(?:dois pes|duas maos|dois gluteos|ambos os pes|ambas as maos)\b/.test(norm(site.trecho||'')))lado=['bilateral'];
    if(!lado.length&&sites.length===1)lado=lados(texto);
@@ -145,8 +159,8 @@
    for(const regiaoId of regioes.length?regioes:[''])out.push({id:`${fatoId}:p${out.length}`,fatoId,tipo:'diagnostico_relatado',conceito:'diagnostico',rotuloDiagnostico,regiaoId,lado:'',...ep,
     certeza:/hipotese|suspeita|possivel/.test(t)?'hipotetica':'relatada',temporalidade:tempo(texto).estado,tempo:tempo(texto).expressoes,papel:'diagnostico_relatado',quantificadores:numericos(texto),origem:{inicio:base,fim:base+texto.length,trecho:texto}});
   }
-  if(/\b(?:cirurgia|cirurgic\w*|artroplastia|artrodese|operad[oa])\b/.test(t)){
-   const planejado=/\b(?:indicacao|indicad[oa]|aguarda|aguardando|planejad[oa]|programad[oa]|propost[oa]|vai operar)\b/.test(t),ep=escopo(texto,t.search(/cirurgia|cirurgic|artroplastia|artrodese|operad/),texto.length);
+  if(/\b(?:cirurgia|cirurgic\w*|artroplastia|artrodese|operad[oa]|operei)\b/.test(t)){
+   const planejado=/\b(?:indicacao|indicad[oa]|indicou|aguarda|aguardando|planejad[oa]|programad[oa]|propost[oa]|vai operar)\b/.test(t),ep=escopo(texto,t.search(/cirurgia|cirurgic|artroplastia|artrodese|operad|operei/),texto.length);
    const procedimento=t.match(/\b(?:artroplastia|artrodese|cirurgia|operad[oa])\b/)?.[0]||'cirurgia';
    out.push({id:`${fatoId}:p${out.length}`,fatoId,tipo:'procedimento',conceito:'cirurgia',procedimento,regiaoId:regioes.length===1?regioes[0]:'',lado:lados(texto).length===1?lados(texto)[0]:'',...ep,
     certeza:planejado?'planejada':ep.certeza,temporalidade:planejado?'futura':tempo(texto).estado,tempo:tempo(texto).expressoes,papel:planejado?'indicacao_relatada':'procedimento_relatado',quantificadores:numericos(texto),origem:{inicio:base,fim:base+texto.length,trecho:texto}});
@@ -313,5 +327,5 @@
     return {fatoId:f.id,texto:f.redacao,proposicoes:copy(props),compartilhado:outras.some(p=>!['destino_trajeto','movimento_modificador','procedimento_modificador'].includes(p.papel))&&!props.some(p=>p.papel==='origem_trajeto')};
    });
  }
- root.KineSysSemanticGraph=Object.freeze({version:VERSION,analisar,planejar,validar,porRegiao,proposicoesDaFrase,assinatura,entidades});
+ root.KineSysSemanticGraph=Object.freeze({version:VERSION,analisar,planejar,validar,porRegiao,proposicoesDaFrase,assinatura,entidades,recortes,escopo});
 })(typeof window==='undefined'?globalThis:window);

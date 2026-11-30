@@ -4,13 +4,14 @@
  const labels={criterio_atendido:'Critério marcado como atendido',criterio_nao_atendido:'Critério marcado como não atendido',inconclusivo:'Resultado inconclusivo',sem_vinculo:'Sem testes explicitamente vinculados',esclarecer_historia:'História ou localização a esclarecer',criterio_registrado_atendido:'Combinação de critérios registrada como atendida',criterio_registrado_nao_atendido:'Combinação de critérios não atendida',interpretacao_pendente:'Interpretação pendente'};
  function render({host,analise,contexto,contextoAtual,onRevisar}){
   if(!host)return;
-  host.replaceChildren();host.hidden=!analise;if(!analise)return;
+  host.replaceChildren();
   const doc=host.ownerDocument,make=(tag,text,cls)=>{const el=doc.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
-  const questions=analise.perguntas||[],evidence=analise.matrizEvidencias||[],problems=analise.problemasClinicos||[];
-  host.hidden=!questions.length&&!evidence.length&&!problems.length;if(host.hidden)return;
-  const h=make('h3','Conferência da avaliação');host.append(h,make('p','Revise as fontes antes de finalizar. Estes itens não são diagnósticos e não fazem parte do texto do relatório.'));
+  const questions=analise?.perguntas||[],evidence=analise?.matrizEvidencias||[],problems=analise?.problemasClinicos||[];
+  host.hidden=!questions.length&&!evidence.length&&!problems.length;
+  if(host.hidden){host.open=false;return;}
+  const pendencias=questions.length===1?' · 1 ponto a conferir':questions.length?` · ${questions.length} pontos a conferir`:'';
+  host.append(make('summary','Fontes do relatório'+pendencias));
   if(questions.length){
-   const detail=make('details');detail.open=true;detail.append(make('summary','Esclarecer '+questions.length+' ponto(s) da avaliação'));
    const list=make('ol');
    for(const q of questions){
     const item=make('li');item.append(make('strong',q.pergunta));
@@ -19,7 +20,7 @@
     button.addEventListener('click',()=>{if(contexto!==contextoAtual())return;onRevisar(q.campoDestino);});
     item.append(button);list.append(item);
    }
-   detail.append(list);host.append(detail);
+   host.append(list);
   }
   if(problems.length){
    const detail=make('details');detail.append(make('summary','Queixas organizadas por localização, lado e episódio'));

@@ -10,9 +10,25 @@ test('queixa principal e história adicional chegam à narrativa com origem pró
   {id:'2',texto:'Dor no joelho esquerdo',principal:false,historia:'A dor no joelho esquerdo limita a descida de escadas.'}
  ]};
  const r=t.render();
- assert.match(r.texto,/queixa principal relatada foi dor no ombro direito/i);
+ assert.match(r.texto,/queixa principal: dor no ombro direito/i);
  assert.match(r.texto,/Também refere dor no joelho esquerdo/i);
  assert.match(r.texto,/dor no joelho esquerdo limita a descida de escadas/i);
+});
+test('HMA já detalhada cobre a queixa sem duplicar o texto nem a origem',()=>{
+ const t=fixture();
+ t.fields[2].value='Dor cervical direita ao virar a cabeça. Nega dor no joelho esquerdo.';
+ t.c.window.KineSysQueixasAvaliacao={coletar:()=>[
+  {id:'cervical',texto:'Dor cervical direita',principal:true,historia:''},
+  {id:'joelho',texto:'Dor no joelho esquerdo',principal:false,historia:''}
+ ]};
+ const r=t.render();
+ const historia=r.texto.split('História clínica')[1].split('Antecedentes e contexto')[0];
+ assert.equal((historia.match(/dor cervical direita/gi)||[]).length,1);
+ assert.match(historia,/Nega dor no joelho esquerdo/i);
+ assert.match(historia,/Também refere dor no joelho esquerdo/i,'negação não cobre um relato afirmativo');
+ const queixa=r.semantica.coberturaQueixas.find(q=>q.id==='cervical');
+ const fato=r.semantica.fatos.find(f=>f.id===queixa.fatoRelatoId);
+ assert(fato.origens.some(o=>o.queixaId==='cervical'&&o.principal));
 });
 test('known note labels become audited structure, never extra narrative headings',()=>{
  const t=fixture(),hma='HMA:\nQueixa principal: Paciente apresenta dor no pescoço direito há 3 meses.\nSintomas associados: Dormência na mão direita.';

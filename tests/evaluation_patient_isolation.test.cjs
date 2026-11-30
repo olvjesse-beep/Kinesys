@@ -67,13 +67,23 @@ async function main(){
  }
  {
   const t=setup(),handlers={};let confirmar,copias=0;
-  for(const id of ['ks-laudo-texto','ks-laudo-revisado','ks-laudo-atualizar','ks-laudo-copiar']){
+  for(const id of ['ks-laudo-texto','ks-laudo-revisado','ks-laudo-atualizar','ks-laudo-copiar','avaliacao_diagnostico_profissional']){
    t.nodes[id]||={};t.nodes[id].addEventListener=(event,fn)=>handlers[id+':'+event]=fn;
   }
   t.c.document.readyState='complete';t.c.confirmarKineSys=()=>new Promise(r=>confirmar=r);t.c.agendarAutosaveKineSys=()=>{};
   t.c.navigator={clipboard:{writeText:async()=>{copias++;}}};
   vm.runInContext(workspace.slice(0,workspace.indexOf('/* Product Design')),t.c);
   t.c.window.renderizarLaudoAvaliacaoKineSys();
+  t.nodes.avaliacao_diagnostico_profissional.value='Condição registrada por profissional fictício';
+  handlers['avaliacao_diagnostico_profissional:change']();
+  assert(t.nodes['ks-laudo-texto'].value.includes('Condição registrada por profissional fictício'));
+  t.nodes['ks-laudo-texto'].value='Redação própria da conclusão.';
+  handlers['ks-laudo-texto:input']();
+  t.nodes.avaliacao_diagnostico_profissional.value='Outra condição de teste';
+  handlers['avaliacao_diagnostico_profissional:change']();
+  assert(t.nodes['ks-laudo-texto'].value.startsWith('Redação própria da conclusão.'));
+  assert.equal(t.nodes['ks-laudo-revisado'].checked,false);
+  ok('diagnóstico atualiza o relatório automático e preserva a redação manual');
   const atualizar=handlers['ks-laudo-atualizar:click']();t.next('paciente-b');t.c.window.preencherLaudoAvaliacaoKineSys(null);confirmar(true);await atualizar;
   assert.equal(t.c.window.coletarLaudoAvaliacaoKineSys(),null);assert.equal(t.nodes['ks-laudo-texto'].value,'');
   await handlers['ks-laudo-copiar:click']();assert.equal(copias,0);ok('confirmação atrasada e botão Copiar respeitam a identidade');

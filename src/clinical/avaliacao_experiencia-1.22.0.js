@@ -22,8 +22,8 @@
         },
         subtela_diagnostico: {
             number: 3,
-            title: 'Relatório',
-            help: 'Revise o relatório fisioterapêutico final e copie o texto quando estiver pronto.'
+            title: 'Finalização',
+            help: 'Confira o relatório e finalize a avaliação.'
         }
     };
 

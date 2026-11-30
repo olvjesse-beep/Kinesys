@@ -49,4 +49,16 @@ const TITULO='\n\nDiagnóstico / condição clínica\n\n';
   t.c.window.renderizarLaudoAvaliacaoKineSys();
   assert(t.nodes['ks-laudo-texto'].value.startsWith('Redação profissional preservada.'));
 }
-console.log('Diagnóstico do profissional no relatório: ausência, texto literal, posição, origem, reabertura, atualização, sem ressuscitar e texto manual OK.');
+{ // 5. Antecedente contralateral não apaga a divergência atual. Nenhum texto é alterado.
+  const t=fixture();
+  t.fields[2].value='Refere que durante o agachamento. Relata que sofreu uma fisgada no joelho esquerdo. Já sentiu dor no joelho direito.';
+  t.nodes.avaliacao_diagnostico_profissional={value:'Sobrecarga do mecanismo extensor na perna direita'};
+  const r=t.render();
+  assert(r.texto.includes('Durante o agachamento, relata que sofreu uma fisgada no joelho esquerdo.'));
+  assert(r.texto.includes('Sobrecarga do mecanismo extensor na perna direita.'));
+  assert.match(t.nodes['ks-laudo-status'].textContent,/lado esquerdo.*lado direito/);
+  t.nodes.avaliacao_diagnostico_profissional.value='Sobrecarga do mecanismo extensor na perna esquerda';
+  t.c.window.renderizarLaudoAvaliacaoKineSys();
+  assert(!t.nodes['ks-laudo-status'].textContent.includes('Confira a lateralidade'));
+}
+console.log('Diagnóstico do profissional no relatório: ausência, texto literal, posição, origem, reabertura, atualização, lateralidade e texto manual OK.');
