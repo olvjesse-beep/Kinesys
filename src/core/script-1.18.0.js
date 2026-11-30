@@ -2250,7 +2250,13 @@ function validarSegurancaParaFinalizacao() {
 async function salvarAvaliacaoAtual(finalizar=false) {
     if(cargasPacienteAvaliacaoKineSys>0||avaliacaoSalvandoKineSys)return;
     const contextoSalvar=JSON.stringify(window.obterContextoAvaliacaoKineSys());
-    if(finalizar&&window.prepararFinalizacaoLaudoKineSys&&!window.prepararFinalizacaoLaudoKineSys()){alert('Revise o texto do relatório antes de finalizar.');return;}
+    const podeFinalizar=exigeRevisao=>{
+        if(!exigeRevisao)return true;
+        if(typeof window.prepararFinalizacaoLaudoKineSys==='function')return window.prepararFinalizacaoLaudoKineSys();
+        alert('Abra a etapa Finalização e aguarde o carregamento do relatório.');
+        return false;
+    };
+    if(!podeFinalizar(finalizar))return;
     const nome=document.getElementById('paciente_nome')?.value.trim();
     if(!nome){alert('Informe o nome do paciente na avaliação antes de salvar.', 'aviso');return;}
     const realizadoInput=validarRealizacaoClinicaInput('avaliacao_realizado_em');
@@ -2266,20 +2272,25 @@ async function salvarAvaliacaoAtual(finalizar=false) {
     const motivoEdicao=String(document.getElementById('avaliacao_edicao_motivo')?.value||'').trim()||(registroEmEdicao?.status==='rascunho'?(finalizar?'Finalização do rascunho':'Atualização do rascunho'):'');
     if(registroEmEdicao&&motivoEdicao.length<5){alert('Informe o motivo da edição (ao menos 5 caracteres).');document.getElementById('avaliacao_edicao_motivo')?.focus();return;}
 
+    const realizadoEm=registroEmEdicao?obterRealizadoEmRegistro(registroEmEdicao):realizadoInput;
+    const agendamentoId=registroEmEdicao?.agendamentoId||registroEmEdicao?.agendamento_id||
+        await resolverAgendamentoClinicoParaRegistro(pacienteExistente?.id||pacienteAtualId||'',realizadoEm,'avaliacao');
+    const atualizaFinalizada=!!registroEmEdicao&&registroEmEdicao.status!=='rascunho';
+    if(avaliacaoSalvandoKineSys||!window.contextoAvaliacaoContinuaKineSys(contextoSalvar)||!podeFinalizar(finalizar||atualizaFinalizada))return;
+
     const tagsCirurgiasArr=window.coletarCirurgiasAvaliacaoKineSys?.()||[];
     const tagsMedArr=window.coletarMedicamentosAvaliacaoKineSys?.().map(r=>r.texto)||[];
     const mapeamento={...JSON.parse(JSON.stringify(registroEmEdicao?.mapeamento||{})),...(coletarDadosMapeamentoParaSalvar()||{resumoPorRegiao:[],detalhes:{}})};
     mapeamento.contextoMotor=montarContextoMotorParaSalvar();
     mapeamento.analiseIrradiacao=analisarPadroesIrradiacao().slice(0,8).map(x=>({id:x.id,nome:x.nome,regiao:x.regiao,tipo:x.tipo,indiceHeuristico:x.score}));
     mapeamento.clinicaEstruturada=coletarClinicaEstruturada();
-    const realizadoEm=registroEmEdicao?obterRealizadoEmRegistro(registroEmEdicao):realizadoInput;
     mapeamento.dataISO=String(realizadoEm||new Date().toISOString()).slice(0,10);
     const agora=new Date();
     const prof=metadadosProfissionalLogado();
     const finalizadas=historico.filter(a=>a.status!=='rascunho');
     const dadosAvaliacao={
         id:registroEmEdicao?.id||`av_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
-        agendamentoId:registroEmEdicao?.agendamentoId||registroEmEdicao?.agendamento_id||await resolverAgendamentoClinicoParaRegistro(pacienteExistente?.id||pacienteAtualId||'',realizadoEm,'avaliacao'),
+        agendamentoId,
         versaoMotor:KINESYS_MOTOR_VERSION,
         status:finalizar?'finalizada':(registroEmEdicao?.status||'rascunho'),
         registroImutavel:!!finalizar||!!registroEmEdicao?.registroImutavel,
@@ -2945,7 +2956,7 @@ function trechoDesdeUltimaQuebraNegacao(texto,inicio){
     // O escopo da negação termina quando a própria frase retoma uma afirmação.
     // Ex.: "sem febre e com falta de ar", "sem trauma, refere dor na panturrilha",
     // "nega parestesia, porém apresenta perda de força".
-    const quebra=/\b(?:mas|porem|contudo|entretanto|todavia|e\s+com|apresenta|apresentou|refere|referiu|relata|relatou|possui|observa|observou|evolui\s+com|evoluiu\s+com|associad[oa]\s+a)\b/g;
+    const quebra=/\b(?:mas|porem|contudo|entretanto|todavia|e\s+com|(?<!nao )(?:apresenta|apresento|apresentou|refere|refiro|referiu|relata|relato|relatou|possui|observa|observou)|evolui\s+com|evoluiu\s+com|associad[oa]\s+a)\b/g;
     let m, ultimoFim=0;
     while((m=quebra.exec(trecho))!==null) ultimoFim=m.index+m[0].length;
     if(ultimoFim) trecho=trecho.slice(ultimoFim);
@@ -2958,52 +2969,65 @@ function fraseTemNegacaoAntes(texto, inicio) {
     // negar achados afirmados muito depois na mesma frase.
     const palavras=trecho.trim().split(/\s+/).filter(Boolean);
     const janela=palavras.slice(-14).join(' ');
-    return /(?:\bnega\b|\bnegou\b|\bsem\b|\bnao\s+(?:apresenta|apresentou|refere|referiu|relata|relatou|tem|possui|observa|observou)|\bausencia\s+de|\bausente\b)\s*/.test(janela);
+    return /(?:\bneg[ao]\b|\bnegou\b|\bsem\b|\bnao\s+(?:apresenta|apresento|apresentou|refere|refiro|referiu|relata|relato|relatou|sente|sinto|tem|tenho|teve|tive|possui|observa|observou)|\bausencia\s+de|\bausente\b)\s*/.test(janela);
 }
-function regexTemMatchNaoNegado(texto, regex) {
+function regexTemMatchNaoNegado(texto,regex,inicio=0,fim=texto.length) {
     const flags = regex.flags.includes('g') ? regex.flags : regex.flags + 'g';
-    const re = new RegExp(regex.source, flags); let m;
-    while ((m = re.exec(texto)) !== null) { if (!fraseTemNegacaoAntes(texto, m.index)) return true; if (m[0].length===0) re.lastIndex++; }
+    const trecho=texto.slice(inicio,fim);
+    for(const m of trecho.matchAll(new RegExp(regex.source,flags))){
+        const posicao=inicio+m.index;
+        const antes=texto.slice(0,posicao).split(/[.!?;\n]/).at(-1);
+        const oracao=antes+m[0]+texto.slice(posicao+m[0].length).split(/[.!?;\n]/)[0];
+        const escopo=window.KineSysSemanticGraph?.escopo(oracao,antes.length,antes.length+m[0].length);
+        if(escopo?(escopo.sujeito!=='paciente'||escopo.estado==='negado'):/\b(?:mae|pai|irma|irmao|avo|filh[oa]|historico familiar)\b/.test(antes))continue;
+        if(!fraseTemNegacaoAntes(texto,posicao))return true;
+    }
     return false;
 }
 function detectarAlertasTextuaisHMA(contexto) {
     if(contexto.relatosQueixas?.length){
         const geral=detectarAlertasTextuaisHMA({...contexto,relatosQueixas:[]});
-        const individuais=contexto.relatosQueixas.flatMap(hma=>detectarAlertasTextuaisHMA({hma}));
+        const individuais=contexto.relatosQueixas.flatMap(hma=>detectarAlertasTextuaisHMA({hma,idade:contexto.idade}));
         return [...new Map([...geral,...individuais].map(alerta=>[alerta.id,alerta])).values()];
     }
-    const t=removerAcentos([contexto.hma,contexto.irradiacao,contexto.origemIrradiacao].join(' ')); const alertas=[];
-    const push=(id,titulo,desc,regex,regioes=null)=>{if(regexTemMatchNaoNegado(t,regex))alertas.push({id,titulo,desc,regioes});};
-    push('vascular_mmii','Possível alerta vascular em membro inferior','Dor/edema de panturrilha ou edema unilateral exige revisão clínica de TVP/complicações vasculares, especialmente no pós-operatório.',/(edema|inchaco).*(panturrilha|perna)|(panturrilha|perna).*(edema|inchaco)|dor.*panturrilha/,['lombar','quadril','joelho','tornozelo_pe']);
+    const fonte=removerAcentos([contexto.hma,contexto.irradiacao,contexto.origemIrradiacao].filter(Boolean).join('\n'))
+        .replace(/\bsem folego\b/g,'falta de ar');
+    const trechos=Array.from(fonte.matchAll(/[^.;!?\n]+/g)).flatMap(oracao=>{
+        const cortes=[0,...Array.from(oracao[0].matchAll(/\b(?:mas|porem|contudo|entretanto|neg[ao]|negou|sem|nao\s+(?:tem|tenho|teve|tive|apresent[ao]|relat[ao]|refere|refiro|sente|sinto)|ausencia de)\b/g),m=>m.index),oracao[0].length];
+        return cortes.slice(1).map((fim,i)=>[oracao.index+cortes[i],oracao.index+fim]);
+    });
+    const alertas=[],tem=regex=>trechos.some(([inicio,fim])=>regexTemMatchNaoNegado(fonte,regex,inicio,fim));
+    const push=(id,titulo,desc,regex,regioes=null)=>{if(tem(regex))alertas.push({id,titulo,desc,regioes});};
+    push('vascular_mmii','Possível alerta vascular em membro inferior','Dor/edema de panturrilha ou edema unilateral exige revisão clínica de TVP/complicações vasculares, especialmente no pós-operatório.',/(?:edema|inchaco|inchad[oa]s?).*(?:panturrilha|perna)|(?:panturrilha|perna).*(?:edema|inchaco|inchad[oa]s?)|dor.*panturrilha/,['lombar','quadril','joelho','tornozelo_pe']);
     push('tep','Possível comprometimento cardiorrespiratório','Dispneia súbita, dor torácica ou falta de ar requerem triagem imediata conforme contexto.',/falta de ar|dispneia|dor toracica.*respir|dificuldade.*respirar/);
     push('infeccao_posop','Possível complicação infecciosa','Febre, secreção, calor/rubor progressivo ou piora sistêmica no pós-operatório devem ser revistos.',/febre|secrecao.*ferida|pus|ferida.*abriu|calor.*ferida/);
     push('cauda_equina','Possível síndrome de cauda equina','Alteração esfincteriana, anestesia em sela ou déficit bilateral/progressivo exige triagem urgente.',/anestesia.*sela|perda.*urina|retencao.*urina|incontinencia.*fecal|fraqueza.*duas pernas/,['lombar']);
     push('neurologico_progressivo','Déficit neurológico progressivo','Perda progressiva de força ou função neurológica requer reavaliação de prioridade.',/fraqueza.*piorando|perda.*forca.*progress|paralis/);
     push('mielopatia_cervical','Possível comprometimento medular cervical','Alteração de marcha/equilíbrio, perda de destreza manual, mãos desajeitadas ou sinais de neurônio motor superior requerem revisão neurológica prioritária.',/marcha.*(?:alter|atax|instavel)|desequilibr|perda.*destreza|maos?.*(?:desajeitad|travad)|deixando.*objetos.*cair|hiperreflexia|hoffmann|babinski|quatro membros/,['cervical']);
 
-    const superior=/(mandib|pescoco|cervical|ombro|braco|peito|torac)/.test(t);
-    const esforco=/(esforco|exercicio|caminh|subir escada|corrida|atividade fisica)/.test(t);
-    const autonomico=/(falta de ar|dispneia|sudorese|suor frio|nausea|opressao|pressao no peito|aperto no peito)/.test(t);
-    if(superior&&esforco&&autonomico){
+    const superior=/(?:mandib|pescoco|cervical|ombro|braco|peito|torac)/;
+    const esforco=/(?:esforco|exercicio|caminh|subir escada|corrida|atividade fisica)/;
+    const autonomico=/(?:falta de ar|dispneia|sudorese|suor frio|nausea|opressao|pressao no peito|aperto no peito)/;
+    if(trechos.some(([inicio,fim])=>[superior,esforco,autonomico].every(regex=>regexTemMatchNaoNegado(fonte,regex,inicio,fim)))){
         alertas.push({id:'possivel_isquemia_cardiaca_referida',titulo:'Dor superior associada ao esforço + sintomas autonômicos','desc':'Dor em mandíbula, pescoço, ombro/braço ou tórax relacionada ao esforço e acompanhada de dispneia, sudorese, náusea ou opressão exige triagem médica urgente para causa cardiovascular.',regioes:['cervical','atm','ombro','coluna_toracica']});
     }
 
-    const temCefaleia=/(cefaleia|dor (?:de|na) cabeca|enxaqueca|migranea)/.test(t);
+    const temCefaleia=tem(/(?:cefaleia|dor (?:de|na) cabeca|enxaqueca|migranea)/);
     if(temCefaleia){
         push('cefaleia_subita','Cefaleia de início súbito / padrão explosivo','Cefaleia que atinge intensidade máxima abruptamente ou é descrita como muito diferente do habitual exige avaliação médica urgente.',/(cefaleia|dor (?:de|na) cabeca).*(subit|repentin|explosiv|pior.*vida|segundos)|(subit|repentin|explosiv|pior.*vida).*(cefaleia|dor (?:de|na) cabeca)/,['cefaleia']);
         push('cefaleia_neurologica','Cefaleia com sinal neurológico/visual','Alteração neurológica focal, consciência, fala, visão ou convulsão associada à cefaleia exige revisão médica prioritária.',/(cefaleia|dor (?:de|na) cabeca).*(visao dupla|perda.*visao|fraqueza.*lado|fala.*enrol|confus|desmaio|convuls|horner|ataxia)|(visao dupla|perda.*visao|fraqueza.*lado|fala.*enrol|convuls).*(cefaleia|dor (?:de|na) cabeca)/,['cefaleia']);
         push('cefaleia_sistemica','Cefaleia com sinais sistêmicos','Febre, rigidez cervical importante ou comprometimento sistêmico associados à cefaleia precisam de triagem para causa secundária.',/(cefaleia|dor (?:de|na) cabeca).*(febre|rigidez.*nuca|rigidez.*cervical.*intensa)|(febre|rigidez.*nuca).*(cefaleia|dor (?:de|na) cabeca)/,['cefaleia']);
-        if((contexto.idade||0)>=50 && /(claudicacao.*mandib|cansa.*mastig.*melhora.*repous|perda.*visao|visao.*turv|amaurose|sensibilidade.*couro.*cabeludo)/.test(t)){
+        if((contexto.idade||0)>=50 && tem(/claudicacao.*mandib|cansa.*mastig.*melhora.*repous|perda.*visao|visao.*turv|amaurose|sensibilidade.*couro.*cabeludo/)){
             alertas.push({id:'arterite_celulas_gigantes',titulo:'Cefaleia + possível sinal de arterite de células gigantes',desc:'Em pessoas com 50 anos ou mais, nova cefaleia associada a claudicação mandibular, sintomas visuais ou sensibilidade do couro cabeludo requer avaliação médica urgente.',regioes:['cefaleia','atm']});
         }
-        if(/(olho vermelho|olho muito vermelho|dor ocular|dor no olho).*(visao emba|halos|nausea)|(visao emba|halos).*(dor ocular|dor no olho|olho vermelho)/.test(t)){
+        if(tem(/(?:olho vermelho|olho muito vermelho|dor ocular|dor no olho).*(?:visao emba|halos|nausea)|(?:visao emba|halos).*(?:dor ocular|dor no olho|olho vermelho)/)){
             alertas.push({id:'glaucoma_agudo_rastreamento',titulo:'Cefaleia + dor ocular/alteração visual',desc:'Dor ocular intensa, olho vermelho e alteração visual/halos com cefaleia podem indicar emergência oftalmológica e exigem avaliação médica imediata.',regioes:['cefaleia']});
         }
-        if(/(dor cervical|dor no pescoco|nuca|cefaleia).*(subit|repentin|nova|diferente).*(horner|ptose|pupila|visao dupla|ataxia|fala|fraqueza)|(horner|ptose|visao dupla|ataxia).*(dor cervical|pescoco|cefaleia)/.test(t)){
+        if(tem(/(?:dor cervical|dor no pescoco|nuca|cefaleia).*(?:subit|repentin|nova|diferente).*(?:horner|ptose|pupila|visao dupla|ataxia|fala|fraqueza)|(?:horner|ptose|visao dupla|ataxia).*(?:dor cervical|pescoco|cefaleia)/)){
             alertas.push({id:'vascular_cervical_rastreamento',titulo:'Possível condição vascular cervical/craniana',desc:'Dor cervical/cefaleia nova ou incomum associada a sinais neurológicos/oculossimpáticos exige avaliação médica urgente; não usar testes posicionais como método de exclusão.',regioes:['cervical','cefaleia']});
         }
     }
-    if((contexto.idade||0)>=50 && /(dois ombros|ambos.*ombros|ombros.*bilateral|bilateral.*ombros)/.test(t) && /(rigidez matinal|rigidez.*manha|mais de 45 minutos|45 min)/.test(t)){
+    if((contexto.idade||0)>=50 && tem(/dois ombros|ambos.*ombros|ombros.*bilateral|bilateral.*ombros/) && tem(/rigidez matinal|rigidez.*manha|mais de 45 minutos|45 min/)){
         alertas.push({id:'polimialgia_reumatica_rastreamento',titulo:'Dor bilateral nos ombros + rigidez matinal em pessoa ≥50 anos',desc:'Esse padrão merece investigação médica para polimialgia reumática, principalmente se houver sintomas sistêmicos ou marcadores inflamatórios alterados.',regioes:['ombro']});
     }
     return alertas;
@@ -11698,7 +11722,7 @@ document.addEventListener('click', e => {
   function negacaoDiretaAntesHMA(textoAntes) {
     var t=textoAntes||'';
     if (/\bsem\s+dor(?:\s+\w+){0,5}\s*$/.test(t)) return true;
-    if (/(?:\bnega(?:ou)?(?:\s+\w+){0,4}\s*$|\bsem(?:\s+\w+){0,3}\s*$|\bausencia de(?:\s+\w+){0,3}\s*$|\bnao\s+(?:sente|apresenta|relata|refere|tem|teve|houve|existe)(?:\s+\w+){0,4}\s*$|\bnao\s*$)/.test(t)) return true;
+    if (/(?:\b(?:neg[ao]|negou)(?:\s+\w+){0,4}\s*$|\bsem(?:\s+\w+){0,3}\s*$|\bausencia de(?:\s+\w+){0,3}\s*$|\bnao\s+(?:sente|apresenta|relata|refere|tem|tenho|teve|tive|houve|existe)(?:\s+\w+){0,4}\s*$|\bnao\s*$)/.test(t)) return true;
     // Coordenação negativa curta: "sem dor no quadril ou virilha" / "sem X nem Y".
     // Não amplia o escopo através de uma nova oração positiva como "sem febre e piora...".
     return /\b(?:sem|ausencia de)(?:\s+\w+){0,4}\s+(?:ou|nem)\s*$/.test(t);

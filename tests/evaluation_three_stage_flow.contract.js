@@ -9,7 +9,6 @@ const experience=fs.readFileSync('src/clinical/avaliacao_experiencia-1.22.0.js',
 assert.match(engine,/window\.aplicarRegioesDoRadarKineSys\s*=\s*function\(plano\)/,'a etapa 2 deve aplicar automaticamente as regiões do Radar');
 assert.match(engine,/KineSysMotorClinico3\?\.atualizar\?\.\(true\)/,'o avanço deve atualizar o plano da anamnese antes de montar o exame');
 assert.match(engine,/regioesRadar=window\.aplicarRegioesDoRadarKineSys\(plano\);[\s\S]*window\.renderizarMapeamentoRegioes\(\)/,'as regiões devem ser ativadas antes da primeira renderização dos testes');
-assert.match(engine,/input\.dataset\.sugeridaPelaHMA='true'/,'a seleção automática deve manter sua origem auditável');
 assert.match(engine,/dataset\.tocadoManualmente==='true'/,'uma decisão manual posterior do fisioterapeuta deve ser preservada');
 assert.match(engine,/await window\.KineSysClinicalRegionLoader\.ensure\(regioesRadar\)/,'o banco clínico regional deve terminar de carregar antes de mostrar os testes');
 assert.match(engine,/function regioesComAchadosRegistrados\(\)/,'a síntese deve recuperar regiões que tenham resultados, mesmo se o checkbox não estiver mais marcado');
@@ -35,6 +34,7 @@ vm.runInNewContext(helper,context);
 const ativadas=context.window.aplicarRegioesDoRadarKineSys({regioes:[{id:'lombar'},{id:'quadril'}]});
 assert.deepStrictEqual(Array.from(ativadas),['lombar','quadril'],'o Radar deve ativar todas as regiões priorizadas e existentes');
 assert.deepStrictEqual(controles.map(input=>input.checked),[true,true,false],'os testes das regiões do plano devem nascer visíveis');
+assert.deepStrictEqual(controles.map(input=>input.dataset.sugeridaPelaHMA),['true','true','false'],'a seleção automática deve manter sua origem auditável');
 assert.strictEqual(regiaoAtiva,'lombar','a primeira região priorizada deve abrir seus testes imediatamente');
 assert.strictEqual(autosaves,1,'a seleção derivada da anamnese deve entrar no rascunho');
 
@@ -64,9 +64,15 @@ assert.match(screen,/id="ks-laudo-card"[\s\S]*Finalizar e salvar avaliação[\s\
 assert.match(screen,/id="card_alertas_consolidados" hidden style="display:none !important"/,'painéis auxiliares devem ficar ocultos na etapa 3');
 assert.match(screen,/id="card_restricoes_posop" hidden style="display:none !important"/,'restrições devem continuar persistíveis sem aparecer como item da etapa 3');
 const etapa3=screen.slice(screen.indexOf('id="subtela_diagnostico"'),screen.indexOf('id="card_restricoes_posop"'));
+assert.match(screen,/id="step_indicador_3"[^>]*><span[^>]*>3<\/span><span>Finalização<\/span>/);
+assert.match(etapa3,/id="avaliacao_diagnostico_profissional"/,'o diagnóstico profissional deve ser registrado junto do relatório');
+assert.equal((screen.match(/id="avaliacao_diagnostico_profissional"/g)||[]).length,1);
+assert.deepStrictEqual(Array.from(etapa3.matchAll(/<input type="checkbox" id="([^"]+)"/g),match=>match[1]),['ks-laudo-revisado']);
+assert.match(etapa3,/id="ks-laudo-texto"[\s\S]*<details id="ks-laudo-revisao-documental"[^>]* hidden><\/details>[\s\S]*id="ks_exam_safety_review"/,'o editor vem antes da conferência recolhida e da revisão de segurança');
+assert.match(etapa3,/<details class="ks-laudo-opcoes">[\s\S]*id="ks-laudo-atualizar"/,'as ações auxiliares ficam recolhidas');
 assert.match(etapa3,/id="ks-laudo-copiar">Copiar texto/,'copiar texto deve ser a única ação de destino documental da etapa 3');
 assert.doesNotMatch(etapa3,/>\s*(Exportar|Imprimir|Gerar PDF|Gerar com IA)\b/i,'a etapa 3 não deve ganhar exportação, impressão ou geração por IA');
-assert.match(experience,/subtela_diagnostico:\s*\{[\s\S]*?title:\s*'Relatório'[\s\S]*?help:\s*'Revise o relatório fisioterapêutico final e copie o texto quando estiver pronto\.'/,'o cabeçalho da etapa 3 deve descrever somente revisão e cópia do relatório final');
+assert.match(experience,/subtela_diagnostico:\s*\{[\s\S]*?title:\s*'Finalização'[\s\S]*?help:\s*'Confira o relatório e finalize a avaliação\.'/,'o cabeçalho deve indicar o fechamento da avaliação');
 assert.doesNotMatch(experience,/subtela_diagnostico:\s*\{[\s\S]*?title:\s*'Síntese clínica'/,'a etapa 3 não deve reapresentar a antiga síntese clínica');
 
 console.log('Evaluation three-stage flow contract OK');

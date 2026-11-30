@@ -24,10 +24,38 @@ function setup(){
         [['q1','direito','positivo'],['q2','esquerdo','negativo']]);
     assert.equal(f.api.integrar([]).length,0);
     const r=f.t.render();
-    assert.match(r.texto,/queixa «Dor cervical direita»/);
-    assert.match(r.texto,/queixa «Dormência no braço esquerdo»/);
+    assert.match(r.texto,/Queixa informada: Dor cervical direita/);
+    assert.match(r.texto,/Queixa informada: Dormência no braço esquerdo/);
     f.next();
     assert.equal(f.api.registros().length,0);
+}
+{
+    const f=setup();
+    const q1={id:'q1',texto:'Dor cervical direita',principal:true};
+    const q2={id:'q2',texto:'Dor cervical esquerda',principal:false};
+    f.t.c.window.KineSysQueixasAvaliacao={coletar:()=>[q1,q2]};
+    f.t.fields[2].value='Dor cervical direita ao virar a cabeça. Dor cervical esquerda ao inclinar a cabeça.';
+    f.api.adicionar({regiaoId:'cervical',lado:'direito',queixaId:q1.id,queixaTexto:q1.texto,texto:'Rotação cervical direita de 45 graus, com reprodução da dor habitual.'});
+    f.api.adicionar({regiaoId:'cervical',lado:'direito',queixaId:q1.id,queixaTexto:q1.texto,texto:'Inclinação cervical à direita de 25 graus.'});
+    f.api.adicionar({regiaoId:'cervical',lado:'direito',queixaId:q2.id,queixaTexto:q2.texto,texto:'Rotação cervical direita de 50 graus.'});
+    const r=f.t.render();
+    const [direita,esquerda]=r.semantica.coberturaQueixas;
+    assert.equal(direita.achados.length,2);
+    assert.equal(esquerda.achados.length,0);
+    assert.equal(esquerda.vinculosAConferir.length,1);
+    assert.equal(r.semantica.relacoes.filter(rel=>rel.tipo==='achado_da_queixa').length,2);
+    const bloco=r.semantica.blocos.find(b=>b.fatos.includes(direita.achados[0]));
+    assert.match(bloco.texto,/^Dor cervical direita\n/);
+    assert.match(bloco.texto,/45 graus[\s\S]+25 graus/);
+    assert.doesNotMatch(bloco.texto,/50 graus/);
+    assert.match(r.texto,/50 graus/,'preserva a observação fora da queixa incompatível');
+    assert.doesNotMatch(r.texto,/foi registrado o seguinte achado/);
+    assert.equal(f.api.integrar([]).length,0,'vínculo documental não alimenta critérios do catálogo');
+    assert.equal(r.modo,'revisao');
+    f.changeHMA();
+    const posterior=f.t.render();
+    assert.equal(posterior.semantica.coberturaQueixas[0].achados.length,0);
+    assert.match(posterior.texto,/45 graus/,'vínculo desatualizado não apaga o achado');
 }
 {
     const f=setup();f.api.adicionar({regiaoId:'cervical',lado:'direito',texto:'Rotação cervical direita: 45 graus, com dor familiar. Medida repetida duas vezes.'});

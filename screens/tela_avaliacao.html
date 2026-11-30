@@ -24,7 +24,7 @@
                     <div class="clinical-progress" role="tablist">
                         <button type="button" class="step active" id="step_indicador_1" role="tab" aria-controls="subtela_triagem" aria-selected="true" onclick="navegarAvaliacaoEtapaKineSys('subtela_triagem')"><span class="step-number">1</span><span>Anamnese</span></button>
                         <button type="button" class="step" id="step_indicador_2" role="tab" aria-controls="subtela_mapeamento" aria-selected="false" onclick="navegarAvaliacaoEtapaKineSys('subtela_mapeamento')"><span class="step-number">2</span><span>Exame clínico</span></button>
-                        <button type="button" class="step" id="step_indicador_3" role="tab" aria-controls="subtela_diagnostico" aria-selected="false" onclick="navegarAvaliacaoEtapaKineSys('subtela_diagnostico')"><span class="step-number">3</span><span>Relatório</span></button>
+                        <button type="button" class="step" id="step_indicador_3" role="tab" aria-controls="subtela_diagnostico" aria-selected="false" onclick="navegarAvaliacaoEtapaKineSys('subtela_diagnostico')"><span class="step-number">3</span><span>Finalização</span></button>
                     </div>
                     <div class="input-group clinical-datetime-card kds-u-m-0">
                         <label for="avaliacao_realizado_em">Data e hora *</label>
@@ -294,19 +294,14 @@
                     <details><summary>Correlacionar com um teste do catálogo (opcional)</summary><div class="input-group"><label for="ks_exame_livre_vinculo">Hipótese e critério efetivamente examinados</label><select id="ks_exame_livre_vinculo"><option value="">Sem vínculo ao catálogo</option></select><small>Vincule somente se realizou o critério completo descrito. Achados livres sem correspondência entram na narrativa, mas não somam critérios de confirmação.</small></div></details>
                     <button type="button" class="btn-secondary" id="ks_exame_livre_adicionar">Adicionar ao exame</button><p id="ks_exame_livre_status" role="status"></p><div id="ks_exame_livre_registros" aria-label="Registros complementares do exame"></div>
                 </section>
-                <section class="card" aria-labelledby="avaliacao_diagnostico_titulo">
-                    <h3 id="avaliacao_diagnostico_titulo">Diagnóstico registrado pelo profissional</h3>
-                    <div class="input-group"><label for="avaliacao_diagnostico_profissional">Diagnóstico / condição clínica</label><textarea id="avaliacao_diagnostico_profissional" rows="2" maxlength="2000" placeholder="Ex.: Prótese total de quadril esquerdo" aria-describedby="avaliacao_diagnostico_ajuda"></textarea><small id="avaliacao_diagnostico_ajuda">Após finalizar a avaliação, este texto aparece abaixo do nome do paciente no Meu dia clínico. Registre lado e detalhes relevantes.</small></div>
-                </section>
                 <div class="cluster-focus-actions">
                     <button class="btn-secondary" onclick="irParaSubtela('subtela_triagem')">◀ Voltar à Anamnese</button>
-                    <button class="btn-primary" onclick="avancarParaDiagnostico()">Ver relatório</button>
+                    <button class="btn-primary" onclick="avancarParaDiagnostico()">Ir para finalização</button>
                 </div>
             </div>
 
             <div id="subtela_diagnostico" class="subtela" role="tabpanel" aria-labelledby="step_indicador_3">
                 <div id="ks_radar_report_host" class="ks-radar-inline-host" aria-label="Alertas em revisão no relatório"></div>
-                <div id="ks_exam_safety_review" aria-label="Revisão de segurança antes de finalizar"></div>
                 <div class="card" id="card_alertas_consolidados" hidden style="display:none !important">
                     <div class="card-header">
                         <h2>Segurança e alertas</h2>
@@ -324,28 +319,34 @@
 
                 <div class="card ks-laudo-card" id="ks-laudo-card">
                     <div class="ks-laudo-heading">
-                        <div>
-                            <span class="ks-laudo-eyebrow">Documento clínico</span>
-                            <h2>Relatório fisioterapêutico</h2>
-                            <p>Texto final correlacionado à anamnese e ao exame físico-funcional.</p>
-                        </div>
-                        <span class="ks-laudo-editable">Editável</span>
+                        <h2>Relatório fisioterapêutico</h2>
+                        <button type="button" class="btn-secondary" id="ks-laudo-copiar">Copiar texto</button>
+                    </div>
+                    <div class="input-group ks-laudo-conclusao">
+                        <label for="avaliacao_diagnostico_profissional">Diagnóstico ou condição clínica (opcional)</label>
+                        <textarea id="avaliacao_diagnostico_profissional" rows="2" maxlength="2000" aria-describedby="avaliacao_diagnostico_ajuda"></textarea>
+                        <small id="avaliacao_diagnostico_ajuda">O diagnóstico registrado compõe o relatório automático e aparece no Meu dia clínico após a finalização.</small>
                     </div>
                     <p id="ks-laudo-status" role="status"></p>
-                    <section id="ks-laudo-revisao-documental" class="ks-document-review" aria-label="Conferência documental da avaliação" hidden></section>
                     <div class="ks-laudo-document">
                         <label class="ks-laudo-editor-label" for="ks-laudo-texto">Conteúdo do relatório</label>
-                        <textarea id="ks-laudo-texto" rows="28" spellcheck="true"></textarea>
+                        <textarea id="ks-laudo-texto" rows="14" spellcheck="true"></textarea>
                     </div>
                     <div class="ks-laudo-footer">
-                        <label class="ks-laudo-review"><input type="checkbox" id="ks-laudo-revisado"> Revisei o conteúdo e registrei minha conclusão clínica.</label>
+                        <details id="ks-laudo-revisao-documental" class="ks-document-review" hidden></details>
+                        <div id="ks_exam_safety_review" aria-label="Revisão de segurança antes de finalizar"></div>
+                        <label class="ks-laudo-review"><input type="checkbox" id="ks-laudo-revisado"> Revisei o relatório.</label>
                         <div class="ks-laudo-actions">
-                        <button type="button" class="btn-secondary" onclick="irParaSubtela('subtela_mapeamento')">◀ Voltar ao exame</button>
-                        <button type="button" class="btn-secondary" id="ks-laudo-atualizar">Atualizar base da avaliação</button>
-                        <button type="button" class="btn-secondary" id="ks-laudo-copiar">Copiar texto</button>
-                        <button type="button" class="btn-secondary" onclick="salvarAvaliacaoAtual(false)">Salvar rascunho</button>
-                        <button type="button" class="btn-primary" onclick="salvarAvaliacaoAtual(true)">Finalizar e salvar avaliação</button>
+                            <button type="button" class="btn-secondary" onclick="irParaSubtela('subtela_mapeamento')">◀ Voltar ao exame</button>
+                            <button type="button" class="btn-primary" onclick="salvarAvaliacaoAtual(true)">Finalizar e salvar avaliação</button>
                         </div>
+                        <details class="ks-laudo-opcoes">
+                            <summary>Opções do relatório</summary>
+                            <div class="ks-laudo-actions">
+                                <button type="button" class="btn-secondary" id="ks-laudo-atualizar">Atualizar base da avaliação</button>
+                                <button type="button" class="btn-secondary" onclick="salvarAvaliacaoAtual(false)">Salvar rascunho</button>
+                            </div>
+                        </details>
                     </div>
                 </div>
                 <div class="card" id="card_restricoes_posop" hidden style="display:none !important">

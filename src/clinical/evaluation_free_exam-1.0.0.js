@@ -108,17 +108,24 @@
     function situacao(r){
         const t=resolver(r);
         if(r.rascunho)return {tipo:'rascunho',mensagem:'Texto em preenchimento: incluído como descrição, sem confirmar critérios.'};
-        if(r.queixaId)return {tipo:'descritivo',mensagem:'Achado registrado para a queixa. O resultado permanece separado do exame geral da região.'};
         const assunto=window.KineSysDocumentAnalyzer?.classificarAnotacaoLivre?.(r.texto);
         if(t&&assunto&&assunto.tipo!=='exame_livre')return {tipo:'revisar',mensagem:'O texto registra um antecedente ou contexto, não um resultado de teste. Revise o vínculo; a anotação será preservada no relatório.'};
+        if(r.queixaId){
+            if(r.contextoExameFingerprint&&r.contextoExameFingerprint!==fingerprint())return {tipo:'revisar',mensagem:'A história clínica mudou. Revise o vínculo deste achado com a queixa.'};
+            if(t&&conflitosTexto(r,t))return {tipo:'divergente',mensagem:'Texto, lado ou resultado divergentes: confira o registro; sem conclusão automática.'};
+            if(t&&resultadoValido(r.resultado)&&estado.registros.some(x=>x.id!==r.id&&x.queixaId===r.queixaId&&x.regiaoId===r.regiaoId&&x.vinculo===r.vinculo&&x.lado===r.lado&&resultadoValido(x.resultado)&&x.resultado!==r.resultado)){
+                return {tipo:'divergente',mensagem:'Há resultados divergentes para o mesmo teste, queixa e lado; revise antes de concluir.'};
+            }
+            return {tipo:'descritivo',mensagem:'Achado registrado para a queixa. O resultado permanece separado do exame geral da região.'};
+        }
         if(!t||!resultadoValido(r.resultado))return {tipo:'descritivo',mensagem:'Achado descritivo: preservado no relatório, sem confirmar critérios do catálogo.'};
         if(r.contextoExameFingerprint!==fingerprint())return {tipo:'revisar',mensagem:'A história clínica mudou. Revise o vínculo antes de usá-lo na correlação.'};
         if(conflitosTexto(r,t))return {tipo:'divergente',mensagem:'Texto, lado ou resultado divergentes: confira o registro; sem conclusão automática.'};
-        const pares=estado.registros.filter(x=>x.id!==r.id&&x.regiaoId===r.regiaoId&&x.vinculo===r.vinculo&&x.lado===r.lado);
+        const pares=estado.registros.filter(x=>!x.queixaId&&x.id!==r.id&&x.regiaoId===r.regiaoId&&x.vinculo===r.vinculo&&x.lado===r.lado);
         if(pares.some(x=>resultadoValido(x.resultado)&&x.resultado!==r.resultado))return {tipo:'divergente',mensagem:'Há resultados divergentes para o mesmo teste e lado; revise antes de concluir.'};
         // Resultados sem lado ou bilaterais são documentados, não fundidos a um cluster sem lateralidade.
         if(!['direito','esquerdo'].includes(r.lado))return {tipo:'descritivo',mensagem:'Defina o lado para integrar o critério; o registro permanece no relatório.'};
-        if(estado.registros.some(x=>x.regiaoId===r.regiaoId&&resolver(x)?.id===t.id&&['direito','esquerdo'].includes(x.lado)&&x.lado!==r.lado))return {tipo:'descritivo',mensagem:'Foram registrados lados diferentes: preservados separadamente, sem somar critérios entre lados.'};
+        if(estado.registros.some(x=>!x.queixaId&&x.regiaoId===r.regiaoId&&resolver(x)?.id===t.id&&['direito','esquerdo'].includes(x.lado)&&x.lado!==r.lado))return {tipo:'descritivo',mensagem:'Foram registrados lados diferentes: preservados separadamente, sem somar critérios entre lados.'};
         const guiado=typeof coletorBase==='function'?(coletorBase()||[]).find(e=>e.regiaoId===r.regiaoId&&e.id===t.id):null;
         if(guiado&&!guiado.lado){
             const resposta=guiado.achados?.[t.indice]?.resultado;

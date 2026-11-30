@@ -7,7 +7,7 @@
     const STYLE_PATH = 'styles/configuracoes_agendamento_online-1.0.0.css';
     const CONFIG_AREAS = Object.freeze([
         ['clinica', 'Clínica'], ['online', 'Agenda e serviços'], ['equipe', 'Equipe'],
-        ['mensagens', 'Comunicação'], ['documentos', 'Documentos'],
+        ['secretaria', 'Via secretaria'], ['mensagens', 'Comunicação'], ['documentos', 'Documentos'],
         ['integracoes', 'Integrações'], ['dados', 'Dados e segurança']
     ]);
     const AGENDA_CORES_PADRAO = Object.freeze({
@@ -42,6 +42,7 @@
         profissionalSelecionado: ''
     };
     let salvandoCores = false;
+    let revisaoSecretaria = 0;
 
     function sb() {
         return (typeof _supabase !== 'undefined' && _supabase) ? _supabase : window._supabase;
@@ -323,6 +324,7 @@
             panel.setAttribute('aria-labelledby', `ks_config_tab_${id}`);
             panel.hidden = true;
             if (id === 'dados') existentes.filter(el => el.classList.contains('ks-data-governance-card')).forEach(el => panel.appendChild(el));
+            else if (id === 'secretaria') panel.innerHTML = markupSecretaria();
             else if (id === 'integracoes') panel.innerHTML = `<h2>Integrações</h2><p>Conexões propostas para a clínica. Nenhum serviço externo é conectado automaticamente.</p>${markupIntegracoes()}`;
             else panel.innerHTML = `<h2>${label}</h2><p>${({clinica:'Identidade pública, endereço e comunicação da clínica.',equipe:'Profissionais, registros e permissões continuam na gestão de equipe.',documentos:'Os documentos usam os dados da clínica e o registro do profissional responsável.'})[id]}</p><button type="button" class="btn-secondary" data-config-destino="${id === 'clinica' ? 'identidade' : id === 'equipe' ? 'tela_equipe' : 'tela_relatorio'}">${id === 'clinica' ? 'Editar identidade da clínica' : id === 'equipe' ? 'Gerenciar equipe e acessos' : 'Abrir relatórios'}</button>${id === 'documentos' ? '<button type="button" class="btn-secondary" data-config-destino="tela_equipe">Editar registro profissional</button>' : ''}`;
             return panel;
@@ -363,7 +365,7 @@
         document.getElementById('ks_config_busca')?.addEventListener('input', evento => {
             const normalizar = valor => valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
             const termo = normalizar(evento.target.value.trim());
-            const aliases = { online: 'agenda horarios intervalos encaixes servicos cores aparencia ausencias procedimentos', mensagens: 'comunicacao whatsapp mensagens lembretes', dados: 'dados seguranca backup exportar restaurar', documentos: 'documentos relatorios assinatura registro', equipe: 'equipe profissionais acessos permissoes', clinica: 'clinica identidade endereco', integracoes: 'integracoes google calendar whatsapp api' };
+            const aliases = { online: 'agenda horarios intervalos encaixes servicos cores aparencia ausencias procedimentos', secretaria: 'secretaria restricao bloquear agendamento paciente cpf', mensagens: 'comunicacao whatsapp mensagens lembretes', dados: 'dados seguranca backup exportar restaurar', documentos: 'documentos relatorios assinatura registro', equipe: 'equipe profissionais acessos permissoes', clinica: 'clinica identidade endereco', integracoes: 'integracoes google calendar whatsapp api' };
             const resultados = [...tabs.querySelectorAll('[data-config-tab]')].filter(button => !termo || normalizar(aliases[button.dataset.configTab] || button.textContent).includes(termo));
             // A busca não esconde a aba cujo conteúdo continua aberto.
             tabs.querySelectorAll('[data-config-tab]').forEach(button => { button.hidden = false; });
@@ -382,6 +384,15 @@
 
         ligarEventosOnline();
         ligarEventosAparencia();
+        document.getElementById('ks_secretaria_form').addEventListener('submit', evento => {
+            evento.preventDefault();
+            const cpf = document.getElementById('ks_secretaria_cpf').value.replace(/\D/g, '');
+            if (cpf.length !== 11) {
+                document.getElementById('ks_secretaria_status').textContent = 'Informe o CPF com 11 dígitos.';
+                return;
+            }
+            operarSecretaria('buscar', cpf);
+        });
         state.montado = true;
         // Reutiliza os ícones do próprio produto, sem outro pacote ou desenhos paralelos.
         const decorarAbas = () => {
@@ -395,6 +406,79 @@
         decorarAbas();
         document.addEventListener('kinesys:design-ready', decorarAbas);
         return true;
+    }
+
+    function markupSecretaria() {
+        return `<h2>Agendamento via secretaria</h2>
+            <p>Os pacientes desta lista são encaminhados à secretaria quando tentam reservar pelo site ou pelo Atende CRM. A equipe pode continuar agendando pela Agenda.</p>
+            <form id="ks_secretaria_form">
+                <div class="input-group">
+                    <label for="ks_secretaria_cpf">CPF do paciente</label>
+                    <input id="ks_secretaria_cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" required>
+                </div>
+                <button type="submit" class="btn-secondary">Buscar paciente</button>
+            </form>
+            <p id="ks_secretaria_status" role="status"></p>
+            <div id="ks_secretaria_encontrado"></div>
+            <h3>Pacientes com agendamento via secretaria</h3>
+            <ul id="ks_secretaria_lista"></ul>`;
+    }
+
+    async function operarSecretaria(operacao, valor = null) {
+        const panel = document.getElementById('ks_config_panel_secretaria');
+        if (panel.hidden || !ehAdministrador()) return;
+        const identidade = () => {
+            const usuario = (typeof usuarioLogado !== 'undefined' && usuarioLogado) || window.usuarioLogado;
+            return usuario ? [usuario.id, usuario.clinica_id, usuario.tipo].join('|') : '';
+        };
+        const revisao = ++revisaoSecretaria, sessao = identidade();
+        const atual = () => revisao === revisaoSecretaria && sessao === identidade() && ehAdministrador() && !panel.hidden;
+        const status = document.getElementById('ks_secretaria_status');
+        const lista = document.getElementById('ks_secretaria_lista');
+        const encontrado = document.getElementById('ks_secretaria_encontrado');
+        const cpf = document.getElementById('ks_secretaria_cpf');
+        const buscar = panel.querySelector('button[type="submit"]');
+        const botaoPaciente = (texto, acao, id) => {
+            const botao = document.createElement('button');
+            botao.type = 'button';
+            botao.className = 'btn-secondary';
+            botao.textContent = texto;
+            botao.addEventListener('click', () => operarSecretaria(acao, id));
+            return botao;
+        };
+        status.textContent = 'Consultando…';
+        encontrado.replaceChildren();
+        buscar.disabled = true;
+        if (operacao === 'listar') cpf.value = '';
+        if (operacao !== 'buscar') lista.replaceChildren();
+        try {
+            const consultar = async (op, v) => {
+                const { data, error } = await sb().rpc('kinesys_agendamento_assistido_admin', { p_operacao: op, p_valor: v });
+                if (error) throw error;
+                return data;
+            };
+            const data = await consultar(operacao, valor);
+            if (!atual()) return;
+            if (operacao === 'buscar') {
+                status.textContent = data ? '' : 'Nenhum paciente encontrado com esse CPF na clínica.';
+                if (data) encontrado.append(document.createTextNode(data.nome + ' '), botaoPaciente('Agendar via secretaria', 'adicionar', data.id));
+                return;
+            }
+            const pacientes = operacao === 'listar' ? data : await consultar('listar', null);
+            if (!atual()) return;
+            for (const paciente of pacientes) {
+                const item = document.createElement('li');
+                item.append(document.createTextNode(paciente.nome + ' '), botaoPaciente('Liberar agendamento online', 'remover', paciente.id));
+                lista.appendChild(item);
+            }
+            if (operacao === 'adicionar') cpf.value = '';
+            status.textContent = operacao === 'adicionar' ? 'Paciente adicionado à lista.' :
+                operacao === 'remover' ? 'Agendamento online liberado.' : pacientes.length ? '' : 'Nenhum paciente na lista.';
+        } catch (_) {
+            if (atual()) status.textContent = 'Não foi possível consultar ou atualizar a lista. Tente novamente.';
+        } finally {
+            if (atual()) buscar.disabled = false;
+        }
     }
 
     function markupIntegracoes() {
@@ -610,6 +694,7 @@
         try { sessionStorage.setItem('kinesys_config_tab', aba); } catch (_) {}
 
         if (online) carregar(false);
+        else if (aba === 'secretaria') operarSecretaria('listar');
         else if (mensagens && typeof window.abrirConfiguracoesMensagens === 'function') window.abrirConfiguracoesMensagens();
         else if (['clinica','documentos'].includes(aba)) carregar(false);
         window.KineSysConfiguracoesAgendaOnlineLayout?.showPage?.(aba);

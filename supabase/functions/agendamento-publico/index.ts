@@ -202,11 +202,11 @@ async function slotsPublicos(slug: string, profissionalId: string, procedimentoI
   return { aberto: true, profissional: { id: texto(profRes.data.id, 120), nome: texto(profRes.data.nome, 120) }, procedimento: { id: texto(procRes.data.id, 80), nome: texto(procRes.data.nome, 120), duracao_minutos: duracao }, dias };
 }
 
-function payloadReservaValido(body: Record<string, unknown>) {
+function payloadReservaValido(body: Record<string, unknown>, espera = false) {
   const paciente = (body.paciente && typeof body.paciente === "object") ? body.paciente as Record<string, unknown> : {};
   const dependente = paciente.dependente === true, telefone = digitos(paciente.telefone, 11), cpf = digitos(paciente.cpf, 11), respTelefone = digitos(paciente.responsavel_telefone, 11);
   if (!uuidValido(body.request_id) || !uuidValido(body.procedimento_id)) return null;
-  if (!texto(body.profissional_id, 120) || !dataValida(body.data) || !horaValida(body.hora_inicio)) return null;
+  if (!texto(body.profissional_id, 120) || (espera ? (body.data != null && !dataValida(body.data)) : (!dataValida(body.data) || !horaValida(body.hora_inicio)))) return null;
   if (texto(paciente.nome, 120).length < 3 || (paciente.nascimento && !dataValida(paciente.nascimento))) return null;
   if (telefone.length < 10 || telefone.length > 11 || (cpf && cpf.length !== 11)) return null;
   if (dependente && (texto(paciente.responsavel_nome, 120).length < 3 || texto(paciente.responsavel_parentesco, 60).length < 2 || respTelefone.length < 10)) return null;
@@ -233,36 +233,69 @@ async function chaveRateLimit(req: Request, slug: string) {
   return [...new Uint8Array(assinatura)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function reservaDentroDoLimite(req: Request, slug: string) {
+async function reservaDentroDoLimite(req: Request, slug: string, limite = 8) {
   const chave = await chaveRateLimit(req, slug);
   if (!chave) return true;
   const { data, error } = await supabase.rpc("kinesys_consumir_limite_agendamento_online", {
-    p_chave_hash: chave, p_limite: 8, p_janela_segundos: 900,
+    p_chave_hash: chave, p_limite: limite, p_janela_segundos: 900,
   });
   if (error) throw error;
   return data === true;
 }
 
+const MENSAGEM_SECRETARIA = "Para este cadastro, o agendamento é feito diretamente com a secretaria. Entre em contato com nossa equipe para combinar um horário.";
+
+async function exigeSecretaria(slug: string, cpf: string, telefone: string) {
+  const { data, error } = await supabase.rpc("kinesys_online_exige_secretaria", {
+    p_clinica_slug: slug, p_cpf: cpf, p_telefone: telefone,
+  });
+  if (error) throw error;
+  return data === true;
+}
+
+async function consultarAgendamentoAssistido(slug: string, body: Record<string, unknown>) {
+  const cpf = digitos(body.cpf, 12), telefone = digitos(body.telefone, 14);
+  if (cpf.length !== 11 || ![10, 11, 12, 13].includes(telefone.length)) {
+    return { status: 400, body: { erro: "Confira o CPF e o telefone com DDD." } };
+  }
+  return { status: 200, body: await exigeSecretaria(slug, cpf, telefone)
+    ? { exige_secretaria: true, mensagem: MENSAGEM_SECRETARIA }
+    : { exige_secretaria: false } };
+}
+
 async function reservarOnline(slug: string, body: Record<string, unknown>) {
-  const reserva = payloadReservaValido(body);
+  const espera = body.acao === "lista_espera";
+  const reserva = payloadReservaValido(body, espera);
   if (!reserva) return { status: 400, body: { erro: "Revise os dados do agendamento e tente novamente.", codigo: "DADOS_INVALIDOS" } };
+  const pcd = !espera && typeof body.pcd === "boolean" ? body.pcd : null;
+  const motivo = typeof body.motivo === "string" ? body.motivo.trim() : "";
+  if (!espera && motivo.length > 500) return { status: 400, body: { erro: "O motivo do agendamento deve ter até 500 caracteres." } };
   const identificacao = await identificarReserva(slug, reserva, body);
   if (identificacao.resposta) return identificacao.resposta;
-  const { data, error } = await supabase.rpc("kinesys_criar_agendamento_online", {
+  const { data, error } = await supabase.rpc(espera ? "kinesys_entrar_lista_espera_online" : (motivo || pcd !== null) ? "kinesys_reservar_com_motivo_online" : "kinesys_criar_agendamento_online", {
     p_clinica_slug: slug, p_request_id: reserva.requestId, p_profissional_id: reserva.profissionalId, p_procedimento_id: reserva.procedimentoId,
-    p_data: reserva.data, p_hora_inicio: reserva.horaInicio, p_nome: reserva.nome, p_cpf: reserva.cpf, p_nascimento: reserva.nascimento, p_telefone: reserva.telefone,
+    p_data: reserva.data || null, ...(espera ? {} : { p_hora_inicio: reserva.horaInicio }), p_nome: reserva.nome, p_cpf: reserva.cpf, p_nascimento: reserva.nascimento, p_telefone: reserva.telefone,
     p_dependente: reserva.dependente, p_responsavel_nome: reserva.responsavelNome || null, p_responsavel_parentesco: reserva.responsavelParentesco || null,
     p_responsavel_telefone: reserva.responsavelTelefone || null,
     p_paciente_confirmado_id: identificacao.pacienteId || null,
+    ...(!espera && (motivo || pcd !== null) ? { p_motivo: motivo, p_pcd: pcd } : {}),
   });
+  if (!error && data?.ok && espera) return { status: 200, body: { ok: true } };
   if (!error && data?.ok) return { status: 200, body: { ok: true, agendamento_id: data.agendamento_id, data: data.data, hora_inicio: data.hora_inicio, hora_fim: data.hora_fim } };
   const codigo = texto(error?.code, 16);
+  if (codigo === "P0013") {
+    const vinculoConfirmado = identificacao.pacienteId ||
+      (reserva.cpf && await exigeSecretaria(slug, reserva.cpf, reserva.telefone).catch(() => false));
+    if (vinculoConfirmado) return { status: 409, body: { erro: MENSAGEM_SECRETARIA, codigo: "AGENDAMENTO_VIA_SECRETARIA" } };
+    return { status: 409, body: { erro: "Confira o CPF e o telefone informados ou entre em contato com a secretaria para agendar.", codigo: "IDENTIDADE_DIVERGENTE" } };
+  }
   if (codigo === "P0011") return { status: 409, body: { erro: "O cadastro mudou. Confira os dados e confirme novamente.", codigo: "IDENTIDADE_ATUALIZADA" } };
   if (codigo === "P0012") return { status: 409, body: { erro: "Não há sessão disponível em um pacote ativo desse paciente para este atendimento. Entre em contato com a clínica para conferir o plano.", codigo: "PACOTE_INDISPONIVEL" } };
   if (codigo === "23P01") return { status: 409, body: { erro: "Esse horário não está mais disponível.", codigo: "HORARIO_INDISPONIVEL" } };
   if (codigo === "22023") return { status: 400, body: { erro: texto(error?.message, 240) || "Revise os dados informados.", codigo: "DADOS_INVALIDOS" } };
   if (codigo === "P0001") return { status: 409, body: { erro: "A disponibilidade da agenda mudou. Atualize os horários e tente novamente.", codigo: "AGENDA_ATUALIZADA" } };
-  console.error("agendamento-publico reservar", error);
+  console.error("agendamento-publico reservar", error?.code);
+  if (espera) return { status: 500, body: { erro: "Não foi possível entrar na lista de espera agora." } };
   return { status: 500, body: { erro: "Não foi possível confirmar o agendamento agora.", codigo: "ERRO_INTERNO" } };
 }
 
@@ -337,7 +370,14 @@ Deno.serve(async (req: Request) => {
         if (!profissionalId || !uuidValido(procedimentoId)) return resposta(req, { erro: "Parâmetros inválidos." }, 400);
         return resposta(req, await slotsPublicos(slug, profissionalId, procedimentoId));
       }
-      if (body.acao === "reservar") {
+      if (body.acao === "consultar_agendamento_assistido") {
+        if (!(await reservaDentroDoLimite(req, slug + ":identidade", 20))) {
+          return resposta(req, { erro: "Aguarde alguns minutos para conferir os dados novamente.", codigo: "LIMITE_EXCEDIDO" }, 429);
+        }
+        const resultado = await consultarAgendamentoAssistido(slug, body);
+        return resposta(req, resultado.body, resultado.status);
+      }
+      if (body.acao === "reservar" || body.acao === "lista_espera") {
         if (!(await reservaDentroDoLimite(req, slug))) return resposta(req, { erro: "Muitas tentativas de agendamento. Aguarde alguns minutos e tente novamente.", codigo: "LIMITE_EXCEDIDO" }, 429);
         const resultado = await reservarOnline(slug, body);
         return resposta(req, resultado.body, resultado.status);

@@ -222,6 +222,14 @@
         const out=[]; const seen=new Set();
         selecionadas.filter(id=>{const campo=document.getElementById('chk_regiao_'+id);return campo?.dataset.tocadoManualmente==='true'||campo?.dataset.sugeridaPelaHMA!=='true';}).forEach(id=>{if(B[id]&&!seen.has(id)){seen.add(id);out.push({id,nome:B[id].nome||id,origem:'selecionada',score:99,motivos:['selecionada pelo fisioterapeuta']});}});
         const texto=[hma,contexto?.origemIrradiacao||'',contexto?.irradiacao||''].join(' ');
+        const mencoes=arr(relato?.fatos).map(f=>f.origens[0].trecho)
+            .filter(t=>window.KineSysSemanticGraph.entidades(t).some(e=>e.regiaoId));
+        if(!arr(relato?.problemas).length&&mencoes.length&&mencoes.every(t=>/\?\s*$/.test(t)))return out;
+        if(relato?.fatos.length&&!relato.problemas.length&&relato.fatos.every(f=>{
+            const trecho=f.origens[0].trecho;
+            const escopo=window.KineSysSemanticGraph.escopo(trecho,trecho.length,trecho.length);
+            return escopo.sujeito!=='paciente'||escopo.estado!=='relatado';
+        }))return out;
         const explicitas=uniq([...arr(relato?.problemas).map(p=>p.regiaoId),...arr(hmaResultado?.raciocinio?.hipoteses).filter(h=>h.estado==='compativel_com_relato').map(h=>h.regiaoId)]);
         // Queixas independentes explícitas não disputam somente duas vagas.
         // Um destino de irradiação, uma negativa ou antecedente familiar não

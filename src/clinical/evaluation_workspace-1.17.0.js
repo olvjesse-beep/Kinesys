@@ -2,6 +2,7 @@
 (function(){
     'use strict';
     let painel=null,retorno=null,regiaoAtiva='',laudo=null,carregamentoLaudo=null;
+    const REVISAO_SEMANTICA_LAUDO=14;
     const clone=value=>JSON.parse(JSON.stringify(value));
     const normalizar=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const contextoAtual=()=>window.obterContextoAvaliacaoKineSys?.()||{pacienteId:typeof pacienteAtualId!=='undefined'?String(pacienteAtualId||''):'',avaliacaoId:typeof avaliacaoEdicaoId!=='undefined'?String(avaliacaoEdicaoId||''):'',usuarioId:typeof usuarioLogado!=='undefined'?String(usuarioLogado?.id||usuarioLogado?.email||''):'',clinicaId:'',revisao:0};
@@ -10,7 +11,7 @@
         laudo=null;carregamentoLaudo=null;contextoDoLaudo=JSON.stringify(contextoAtual());
         const editor=document.getElementById('ks-laudo-texto'),review=document.getElementById('ks-laudo-revisado'),status=document.getElementById('ks-laudo-status');
         if(editor)editor.value='';if(review)review.checked=false;if(status)status.textContent='Preencha e revise a avaliação deste paciente para gerar o relatório.';
-        const revisao=document.getElementById('ks-laudo-revisao-documental');if(revisao){revisao.replaceChildren();revisao.hidden=true;}
+        const revisao=document.getElementById('ks-laudo-revisao-documental');if(revisao){revisao.replaceChildren();revisao.hidden=true;revisao.open=false;}
     }
     function conferirContextoLaudo(){
         if(contextoDoLaudo!==JSON.stringify(contextoAtual())){limparLaudoDoContexto();return false;}return true;
@@ -292,6 +293,8 @@
             .replace(/\b(?:a|o)\s+paciente\s+relata\b/gi,'Paciente relata')
             .replace(/\b(?:a mesma|o mesmo)\s+relata\s+que\s+(?:a mesma|o mesmo)\s+/gi,'Relata que ')
             .replace(/\ba cerca de\s+(?=\d)/gi,'há cerca de ')
+            .replace(/\bsente essa dor a mais de\s+(?=\d)/gi,'sente essa dor há mais de ')
+            .replace(/\bcrossfti\b/gi,'CrossFit')
             .replace(/\bsepsemia\b/gi,'septicemia')
             .replace(/\bperca de força\b/gi,'perda de força')
             .replace(/\bhipsilateral\b/gi,'ipsilateral')
@@ -371,6 +374,7 @@
     }
     function realizarFatoDoRelato(texto){
         let t=fraseClinica(texto);
+        t=t.replace(/^(?:Refere|Relata) que durante ([^.!?;]+)\.\s*(?:Refere|Relata) que (sofreu uma (?:fisgada|pontada)|sentiu|não sentia)\b/i,'Durante $1, relata que $2');
         t=t.replace(/^(?:Refere|Relata)(?: que)? ((?:essa|esta) dor\b.+)\.$/i,(_,frase)=>fraseClinica(frase));
         t=t.replace(/^(?:Refere|Relata) que está apresentando diagnóstico de (.+)\.$/i,'Segundo o relato, há diagnóstico de $1.');
         t=t.replace(/^(?:(?:Refere|Relata) que )?recebeu indicação de cirurgia (.+)\.$/i,'Informa indicação cirúrgica $1.');
@@ -436,12 +440,14 @@
             const lados=valoresUnicos((n.match(/\b(?:direit[oa]|esquerd[oa]|bilateral)\b/g)||[]).map(l=>/^direit/.test(l)?'direito':/^esquerd/.test(l)?'esquerdo':l));
             const lado=lados.length===1?lados[0]:registro.lado||'';
             const localizacaoDivergente=!!(registro.regiaoId&&peloTeste&&registro.regiaoId!==peloTeste);
+            const ladoDivergente=lados.length>1||Boolean(lados.length&&registro.lado&&registro.lado!=='nao_informado'&&!lados.includes(registro.lado));
             const regiaoBase=(registro.regiaoId?(registro.regiao||nomes[regiaoId]||regiaoId):nomes[regiaoId]||'Achados sem localização definida')+(localizacaoDivergente?' — localização do teste a conferir':'');
             const regiao=regiaoBase+(registro.lado&&lados.length===0?` — ${({direito:'lado direito',esquerdo:'lado esquerdo',bilateral:'bilateral'})[registro.lado]||registro.lado}`:'');
             const base=fraseClinica((window.KineSysClinicalLanguage?.polirDocumento(textoOriginal)||textoOriginal).replace(/\ba (esquerda|direita)\b/gi,'à $1').replace(/\brotação interna associado a flexão\b/gi,'Rotação interna associada à flexão'));
             const texto=tipoDocumental==='exame_livre'?base:window.KineSysDocumentAnalyzer?.analisarFrase(textoOriginal,base).texto||base;
-            const realizado=tipoDocumental==='exame_livre'&&!/\b(?:nao (?:foi )?(?:realizad[oa]|testad[oa]|executad[oa])|nao se realizou|a realizar|a testar|teste pendente|apenas planejado)\b/.test(n);
-            return {...parte,textoOriginal,texto,regiaoId,regiao,lado,origemLocalizacao,realizado,localizacaoDivergente,tipoDocumental};
+            const realizado=tipoDocumental==='exame_livre'&&!/\b(?:nao (?:foi )?(?:realizad[oa]|testad[oa]|executad[oa])|nao se realizou|a realizar|a testar|teste pendente|(?:exame(?: (?:fisico[- ]funcional|funcional|fisico))?|teste) adiado|apenas planejado)\b/.test(n);
+            return {...parte,textoOriginal,texto,regiaoId,regiao,lado,origemLocalizacao,realizado,localizacaoDivergente,ladoDivergente,
+                localExplicito:localUnico,territorioTeste:peloTeste,tipoDocumental};
         }).filter(Boolean);
         const assuntos=new Map();trechos.forEach(t=>{if(!assuntos.has(t.tipoDocumental))assuntos.set(t.tipoDocumental,[]);assuntos.get(t.tipoDocumental).push(t);});
         const blocos=Array.from(assuntos,([tipo,itens])=>{
@@ -450,7 +456,10 @@
             const linhas=Array.from(grupos,([regiao,textos])=>{
                 // O parágrafo muda a apresentação, não reescreve resultados livres.
                 // Mantém localização/lado expressos e cada trecho integral auditável.
-                return regiao?`No exame ${regiaoEmFrase(regiao)}, foram registrados os seguintes achados: ${textos.join(' ')}`:textos.join(' ');
+                if(!regiao)return textos.join(' ');
+                const [segmento,...qualificadores]=regiao.split(' — ');
+                const local=[regiaoEmFrase(segmento),...qualificadores].join(' — ');
+                return `Exame ${local}: ${textos.join(' ')}`;
             });
             if(['positivo','negativo','inconclusivo'].includes(registro.resultado))linhas.push(`Classificação informada para o registro: ${registro.resultado}.`);
             if(registro.referencia?.nome)linhas.push(`Vínculo informado pelo profissional: ${nomeClinico(registro.referencia.nome)}.`);
@@ -460,6 +469,48 @@
         // Estado de edição, fingerprint e catálogo ficam nos avisos/auditoria,
         // não são exportados como jargão técnico no documento do paciente.
         return {texto:blocos.map(b=>b.texto).join('\n\n'),trechos,blocos};
+    }
+    function resumirQueixaDocumental(queixa){
+        const problemas=window.KineSysSemanticGraph?.analisar(queixa.texto)?.problemas||[];
+        const regioes=valoresUnicos(problemas.map(p=>p.regiaoId).filter(Boolean));
+        const lados=valoresUnicos(problemas.map(p=>p.lado).filter(Boolean));
+        return {id:queixa.id,texto:limparTextoClinico(queixa.texto),principal:!!queixa.principal,
+            regiaoId:regioes.length===1?regioes[0]:'',lado:lados.length===1?lados[0]:'',achados:[],vinculosAConferir:[]};
+    }
+    function queixaJaDescritaNaHma(queixa,relato){
+        const texto=normalizar(queixa.texto).replace(/[.!?]+$/,'').trim();
+        if(!queixa.regiaoId||!/^dor\s/.test(texto)||!/^[\p{L} ]+$/u.test(texto))return null;
+        const candidatos=relato.fatos.filter(fato=>{
+            if(!['queixa','associados','continuidade'].includes(fato.categoria)||fato.proposicoes?.length!==1)return false;
+            const [p]=fato.proposicoes;
+            return p.tipo==='sintoma'&&p.conceito==='dor'&&p.sujeito==='paciente'&&p.estado==='relatado'&&p.certeza==='relatada'&&p.papel==='local'&&
+                p.regiaoId===queixa.regiaoId&&(p.lado||'')===queixa.lado;
+        });
+        const exato=candidatos.find(fato=>{
+            const frase=normalizar(fato.redacao).replace(/^(?:(?:ha )?tambem |ha )?(?:(?:refere|relata)(?: que)? )?/,'').replace(/[.!?]+$/,'').trim();
+            if(frase===texto)return true;
+            return frase.startsWith(texto+' ')&&/^(?:ao|aos|durante|ha|desde|quando)\s/.test(frase.slice(texto.length+1));
+        });
+        if(exato)return exato;
+        // Um rótulo simples pode apontar para uma única história mais precisa
+        // da mesma região e lado, sem fundir episódios distintos.
+        const rotuloSimples=/^dor (?:no|na|em) (?:coluna )?\p{L}+ (?:direit[oa]|esquerd[oa]|bilateral)$/u.test(texto);
+        return rotuloSimples&&candidatos.length===1?candidatos[0]:null;
+    }
+    function historiaDaQueixaJaDescrita(historia,queixa,fato){
+        if(!fato)return false;
+        const comparar=t=>normalizar(limparTextoClinico(t)).replace(/[.!?]+$/,'');
+        const original=comparar(fato.origens[0].trecho),detalhe=comparar(historia),rotulo=comparar(queixa.texto);
+        if(original===detalhe)return true;
+        if(/^a dor\s/.test(detalhe)&&original.endsWith(' '+detalhe))return true;
+        return original.startsWith(rotulo+' e antiga e so aparece ')&&
+            detalhe==='dor antiga '+original.slice((rotulo+' e antiga e so aparece ').length);
+    }
+    function examinarVinculoDocumental(queixa,registro,trechos){
+        if(!queixa?.regiaoId||registro.rascunho||['rascunho','revisar','divergente'].includes(registro.situacao?.tipo))return false;
+        return trechos.length>0&&trechos.every(t=>t.realizado&&!t.localizacaoDivergente&&!t.ladoDivergente&&
+            t.regiaoId===queixa.regiaoId&&(!queixa.lado||t.lado===queixa.lado)&&
+            (t.territorioTeste||!t.localExplicito||t.localExplicito===queixa.regiaoId));
     }
     function organizarParagrafosDoContexto(blocos){
         // Unir a redação por assunto não cria relação causal entre os fatos.
@@ -605,11 +656,29 @@
         const paragrafos=planejarRelato(relato),relacoes=[...relato.relacoes];
         adicionar('identificacao',secaoIdentificacao(d,relato),[{campo:'paciente_nome'},{campo:'paciente_idade'},{campo:'paciente_ocupacao'},{campo:'avaliacao_realizado_em'},{campo:'paciente_hma',tratamento:'motivo_documental'}]);
         const frasesDaHma=new Set(frasesDoRelato(relato.origem).map(t=>normalizar(fraseClinica(t))));
+        const coberturaQueixas=new Map();
         for(const q of d.queixas||[]){
-            const titulo=q.texto?fraseClinica((q.principal?'A queixa principal relatada foi ':'Também refere ')+minusculaInicial(q.texto)):'';
-            const historia=frasesDoRelato(q.historia).map(fraseClinica)
-                .filter(t=>t&&normalizar(t)!==normalizar(fraseClinica(q.texto))&&!frasesDaHma.has(normalizar(t))).join(' ');
-            adicionar('queixa',[titulo,historia].filter(Boolean).join(' '),[{campo:'clinicaEstruturada.queixas',queixaId:q.id}]);
+            const queixa=resumirQueixaDocumental(q);
+            coberturaQueixas.set(q.id,queixa);
+            const fatoHma=queixaJaDescritaNaHma(queixa,relato);
+            const origemQueixa={campo:'clinicaEstruturada.queixas',queixaId:q.id};
+            if(fatoHma){
+                const fato=fatos.find(f=>f.id===fatoHma.id);
+                fato.origens=[...fato.origens,{...origemQueixa,trecho:queixa.texto,principal:queixa.principal}];
+                queixa.fatoRelatoId=fato.id;
+            }
+            const titulo=q.texto&&!fatoHma?fraseClinica((q.principal?'Queixa principal: ':'Também refere ')+minusculaInicial(q.texto)):'';
+            const historia=frasesDoRelato(q.historia).map(fraseClinica).filter(t=>{
+                if(!t||normalizar(t)===normalizar(fraseClinica(q.texto)))return false;
+                if(historiaDaQueixaJaDescrita(t,queixa,fatoHma)||frasesDaHma.has(normalizar(t))){
+                    const origem=fatoHma||fatos.find(f=>normalizar(fraseClinica(f.origens[0].trecho))===normalizar(t));
+                    if(origem)origem.origens.push({...origemQueixa,trecho:t});
+                    return false;
+                }
+                return true;
+            }).join(' ');
+            const id=adicionar('queixa',[titulo,historia].filter(Boolean).join(' '),[origemQueixa]);
+            if(id&&!queixa.fatoRelatoId)queixa.fatoRelatoId=id;
         }
         paragrafos.forEach(p=>blocos.push(p));
         // Composição estruturada existente, mas sem copiar a HMA novamente.
@@ -649,14 +718,29 @@
             fatos.push({id,tipo:'exame',categoria:'exame',teste:a.texto,resultado:a.resultado,regiao:e.regiao,regiaoId:e.regiaoId,eixoId:e.id||'',origens:[{campo:'mapeamento',eixoId:e.id||'',indice}],redacao:fraseDoResultadoRegistrado(a.texto,a.resultado),equivalentes:[a.texto,descricaoDocumentalDoAchado(a.texto)]});
             relato.fatos.filter(f=>f.atributos.regioes.includes(e.regiaoId)).forEach(f=>relacoes.push({tipo:'mesma_regiao_documentada',de:f.id,para:id}));
         }));
+        const blocosExamePorQueixa=new Map();
         (d.exameLivre||[]).filter(r=>String(r.texto||'').trim()).forEach(r=>{
             const documental=documentarExameLivreNoLaudo(r);
             documental.blocos.forEach(b=>{
-                const queixa=b.tipo==='exame_livre'&&r.queixaId?r.queixaTexto:'';
-                const texto=queixa?`Para a queixa «${limparTextoClinico(queixa)}», foi registrado o seguinte achado. ${b.texto}`:b.texto;
+                const queixa=b.tipo==='exame_livre'?coberturaQueixas.get(r.queixaId):null;
+                const vinculado=examinarVinculoDocumental(queixa,r,b.trechos);
+                const rotuloAnterior=b.tipo==='exame_livre'&&r.queixaId&&!queixa?limparTextoClinico(r.queixaTexto):'';
+                const texto=rotuloAnterior?`Queixa informada: ${rotuloAnterior}. ${b.texto}`:b.texto;
                 const id=adicionar(b.tipo,texto,[{campo:'clinicaEstruturada.exameLivre',registroId:r.id,queixaId:r.queixaId,trechos:b.trechos.map(t=>({inicio:t.inicio,fim:t.fim}))}]);
                 const fato=fatos.find(f=>f.id===id);if(fato){fato.regiaoId=r.regiaoId||'';fato.resultado=r.resultado||'descritivo';fato.textoOriginal=r.texto;fato.lado=r.lado||'';fato.trechosDocumentais=b.trechos;fato.situacao=clone(r.situacao||{});fato.assuntoDocumental=b.tipo;}
-                if(b.tipo==='exame_livre')relato.fatos.filter(f=>b.trechos.some(t=>t.realizado&&!t.localizacaoDivergente&&t.regiaoId&&f.atributos.regioes.includes(t.regiaoId))).forEach(f=>relacoes.push({tipo:'mesma_regiao_documentada',de:f.id,para:id}));
+                if(vinculado){
+                    queixa.achados.push(id);
+                    if(queixa.fatoRelatoId)relacoes.push({tipo:'achado_da_queixa',de:queixa.fatoRelatoId,para:id,queixaId:queixa.id});
+                    const atual=blocosExamePorQueixa.get(queixa.id);
+                    const bloco=blocos.at(-1);
+                    if(atual){atual.fatos.push(id);atual.texto+='\n\n'+bloco.texto;blocos.pop();}
+                    else{bloco.texto=`${queixa.texto.replace(/[.!?]+$/,'')}\n${bloco.texto}`;blocosExamePorQueixa.set(queixa.id,bloco);}
+                }else if(queixa){
+                    queixa.vinculosAConferir.push(id);
+                }else if(b.tipo==='exame_livre'&&!r.queixaId){
+                    relato.fatos.filter(f=>b.trechos.some(t=>t.realizado&&!t.localizacaoDivergente&&t.regiaoId&&f.atributos.regioes.includes(t.regiaoId)))
+                        .forEach(f=>relacoes.push({tipo:'mesma_regiao_documentada',de:f.id,para:id}));
+                }
             });
         });
         const correlacoes=construirCorrelacoes(d),conflitos=conflitosDoExame(d),historiaDivergente=relacoes.some(r=>r.tipo==='possivel_contradicao');
@@ -690,7 +774,7 @@
         adicionar('funcional',secaoFuncional(d),[{campo:'medidasObjetivas/psfs/outcomes'}]);
         adicionar('plano',secaoPlanoRegistrado(d),[{campo:'objetivosPlano'}]);
         adicionar('seguranca',secaoSeguranca(d),[{campo:'sintese.segurancaGlobal'}]);
-        const plano={versao:4,fontes,fatos,relacoes,blocos,proposicoes:relato.proposicoes||[],problemas:relato.problemas||[],marcadoresEstruturais:relato.marcadoresEstruturais||[],coberturaProblemas,raciocinio:d.plano?.raciocinio||null,pendenciasInterpretacao:relato.pendencias||[],correlacoes:correlacoes.map(c=>({...c,criterioAtendido:estadoDoCriterio(c)})),origemHMA:relato.origem};
+        const plano={versao:4,fontes,fatos,relacoes,blocos,proposicoes:relato.proposicoes||[],problemas:relato.problemas||[],marcadoresEstruturais:relato.marcadoresEstruturais||[],coberturaProblemas,coberturaQueixas:[...coberturaQueixas.values()],raciocinio:d.plano?.raciocinio||null,pendenciasInterpretacao:relato.pendencias||[],correlacoes:correlacoes.map(c=>({...c,criterioAtendido:estadoDoCriterio(c)})),origemHMA:relato.origem};
         plano.analiseDocumental=window.KineSysDocumentAnalyzer?.analisarDocumento(plano,analiseEntrada)||null;
         return plano;
     }
@@ -1081,7 +1165,7 @@
     function conflitosDoExame(d){
         const resultados=new Map();
         d.achados.forEach(item=>(item.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]).forEach(a=>{
-            const chave=`${normalizar(item.regiao)}|${normalizar(a.texto)}`;
+            const chave=`${normalizar(item.regiao)}|${normalizar(a.lado||item.lado)}|${normalizar(a.texto)}`;
             if(!resultados.has(chave))resultados.set(chave,{teste:limparTextoClinico(a.texto),valores:new Set()});
             resultados.get(chave).valores.add(a.resultado);
         }));
@@ -1115,19 +1199,43 @@
     }
     function secaoSeguranca(d){
         const registros=[];
-        (d.sintese.segurancaGlobal?.pistasGlobais||[]).forEach(a=>registros.push([a.titulo,a.desc,a.condutaTexto,a.justificativa].filter(Boolean).join(': ')));
+        (d.sintese.segurancaGlobal?.pistasGlobais||[]).forEach(a=>registros.push([a.titulo,a.desc,a.condutaTexto,a.justificativa].filter(Boolean).map(fraseClinica).join(' ')));
         (d.sintese.resumoPorRegiao||[]).forEach(r=>{
             if(r.redFlags?.length)registros.push(`${r.regiao}: ${r.redFlags.join('; ')}`);
             if(r.redflagConduta||r.redflagJustificativa)registros.push([r.regiao,r.redflagConduta,r.redflagJustificativa].filter(Boolean).join(': '));
         });
-        return registros.length?fraseClinica(`Quanto à segurança clínica, ${registros.map(limparTextoClinico).join('; ')}`):'';
+        const [primeiro,...demais]=registros.map(fraseClinica).filter(Boolean);
+        return primeiro?[`Quanto à segurança clínica, ${minusculaInicial(primeiro)}`,...demais].join('\n\n'):'';
     }
-    function validarNarrativaClinica(d,secoes){
+    function conferirLadoDoDiagnostico(d){
+        const graph=window.KineSysSemanticGraph, texto=d.diagnosticoProfissional;
+        if(!graph||!texto)return '';
+        const lados=valor=>valoresUnicos((normalizar(valor).match(/\b(?:direit[oa]|esquerd[oa]|bilateral)\b/g)||[])
+            .map(lado=>lado.startsWith('direit')?'direito':lado.startsWith('esquerd')?'esquerdo':'bilateral'));
+        const [lado,...outros]=lados(texto);
+        if(!lado||lado==='bilateral'||outros.length)return '';
+        const entidades=graph.entidades(texto),regioes=new Set(entidades.map(e=>e.regiaoId).filter(Boolean));
+        if(entidades.some(e=>e.segmentoId==='perna')){
+            for(const id of ['quadril','joelho','tornozelo_pe'])regioes.add(id);
+        }
+        if(!regioes.size)return '';
+        const atuais=graph.analisar(primeiroCampo(d,['paciente_hma','hma'])).proposicoes.filter(p=>
+            p.tipo==='sintoma'&&p.estado==='relatado'&&p.sujeito==='paciente'&&p.certeza==='relatada'&&p.temporalidade!=='anterior'&&
+            ['local','origem_trajeto'].includes(p.papel)&&p.lado&&regioes.has(p.regiaoId));
+        const examinados=(d.exameLivre||[]).filter(r=>!r.rascunho&&regioes.has(r.regiaoId)&&r.lado);
+        const observados=valoresUnicos([...atuais,...examinados].map(item=>item.lado));
+        if(observados.length!==1||observados[0]===lado||observados[0]==='bilateral')return '';
+        return `Confira a lateralidade: a queixa ou o exame aponta para o lado ${observados[0]} e o diagnóstico registrado indica o lado ${lado}.`;
+    }
+    function pendenciasMinimasDoLaudo(d){
         const exameRegistrado=d.achados.some(item=>(item.achados||[]).some(a=>RESULTADO_LAUDO[a.resultado]))||(d.exameLivre||[]).some(r=>documentarExameLivreNoLaudo(r).trechos.some(t=>t.tipoDocumental==='exame_livre'&&t.realizado));
         const temHistoria=!!primeiroCampo(d,['paciente_hma','hma']),pendencias=[];
         if(!temHistoria)pendencias.push('preencher a História da Moléstia Atual');
         if(!exameRegistrado)pendencias.push('registrar ao menos um resultado do exame físico-funcional');
-        const texto=secoes.join('\n\n'),testesAusentes=[];
+        return pendencias;
+    }
+    function validarNarrativaClinica(d,secoes){
+        const pendencias=pendenciasMinimasDoLaudo(d),texto=secoes.join('\n\n'),testesAusentes=[];
         const exameLivrePendente=(d.exameLivre||[]).filter(r=>['rascunho','revisar','divergente'].includes(r.situacao?.tipo)).map(r=>r.situacao.mensagem);
         if((d.exameLivre||[]).some(r=>documentarExameLivreNoLaudo(r).trechos.some(t=>t.localizacaoDivergente)))exameLivrePendente.push('Confira a região selecionada e a localização dos testes digitados; a classificação original foi preservada.');
         if((d.exameLivre||[]).some(r=>documentarExameLivreNoLaudo(r).trechos.some(t=>t.tipoDocumental==='exame_livre'&&!t.regiaoId)))exameLivrePendente.push('Há achados digitados sem localização esclarecida. Confira a origem; nenhuma região foi presumida no relatório.');
@@ -1149,8 +1257,13 @@
     function textoBase(d){
         const semantica=construirPlanoNarrativo(d),secoes=comporDocumentoSemantico(semantica),validacao=validarNarrativaClinica(d,secoes);
         semantica.validacao=validarPlanoSemantico(semantica,secoes.join('\n\n'));
-        if(validacao.pendencias.length)return {texto:'',modo:'incompleto',fonte:d.fonte,revisado:false,textoAutomatico:true,versaoTexto:22,revisaoSemantica:11,pendencias:validacao.pendencias,validacao,semantica,atualizadoEm:new Date().toISOString()};
-        return {texto:secoes.join('\n\n'),modo:validacao.ok&&semantica.validacao.ok?'assistido':'revisao',fonte:d.fonte,revisado:false,textoAutomatico:true,versaoTexto:22,revisaoSemantica:11,validacao,semantica,atualizadoEm:new Date().toISOString()};
+        const vinculosAConferir=semantica.coberturaQueixas.filter(q=>q.vinculosAConferir.length);
+        if(vinculosAConferir.length){
+            validacao.exameLivrePendente.push(...vinculosAConferir.map(q=>`Confira os achados vinculados à queixa “${q.texto}”`));
+            validacao.ok=false;
+        }
+        if(validacao.pendencias.length)return {texto:'',modo:'incompleto',fonte:d.fonte,revisado:false,textoAutomatico:true,versaoTexto:22,revisaoSemantica:REVISAO_SEMANTICA_LAUDO,pendencias:validacao.pendencias,validacao,semantica,atualizadoEm:new Date().toISOString()};
+        return {texto:secoes.join('\n\n'),modo:validacao.ok&&semantica.validacao.ok?'assistido':'revisao',fonte:d.fonte,revisado:false,textoAutomatico:true,versaoTexto:22,revisaoSemantica:REVISAO_SEMANTICA_LAUDO,validacao,semantica,atualizadoEm:new Date().toISOString()};
     }
     window.preencherLaudoAvaliacaoKineSys=function(value){
         limparLaudoDoContexto();
@@ -1182,8 +1295,8 @@
                         if(carga!==carregamentoLaudo||contextoCarga!==JSON.stringify(contextoAtual()))return;
                         carregamentoLaudo=null;
                         if(pendentes.every(id=>(loader.status().bankRegions||[]).includes(id)))window.renderizarLaudoAvaliacaoKineSys();
-                        else document.getElementById('ks-laudo-status').textContent='Não foi possível carregar o exame. Abra novamente a etapa Relatório para tentar de novo.';
-                    },()=>{if(carga!==carregamentoLaudo||contextoCarga!==JSON.stringify(contextoAtual()))return;carregamentoLaudo=null;document.getElementById('ks-laudo-status').textContent='Não foi possível carregar o exame. Abra novamente a etapa Relatório para tentar de novo.';});
+                        else document.getElementById('ks-laudo-status').textContent='Não foi possível carregar o exame. Abra novamente a etapa Finalização para tentar de novo.';
+                    },()=>{if(carga!==carregamentoLaudo||contextoCarga!==JSON.stringify(contextoAtual()))return;carregamentoLaudo=null;document.getElementById('ks-laudo-status').textContent='Não foi possível carregar o exame. Abra novamente a etapa Finalização para tentar de novo.';});
                 }
                 return;
             }
@@ -1195,7 +1308,7 @@
             (textoLaudo.includes('foi avaliado(a) pela fisioterapia')&&textoLaudo.includes('Com base nos dados registrados, recomenda-se'))||
             (textoLaudo.startsWith('RELATÓRIO FISIOTERAPÊUTICO')&&textoLaudo.includes('Quanto à queixa atual, registra-se:')&&textoLaudo.includes('O exame físico ainda não contém resultados de testes registrados.')&&textoLaudo.includes('A hipótese clínica permanece em aberto até a correlação entre a anamnese e o exame físico.'))
         );
-        if(!laudo||legadoAuto||(laudo.textoAutomatico&&!laudo.revisado&&(laudo.fonte!==d.fonte||laudo.versaoTexto!==22||laudo.revisaoSemantica!==11)))laudo=textoBase(d);
+        if(!laudo||legadoAuto||(laudo.textoAutomatico&&!laudo.revisado&&(laudo.fonte!==d.fonte||laudo.versaoTexto!==22||laudo.revisaoSemantica!==REVISAO_SEMANTICA_LAUDO)))laudo=textoBase(d);
         laudo.contextoPaciente=clone(contextoAtual());
         const mudou=laudo.fonte!==d.fonte;
         if(mudou)laudo.revisado=false;
@@ -1219,8 +1332,10 @@
         if(sv?.problemasSemExame?.length)avisos.push('Queixas ainda sem exame registrado: '+unirNatural(valoresUnicos(sv.problemasSemExame.map(p=>p.regiao))));
         if(sv?.correlacoesDivergentes?.length)avisos.push('Há hipótese examinada com localização ou história ainda não concordante; confira as evidências do Radar');
         if(laudo.semantica?.pendenciasInterpretacao?.length)avisos.push('Há localizações ou referências no relato que precisam ser esclarecidas antes de associá-las a uma hipótese');
-        const motorAnterior=laudo.versaoTexto!==22||laudo.revisaoSemantica!==11;
+        const motorAnterior=laudo.versaoTexto!==22||laudo.revisaoSemantica!==REVISAO_SEMANTICA_LAUDO;
         document.getElementById('ks-laudo-status').textContent=mudou||motorAnterior?'A avaliação mudou ou há uma nova base semântica. Seu texto foi preservado: use Atualizar base da avaliação ou revise as diferenças antes de finalizar.':laudo.modo==='incompleto'?`Para gerar o relatório, falta ${unirNatural(laudo.pendencias||[])}.`:v.ambiguidades?.length?'O relatório requer revisão: um item positivo reúne achados alternativos. Especifique no texto qual achado foi observado.':(laudo.modo==='revisao'||sv&&!sv.ok)?`O relatório requer revisão. ${avisos.length?avisos.map(a=>String(a).replace(/[.\s]+$/,'')).join('. ')+'.':'Confira os achados divergentes ou os trechos do relato que precisam de revisão.'}`:'Relatório correlacionado à anamnese e ao exame. Revise a conclusão antes de finalizar.';
+        const avisoLado=conferirLadoDoDiagnostico(d);
+        if(avisoLado)document.getElementById('ks-laudo-status').textContent=avisoLado+' '+document.getElementById('ks-laudo-status').textContent;
         const analiseRevisao=mudou||motorAnterior?construirPlanoNarrativo(d).analiseDocumental:laudo.semantica?.analiseDocumental;
         window.KineSysDocumentReview?.renderizar({host:document.getElementById('ks-laudo-revisao-documental'),analise:analiseRevisao,
             contexto:JSON.stringify(contextoAtual()),contextoAtual:()=>JSON.stringify(contextoAtual()),onRevisar:campo=>{
@@ -1229,12 +1344,44 @@
                 if(campo!=='subtela_mapeamento'){const origem=document.getElementById('paciente_hma');origem?.focus();origem?.scrollIntoView?.({block:'center',behavior:'smooth'});}
             }});
     };
+    window.prepararFinalizacaoLaudoKineSys=function(){
+        const status=document.getElementById('ks-laudo-status');
+        const impedir=(mensagem,controle)=>{
+            if(status)status.textContent=mensagem;
+            document.getElementById(controle)?.focus?.();
+            return false;
+        };
+        if(!conferirContextoLaudo()||!laudo||carregamentoLaudo)return impedir('Abra o relatório e aguarde o carregamento para finalizar.', 'ks-laudo-texto');
+        const d=dadosAtuais();
+        const abrirSeguranca=()=>{
+            impedir(d.seguranca?.mensagem||'Confira a segurança clínica antes de finalizar.', 'ks_exam_safety_review');
+            window.revisarSegurancaAvaliacaoKineSys?.();
+            return false;
+        };
+        if(!d.seguranca?.ok&&d.seguranca?.tipo!=='revisao_global')return abrirSeguranca();
+        const pendencias=pendenciasMinimasDoLaudo(d);
+        if(pendencias.length)return impedir(`Para finalizar, falta ${unirNatural(pendencias)}.`, 'ks-laudo-texto');
+        if(conflitosDoExame(d).length)return impedir('Confira no exame os resultados divergentes do mesmo teste antes de finalizar.', 'ks-laudo-texto');
+        const relato=extrairFatosDoRelato(primeiroCampo(d,['paciente_hma','hma']));
+        if(relato.relacoes.some(r=>r.tipo==='possivel_contradicao'))return impedir('Esclareça na anamnese os registros contraditórios antes de finalizar.', 'ks-laudo-texto');
+        if(!d.seguranca.ok)return abrirSeguranca();
+        if(!laudo.revisado||laudo.fonte!==d.fonte||!String(laudo.texto||'').trim()){
+            if(laudo.fonte!==d.fonte)window.renderizarLaudoAvaliacaoKineSys();
+            return impedir('Revise o relatório atualizado e marque “Revisei o relatório” para finalizar.', 'ks-laudo-revisado');
+        }
+        return true;
+    };
     let workspaceInicializado=false;
     function inicializarWorkspaceAvaliacaoKineSys(){
         if(workspaceInicializado)return;
         const editor=document.getElementById('ks-laudo-texto'),review=document.getElementById('ks-laudo-revisado');
         if(!editor&&!review)return;
         workspaceInicializado=true;
+        document.getElementById('avaliacao_diagnostico_profissional')?.addEventListener('change',()=>{
+            if(!conferirContextoLaudo())return;
+            window.renderizarLaudoAvaliacaoKineSys();
+            agendarAutosaveKineSys();
+        });
         editor?.addEventListener('input',()=>{if(!conferirContextoLaudo()||!laudo)return;laudo.texto=editor.value;laudo.textoAutomatico=false;laudo.revisado=false;laudo.atualizadoEm=new Date().toISOString();if(review)review.checked=false;agendarAutosaveKineSys();});
         review?.addEventListener('change',()=>{if(!conferirContextoLaudo()||!laudo)return;if(review.checked&&(laudo.modo==='incompleto'||!laudo.texto.trim())){review.checked=false;document.getElementById('ks-laudo-status').textContent='Complete a anamnese e o exame antes de revisar o relatório.';return;}laudo.revisado=review.checked;if(review.checked)laudo.fonte=dadosAtuais().fonte;laudo.revisadoEm=review.checked?new Date().toISOString():null;agendarAutosaveKineSys();});
         document.getElementById('ks-laudo-atualizar')?.addEventListener('click',async()=>{
