@@ -272,14 +272,19 @@ async function reservarOnline(slug: string, body: Record<string, unknown>) {
   if (!espera && motivo.length > 500) return { status: 400, body: { erro: "O motivo do agendamento deve ter até 500 caracteres." } };
   const identificacao = await identificarReserva(slug, reserva, body);
   if (identificacao.resposta) return identificacao.resposta;
-  const { data, error } = await supabase.rpc(espera ? "kinesys_entrar_lista_espera_online" : (motivo || pcd !== null) ? "kinesys_reservar_com_motivo_online" : "kinesys_criar_agendamento_online", {
+  const dadosPaciente = {
     p_clinica_slug: slug, p_request_id: reserva.requestId, p_profissional_id: reserva.profissionalId, p_procedimento_id: reserva.procedimentoId,
-    p_data: reserva.data || null, ...(espera ? {} : { p_hora_inicio: reserva.horaInicio }), p_nome: reserva.nome, p_cpf: reserva.cpf, p_nascimento: reserva.nascimento, p_telefone: reserva.telefone,
+    p_data: reserva.data || null, p_nome: reserva.nome, p_cpf: reserva.cpf, p_nascimento: reserva.nascimento, p_telefone: reserva.telefone,
     p_dependente: reserva.dependente, p_responsavel_nome: reserva.responsavelNome || null, p_responsavel_parentesco: reserva.responsavelParentesco || null,
     p_responsavel_telefone: reserva.responsavelTelefone || null,
     p_paciente_confirmado_id: identificacao.pacienteId || null,
-    ...(!espera && (motivo || pcd !== null) ? { p_motivo: motivo, p_pcd: pcd } : {}),
-  });
+  };
+  const horario = { ...dadosPaciente, p_hora_inicio: reserva.horaInicio };
+  const { data, error } = espera
+    ? await supabase.rpc("kinesys_entrar_lista_espera_online", dadosPaciente)
+    : (motivo || pcd !== null)
+    ? await supabase.rpc("kinesys_reservar_com_motivo_online", { ...horario, p_motivo: motivo, p_pcd: pcd })
+    : await supabase.rpc("kinesys_criar_agendamento_online", horario);
   if (!error && data?.ok && espera) return { status: 200, body: { ok: true } };
   if (!error && data?.ok) return { status: 200, body: { ok: true, agendamento_id: data.agendamento_id, data: data.data, hora_inicio: data.hora_inicio, hora_fim: data.hora_fim } };
   const codigo = texto(error?.code, 16);
