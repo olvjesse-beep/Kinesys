@@ -47,6 +47,7 @@
     const atual = select.value;
     const frag = document.createDocumentFragment();
     const vazio = el('option', '', '-- Selecione um paciente --'); vazio.value = ''; frag.appendChild(vazio);
+    pacientesPorId = new Map(lista.filter((p) => p && p.id).map((p) => [String(p.id), p]));
     lista.filter((p) => p && p.id && p.nome).sort((a, b) => ordemPt(a.nome, b.nome)).forEach((p) => { const o = el('option', '', p.nome); o.value = String(p.id); frag.appendChild(o); });
     select.replaceChildren(frag);
     let alvo = atual;
@@ -59,9 +60,104 @@
     paciente = op && op.value ? { id: op.value, nome: op.textContent.trim() } : null;
     $('exe_link').hidden = true;
     $('exe_dica').hidden = !!paciente;
+    $('exe_painel').hidden = !!paciente; if (!paciente) carregarPainel();
     $('exe_progs_t').textContent = paciente ? 'Programas de ' + paciente.nome.split(' ')[0] : 'Programas do paciente';
     renderBib(false);
     carregarProgramas();
+  }
+
+  /* ---------------- Sugestões de paciente no padrão da página Pacientes ---------------- */
+  let pacientesPorId = new Map();
+  const motion = (e, q, o) => { if (e && e.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) try { e.animate(q, Object.assign({ easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'backwards' }, o)); } catch (x) {} };
+  function metaPaciente(p) {
+    const idade = typeof window.idadeNumericaPaciente === 'function' ? window.idadeNumericaPaciente(p) : p.idade;
+    return [idade ? String(idade).replace(/\s*anos?/i, '') + ' anos' : '', p.profissao || ''].filter(Boolean).join(' · ') || 'Cadastro administrativo';
+  }
+  function nomeMarcado(nome, busca) {
+    const forte = el('strong'); const q = semAcento(busca).trim();
+    let norm = ''; const pos = [];
+    for (let k = 0; k < nome.length; k++) { const n = semAcento(nome[k]); for (let j = 0; j < n.length; j++) pos.push(k); norm += n; }
+    const ini = q ? norm.indexOf(q) : -1;
+    if (ini < 0) { forte.textContent = nome; return forte; }
+    const a = pos[ini], b = pos[ini + q.length - 1] + 1;
+    const m = el('mark', 'ks-motion-busca-marca', nome.slice(a, b));
+    forte.append(nome.slice(0, a), m, nome.slice(b));
+    motion(m, [{ backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%' }], { duration: 320, delay: 80 });
+    return forte;
+  }
+  function enriquecerSugestoes() {
+    const lista = $('exe_paciente_select_sugestoes'); if (!lista || lista.dataset.exeRico) return;
+    lista.dataset.exeRico = '1'; lista.classList.add('exe-sugestoes');
+    const aplicar = () => {
+      const busca = ($('exe_paciente_select_busca') || {}).value || '';
+      [...lista.querySelectorAll('button[role="option"]:not(.exe-sug)')].forEach((b, i) => {
+        const p = pacientesPorId.get(b.dataset.value) || [...pacientesPorId.values()].find((x) => x.nome === b.textContent.trim()) || { nome: b.textContent };
+        const nome = p.nome || b.textContent;
+        b.classList.add('exe-sug'); b.textContent = '';
+        const ini = el('span', 'ks-patient-initial', nome.trim().charAt(0).toUpperCase());
+        const copy = el('span', 'ks-patient-card-copy'); copy.append(nomeMarcado(nome, busca), el('small', '', metaPaciente(p)));
+        b.append(ini, copy);
+        const d = Math.min(i * 40, 280);
+        motion(ini, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: d, easing: 'cubic-bezier(.34,1.4,.64,1)' });
+        motion(copy, [{ opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 440, delay: d + 70 });
+      });
+    };
+    new MutationObserver(aplicar).observe(lista, { childList: true });
+    aplicar();
+  }
+
+  /* ---------------- Painel de acompanhamento da clínica (todas as conversas e adesões) ---------------- */
+  async function carregarPainel() {
+    const box = $('exe_painel_lista'); if (!box) return;
+    const desde = isoDia(new Date(Date.now() - 6 * 864e5));
+    const r = await sb().from('exercicios_programas')
+      .select('id,titulo,paciente_id,dias_semana,vezes_dia,criado_em,valido_ate,pacientes(nome),'
+        + 'exercicios_mensagens(id,criado_em),exercicios_retornos(id,criado_em),exercicios_programa_itens(exercicios_execucoes(dia,sessao))')
+      .eq('ativo', true)
+      .eq('exercicios_mensagens.autor', 'paciente').eq('exercicios_mensagens.lido', false)
+      .eq('exercicios_retornos.lido', false)
+      .gte('exercicios_programa_itens.exercicios_execucoes.dia', desde)
+      .order('criado_em', { ascending: false }).limit(60);
+    box.textContent = '';
+    if (r.error) { box.appendChild(el('p', 'exe-vazio', 'Não foi possível carregar o acompanhamento agora.')); return; }
+    const hoje = isoDia(new Date());
+    const linhas = (r.data || []).filter((g) => !g.valido_ate || g.valido_ate >= hoje).map((g) => {
+      const novas = (g.exercicios_mensagens || []).length + (g.exercicios_retornos || []).length;
+      const execs = (g.exercicios_programa_itens || []).flatMap((i) => i.exercicios_execucoes || []);
+      const dias = g.dias_semana || [0, 1, 2, 3, 4, 5, 6], vez = g.vezes_dia || 1;
+      let prev = 0, feitas = 0, ultima = '';
+      for (let k = 6; k >= 0; k--) {
+        const iso = isoDia(new Date(Date.now() - k * 864e5)), dow = new Date(iso + 'T12:00:00Z').getUTCDay();
+        const ses = new Set(execs.filter((e) => e.dia === iso).map((e) => e.sessao)).size;
+        if (ses) ultima = iso;
+        if (dias.includes(dow) && iso >= String(g.criado_em).slice(0, 10)) { prev += vez; feitas += Math.min(ses, vez); }
+      }
+      return { g, novas, ades: prev ? Math.round(feitas / prev * 100) : null, ultima };
+    }).sort((a, b) => (b.novas - a.novas) || String(b.ultima).localeCompare(String(a.ultima)));
+    const comNovas = linhas.filter((l) => l.novas).length;
+    $('exe_painel_sub').textContent = linhas.length ? `${linhas.length} ${linhas.length === 1 ? 'programa ativo' : 'programas ativos'}${comNovas ? ` · ${comNovas} com mensagem nova` : ''}` : '';
+    if (!linhas.length) { box.appendChild(el('p', 'exe-vazio', 'Nenhum programa ativo ainda. Escolha um paciente e monte o primeiro.')); return; }
+    linhas.forEach((l, i) => {
+      const nome = (l.g.pacientes && l.g.pacientes.nome) || 'Paciente';
+      const b = el('button', 'exe-linha' + (l.novas ? ' tem-novas' : '')); b.type = 'button';
+      const ini = el('span', 'ks-patient-initial', nome.trim().charAt(0).toUpperCase());
+      const copy = el('span', 'ks-patient-card-copy');
+      copy.append(el('strong', '', nome), el('small', '', `${l.g.titulo || 'Seus exercícios'} · ${l.ultima ? 'último treino ' + dataCurta(l.ultima).slice(0, 5) : 'sem treino nos últimos 7 dias'}`));
+      const lado = el('span', 'exe-linha-lado');
+      if (l.ades != null) { const a = el('span', 'exe-ades' + (l.ades < 50 ? ' baixa' : ''), l.ades + '%'); a.title = 'Adesão nos últimos 7 dias'; lado.appendChild(a); }
+      if (l.novas) lado.appendChild(el('span', 'exe-novas', l.novas === 1 ? '1 nova' : `${l.novas} novas`));
+      b.append(ini, copy, lado);
+      b.onclick = () => abrirPaciente(String(l.g.paciente_id));
+      motion(b, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: Math.min(i * 40, 280) });
+      box.appendChild(b);
+    });
+  }
+  function abrirPaciente(id) {
+    const s = $('exe_paciente_select');
+    if (![...s.options].some((o) => o.value === id)) return avisar('Paciente não encontrado na sua lista.', 'aviso');
+    s.value = id; s.dispatchEvent(new Event('change', { bubbles: true }));
+    if (window.definirPacienteContexto) window.definirPacienteContexto(id);
+    setTimeout(() => $('exe_area_progs').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }
 
   /* ---------------- Biblioteca e filtros combinados (objetivo + região) ---------------- */
@@ -390,6 +486,7 @@
       novas.forEach((m) => { m.lido = true; }); novas.length = 0; sum.querySelector('.exe-novas')?.remove();
     };
     det.addEventListener('toggle', () => { if (det.open) { pintar(); setTimeout(marcarLidas, 1200); } });
+    if (novas.length) setTimeout(() => { det.open = true; }, 300);
     det.appendChild(lista);
     if (ativo) {
       const form = el('form', 'exe-chat-form');
@@ -429,7 +526,7 @@
   /* ---------------- Ciclo de vida da aba ---------------- */
   async function iniciar() {
     if (!$('exe_paciente_select')) return;
-    if (iniciado) { preencherPacientes(); return; }
+    if (iniciado) { await preencherPacientes(); enriquecerSugestoes(); if (!paciente) carregarPainel(); return; }
     iniciado = true;
     if (!sb()) { avisar('Conexão com o banco indisponível.', 'erro'); return; }
     $('exe_paciente_select').addEventListener('change', aoTrocarPaciente);
@@ -440,6 +537,8 @@
     $('exe_validade').onchange = resumoConfig; $('exe_vezes').onchange = resumoConfig;
     instalarCadastro(); renderDias(); renderSel(); renderBib(false);
     const [, clin] = await Promise.all([preencherPacientes(), sb().rpc('kinesys_exercicios_clinica')]);
+    enriquecerSugestoes(); setTimeout(enriquecerSugestoes, 400);
+    if (!paciente) carregarPainel();
     clinicaId = clin && clin.data;
     if (!clinicaId) avisar('Seu acesso não está ligado a uma clínica; não é possível salvar programas.', 'erro', 6000);
     await carregarBiblioteca(); renderFiltros(); renderBib(true);
