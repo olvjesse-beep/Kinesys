@@ -80,6 +80,7 @@
             calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
             clinical:'<path d="M4 12h4l2-6 4 12 2-6h4"/>',
             edit:'<path d="M12 20h9"/><path d="m16.5 3.5 4 4L8 20l-5 1 1-5z"/>',
+            dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
             files:'<path d="M14 2H6a2 2 0 0 0-2 2v16h16V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
             report:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/>',
             money:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
@@ -214,7 +215,7 @@
             ['tela_home','Início','home'],['tela_buscar','Pacientes','user'],['tela_cadastro','Novo paciente','plus'],['tela_agenda','Agenda','calendar']
         ]],
         ['ATENDIMENTO',[
-            ['tela_avaliacao','Avaliação','clinical'],['tela_evolucao','Evolução','edit'],['tela_midias','Documentos','files'],['tela_relatorio','Relatórios','report']
+            ['tela_avaliacao','Avaliação','clinical'],['tela_evolucao','Evolução','edit'],['tela_exercicios','Exercícios','dumbbell'],['tela_midias','Documentos','files'],['tela_relatorio','Relatórios','report']
         ]],
         ['GESTÃO',[
             ['tela_financeiro','Financeiro','money'],['tela_equipe','Equipe','team'],['tela_configuracoes','Configurações','settings']

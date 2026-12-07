@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#123D47">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Seus exercícios</title>
+  <!-- Segurança: a página só conversa com o banco (2+2 funções por token) e só carrega vídeos/miniaturas por https -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src https:; connect-src https://yulkylvkofeisbjwnxhe.supabase.co; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="../styles/design_tokens.css?v=20261207-ex-r7">
+  <link rel="stylesheet" href="./exercicios.css?v=20261207-ex-r7">
+</head>
+<body>
+  <div id="ex_demo" class="ex-demo" hidden>Prévia com dados de exemplo</div>
+
+  <section id="ex_loading" class="ex-state"><div class="ex-loader" aria-hidden="true"></div>Carregando seu programa</section>
+  <section id="ex_erro" class="ex-state" hidden>
+    <div class="ex-state-icone"><i data-icon="link" data-size="30"></i></div>
+    <h2>Link indisponível</h2>
+    <p>Este programa de exercícios expirou ou foi encerrado. Fale com seu fisioterapeuta para receber um novo link.</p>
+  </section>
+
+  <!-- 1. Abertura -->
+  <section id="v_inicio" class="ex-inicio" hidden>
+    <header class="ex-hero">
+      <div class="ex-wrap ex-anima">
+        <div><span class="ex-marca"><i data-icon="folha" data-size="16"></i><span id="i_clinica">KineSys</span></span></div>
+        <p class="ex-ola" id="i_ola"></p>
+        <h1 id="i_titulo">Seus exercícios</h1>
+      </div>
+    </header>
+    <main class="ex-wrap">
+      <div class="ex-resumo ex-anima">
+        <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="relogio"></i></span><span>Duração estimada</span><b id="i_duracao">—</b></div>
+        <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="halter"></i></span><span>Exercícios</span><b id="i_qtd">—</b></div>
+        <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="repetir"></i></span><span>Vezes ao dia</span><b id="i_vezes">—</b></div>
+        <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="calendario"></i></span><span>Válido até</span><b id="i_validade">—</b></div>
+      </div>
+      <h2 class="ex-h2"><i data-icon="calendario"></i>Dias para realizar</h2>
+      <div class="ex-dias" id="i_dias" aria-label="Dias da semana para realizar"></div>
+      <p class="ex-aviso" id="i_aviso" hidden><i data-icon="alerta" data-size="18"></i><span>Hoje não é um dia previsto no seu programa. Se quiser, você pode fazer mesmo assim.</span></p>
+      <div id="i_orient" class="ex-orient" hidden><i data-icon="mensagem"></i><span id="i_orient_txt"></span></div>
+      <div class="ex-sessao" id="i_sessao"></div>
+      <button class="ex-btn ex-btn-grande ex-btn-pulso ex-btn-brilho" type="button" id="i_iniciar"><i data-icon="play" data-size="22"></i><span>Iniciar exercícios</span></button>
+      <h2 class="ex-h2"><i data-icon="lista"></i>O que você vai fazer</h2>
+      <ol class="ex-mini ex-anima" id="i_lista"></ol>
+      <section class="ex-chat" id="c_box" hidden>
+        <button type="button" class="ex-chat-topo" id="c_topo" aria-expanded="false" aria-controls="c_corpo">
+          <span class="ex-chat-ic"><i data-icon="mensagem"></i></span>
+          <span class="ex-chat-tit"><b>Conversa com seu fisioterapeuta</b><small id="c_resumo">Toque para abrir</small></span>
+          <span class="ex-chat-novas" id="c_novas" hidden></span>
+          <span class="ex-chat-seta"><i data-icon="baixo"></i></span>
+        </button>
+        <div class="ex-chat-corpo" id="c_corpo" hidden>
+          <div class="ex-chat-lista" id="c_lista" aria-live="polite"></div>
+          <form class="ex-chat-form" id="c_form">
+            <label class="ex-sr" for="c_texto">Escrever ao fisioterapeuta</label>
+            <textarea id="c_texto" rows="1" maxlength="1000" placeholder="Escrever ao fisioterapeuta…"></textarea>
+            <button class="ex-chat-enviar" type="submit" id="c_enviar" aria-label="Enviar mensagem"><i data-icon="enviar"></i></button>
+          </form>
+          <p class="ex-chat-msg" id="c_msg" aria-live="polite"></p>
+        </div>
+      </section>
+      <p class="ex-foot"><i data-icon="alerta" data-size="16"></i><span>Em caso de dor forte, tontura ou falta de ar, pare o exercício e avise seu fisioterapeuta.</span></p>
+    </main>
+  </section>
+
+  <!-- 2. Execução -->
+  <section id="v_exec" hidden>
+    <div class="ex-barra-top">
+      <button class="ex-voltar" type="button" id="e_sair" aria-label="Sair dos exercícios"><i data-icon="fechar"></i></button>
+      <div class="ex-passo"><span id="e_passo">Exercício 1 de 3</span><div class="ex-passo-pontos" id="e_pontos" aria-hidden="true"></div></div>
+    </div>
+    <div id="e_palco" class="ex-palco">
+      <div class="ex-video" id="e_video"></div>
+      <main class="ex-wrap ex-exec">
+        <span class="ex-tag" id="e_regiao"></span>
+        <h1 class="ex-h1" id="e_nome"></h1>
+        <div class="ex-dose" id="e_dose"></div>
+        <p class="ex-desc" id="e_desc"></p>
+        <p class="ex-obs" id="e_obs" hidden><i data-icon="alerta" data-size="18"></i><span id="e_obs_txt"></span></p>
+
+        <div id="e_series_box">
+          <h2 class="ex-h2"><i data-icon="alvo"></i>Séries</h2>
+          <div class="ex-series" id="e_series"></div>
+          <button class="ex-btn ex-btn-grande" type="button" id="e_serie_btn"><i data-icon="check" data-size="22"></i><span id="e_serie_txt">Concluí a série 1</span></button>
+        </div>
+
+        <div id="e_eva_box" hidden>
+          <h2 class="ex-h2"><i data-icon="coracao"></i>Quanto doeu durante este exercício?</h2>
+          <div class="ex-eva" id="e_eva" role="radiogroup" aria-label="Escala de dor de 0 a 10"></div>
+          <div class="ex-eva-legenda"><span>0 · sem dor</span><span>10 · pior dor</span></div>
+          <div class="ex-eva-rosto" id="e_eva_txt" aria-live="polite">Toque em um número</div>
+          <button class="ex-btn ex-btn-grande" type="button" id="e_proximo" disabled><span id="e_prox_txt">Próximo exercício</span><i data-icon="avancar" data-size="22"></i></button>
+        </div>
+        <div class="ex-centro"><button class="ex-link" type="button" id="e_pular">Pular este exercício <i data-icon="avancar" data-size="16"></i></button></div>
+      </main>
+    </div>
+
+    <div class="ex-descanso" id="e_descanso" hidden role="dialog" aria-modal="true" aria-labelledby="e_desc_t">
+      <div>
+        <p id="e_desc_t">Descanse</p>
+        <div class="ex-anel">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="fundo" cx="60" cy="60" r="52"/><circle class="frente" id="e_anel" cx="60" cy="60" r="52"/></svg>
+          <b id="e_desc_tempo">0:30</b>
+        </div>
+        <p id="e_desc_prox"></p>
+        <button class="ex-btn" type="button" id="e_desc_pular"><i data-icon="avancar"></i>Pular descanso</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Concluído -->
+  <section id="v_fim" hidden>
+    <main class="ex-wrap ex-fim">
+      <div class="ex-fim-icone"><i data-icon="check" data-size="52"></i></div>
+      <h1 class="ex-h1">Exercícios concluídos!</h1>
+      <p class="ex-sub" id="f_resumo"></p>
+      <div class="ex-resumo ex-anima">
+        <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="halter"></i></span><span>Exercícios</span><b id="f_feitos">—</b></div>
+        <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="relogio"></i></span><span>Tempo</span><b id="f_tempo">—</b></div>
+        <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="coracao"></i></span><span>Dor média</span><b id="f_eva">—</b></div>
+      </div>
+      <form id="f_form" class="ex-retorno">
+        <div class="ex-retorno-titulo"><span class="ex-stat-ic"><i data-icon="mensagem"></i></span><label for="f_texto">Deixe um retorno para seu fisioterapeuta</label></div>
+        <span class="ex-sub">Como se sentiu? Algum exercício foi difícil ou causou desconforto?</span>
+        <textarea id="f_texto" maxlength="1000" rows="4" placeholder="Escreva aqui…"></textarea>
+        <button class="ex-btn ex-btn-grande" type="submit" id="f_enviar"><i data-icon="enviar"></i><span>Enviar retorno</span></button>
+      </form>
+      <div class="ex-ok-msg" id="f_ok" hidden><i data-icon="checkCirculo" data-size="24"></i>Obrigado! Seu fisioterapeuta vai ver seu retorno.</div>
+      <p class="ex-erro-msg" id="f_msg" aria-live="polite"></p>
+      <button class="ex-btn sec" type="button" id="f_voltar"><i data-icon="voltar"></i>Voltar ao início</button>
+    </main>
+  </section>
+
+  <script src="./icones.js?v=20261207-ex-r7"></script>
+  <script src="./exercicios-publico.js?v=20261207-ex-r7"></script>
+</body>
+</html>
