@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1e5960">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Exercícios · KineSys</title>
+  <link rel="stylesheet" href="../styles/design_tokens.css?v=20261207-ex-r7">
+  <link rel="stylesheet" href="./exercicios.css?v=20261207-ex-r7">
+</head>
+<body class="kx">
+  <div id="pr_demo" class="ex-demo" hidden>Prévia com dados de exemplo — nada é salvo</div>
+  <div class="kx-shell">
+    <aside class="kx-side" aria-label="Menu do KineSys">
+      <a class="kx-marca" href="../"><b>KINESYS</b><small>Gestão clínica e apoio à decisão</small></a>
+      <nav class="kx-nav">
+        <span class="kx-grupo">CLÍNICA</span>
+        <a href="../#tela_home"><i data-icon="casa" data-size="18"></i><span>Início</span></a>
+        <a href="../#tela_buscar"><i data-icon="usuario" data-size="18"></i><span>Pacientes</span></a>
+        <a href="../#tela_agenda"><i data-icon="calendario" data-size="18"></i><span>Agenda</span></a>
+        <span class="kx-grupo">ATENDIMENTO</span>
+        <a href="../#tela_avaliacao"><i data-icon="pulso" data-size="18"></i><span>Avaliação</span></a>
+        <a href="../#tela_evolucao"><i data-icon="lapis" data-size="18"></i><span>Evolução</span></a>
+        <a href="./prescrever.html" aria-current="page" class="ativo"><i data-icon="halter" data-size="18"></i><span>Exercícios</span></a>
+        <a href="../#tela_midias"><i data-icon="doc" data-size="18"></i><span>Documentos</span></a>
+        <a href="../#tela_relatorio"><i data-icon="doc" data-size="18"></i><span>Relatórios</span></a>
+      </nav>
+    </aside>
+
+    <main class="kx-main">
+      <header class="kx-top">
+        <span class="kx-kicker">KINESYS · ATENDIMENTO</span>
+        <h1>Exercícios</h1>
+        <p>Programas de exercícios em casa, com vídeo, para seus pacientes. Esta tela é só da equipe; o paciente vê apenas o link.</p>
+      </header>
+
+      <section id="pr_login" class="ex-state" hidden>
+        <div class="ex-state-icone"><i data-icon="usuario" data-size="30"></i></div>
+        <h2>Entre no KineSys</h2>
+        <p>Abra o KineSys, faça login como fisioterapeuta ou administrador e volte a esta página.</p>
+        <a class="ex-btn" style="width:auto" href="../">Abrir o KineSys</a>
+      </section>
+
+      <div id="pr_app" hidden>
+        <section class="kx-card kx-pac" aria-labelledby="pr_pac_t">
+          <h2 id="pr_pac_t" class="ex-sr">Paciente</h2>
+          <label class="pr-field kx-pac-busca">Paciente
+            <div class="pr-busca" style="flex:none"><i data-icon="busca" data-size="18"></i><input class="pr-in" id="pr_paciente_busca" type="search" placeholder="Digite o nome do paciente…" autocomplete="off" list="pr_pacientes"></div>
+            <datalist id="pr_pacientes"></datalist>
+          </label>
+          <div id="pr_paciente_sel" class="kx-pac-sel" aria-live="polite"></div>
+        </section>
+
+        <section id="pr_area_progs" class="kx-progs" hidden aria-labelledby="pr_progs_t">
+          <div class="kx-sec-topo"><h2 id="pr_progs_t">Programas do paciente</h2><span class="kx-privado"><i data-icon="cadeado" data-size="14"></i>Só a equipe vê esta área</span></div>
+          <div id="pr_progs" class="kx-progs-lista"></div>
+        </section>
+
+        <h2 class="kx-sec-tit" id="pr_novo_t">Novo programa</h2>
+        <div class="pr-layout" aria-labelledby="pr_novo_t">
+    <section class="pr-panel" aria-labelledby="pr_bib_t">
+      <h2 id="pr_bib_t"><i data-icon="video"></i>Biblioteca de exercícios</h2>
+      <div class="pr-row">
+        <div class="pr-busca"><i data-icon="busca" data-size="18"></i><input class="pr-in" id="pr_busca" type="search" placeholder="Buscar exercício…" aria-label="Buscar exercício"></div>
+        <button class="ex-btn sec" type="button" id="pr_novo" style="flex:0 0 auto;width:auto;min-height:46px"><i data-icon="mais" data-size="18"></i>Cadastrar exercício</button>
+      </div>
+      <div class="pr-tabs" id="pr_regioes" role="group" aria-label="Filtrar por grupamento"></div>
+      <div class="pr-tabs pr-tabs-obj" id="pr_objetivos" role="group" aria-label="Filtrar por objetivo"></div>
+      <div class="pr-total" id="pr_total" aria-live="polite"></div>
+      <div class="pr-grid" id="pr_bib"></div>
+    </section>
+
+    <section class="pr-panel pr-col-prog" aria-labelledby="pr_prog_t">
+      <h2 id="pr_prog_t"><i data-icon="lista"></i>Configuração do programa</h2>
+      <div class="pr-row">
+        <label class="pr-field">Título
+          <input id="pr_titulo" value="Seus exercícios" maxlength="80">
+        </label>
+        <label class="pr-field" style="flex:0 1 150px">Válido por
+          <select id="pr_validade">
+            <option value="15">15 dias</option>
+            <option value="30" selected>30 dias</option>
+            <option value="60">60 dias</option>
+            <option value="90">90 dias</option>
+            <option value="">Sem prazo</option>
+          </select>
+        </label>
+      </div>
+      <div class="pr-row" style="margin-top:10px">
+        <div class="pr-field">Dias da semana
+          <div class="pr-dias" id="pr_dias" role="group" aria-label="Dias da semana para realizar"></div>
+        </div>
+        <label class="pr-field" style="flex:0 1 150px">Vezes ao dia
+          <select id="pr_vezes"><option value="1">1x ao dia</option><option value="2">2x ao dia</option><option value="3">3x ao dia</option><option value="4">4x ao dia</option></select>
+        </label>
+      </div>
+      <div class="pr-estimativa" id="pr_estimativa" aria-live="polite"></div>
+      <label class="pr-field" style="margin-top:10px">Descrição do programa (o paciente vê)
+        <textarea id="pr_orient" maxlength="600" placeholder="Ex.: fortalecer o ombro sem dor; fazer de manhã; parar se a dor passar de 5/10."></textarea>
+      </label>
+      <h2 style="margin-top:18px"><i data-icon="halter"></i>Exercícios escolhidos <span id="pr_qtd" class="pr-badge">0</span></h2>
+      <ul class="pr-sel" id="pr_sel"></ul>
+      <button class="ex-btn ex-btn-grande" type="button" id="pr_salvar" style="margin-top:14px"><i data-icon="link" data-size="20"></i>Salvar e gerar link</button>
+      <div id="pr_msg" class="pr-msg" aria-live="polite"></div>
+      <div id="pr_link" class="pr-link" hidden>
+        <b><i data-icon="checkCirculo"></i>Link do paciente pronto</b>
+        <code id="pr_link_url"></code>
+        <div class="pr-row">
+          <button class="ex-btn sec" type="button" id="pr_copiar"><i data-icon="copiar"></i>Copiar link</button>
+          <a class="ex-btn pr-whats" id="pr_whats" target="_blank" rel="noopener"><i data-icon="whatsapp"></i>Enviar no WhatsApp</a>
+        </div>
+      </div>
+    </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="pr-dlg" id="pr_dlg">
+    <form method="dialog" id="pr_form">
+      <h2 style="margin-top:0;display:flex;gap:8px;align-items:center"><i data-icon="mais"></i>Cadastrar exercício</h2>
+      <label class="pr-field">Nome<input name="nome" required minlength="2" maxlength="160"></label>
+      <div class="pr-row" style="margin-top:10px">
+        <label class="pr-field">Grupamento<input name="regiao" list="pr_regioes_lista" value="Corpo inteiro" maxlength="40"></label>
+        <label class="pr-field">Objetivo
+          <select name="categoria"><option>Fortalecimento</option><option>Alongamento</option><option>Mobilidade</option><option>Liberação miofascial</option><option>Equilíbrio e propriocepção</option><option>Coordenação e motricidade</option><option>Neurodinâmica</option><option>Pliometria e agilidade</option><option>Condicionamento</option><option>Reabilitação vestibular</option></select>
+        </label>
+      </div>
+      <datalist id="pr_regioes_lista"><option>Abdômen e core</option><option>Cervical</option><option>Coluna e tronco</option><option>Corpo inteiro</option><option>Cotovelo e antebraço</option><option>Coxa e joelho</option><option>Ombro e escápula</option><option>Perna, tornozelo e pé</option><option>Punho e mão</option><option>Quadril e glúteos</option><option>Vestibular e equilíbrio</option></datalist>
+      <label class="pr-field" style="margin-top:10px">Como fazer<textarea name="descricao" maxlength="800"></textarea></label>
+      <label class="pr-field" style="margin-top:10px">Link do vídeo (https, .mp4)<input name="video_url" type="url" placeholder="https://videos.seudominio.com/ponte.mp4"></label>
+      <div class="pr-row" style="margin-top:16px">
+        <button class="ex-btn sec" value="cancelar" type="submit" formnovalidate>Cancelar</button>
+        <button class="ex-btn" value="salvar" type="submit"><i data-icon="check"></i>Salvar exercício</button>
+      </div>
+      <div id="pr_form_msg" class="pr-msg erro"></div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="./icones.js?v=20261207-ex-r7"></script>
+  <script src="./prescrever.js?v=20261207-ex-r7"></script>
+</body>
+</html>

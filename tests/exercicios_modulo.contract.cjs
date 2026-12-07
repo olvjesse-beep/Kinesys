@@ -1,0 +1,48 @@
+'use strict';
+/* Módulo de exercícios em casa: menu da equipe + isolamento do link do paciente.
+   O link do paciente roda sem login e NÃO pode alcançar dados da clínica: só fala com
+   quatro funções do banco, sempre com o token do link, e nunca usa a sessão do KineSys. */
+const fs = require('fs');
+const assert = require('assert');
+const ler = (p) => fs.readFileSync(p, 'utf8');
+
+// ---------- Menu e permissões ----------
+const index = ler('index.html');
+assert.match(index, /<li data-tela-menu="tela_exercicios"><a href="exercicios\/prescrever\.html"> Exercícios<\/a><\/li>/, 'menu deve ter o item Exercícios apontando para a tela da equipe');
+const ds = ler('src/core/design_system-1.20.1.js');
+assert.match(ds, /\['tela_evolucao','Evolução','edit'\],\['tela_exercicios','Exercícios','dumbbell'\]/, 'Exercícios fica no grupo ATENDIMENTO, depois de Evolução');
+assert.match(ds, /dumbbell:'<path /, 'ícone SVG do item Exercícios');
+const script = ler('src/core/script-1.18.0.js');
+const perm = (perfil) => (script.match(new RegExp('\\n    ' + perfil + ':\\s+\\[([^\\]]*)\\]')) || [])[1] || '';
+['MASTER', 'MASTER_FEM', 'FISIOTERAPEUTA', 'PROFISSIONAL'].forEach((p) => assert.ok(perm(p).includes("'tela_exercicios'"), `${p} deve ver Exercícios`));
+['SECRETARIA', 'MEDICO', 'NUTRICIONISTA'].forEach((p) => assert.ok(!perm(p).includes('tela_exercicios'), `${p} não deve ver Exercícios`));
+
+// ---------- Link do paciente: superfície mínima ----------
+const pac = ler('exercicios/index.html');
+const pacJs = ler('exercicios/exercicios-publico.js');
+assert.ok(!/supabase-js|supabase\.min\.js/.test(pac), 'página do paciente não carrega supabase-js (sem sessão, sem acesso a tabelas)');
+assert.match(pac, /http-equiv="Content-Security-Policy"[^>]*default-src 'none'[^>]*connect-src https:\/\/yulkylvkofeisbjwnxhe\.supabase\.co/, 'CSP restringe a página do paciente ao banco do KineSys');
+assert.match(pac, /<meta name="referrer" content="no-referrer">/, 'token do link não vaza por Referer para vídeos/miniaturas');
+assert.match(pac, /<meta name="robots" content="noindex, nofollow">/, 'links de pacientes não são indexados');
+const rpcs = [...pacJs.matchAll(/rpc\('([a-z_]+)'/g)].map((m) => m[1]);
+const permitidas = new Set(['kinesys_exercicios_publico', 'kinesys_exercicios_sessao', 'kinesys_exercicios_conversa', 'kinesys_exercicios_mensagem']);
+assert.ok(rpcs.length >= 4, 'página do paciente usa as funções por token');
+rpcs.forEach((n) => assert.ok(permitidas.has(n), `função não permitida no link do paciente: ${n}`));
+assert.ok(!/\/rest\/v1\/(?!rpc\/)/.test(pacJs), 'link do paciente não lê tabelas diretamente');
+assert.ok(!/Authorization|access_token|createClient|sb-[a-z]+-auth-token/.test(pacJs), 'link do paciente nunca usa a sessão/login do KineSys');
+assert.match(pacJs, /p_token: token/, 'toda chamada leva o token do link');
+assert.match(pac, /id="c_corpo" hidden/, 'conversa do paciente começa minimizada');
+
+// ---------- Banco: tabelas fechadas para anon, só funções por token ----------
+const sql = ler('SUPABASE_SQL/exercicios_01_criar.sql') + ler('SUPABASE_SQL/exercicios_02_conversa.sql');
+assert.ok(!/grant\s+(select|insert|update|delete|all)[^;]*\bto\s+[^;]*\banon\b/i.test(sql), 'nenhuma tabela de exercícios é liberada para anon');
+const grantsAnon = [...sql.matchAll(/grant execute on function ([^;]+?) to anon/gi)].map((m) => m[1]);
+assert.ok(grantsAnon.length >= 2, 'funções do paciente liberadas a anon');
+grantsAnon.join(',').split(/,\s*(?=public\.)/).forEach((f) => assert.match(f.trim(), /^public\.kinesys_exercicios_(publico|sessao|conversa|mensagem)\(/, `anon só executa funções por token: ${f}`));
+['exercicios_biblioteca', 'exercicios_programas', 'exercicios_programa_itens', 'exercicios_execucoes', 'exercicios_retornos', 'exercicios_mensagens']
+  .forEach((t) => assert.match(sql, new RegExp(`alter table public\\.${t}\\s+enable row level security`), `RLS ativo em ${t}`));
+assert.match(sql, /p_token !~ '\^\[a-f0-9\]\{20,64\}\$'/, 'token validado antes de qualquer consulta');
+assert.match(sql, /autor = 'equipe' and exists/, 'equipe só escreve como equipe, na própria clínica');
+assert.match(sql, />= 20 then return false/, 'limite diário de mensagens do paciente');
+
+console.log('Exercícios: menu, permissões e isolamento do link do paciente OK');
