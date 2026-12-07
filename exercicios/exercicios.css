@@ -401,3 +401,19 @@ body.kx .pr-panel { border-radius: 14px; box-shadow: none; border: 1px solid #D9
   .kx-top h1 { font-size: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .kx-prog, .kx-barras span { animation: none; } }
+
+/* Sequência de dias cumprindo o programa */
+.ex-seq { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #FFF6DA, #FFE9B8); color: #6B4A0E; text-align: left; }
+.ex-seq[hidden] { display: none; }
+.ex-seq-ic { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #F0B429; color: #fff; box-shadow: 0 4px 12px rgba(240,180,41,.45); }
+.ex-seq-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ex-seq-tx b { font-size: 17px; font-weight: 800; color: #5A3B05; }
+.ex-seq-tx small { font-size: 13.5px; line-height: 1.35; }
+.ex-seq-marcos { margin-left: auto; display: flex; gap: 4px; flex: none; }
+.ex-seq-marcos i { width: 9px; height: 9px; border-radius: 50%; background: rgba(107,74,14,.18); }
+.ex-seq-marcos i.on { background: #F0B429; }
+.ex-seq.festa { animation: ex-seq-entra .7s cubic-bezier(.34,1.56,.64,1) both .35s; }
+.ex-seq.festa .ex-seq-ic { animation: ex-seq-pulo 1.2s ease-in-out .9s 2; }
+@keyframes ex-seq-entra { from { opacity: 0; transform: scale(.7) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ex-seq-pulo { 0%,100% { transform: none; } 30% { transform: scale(1.18) rotate(-8deg); } 60% { transform: scale(.95) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .ex-seq.festa, .ex-seq.festa .ex-seq-ic { animation: none; } }

@@ -43,6 +43,10 @@
                 <span class="exe-filtro-rot">Região do corpo</span>
                 <div class="exe-chips" id="exe_regioes" role="group" aria-label="Filtrar por região do corpo"></div>
             </div>
+            <div class="exe-filtro-grupo">
+                <span class="exe-filtro-rot">Nível de dificuldade</span>
+                <div class="exe-chips" id="exe_niveis" role="group" aria-label="Filtrar por nível de dificuldade"></div>
+            </div>
         </div>
         <div class="exe-ativos" id="exe_ativos" hidden></div>
         <div class="exe-grade" id="exe_bib"></div>
@@ -54,6 +58,8 @@
             <h2 id="exe_prog_t">Novo programa</h2>
             <span class="exe-contador" id="exe_qtd">0</span>
         </div>
+        <button type="button" class="btn-secondary exe-btn-modelos" id="exe_modelos_btn" aria-expanded="false" aria-controls="exe_modelos">Modelos prontos</button>
+        <div class="exe-modelos" id="exe_modelos" hidden></div>
         <p class="exe-estimativa" id="exe_estimativa" aria-live="polite"></p>
         <ol class="exe-escolhidos" id="exe_sel"></ol>
         <details class="exe-config" id="exe_config">
@@ -89,7 +95,7 @@
             <code id="exe_link_url"></code>
             <div class="exe-link-acoes">
                 <button type="button" class="btn-secondary" id="exe_copiar">Copiar link</button>
-                <a class="btn-secondary" id="exe_whats" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+                <button type="button" class="btn-primary exe-btn-whats" id="exe_whats">Enviar no WhatsApp</button>
             </div>
         </div>
     </aside>

@@ -69,6 +69,7 @@
     $('i_ola').textContent = prog.paciente ? `Olá, ${prog.paciente}!` : 'Olá!';
     $('i_titulo').textContent = prog.titulo || 'Seus exercícios';
     document.title = prog.titulo || 'Seus exercícios';
+    mostrarSequencia('i_seq', sequencia(), false);
     $('i_duracao').textContent = `≈ ${estimativaMin(prog.itens)} min`;
     $('i_qtd').textContent = prog.itens.length;
     $('i_vezes').textContent = `${prog.vezes_dia || 1}x`;
@@ -241,6 +242,46 @@
     if (idx < prog.itens.length) trocarPalco(abrirExercicio); else concluir();
   }
 
+  /* ---------- Sequência (dias seguidos cumprindo o programa; guardada no celular) ---------- */
+  const K_DIAS = 'ksexd:' + token;
+  function diasFeitos() { const d = lerLS(K_DIAS); return Array.isArray(d) ? d : []; }
+  function marcarDiaFeito(iso) { const d = new Set(diasFeitos()); d.add(iso); gravarLS(K_DIAS, [...d].sort().slice(-120)); }
+  function sequencia() {
+    const feitos = new Set(diasFeitos());
+    if (prog.itens.some((i) => (i.hoje_sessoes || []).length)) feitos.add(prog.hoje);
+    const previstos = prog.dias_semana && prog.dias_semana.length ? prog.dias_semana : [0, 1, 2, 3, 4, 5, 6];
+    let n = 0; const base = new Date(prog.hoje + 'T12:00:00Z');
+    for (let k = 0; k < 120; k++) {
+      const d = new Date(base.getTime() - k * 864e5), iso = d.toISOString().slice(0, 10);
+      if (feitos.has(iso)) { n++; continue; }
+      if (k === 0) continue;                       /* hoje ainda pode ser feito */
+      if (!previstos.includes(d.getUTCDay())) continue; /* dia de descanso não quebra a sequência */
+      break;
+    }
+    return n;
+  }
+  function frasesSequencia(n) {
+    if (n >= 30) return ['Um mês inteiro!', 'Você transformou os exercícios em hábito. Isso faz toda a diferença na recuperação.'];
+    if (n >= 21) return ['Três semanas seguidas!', 'Constância assim é o que traz resultado de verdade.'];
+    if (n >= 14) return ['Duas semanas sem falhar!', 'Seu corpo agradece cada dia.'];
+    if (n >= 7) return ['Uma semana completa!', 'Você não pulou nenhum dia previsto. Continue assim!'];
+    if (n >= 5) return [`${n} dias seguidos!`, 'Que constância! Está virando rotina.'];
+    if (n >= 3) return [`${n} dias seguidos!`, 'Você está pegando o ritmo.'];
+    return [`${n} dias seguidos`, 'Bom começo! Amanhã tem mais.'];
+  }
+  function mostrarSequencia(alvo, n, festa) {
+    const box = $(alvo); if (!box) return;
+    box.hidden = n < 2; if (n < 2) return;
+    const [tit, txt] = frasesSequencia(n);
+    box.textContent = '';
+    const ic2 = el('span', 'ex-seq-ic'); ic2.appendChild(ic(n >= 7 ? 'estrela' : 'raio', 22));
+    const tx = el('span', 'ex-seq-tx'); tx.append(el('b', '', tit), el('small', '', txt));
+    const marcos = el('span', 'ex-seq-marcos');
+    [3, 7, 14, 30].forEach((m) => { const p = el('i', n >= m ? 'on' : ''); p.title = m + ' dias'; marcos.appendChild(p); });
+    box.append(ic2, tx, marcos);
+    box.classList.remove('festa'); void box.offsetWidth; if (festa) box.classList.add('festa');
+  }
+
   /* ---------- 3. Concluído ---------- */
   function confetes() {
     const box = el('div', 'ex-confetes'); document.body.appendChild(box);
@@ -264,7 +305,11 @@
     $('f_feitos').textContent = `${registros.length} de ${prog.itens.length}`;
     contar($('f_tempo'), min, ' min');
     if (evas.length) contar($('f_eva'), evas.reduce((a, b) => a + b, 0) / evas.length, '', true); else $('f_eva').textContent = '—';
+    marcarDiaFeito(prog.hoje);
+    const seq = sequencia();
+    mostrarSequencia('f_seq', seq, true);
     setTimeout(confetes, 250);
+    if ([3, 5, 7, 14, 21, 30].includes(seq)) setTimeout(confetes, 1100);
     if (navigator.vibrate) try { navigator.vibrate([60, 60, 120]); } catch (e) {}
     const ok = await enviarPendentes(null);
     if (!ok) $('f_msg').textContent = 'Sem conexão agora: seus exercícios ficaram guardados no celular e serão enviados na próxima vez que abrir o link.';
