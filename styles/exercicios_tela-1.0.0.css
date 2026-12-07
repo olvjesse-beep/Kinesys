@@ -185,3 +185,36 @@
 #tela_exercicios .exe-linha-lado{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
 #tela_exercicios .exe-ades{font-size:var(--kds-font-label);font-weight:700;color:var(--kds-success);background:var(--kds-accent-soft);border-radius:var(--kds-radius-pill);padding:3px 9px}
 #tela_exercicios .exe-ades.baixa{color:var(--kds-warning);background:var(--kds-warning-soft)}
+
+/* Nível de dificuldade embaixo do vídeo */
+#tela_exercicios .exe-nivel{display:inline-flex;align-items:center;gap:3px;align-self:flex-start;margin-bottom:2px;font-size:11.5px;font-weight:700;letter-spacing:.01em;border-radius:var(--kds-radius-pill);padding:2px 8px 2px 6px}
+#tela_exercicios .exe-nivel i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.25}
+#tela_exercicios .exe-nivel i.on{opacity:1}
+#tela_exercicios .exe-nivel i:nth-of-type(3){margin-right:3px}
+#tela_exercicios .exe-nivel.n1{color:var(--kds-success);background:var(--kds-accent-soft)}
+#tela_exercicios .exe-nivel.n2{color:var(--kds-warning);background:var(--kds-warning-soft)}
+#tela_exercicios .exe-nivel.n3{color:var(--kds-danger);background:rgba(220,60,60,.09)}
+
+/* Modelos prontos */
+#tela_exercicios .exe-btn-modelos{width:100%;margin:2px 0 8px;min-height:38px;font-weight:650}
+#tela_exercicios .exe-btn-modelos[aria-expanded="true"]{background:var(--kds-accent-soft);border-color:var(--kds-focus-line);color:var(--kds-accent)}
+#tela_exercicios .exe-modelos{display:grid;gap:6px;margin-bottom:10px;padding:10px;border:1px solid var(--kds-line-soft);border-radius:var(--kds-radius-md);background:var(--kds-surface-soft);max-height:min(430px,60vh);overflow:auto;animation:exe-abre .25s cubic-bezier(.22,.61,.36,1)}
+#tela_exercicios .exe-modelos .exe-dica{margin:0 0 4px}
+#tela_exercicios .exe-modelo{display:flex;align-items:center;gap:8px;padding:6px 4px 6px 8px;border-radius:var(--kds-radius-sm);background:var(--kds-surface)}
+#tela_exercicios .exe-modelo-nome{flex:1;min-width:0;font-size:var(--kds-font-label);font-weight:650;color:var(--kds-text)}
+#tela_exercicios .exe-modelo-niveis{display:flex;gap:4px;flex:none}
+#tela_exercicios .exe-modelo-nv{border:1px solid var(--kds-line-soft);background:var(--kds-surface);border-radius:var(--kds-radius-pill);padding:4px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+#tela_exercicios .exe-modelo-nv:hover{transform:translateY(-1px);border-color:currentColor}
+#tela_exercicios .exe-modelo-nv.n1{color:var(--kds-success)}
+#tela_exercicios .exe-modelo-nv.n2{color:var(--kds-warning)}
+#tela_exercicios .exe-modelo-nv.n3{color:var(--kds-danger)}
+
+/* Arrastar para reordenar */
+#tela_exercicios .exe-esc-alca{flex:none;width:14px;height:24px;margin-right:-2px;cursor:grab;touch-action:none;opacity:.55;background:radial-gradient(circle,var(--kds-muted) 1.4px,transparent 1.6px) 0 2px/7px 7px;transition:opacity .2s}
+#tela_exercicios .exe-esc:hover .exe-esc-alca{opacity:1}
+#tela_exercicios .exe-escolhidos.reordenando{user-select:none}
+#tela_exercicios .exe-escolhidos.reordenando .exe-esc-alca{cursor:grabbing}
+#tela_exercicios .exe-esc.arrastando{position:relative;z-index:5;box-shadow:var(--kds-shadow-float);border-color:var(--kds-focus-line);scale:1.02;transition:scale .15s}
+
+/* WhatsApp */
+#tela_exercicios .exe-btn-whats{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;font-size:var(--kds-font-ui)}

@@ -6,7 +6,9 @@
   if (window.KineSysExercicios) return;
 
   const R2_BASE = 'https://pub-efd8f301781e4f25885aef0bf513da87.r2.dev/';
-  const CATALOGO = 'exercicios/catalogo.json?v=20261207-ex-r8';
+  const CATALOGO = 'exercicios/catalogo.json?v=20261207-ex-r9';
+  const MODELOS = 'exercicios/modelos.json?v=20261207-r1';
+  const NIVEIS = ['', 'Fácil', 'Médio', 'Difícil'];
   const NOMES_DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const POR_PAGINA = 36;
   const $ = (id) => document.getElementById(id);
@@ -17,7 +19,7 @@
   const ic = (n, t) => (window.KsIcone ? window.KsIcone(n, t) : document.createElement('span'));
 
   let clinicaId = null, biblioteca = [], selecao = [], paciente = null, iniciado = false;
-  let objetivo = '', regiao = '', pagina = 1, diasSel = [1, 2, 3, 4, 5], novoId = null, revisaoPac = 0;
+  let objetivo = '', regiao = '', nivel = 0, modelos = null, baseCatalogo = '', pagina = 1, diasSel = [1, 2, 3, 4, 5], novoId = null, revisaoPac = 0;
 
   function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function urlSegura(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } }
@@ -165,7 +167,8 @@
     let catalogo = [];
     try {
       const j = await (await fetch(CATALOGO, { cache: 'force-cache' })).json();
-      catalogo = j.itens.map((x) => ({ id: 'cat:' + x.v, nome: x.n, regiao: x.g, categoria: x.o, video_url: j.base + x.v, thumb: j.base + j.mini + x.v.replace(/\.mp4$/i, '.jpg'), catalogo: true }));
+      baseCatalogo = j.base;
+      catalogo = j.itens.map((x) => ({ id: 'cat:' + x.v, nome: x.n, regiao: x.g, categoria: x.o, video_url: j.base + x.v, thumb: j.base + j.mini + x.v.replace(/\.mp4$/i, '.jpg'), nivel: x.d || 0, catalogo: true }));
     } catch (e) { catalogo = []; }
     let proprios = [];
     const { data } = await sb().from('exercicios_biblioteca').select('id,nome,regiao,categoria,descricao,video_url').eq('ativo', true).limit(2000);
@@ -173,17 +176,17 @@
     proprios = (data || []).filter((b) => !doCatalogo.has(b.video_url)).map((b) => ({ ...b, thumb: miniatura(b.video_url) }));
     biblioteca = catalogo.concat(proprios).sort((a, b) => ordemPt(a.nome, b.nome));
   }
-  function passa(b, q, obj, reg) {
-    return (!obj || b.categoria === obj) && (!reg || b.regiao === reg) && (!q || semAcento(b.nome).includes(q));
+  function passa(b, q, obj, reg, niv) {
+    return (!obj || b.categoria === obj) && (!reg || b.regiao === reg) && (!niv || b.nivel === niv) && (!q || semAcento(b.nome).includes(q));
   }
-  function chips(boxId, valores, ativo, contar, escolher) {
+  function chips(boxId, valores, ativo, contar, escolher, rotulo) {
     const box = $(boxId); box.textContent = '';
     valores.forEach((v) => {
       const n = contar(v);
       const b = el('button', 'exe-chip'); b.type = 'button';
       b.setAttribute('aria-pressed', v === ativo ? 'true' : 'false');
       b.disabled = !n && v !== ativo;
-      b.append(document.createTextNode(v), el('span', 'exe-chip-n', String(n)));
+      b.append(document.createTextNode(rotulo ? rotulo(v) : v), el('span', 'exe-chip-n', String(n)));
       b.onclick = () => escolher(v === ativo ? '' : v);
       box.appendChild(b);
     });
@@ -192,25 +195,26 @@
     const q = semAcento($('exe_busca').value.trim());
     const objs = [...new Set(biblioteca.map((b) => b.categoria))].sort(ordemPt);
     const regs = [...new Set(biblioteca.map((b) => b.regiao))].sort(ordemPt);
-    chips('exe_objetivos', objs, objetivo, (o) => biblioteca.filter((b) => passa(b, q, o, regiao)).length, (o) => { objetivo = o; aplicar(); });
-    chips('exe_regioes', regs, regiao, (r) => biblioteca.filter((b) => passa(b, q, objetivo, r)).length, (r) => { regiao = r; aplicar(); });
-    const n = (objetivo ? 1 : 0) + (regiao ? 1 : 0);
+    chips('exe_objetivos', objs, objetivo, (o) => biblioteca.filter((b) => passa(b, q, o, regiao, nivel)).length, (o) => { objetivo = o; aplicar(); });
+    chips('exe_regioes', regs, regiao, (r) => biblioteca.filter((b) => passa(b, q, objetivo, r, nivel)).length, (r) => { regiao = r; aplicar(); });
+    chips('exe_niveis', [1, 2, 3], nivel, (d) => biblioteca.filter((b) => passa(b, q, objetivo, regiao, d)).length, (d) => { nivel = d || 0; aplicar(); }, (d) => NIVEIS[d]);
+    const n = (objetivo ? 1 : 0) + (regiao ? 1 : 0) + (nivel ? 1 : 0);
     $('exe_filtros_n').hidden = !n; $('exe_filtros_n').textContent = String(n);
     const at = $('exe_ativos'); at.textContent = ''; at.hidden = !n;
-    [[objetivo, () => { objetivo = ''; }], [regiao, () => { regiao = ''; }]].forEach(([v, limpar]) => {
+    [[objetivo, () => { objetivo = ''; }], [regiao, () => { regiao = ''; }], [NIVEIS[nivel], () => { nivel = 0; }]].forEach(([v, limpar]) => {
       if (!v) return;
       const c = el('button', 'exe-ativo'); c.type = 'button'; c.setAttribute('aria-label', 'Remover filtro ' + v);
       c.append(document.createTextNode(v), el('span', 'exe-ativo-x', '×'));
       c.onclick = () => { limpar(); aplicar(); };
       at.appendChild(c);
     });
-    if (n === 2) { const l = el('button', 'exe-limpar', 'Limpar filtros'); l.type = 'button'; l.onclick = () => { objetivo = ''; regiao = ''; aplicar(); }; at.appendChild(l); }
+    if (n >= 2) { const l = el('button', 'exe-limpar', 'Limpar filtros'); l.type = 'button'; l.onclick = () => { objetivo = ''; regiao = ''; nivel = 0; aplicar(); }; at.appendChild(l); }
   }
   function aplicar() { pagina = 1; renderFiltros(); renderBib(true); }
   function escolhido(b) { return selecao.some((s) => s.exercicio.id === b.id); }
   function renderBib(animar) {
     const q = semAcento($('exe_busca').value.trim());
-    const lista = biblioteca.filter((b) => passa(b, q, objetivo, regiao));
+    const lista = biblioteca.filter((b) => passa(b, q, objetivo, regiao, nivel));
     const box = $('exe_bib'); box.textContent = ''; box.classList.toggle('exe-quieto', !animar);
     $('exe_total').textContent = lista.length + (lista.length === 1 ? ' exercício' : ' exercícios');
     if (!lista.length) { box.appendChild(el('p', 'exe-vazio', biblioteca.length ? 'Nenhum exercício com esses filtros.' : 'Carregando biblioteca…')); $('exe_mais').hidden = true; return; }
@@ -234,6 +238,7 @@
     }
     const ok = el('span', 'exe-ex-ok'); ok.appendChild(ic('check', 16)); mid.appendChild(ok);
     const corpo = el('span', 'exe-ex-corpo');
+    if (b.nivel) corpo.appendChild(seloNivel(b.nivel));
     corpo.append(el('b', '', b.nome), el('small', '', `${b.regiao} · ${b.categoria}`));
     c.append(mid, corpo);
     c.onclick = () => {
@@ -248,6 +253,11 @@
     };
     marcar();
     return c;
+  }
+  function seloNivel(d) {
+    const s = el('span', 'exe-nivel n' + d); s.title = 'Nível estimado: ' + NIVEIS[d].toLowerCase();
+    for (let k = 1; k <= 3; k++) s.appendChild(el('i', k <= d ? 'on' : ''));
+    s.appendChild(document.createTextNode(NIVEIS[d])); return s;
   }
   function voar(origem, texto) {
     const alvo = $('exe_qtd'); if (!origem || !alvo || matchMedia('(prefers-reduced-motion: reduce)').matches) { pulsar(); return; }
@@ -280,7 +290,10 @@
       const li = el('li', 'exe-esc' + (it.exercicio.id === novoId ? ' novo' : '')); li.dataset.exeItem = String(it.exercicio.id);
       const det = el('details'); const sum = el('summary');
       const t = el('span', 'exe-esc-tit'); t.append(el('b', '', it.exercicio.nome), el('small', 'exe-esc-resumo', textoItem(it)));
-      sum.append(el('span', 'exe-esc-n', String(idx + 1)), t);
+      const alca = el('span', 'exe-esc-alca'); alca.title = 'Arraste para reordenar'; alca.setAttribute('aria-hidden', 'true');
+      alca.addEventListener('pointerdown', (e) => arrastar(e, li));
+      alca.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+      sum.append(alca, el('span', 'exe-esc-n', String(idx + 1)), t);
       const acoes = el('span', 'exe-esc-acoes');
       [['cima', -1, 'Subir'], ['baixo', 1, 'Descer'], ['lixeira', 0, 'Remover']].forEach(([n, d, rot]) => {
         const b = el('button', 'exe-ico' + (d ? '' : ' perigo')); b.type = 'button'; b.title = rot; b.setAttribute('aria-label', rot); b.appendChild(ic(n, 16));
@@ -300,6 +313,108 @@
       det.appendChild(corpo); li.appendChild(det); ol.appendChild(li);
     });
   }
+  /* Arrastar pela alça (mouse e toque). Os botões subir/descer continuam para teclado. */
+  function arrastar(e, li) {
+    if (e.button > 0 || selecao.length < 2) return;
+    e.preventDefault();
+    const ol = $('exe_sel'), alca = e.currentTarget;
+    try { alca.setPointerCapture(e.pointerId); } catch (x) {}
+    li.classList.add('arrastando'); ol.classList.add('reordenando');
+    let y0 = e.clientY;
+    const mover = (ev) => {
+      const irmaos = [...ol.children].filter((x) => x !== li && x.dataset.exeItem);
+      const antes = new Map(irmaos.map((x) => [x, x.getBoundingClientRect().top]));
+      const alvo = irmaos.find((x) => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+      const pos0 = li.getBoundingClientRect().top;
+      if (alvo ? li.nextElementSibling !== alvo : ol.lastElementChild !== li) ol.insertBefore(li, alvo || null);
+      const pos1 = li.getBoundingClientRect().top;
+      y0 += pos1 - pos0;
+      li.style.translate = `0 ${ev.clientY - y0}px`;
+      irmaos.forEach((x) => { const d = antes.get(x) - x.getBoundingClientRect().top; if (d) motion(x, [{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 180 }); });
+    };
+    const soltar = () => {
+      alca.removeEventListener('pointermove', mover); alca.removeEventListener('pointerup', soltar); alca.removeEventListener('pointercancel', soltar);
+      li.style.translate = ''; li.classList.remove('arrastando'); ol.classList.remove('reordenando');
+      const ordem = [...ol.children].map((x) => x.dataset.exeItem).filter(Boolean);
+      selecao.sort((a, b) => ordem.indexOf(String(a.exercicio.id)) - ordem.indexOf(String(b.exercicio.id)));
+      novoId = null; renderSel();
+    };
+    alca.addEventListener('pointermove', mover); alca.addEventListener('pointerup', soltar); alca.addEventListener('pointercancel', soltar);
+  }
+
+  /* ---------------- Modelos prontos por disfunção e nível ---------------- */
+  async function abrirModelos() {
+    const painel = $('exe_modelos'), btn = $('exe_modelos_btn');
+    const abrir = painel.hidden; painel.hidden = !abrir; btn.setAttribute('aria-expanded', String(abrir));
+    if (!abrir || modelos) return;
+    painel.textContent = ''; painel.appendChild(el('p', 'exe-vazio', 'Carregando modelos…'));
+    try { modelos = (await (await fetch(MODELOS, { cache: 'force-cache' })).json()).modelos || []; }
+    catch (e) { modelos = null; painel.textContent = ''; painel.appendChild(el('p', 'exe-vazio', 'Não foi possível carregar os modelos.')); return; }
+    painel.textContent = '';
+    painel.appendChild(el('p', 'exe-dica', 'Escolha a disfunção e o nível. Os exercícios entram no programa e você ajusta o que precisar antes de salvar.'));
+    const grupos = [...new Set(modelos.map((m) => m.grupo))];
+    grupos.forEach((gr, i) => {
+      const linha = el('div', 'exe-modelo');
+      linha.appendChild(el('span', 'exe-modelo-nome', gr));
+      const nv = el('span', 'exe-modelo-niveis');
+      modelos.filter((m) => m.grupo === gr).sort((a, b) => a.nivel - b.nivel).forEach((m) => {
+        const b = el('button', 'exe-modelo-nv n' + m.nivel, 'Nível ' + m.nivel); b.type = 'button';
+        b.title = `${m.titulo}: ${m.itens.length} exercícios`; b.onclick = () => aplicarModelo(m);
+        nv.appendChild(b);
+      });
+      linha.appendChild(nv); painel.appendChild(linha);
+      motion(linha, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: Math.min(i * 30, 280) });
+    });
+  }
+  async function aplicarModelo(m) {
+    if (!paciente) { avisar('Escolha o paciente antes de aplicar um modelo.', 'aviso', 3500); $('exe_paciente_select_busca')?.focus(); return; }
+    if (!biblioteca.length) return avisar('A biblioteca ainda está carregando.', 'aviso');
+    if (selecao.length) {
+      const ok = window.confirmarKineSys ? await window.confirmarKineSys(`Os ${selecao.length} exercícios escolhidos serão substituídos pelos do modelo.`, { titulo: 'Aplicar ' + m.titulo + '?', confirmar: 'Substituir' }) : true;
+      if (ok !== true) return;
+    }
+    const porVideo = new Map(biblioteca.filter((b) => b.catalogo).map((b) => [b.video_url, b]));
+    selecao = m.itens.map((it) => { const b = porVideo.get(baseCatalogo + it.v); return b && { exercicio: b, series: it.se, repeticoes: it.re, carga: '', descanso_seg: it.de ?? null, observacao: '' }; }).filter(Boolean);
+    $('exe_titulo').value = m.titulo.replace(/ · nível \d$/, '') + ' · nível ' + m.nivel;
+    $('exe_orient').value = m.orientacoes || '';
+    diasSel = (m.dias || [1, 2, 3, 4, 5]).slice(); $('exe_vezes').value = String(m.vezes || 1);
+    renderDias(); novoId = null; renderSel(); renderBib(false);
+    $('exe_modelos').hidden = true; $('exe_modelos_btn').setAttribute('aria-expanded', 'false');
+    [...$('exe_sel').children].forEach((x, i) => motion(x, [{ opacity: 0, transform: 'translateX(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: Math.min(i * 40, 280) }));
+    pulsar();
+    avisar(`Modelo aplicado: ${selecao.length} exercícios. Revise e ajuste antes de salvar.`, 'sucesso', 4000);
+  }
+
+  /* ---------------- WhatsApp no padrão do CRM do KineSys (web.whatsapp.com, mesma aba nomeada) ---------------- */
+  function nomeUsuario() {
+    let u = null; try { u = (typeof usuarioLogado !== 'undefined' && usuarioLogado) || window.usuarioLogado; } catch (e) { u = window.usuarioLogado; }
+    return String((u && u.nome) || '').trim().split(/\s+/)[0] || '';
+  }
+  function mensagemPrograma(p, contato, titulo, link) {
+    const primeiro = String(p.nome || '').trim().split(/\s+/)[0] || '';
+    const prof = nomeUsuario();
+    const quem = prof ? `Aqui é ${prof}, da Fisiofix.` : 'Aqui é a equipe da Fisiofix.';
+    const abertura = contato.usaResponsavel
+      ? `Olá, ${String(contato.nomeDestinatario || '').trim().split(/\s+/)[0] || 'tudo bem'}! ${quem} Preparei o programa de exercícios de ${primeiro} para fazer em casa: *${titulo}*.`
+      : `Olá, ${primeiro}! ${quem} Preparei seu programa de exercícios para fazer em casa: *${titulo}*.`;
+    return `${abertura}\n\nÉ só abrir o link abaixo no celular. Cada exercício tem vídeo, séries e cronômetro. Ao terminar, marque como feito e conte como se sentiu: eu acompanho por aqui.\n\n${link}\n\nQualquer dúvida, é só escrever pelo próprio link.`;
+  }
+  function enviarWhats(pacienteId, token, titulo) {
+    const p = pacientesPorId.get(String(pacienteId)) || (paciente && String(paciente.id) === String(pacienteId) ? paciente : {});
+    const contato = typeof obterContatoPreferencialPaciente === 'function' ? obterContatoPreferencialPaciente(p) : { telefone: p.telefone || '', nomeDestinatario: p.nome, usaResponsavel: false };
+    const dig = String(contato.telefone || '').replace(/\D/g, '');
+    if (dig.length < 10) {
+      avisar(contato.usaResponsavel ? 'O responsável deste paciente não tem telefone cadastrado. Copie o link e envie manualmente.' : 'Este paciente não tem telefone cadastrado. Copie o link e envie manualmente.', 'aviso', 5000);
+      return;
+    }
+    const numero = dig.length >= 12 && dig.startsWith('55') ? dig : '55' + dig;
+    const texto = mensagemPrograma(p, contato, titulo || 'Seus exercícios', urlPaciente(token));
+    const a = document.createElement('a');
+    a.href = 'https://web.whatsapp.com/send?phone=' + numero + '&text=' + encodeURIComponent(texto);
+    a.target = 'whatsapp_unico_crm'; a.rel = 'noopener noreferrer'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
   function renderDias() {
     const box = $('exe_dias'); box.textContent = '';
     NOMES_DIA.forEach((n, d) => {
@@ -352,7 +467,8 @@
       } catch (e) { await sb().from('exercicios_programas').delete().eq('id', g.id); throw e; }
       const url = urlPaciente(g.token);
       $('exe_link_url').textContent = url; $('exe_link').hidden = false;
-      $('exe_whats').href = 'https://wa.me/?text=' + encodeURIComponent(`Olá, ${paciente.nome.split(' ')[0]}! Aqui estão seus exercícios: ${url}`);
+      const tituloSalvo = $('exe_titulo').value.trim() || 'Seus exercícios', pacSalvo = paciente.id;
+      $('exe_whats').onclick = () => enviarWhats(pacSalvo, g.token, tituloSalvo);
       $('exe_copiar').onclick = () => navigator.clipboard.writeText(url).then(() => avisar('Link copiado.', 'sucesso'));
       avisar('Programa salvo. O link do paciente está pronto.', 'sucesso');
       selecao = []; novoId = null; renderSel(); renderBib(false); carregarProgramas();
@@ -406,7 +522,9 @@
         const { error } = await sb().from('exercicios_programas').update({ ativo: false, atualizado_em: new Date().toISOString() }).eq('id', g.id);
         if (error) avisar('Não foi possível encerrar.', 'erro'); else { avisar('Programa encerrado.', 'sucesso'); carregarProgramas(); }
       };
-      acoes.append(cp, ver, enc);
+      const wz = el('button', 'btn-primary exe-btn-whats', 'Enviar no WhatsApp'); wz.type = 'button';
+      wz.onclick = () => enviarWhats(paciente.id, g.token, g.titulo);
+      acoes.append(wz, cp, ver, enc);
     }
     topo.appendChild(acoes); card.appendChild(topo);
     const faltam = g.valido_ate ? Math.round((new Date(g.valido_ate + 'T12:00:00') - new Date(hoje + 'T12:00:00')) / 864e5) : null;
@@ -534,6 +652,7 @@
     let t = null; $('exe_busca').oninput = () => { clearTimeout(t); t = setTimeout(() => { pagina = 1; renderFiltros(); renderBib(false); }, 120); };
     $('exe_mais').onclick = () => { pagina++; renderBib(false); };
     $('exe_salvar').onclick = salvar;
+    $('exe_modelos_btn').onclick = abrirModelos;
     $('exe_validade').onchange = resumoConfig; $('exe_vezes').onchange = resumoConfig;
     instalarCadastro(); renderDias(); renderSel(); renderBib(false);
     const [, clin] = await Promise.all([preencherPacientes(), sb().rpc('kinesys_exercicios_clinica')]);

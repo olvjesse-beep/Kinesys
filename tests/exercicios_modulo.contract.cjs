@@ -57,4 +57,20 @@ assert.match(sql, /p_token !~ '\^\[a-f0-9\]\{20,64\}\$'/, 'token validado antes 
 assert.match(sql, /autor = 'equipe' and exists/, 'equipe só escreve como equipe, na própria clínica');
 assert.match(sql, />= 20 then return false/, 'limite diário de mensagens do paciente');
 
+// ---------- WhatsApp no padrão do CRM (web.whatsapp.com), modelos prontos e níveis ----------
+assert.ok(!/wa\.me|api\.whatsapp\.com/.test(aba + frag), 'aba usa somente web.whatsapp.com, como o CRM');
+assert.match(aba, /'https:\/\/web\.whatsapp\.com\/send\?phone=' \+ numero \+ '&text=' \+ encodeURIComponent\(texto\)/, 'link direto do WhatsApp Web');
+assert.match(aba, /target = 'whatsapp_unico_crm'/, 'reaproveita a mesma aba de WhatsApp do CRM');
+assert.match(aba, /obterContatoPreferencialPaciente\(p\)/, 'respeita responsável de paciente dependente');
+const catalogo = JSON.parse(ler('exercicios/catalogo.json'));
+const videos = new Set(catalogo.itens.map((x) => x.v));
+assert.ok(catalogo.itens.every((x) => [1, 2, 3].includes(x.d)), 'todo vídeo do catálogo tem nível 1, 2 ou 3');
+const { modelos } = JSON.parse(ler('exercicios/modelos.json'));
+assert.ok(modelos.length >= 30, 'modelos prontos publicados');
+modelos.forEach((m) => {
+  assert.ok([1, 2, 3].includes(m.nivel) && m.itens.length >= 4, `modelo completo: ${m.id}`);
+  m.itens.forEach((i) => assert.ok(videos.has(i.v), `vídeo do modelo existe no catálogo: ${m.id} ${i.v}`));
+});
+['exe_niveis', 'exe_modelos_btn', 'exe_modelos', 'exe_whats'].forEach((id) => assert.match(frag, new RegExp(`id="${id}"`), `fragmento tem ${id}`));
+
 console.log('Exercícios: menu, permissões e isolamento do link do paciente OK');

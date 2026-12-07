@@ -10,8 +10,8 @@
   <title>Seus exercícios</title>
   <!-- Segurança: a página só conversa com o banco (2+2 funções por token) e só carrega vídeos/miniaturas por https -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src https:; connect-src https://yulkylvkofeisbjwnxhe.supabase.co; base-uri 'none'; form-action 'none'">
-  <link rel="stylesheet" href="../styles/design_tokens.css?v=20261207-ex-r7">
-  <link rel="stylesheet" href="./exercicios.css?v=20261207-ex-r7">
+  <link rel="stylesheet" href="../styles/design_tokens.css?v=20261207-ex-r8">
+  <link rel="stylesheet" href="./exercicios.css?v=20261207-ex-r8">
 </head>
 <body>
   <div id="ex_demo" class="ex-demo" hidden>Prévia com dados de exemplo</div>
@@ -41,6 +41,7 @@
       </div>
       <h2 class="ex-h2"><i data-icon="calendario"></i>Dias para realizar</h2>
       <div class="ex-dias" id="i_dias" aria-label="Dias da semana para realizar"></div>
+      <div class="ex-seq" id="i_seq" hidden aria-live="polite"></div>
       <p class="ex-aviso" id="i_aviso" hidden><i data-icon="alerta" data-size="18"></i><span>Hoje não é um dia previsto no seu programa. Se quiser, você pode fazer mesmo assim.</span></p>
       <div id="i_orient" class="ex-orient" hidden><i data-icon="mensagem"></i><span id="i_orient_txt"></span></div>
       <div class="ex-sessao" id="i_sessao"></div>
@@ -119,6 +120,7 @@
       <div class="ex-fim-icone"><i data-icon="check" data-size="52"></i></div>
       <h1 class="ex-h1">Exercícios concluídos!</h1>
       <p class="ex-sub" id="f_resumo"></p>
+      <div class="ex-seq" id="f_seq" hidden aria-live="polite"></div>
       <div class="ex-resumo ex-anima">
         <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="halter"></i></span><span>Exercícios</span><b id="f_feitos">—</b></div>
         <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="relogio"></i></span><span>Tempo</span><b id="f_tempo">—</b></div>
@@ -136,7 +138,7 @@
     </main>
   </section>
 
-  <script src="./icones.js?v=20261207-ex-r7"></script>
-  <script src="./exercicios-publico.js?v=20261207-ex-r7"></script>
+  <script src="./icones.js?v=20261207-ex-r8"></script>
+  <script src="./exercicios-publico.js?v=20261207-ex-r8"></script>
 </body>
 </html>
