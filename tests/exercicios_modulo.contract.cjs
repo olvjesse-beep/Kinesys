@@ -8,8 +8,20 @@ const ler = (p) => fs.readFileSync(p, 'utf8');
 
 // ---------- Menu e permissões ----------
 const index = ler('index.html');
-assert.match(index, /<li data-tela-menu="tela_exercicios"><a href="exercicios\/prescrever\.html"> Exercícios<\/a><\/li>/, 'menu deve ter o item Exercícios apontando para a tela da equipe');
 const ds = ler('src/core/design_system-1.20.1.js');
+assert.match(index, /<li data-tela-menu="tela_exercicios"><a href="#tela_exercicios" onclick="navegarPara\('tela_exercicios'\); fecharMenu\(\); return false;"> Exercícios<\/a><\/li>/, 'Exercícios é uma aba do próprio KineSys (navegarPara), não uma página separada');
+assert.match(index, /<section id="tela_exercicios" class="tela"[^>]*><\/section>/, 'seção da aba existe e é montada sob demanda');
+const loader = ler('src/ui/screen_loader-1.25.0.js');
+assert.match(loader, /tela_exercicios:Object\.freeze\(\{\s*id:'exercicios',\s*fragment:'screens\/tela_exercicios\.html/, 'aba usa o carregador sob demanda do KineSys');
+const frag = ler('screens/tela_exercicios.html');
+assert.ok(!/<script/i.test(frag), 'fragmento da aba não pode conter scripts');
+assert.ok(!/id="tela_exercicios"/.test(frag), 'fragmento não duplica o ID da tela');
+assert.match(frag, /<select id="exe_paciente_select">/, 'paciente escolhido pelo seletor padrão do KineSys');
+assert.match(ds, /tela_exercicios: \['Exercícios',/, 'título da aba no cabeçalho do KineSys');
+assert.match(ds, /PACIENTE_SELECTS = \[[^\]]*'exe_paciente_select'/, 'aba participa do contexto de paciente');
+const aba = ler('src/exercicios/exercicios_tela-1.0.0.js');
+assert.ok(!/createClient/.test(aba), 'aba reutiliza o cliente e o login do KineSys');
+assert.ok(!fs.existsSync('exercicios/prescrever.js'), 'página avulsa antiga foi substituída pela aba');
 assert.match(ds, /\['tela_evolucao','Evolução','edit'\],\['tela_exercicios','Exercícios','dumbbell'\]/, 'Exercícios fica no grupo ATENDIMENTO, depois de Evolução');
 assert.match(ds, /dumbbell:'<path /, 'ícone SVG do item Exercícios');
 const script = ler('src/core/script-1.18.0.js');

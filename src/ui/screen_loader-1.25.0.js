@@ -78,6 +78,20 @@
                 'src/finance/financeiro_lancamentos-1.20.0.js?v=20260904-integracao-r1&audit=20261026-completa-r1'
             ])
         }),
+        tela_exercicios:Object.freeze({
+            id:'exercicios',
+            fragment:'screens/tela_exercicios.html?v=20261207-aba-r1',
+            styles:Object.freeze([
+                'styles/exercicios_tela-1.0.0.css?v=20261207-aba-r1'
+            ]),
+            scripts:Object.freeze([
+                'exercicios/icones.js?v=20261207-aba-r1',
+                'src/exercicios/exercicios_tela-1.0.0.js?v=20261207-aba-r1'
+            ]),
+            afterLoad(){
+                window.KineSysExercicios?.iniciar();
+            }
+        }),
         tela_agenda:Object.freeze({
             id:'agenda',
             styles:Object.freeze([

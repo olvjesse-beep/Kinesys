@@ -1,0 +1,105 @@
+<!-- KineSys · Exercícios em casa (fragmento carregado sob demanda pelo screen_loader). Sem scripts. -->
+<div class="card exe-paciente-card">
+    <div class="input-group exe-paciente-grupo">
+        <label for="exe_paciente_select">Selecionar Paciente *</label>
+        <select id="exe_paciente_select"><option value="">-- Selecione um paciente --</option></select>
+    </div>
+    <p class="exe-dica" id="exe_dica">Escolha o paciente para ver os programas dele e montar um novo. Os exercícios entram no programa com um clique.</p>
+</div>
+
+<section class="exe-programas" id="exe_area_progs" hidden aria-labelledby="exe_progs_t">
+    <div class="exe-sec-topo">
+        <h2 id="exe_progs_t">Programas do paciente</h2>
+        <span class="exe-privado">Só a equipe vê esta área</span>
+    </div>
+    <div class="exe-progs" id="exe_progs"></div>
+</section>
+
+<div class="exe-montagem">
+    <section class="card exe-bib" aria-labelledby="exe_bib_t">
+        <div class="exe-bib-topo">
+            <h2 id="exe_bib_t">Biblioteca de exercícios</h2>
+            <span class="exe-total" id="exe_total" aria-live="polite"></span>
+        </div>
+        <div class="exe-ferramentas">
+            <input type="search" id="exe_busca" class="exe-busca" placeholder="Buscar exercício pelo nome" autocomplete="off" aria-label="Buscar exercício">
+            <button type="button" class="btn-secondary exe-btn-filtros" id="exe_filtros_btn" aria-expanded="false" aria-controls="exe_filtros">Filtros <span class="exe-filtros-n" id="exe_filtros_n" hidden></span></button>
+            <button type="button" class="btn-secondary exe-btn-icone" id="exe_novo" title="Cadastrar exercício próprio" aria-label="Cadastrar exercício próprio">+</button>
+        </div>
+        <div class="exe-filtros" id="exe_filtros" hidden>
+            <div class="exe-filtro-grupo">
+                <span class="exe-filtro-rot">Objetivo</span>
+                <div class="exe-chips" id="exe_objetivos" role="group" aria-label="Filtrar por objetivo"></div>
+            </div>
+            <div class="exe-filtro-grupo">
+                <span class="exe-filtro-rot">Região do corpo</span>
+                <div class="exe-chips" id="exe_regioes" role="group" aria-label="Filtrar por região do corpo"></div>
+            </div>
+        </div>
+        <div class="exe-ativos" id="exe_ativos" hidden></div>
+        <div class="exe-grade" id="exe_bib"></div>
+        <button type="button" class="btn-secondary exe-mais" id="exe_mais" hidden>Mostrar mais exercícios</button>
+    </section>
+
+    <aside class="card exe-prog" aria-labelledby="exe_prog_t">
+        <div class="exe-bib-topo">
+            <h2 id="exe_prog_t">Novo programa</h2>
+            <span class="exe-contador" id="exe_qtd">0</span>
+        </div>
+        <p class="exe-estimativa" id="exe_estimativa" aria-live="polite"></p>
+        <ol class="exe-escolhidos" id="exe_sel"></ol>
+        <details class="exe-config" id="exe_config">
+            <summary><span>Configuração do programa</span><small id="exe_config_resumo"></small></summary>
+            <div class="exe-config-corpo">
+                <div class="input-group">
+                    <label for="exe_titulo">Título</label>
+                    <input id="exe_titulo" value="Seus exercícios" maxlength="80">
+                </div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label for="exe_validade">Válido por</label>
+                        <select id="exe_validade"><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="">Sem prazo</option></select>
+                    </div>
+                    <div class="input-group">
+                        <label for="exe_vezes">Vezes ao dia</label>
+                        <select id="exe_vezes"><option value="1">1x ao dia</option><option value="2">2x ao dia</option><option value="3">3x ao dia</option><option value="4">4x ao dia</option></select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <span class="exe-rot">Dias da semana</span>
+                    <div class="exe-dias" id="exe_dias" role="group" aria-label="Dias da semana"></div>
+                </div>
+                <div class="input-group">
+                    <label for="exe_orient">Descrição do programa (o paciente vê)</label>
+                    <textarea id="exe_orient" maxlength="600" rows="3" placeholder="Ex.: fortalecer o ombro sem dor; fazer de manhã; parar se a dor passar de 5/10."></textarea>
+                </div>
+            </div>
+        </details>
+        <button type="button" class="btn-primary exe-salvar" id="exe_salvar">Salvar e gerar link</button>
+        <div class="exe-link" id="exe_link" hidden>
+            <strong>Link do paciente pronto</strong>
+            <code id="exe_link_url"></code>
+            <div class="exe-link-acoes">
+                <button type="button" class="btn-secondary" id="exe_copiar">Copiar link</button>
+                <a class="btn-secondary" id="exe_whats" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<dialog class="exe-dlg" id="exe_dlg" aria-labelledby="exe_dlg_t">
+    <form method="dialog" id="exe_form">
+        <h2 id="exe_dlg_t">Cadastrar exercício próprio</h2>
+        <div class="input-group"><label for="exe_f_nome">Nome</label><input id="exe_f_nome" name="nome" required minlength="2" maxlength="160"></div>
+        <div class="grid-2">
+            <div class="input-group"><label for="exe_f_regiao">Região do corpo</label><select id="exe_f_regiao" name="regiao"><option>Abdômen e core</option><option>Cervical</option><option>Coluna e tronco</option><option selected>Corpo inteiro</option><option>Cotovelo e antebraço</option><option>Coxa e joelho</option><option>Ombro e escápula</option><option>Perna, tornozelo e pé</option><option>Punho e mão</option><option>Quadril e glúteos</option><option>Vestibular e equilíbrio</option></select></div>
+            <div class="input-group"><label for="exe_f_cat">Objetivo</label><select id="exe_f_cat" name="categoria"><option>Fortalecimento</option><option>Alongamento</option><option>Mobilidade</option><option>Liberação miofascial</option><option>Equilíbrio e propriocepção</option><option>Coordenação e motricidade</option><option>Neurodinâmica</option><option>Pliometria e agilidade</option><option>Condicionamento</option><option>Reabilitação vestibular</option></select></div>
+        </div>
+        <div class="input-group"><label for="exe_f_desc">Como fazer</label><textarea id="exe_f_desc" name="descricao" maxlength="800" rows="3"></textarea></div>
+        <div class="input-group"><label for="exe_f_url">Link do vídeo (https)</label><input id="exe_f_url" name="video_url" type="url" placeholder="https://..."></div>
+        <div class="exe-dlg-acoes">
+            <button class="btn-secondary" value="cancelar" type="submit" formnovalidate>Cancelar</button>
+            <button class="btn-primary" value="salvar" type="submit">Salvar exercício</button>
+        </div>
+    </form>
+</dialog>

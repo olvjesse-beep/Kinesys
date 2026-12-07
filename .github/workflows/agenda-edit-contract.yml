@@ -70,7 +70,7 @@ jobs:
           node tests/agendamento_publico_modelo2.test.cjs
           node tests/access_management.contract.js
           node --check exercicios/exercicios-publico.js
-          node --check exercicios/prescrever.js
+          node --check src/exercicios/exercicios_tela-1.0.0.js
           node --check exercicios/icones.js
           node tests/exercicios_modulo.contract.cjs
           node --check src/home/home_detalhes-1.18.5.js
