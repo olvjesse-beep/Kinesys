@@ -255,7 +255,7 @@
     if (demo) return true;
     const pend = lerLS(K_PEND);
     if (!pend && !texto) return true;
-    try { await rpc('kinesys_exercicios_sessao', { p_token: token, p_sessao: (pend && pend.sessao) || sessao, p_registros: (pend && pend.regs) || [], p_texto: texto || null }); gravarLS(K_PEND, null); return true; }
+    try { const salvo = await rpc('kinesys_exercicios_sessao', { p_token: token, p_sessao: (pend && pend.sessao) || sessao, p_registros: (pend && pend.regs) || [], p_texto: texto || null }); if (salvo !== true) return false; gravarLS(K_PEND, null); return true; }
     catch (e) { return false; }
   }
   function proximo(pulou) {
@@ -354,7 +354,7 @@
   /* ---------- Conversa com o fisioterapeuta (minimizada; abre ao tocar) ----------
      Só fala com o banco por kinesys_exercicios_conversa / kinesys_exercicios_mensagem, sempre com o token do link. */
   const K_VISTO = 'ksexv:' + token;
-  let conversa = [], conversaAberta = false, conversaCarregada = false;
+  let conversa = [], conversaAberta = false, conversaCarregada = false, consultaConversa = null;
   const DEMO_CONVERSA = [
     { a: 'equipe', t: 'Comece leve. No isométrico, segure só até sentir o músculo trabalhar.', em: new Date(Date.now() - 3 * 864e5).toISOString() },
     { a: 'paciente', t: 'Consegui fazer tudo. A ponte incomodou um pouco no final.', em: new Date(Date.now() - 2 * 864e5).toISOString(), eva: 3, s: true },
@@ -370,9 +370,13 @@
   }
   function pintarResumo() {
     const n = novasDaEquipe(), ult = conversa[conversa.length - 1];
+    const aviso = $('c_resposta_aviso');
+    aviso.hidden = conversaAberta || !n;
+    const resposta = n ? conversa.filter((m) => m.a === 'equipe').at(-1) : null;
+    aviso.textContent = resposta ? (resposta.nome ? resposta.nome + ' respondeu · Abrir conversa' : 'Nova resposta do fisioterapeuta · Abrir conversa') : '';
     $('c_novas').hidden = conversaAberta || !n; $('c_novas').textContent = n === 1 ? '1 nova' : `${n} novas`;
     $('c_resumo').textContent = conversaAberta ? 'Toque para minimizar'
-      : (ult ? `${ult.a === 'equipe' ? 'Fisioterapeuta' : 'Você'}: ${ult.t.length > 46 ? ult.t.slice(0, 45) + '…' : ult.t}` : 'Tire dúvidas ou conte como está');
+      : (ult ? `${ult.a === 'equipe' ? ult.nome || 'Fisioterapeuta' : 'Você'}: ${ult.t.length > 46 ? ult.t.slice(0, 45) + '…' : ult.t}` : 'Tire dúvidas ou conte como está');
   }
   function pintarConversa() {
     const box = $('c_lista'); box.textContent = '';
@@ -381,19 +385,32 @@
       const b = el('div', 'ex-bolha ' + (m.a === 'equipe' ? 'equipe' : 'eu'));
       if (m.s) b.appendChild(el('small', 'ex-bolha-tag', 'Retorno da sessão' + (m.eva != null ? ` · dor ${String(m.eva).replace('.', ',')}` : '')));
       b.appendChild(el('span', '', m.t));
-      b.appendChild(el('small', 'ex-bolha-hora', `${m.a === 'equipe' ? 'Fisioterapeuta' : 'Você'} · ${horaCurta(m.em)}`));
+      b.appendChild(el('small', 'ex-bolha-hora', `${m.a === 'equipe' ? m.nome || 'Fisioterapeuta' : 'Você'} · ${horaCurta(m.em)}`));
       box.appendChild(b);
     });
     box.scrollTop = box.scrollHeight;
   }
   async function carregarConversa() {
     if (demo) { conversa = DEMO_CONVERSA.slice(); conversaCarregada = true; $('c_box').hidden = false; pintarResumo(); return; }
-    try {
-      const d = await rpc('kinesys_exercicios_conversa', { p_token: token });
-      if (!Array.isArray(d)) return;
-      conversa = d.filter((m) => m && typeof m.t === 'string' && (m.a === 'equipe' || m.a === 'paciente'));
-      conversaCarregada = true; $('c_box').hidden = false; pintarResumo(); if (conversaAberta) pintarConversa();
-    } catch (e) { /* sem conexão: a conversa fica escondida, o resto da página funciona */ }
+    if (consultaConversa) return consultaConversa;
+    consultaConversa = (async () => {
+      try {
+        const d = await rpc('kinesys_exercicios_conversa', { p_token: token });
+        if (!Array.isArray(d)) return;
+        const novas = d.filter((m) => m && typeof m.t === 'string' && (m.a === 'equipe' || m.a === 'paciente'));
+        const mudou = JSON.stringify(novas) !== JSON.stringify(conversa);
+        conversa = novas;
+        conversaCarregada = true;
+        $('c_box').hidden = false;
+        if (conversaAberta && mudou) {
+          const ult = conversa.filter((m) => m.a === 'equipe').at(-1);
+          if (ult) gravarLS(K_VISTO, ult.em);
+          pintarConversa();
+        }
+        pintarResumo();
+      } catch (_) { /* A conversa existente permanece disponível após falha de rede. */ }
+    })();
+    try { return await consultaConversa; } finally { consultaConversa = null; }
   }
   function alternarConversa() {
     conversaAberta = !conversaAberta;
@@ -421,6 +438,16 @@
     if (!demo) carregarConversa();
   }
   $('c_topo').onclick = alternarConversa;
+  $('c_resposta_aviso').onclick = () => {
+    if (!conversaAberta) alternarConversa();
+    $('c_topo').focus({preventScroll:true});
+    $('c_box').scrollIntoView({block:'start'});
+  };
+  const atualizarConversaVisivel = () => {
+    if (prog && !demo && document.visibilityState === 'visible' && !$('v_inicio').hidden) carregarConversa();
+  };
+  setInterval(atualizarConversaVisivel, 30000);
+  document.addEventListener('visibilitychange', atualizarConversaVisivel);
   $('c_form').onsubmit = enviarMensagem;
   $('c_texto').oninput = function () { this.style.height = ''; this.style.height = Math.min(this.scrollHeight, 140) + 'px'; };
 

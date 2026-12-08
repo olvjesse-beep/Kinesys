@@ -427,3 +427,10 @@ body.kx .pr-panel { border-radius: 14px; box-shadow: none; border: 1px solid #D9
 @keyframes ex-seq-entra { from { opacity: 0; transform: scale(.7) translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes ex-seq-pulo { 0%,100% { transform: none; } 30% { transform: scale(1.18) rotate(-8deg); } 60% { transform: scale(.95) rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .ex-seq.festa, .ex-seq.festa .ex-seq-ic { animation: none; } }
+
+.ex-resposta-aviso { width:100%; margin:0 0 14px; min-height:44px; border:1px solid #87b9b0; border-radius:10px;
+  padding:10px 14px; background:#e6f5ef; color:#16554f; font:inherit; font-weight:750; text-align:left; cursor:pointer; }
+.ex-chat { scroll-margin-top:18px; }
+.ex-chat-form textarea { min-width:0; font-size:16px; }
+.ex-chat-form button { flex-shrink:0; }
+.ex-chat-lista { overscroll-behavior:contain; }
