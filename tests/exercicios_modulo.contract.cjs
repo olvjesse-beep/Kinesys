@@ -65,6 +65,9 @@ assert.match(aba, /obterContatoPreferencialPaciente\(p\)/, 'respeita responsáve
 const catalogo = JSON.parse(ler('exercicios/catalogo.json'));
 const videos = new Set(catalogo.itens.map((x) => x.v));
 assert.ok(catalogo.itens.every((x) => [1, 2, 3].includes(x.d)), 'todo vídeo do catálogo tem nível 1, 2 ou 3');
+const idsVideo = catalogo.itens.map((x) => x.v.replace(/\.mp4$/, '').split('-').pop());
+assert.strictEqual(new Set(idsVideo).size, idsVideo.length, 'nenhum vídeo repetido no catálogo (mesmo ID original)');
+assert.strictEqual(new Set(catalogo.itens.map((x) => x.v)).size, catalogo.itens.length, 'nenhuma chave de vídeo repetida');
 const { modelos } = JSON.parse(ler('exercicios/modelos.json'));
 assert.ok(modelos.length >= 30, 'modelos prontos publicados');
 modelos.forEach((m) => {

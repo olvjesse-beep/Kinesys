@@ -6,7 +6,7 @@
   if (window.KineSysExercicios) return;
 
   const R2_BASE = 'https://pub-efd8f301781e4f25885aef0bf513da87.r2.dev/';
-  const CATALOGO = 'exercicios/catalogo.json?v=20261207-ex-r9';
+  const CATALOGO = 'exercicios/catalogo.json?v=20261208-ex-r10';
   const MODELOS = 'exercicios/modelos.json?v=20261207-r1';
   const NIVEIS = ['', 'Fácil', 'Médio', 'Difícil'];
   const NOMES_DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
