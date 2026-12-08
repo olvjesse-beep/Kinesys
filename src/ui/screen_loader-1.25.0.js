@@ -86,7 +86,7 @@
             ]),
             scripts:Object.freeze([
                 'exercicios/icones.js?v=20261208-aba-r4',
-                'src/exercicios/exercicios_tela-1.0.0.js?v=20261208-atalho-r2'
+                'src/exercicios/exercicios_tela-1.0.0.js?v=20261208-retorno-r1'
             ]),
             afterLoad(){
                 window.KineSysExercicios?.iniciar();

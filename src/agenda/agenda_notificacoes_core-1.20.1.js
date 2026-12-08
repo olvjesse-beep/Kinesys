@@ -181,7 +181,7 @@ async function carregarNotificacoesAgenda({ avisar = true, forcar = false } = {}
             if(avisar||forcar)notificarAtualizacaoAvisosAgenda();
             const agora = obterNotificacoesAtuaisAgenda().filter(n => !n.lida).length;
             if (avisar && agora > 0 && (agendaNotificacoesPrimeiraCarga || agora > antes) && typeof mostrarToastKineSys === 'function') {
-                mostrarToastKineSys(agora === 1 ? 'Você tem 1 novo aviso da Agenda.' : `Você tem ${agora} avisos não lidos da Agenda.`, 'aviso', 5200);
+                mostrarToastKineSys(agora === 1 ? 'Você tem 1 nova notificação.' : `Você tem ${agora} notificações não lidas.`, 'aviso', 5200);
             }
             agendaNotificacoesPrimeiraCarga = false;
             return obterNotificacoesAtuaisAgenda();
@@ -232,6 +232,19 @@ async function abrirNotificacaoAgenda(id) {
         }
     }
     const painel = document.getElementById('ks_notificacoes_painel'); if (painel) painel.hidden = true;
+    if (n.tipo === 'exercicio_concluido') {
+        if (typeof telaPermitida !== 'function' || telaPermitida('tela_exercicios')) {
+            try {
+                if (await navegarPara('tela_exercicios') === false) return;
+                await window.KineSysScreenLoader?.ensure('tela_exercicios');
+                if (await window.KineSysExercicios?.abrirNotificacao(String(n.exercicio_paciente_id || ''), String(n.exercicio_programa_id || ''))) return;
+            } catch (error) {
+                console.error('Exercícios: não foi possível abrir o acompanhamento pelo aviso.', error);
+            }
+        }
+        if (typeof mostrarToastKineSys === 'function') mostrarToastKineSys('Não foi possível abrir esse acompanhamento.', 'aviso');
+        return;
+    }
     if (typeof telaPermitida === 'function' && !telaPermitida('tela_agenda')) {
         if (typeof mostrarToastKineSys === 'function') mostrarToastKineSys(n.mensagem || 'Aviso da Agenda marcado como lido.', 'info', 6000);
         return;

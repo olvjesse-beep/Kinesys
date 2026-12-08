@@ -11,7 +11,7 @@
   <!-- Segurança: a página só conversa com o banco (2+2 funções por token) e só carrega vídeos/miniaturas por https -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src https:; connect-src https://yulkylvkofeisbjwnxhe.supabase.co; base-uri 'none'; form-action 'none'">
   <link rel="stylesheet" href="../styles/design_tokens.css?v=20261207-ex-r8">
-  <link rel="stylesheet" href="./exercicios.css?v=20261208-video-r1">
+  <link rel="stylesheet" href="./exercicios.css?v=20261208-retorno-r1">
 </head>
 <body>
   <div id="ex_demo" class="ex-demo" hidden>Prévia com dados de exemplo</div>
@@ -33,6 +33,7 @@
       </div>
     </header>
     <main class="ex-wrap">
+      <button class="ex-resposta-aviso" id="c_resposta_aviso" type="button" aria-controls="c_corpo" hidden></button>
       <div class="ex-resumo ex-anima">
         <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="relogio"></i></span><span>Duração estimada</span><b id="i_duracao">—</b></div>
         <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="halter"></i></span><span>Exercícios</span><b id="i_qtd">—</b></div>
@@ -139,6 +140,6 @@
   </section>
 
   <script src="./icones.js?v=20261207-ex-r8"></script>
-  <script src="./exercicios-publico.js?v=20261208-video-r1"></script>
+  <script src="./exercicios-publico.js?v=20261208-retorno-r1"></script>
 </body>
 </html>
