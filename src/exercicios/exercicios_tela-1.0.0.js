@@ -218,32 +218,96 @@
   function renderBib(animar) {
     const q = semAcento($('exe_busca').value.trim());
     const lista = biblioteca.filter((b) => passa(b, q, objetivo, regiao, nivel));
+    previaAtiva?.();
     const box = $('exe_bib'); box.textContent = ''; box.classList.toggle('exe-quieto', !animar);
     $('exe_total').textContent = lista.length + (lista.length === 1 ? ' exercício' : ' exercícios');
     if (!lista.length) { box.appendChild(el('p', 'exe-vazio', biblioteca.length ? 'Nenhum exercício com esses filtros.' : 'Carregando biblioteca…')); $('exe_mais').hidden = true; return; }
     lista.slice(0, pagina * POR_PAGINA).forEach((b, k) => box.appendChild(cartaoExercicio(b, k)));
     $('exe_mais').hidden = lista.length <= pagina * POR_PAGINA;
   }
+  let previaAtiva = null;
+  function criarPreviaExercicio(b, classe, origemHover) {
+    const mid = el('span', classe);
+    const thumb = urlSegura(b.thumb || miniatura(b.video_url));
+    if (thumb) {
+      const img = el('img');
+      img.src = thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      img.addEventListener('error', () => { img.remove(); mid.prepend(ic('video', 20)); }, { once: true });
+      mid.appendChild(img);
+    } else mid.appendChild(ic('video', 20));
+    const src = urlSegura(b.video_url);
+    if (!src) return mid;
+    const pv = el('button', 'exe-ex-play');
+    pv.type = 'button';
+    const rotular = (tocando) => {
+      pv.setAttribute('aria-label', (tocando ? 'Pausar vídeo de ' : 'Reproduzir vídeo de ') + b.nome);
+      pv.title = tocando ? 'Pausar vídeo' : 'Ver vídeo';
+      pv.replaceChildren(ic(tocando ? 'pausa' : 'play', 14));
+    };
+    let video = null, espera = null, revisao = 0;
+    const parar = () => {
+      clearTimeout(espera);
+      revisao++;
+      if (video) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.remove();
+        video = null;
+      }
+      mid.classList.remove('tocando');
+      rotular(false);
+      if (previaAtiva === parar) previaAtiva = null;
+    };
+    const tocar = async (manual) => {
+      if (!mid.isConnected) return;
+      if (previaAtiva && previaAtiva !== parar) previaAtiva();
+      previaAtiva = parar;
+      if (!video || video.error) {
+        video?.remove();
+        video = el('video');
+        video.muted = true; video.defaultMuted = true; video.loop = true;
+        video.playsInline = true; video.preload = 'metadata'; video.src = src;
+        mid.appendChild(video);
+      }
+      const chamada = ++revisao;
+      try {
+        await video.play();
+        if (revisao !== chamada || !mid.isConnected) return;
+        mid.classList.add('tocando');
+        rotular(true);
+      } catch (_) {
+        if (revisao !== chamada) return;
+        parar();
+        if (manual) avisar('Não foi possível reproduzir a prévia. Toque em Ver vídeo para tentar novamente.', 'aviso');
+      }
+    };
+    const hover = origemHover || mid;
+    hover.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      espera = setTimeout(() => tocar(false), 100);
+    });
+    hover.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') parar(); });
+    pv.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      clearTimeout(espera);
+      if (mid.classList.contains('tocando')) parar();
+      else tocar(true);
+    });
+    rotular(false);
+    mid.appendChild(pv);
+    return mid;
+  }
   function cartaoExercicio(b, k) {
-    const c = el('button', 'exe-ex'); c.type = 'button'; c.style.animationDelay = Math.min(k, 12) * 0.03 + 's';
-    const marcar = () => { const ja = escolhido(b); c.classList.toggle('escolhido', ja); c.setAttribute('aria-pressed', ja ? 'true' : 'false'); c.title = ja ? 'No programa (clique para tirar)' : (paciente ? 'Clique para adicionar ao programa' : 'Escolha um paciente para adicionar'); };
-    const mid = el('span', 'exe-ex-mid');
-    if (b.thumb) { const im = document.createElement('img'); im.src = b.thumb; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; mid.appendChild(im); }
-    else mid.appendChild(ic('video', 24));
-    const src = urlSegura(b.video_url); let v = null;
-    if (src) {
-      const tocar = () => { if (!v) { v = document.createElement('video'); Object.assign(v, { src, muted: true, loop: true, playsInline: true, preload: 'auto' }); mid.appendChild(v); } mid.classList.add('tocando'); v.play().catch(() => {}); };
-      const parar = () => { if (v) { v.pause(); mid.classList.remove('tocando'); } };
-      c.addEventListener('mouseenter', tocar); c.addEventListener('mouseleave', parar);
-      const pv = el('span', 'exe-ex-play'); pv.setAttribute('role', 'button'); pv.setAttribute('aria-label', 'Ver vídeo'); pv.tabIndex = -1; pv.appendChild(ic('play', 14));
-      pv.addEventListener('click', (e) => { e.stopPropagation(); mid.classList.contains('tocando') ? parar() : tocar(); });
-      mid.appendChild(pv);
-    }
+    const card = el('article', 'exe-ex'); card.style.animationDelay = Math.min(k, 12) * 0.03 + 's';
+    const c = el('button', 'exe-ex-selecionar'); c.type = 'button';
+    const marcar = () => { const ja = escolhido(b); card.classList.toggle('escolhido', ja); c.setAttribute('aria-pressed', String(ja)); c.setAttribute('aria-label', (ja ? 'Retirar ' : 'Adicionar ') + b.nome); };
+    const mid = criarPreviaExercicio(b, 'exe-ex-mid', card);
     const ok = el('span', 'exe-ex-ok'); ok.appendChild(ic('check', 16)); mid.appendChild(ok);
     const corpo = el('span', 'exe-ex-corpo');
     if (b.nivel) corpo.appendChild(seloNivel(b.nivel));
     corpo.append(el('b', '', b.nome), el('small', '', `${b.regiao} · ${b.categoria}`));
-    c.append(mid, corpo);
+    card.append(mid, corpo, c);
     c.onclick = () => {
       if (!paciente) {
         avisar('Escolha o paciente antes de montar o programa.', 'aviso', 3500);
@@ -251,11 +315,11 @@
         return;
       }
       if (escolhido(b)) { selecao = selecao.filter((s) => s.exercicio.id !== b.id); novoId = null; }
-      else { selecao.push({ exercicio: b, series: 3, repeticoes: '10', carga: '', descanso_seg: 30, observacao: '' }); novoId = b.id; voar(c, b.nome); }
+      else { selecao.push({ exercicio: b, series: 3, repeticoes: '10', carga: '', descanso_seg: 30, observacao: '' }); novoId = b.id; voar(card, b.nome); }
       marcar(); renderSel();
     };
     marcar();
-    return c;
+    return card;
   }
   function seloNivel(d) {
     const s = el('span', 'exe-nivel n' + d); s.title = 'Nível estimado: ' + NIVEIS[d].toLowerCase();
@@ -287,6 +351,7 @@
     $('exe_estimativa').textContent = selecao.length ? `Duração estimada por sessão: cerca de ${minutos(selecao)} min` : '';
   }
   function renderSel() {
+    previaAtiva?.();
     const ol = $('exe_sel'); ol.textContent = ''; estimar();
     if (!selecao.length) { ol.appendChild(el('li', 'exe-vazio', paciente ? 'Clique nos exercícios da biblioteca para adicioná-los aqui.' : 'Escolha um paciente e clique nos exercícios da biblioteca.')); return; }
     selecao.forEach((it, idx) => {
@@ -296,7 +361,7 @@
       const alca = el('span', 'exe-esc-alca'); alca.title = 'Arraste para reordenar'; alca.setAttribute('aria-hidden', 'true');
       alca.addEventListener('pointerdown', (e) => arrastar(e, li));
       alca.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
-      sum.append(alca, el('span', 'exe-esc-n', String(idx + 1)), t);
+      sum.append(alca, el('span', 'exe-esc-n', String(idx + 1)), criarPreviaExercicio(it.exercicio, 'exe-ex-mid exe-esc-thumb'), t);
       const acoes = el('span', 'exe-esc-acoes');
       [['cima', -1, 'Subir'], ['baixo', 1, 'Descer'], ['lixeira', 0, 'Remover']].forEach(([n, d, rot]) => {
         const b = el('button', 'exe-ico' + (d ? '' : ' perigo')); b.type = 'button'; b.title = rot; b.setAttribute('aria-label', rot); b.appendChild(ic(n, 16));
@@ -874,6 +939,7 @@
   }
   document.addEventListener('kinesys:tela-ativada', (e) => { if (e.detail && e.detail.id === 'tela_exercicios') iniciar(); });
   document.addEventListener('kinesys:tela-desativada', (e) => {
+    if (e.detail?.id === 'tela_exercicios') previaAtiva?.();
     if (e.detail?.id === 'tela_exercicios' && $('exe_acomp_dialog')?.open) $('exe_acomp_dialog').close();
   });
   window.KineSysExercicios = Object.freeze({ iniciar, sincronizarAtalho, abrirNotificacao });
