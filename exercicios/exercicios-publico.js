@@ -65,7 +65,13 @@
 
   /* ---------- 1. Abertura ---------- */
   function renderInicio() {
-    if (prog.clinica) $('i_clinica').textContent = prog.clinica;
+    const nomeClinica = String(prog.clinica || '').trim();
+    const nomeNormalizado = nomeClinica.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').toLowerCase();
+    const marcaFisioFix = demo || (location.hostname === 'app.fisiofixfisioterapia.com'
+      && ['apta fisioterapia', 'fisiofix fisioterapia', 'fisiofix'].includes(nomeNormalizado));
+    $('i_logo_fisiofix').hidden = !marcaFisioFix;
+    $('i_marca_clinica').hidden = marcaFisioFix;
+    $('i_clinica').textContent = nomeClinica || 'KineSys';
     $('i_ola').textContent = prog.paciente ? `Olá, ${prog.paciente}!` : 'Olá!';
     $('i_titulo').textContent = prog.titulo || 'Seus exercícios';
     document.title = prog.titulo || 'Seus exercícios';
@@ -133,7 +139,27 @@
       const R2 = 'https://pub-efd8f301781e4f25885aef0bf513da87.r2.dev/';
       const capa = urlSegura(it.capa_url) || (src.startsWith(R2) && !src.startsWith(R2 + 'miniaturas/') ? R2 + 'miniaturas/' + src.slice(R2.length).replace(/\.mp4$/i, '.jpg') : null);
       if (capa) vid.poster = capa;
-      v.appendChild(vid); vid.play().catch(() => {});
+      v.appendChild(vid);
+      if ((document.fullscreenEnabled && typeof vid.requestFullscreen === 'function') || typeof vid.webkitEnterFullscreen === 'function') {
+        const telaCheia = el('button', 'ex-video-ampliar', 'Tela cheia');
+        telaCheia.type = 'button';
+        telaCheia.setAttribute('aria-label', 'Assistir ao vídeo em tela cheia');
+        const aviso = el('span', 'ex-sr');
+        aviso.setAttribute('aria-live', 'polite');
+        telaCheia.onclick = async () => {
+          try {
+            if (document.fullscreenEnabled && typeof vid.requestFullscreen === 'function') {
+              await vid.requestFullscreen();
+              return;
+            }
+            vid.webkitEnterFullscreen();
+          } catch (erro) {
+            aviso.textContent = 'Não foi possível abrir a tela cheia agora. Tente novamente depois que o vídeo carregar.';
+          }
+        };
+        v.append(telaCheia, aviso);
+      }
+      vid.play().catch(() => {});
     } else { const s = el('div', 'ex-sem-video'); s.append(ic('video', 38), document.createTextNode('Vídeo em breve')); v.appendChild(s); }
     $('e_regiao').textContent = it.regiao || 'Exercício';
     $('e_nome').textContent = it.nome;

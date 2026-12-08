@@ -86,6 +86,7 @@ i[data-icon] { display: inline-flex; font-style: normal; }
 .ex-marca { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; letter-spacing: .02em; opacity: .9;
   background: rgba(255,255,255,.10); padding: 6px 12px 6px 8px; border-radius: 99px; }
 .ex-marca .ks-ic { color: var(--ex-menta); }
+.ex-logo-fisiofix { display:block; width:clamp(125px,37vw,184px); height:auto; margin:0 0 12px; }
 .ex-ola { margin: 18px 0 2px; font-size: 17px; opacity: .85; font-weight: 500; }
 .ex-hero h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
 .ex-resumo { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -133,7 +134,16 @@ i[data-icon] { display: inline-flex; font-style: normal; }
 .ex-palco { animation: ex-entra-dir .45s var(--ex-suave) both; }
 .ex-palco.sai { animation: ex-sai-esq .22s ease-in both; }
 .ex-video { position: relative; background: #0E2A31; aspect-ratio: 16 / 9; max-width: 720px; margin: 0 auto; overflow: hidden; }
-.ex-video video { width: 100%; height: 100%; display: block; object-fit: contain; background: #0E2A31; }
+/* O vídeo acompanha a proporção do arquivo e ocupa a largura útil no celular. */
+.ex-video:has(video) { aspect-ratio:auto; max-width:none; }
+.ex-video video { width:100%; height:auto; display:block; object-fit:contain; background:#0E2A31; }
+.ex-video video:fullscreen { width:100%; height:100%; object-fit:contain; background:#000; }
+.ex-video-ampliar { position:absolute; z-index:1; top:12px; right:12px; min-height:40px; padding:6px 12px;
+  border:1px solid #d8eeeb; border-radius:8px; background:#123d47; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.ex-video-ampliar:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+@media (min-width: 761px) {
+  .ex-video video { max-height:72vh; }
+}
 .ex-sem-video { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; color: #9DB8BC; font-size: 14px; font-weight: 600;
   background: radial-gradient(80% 90% at 50% 40%, #17414A, #0E2A31); }
 .ex-sem-video .ks-ic { opacity: .8; animation: ex-flutua 3s ease-in-out infinite; }
