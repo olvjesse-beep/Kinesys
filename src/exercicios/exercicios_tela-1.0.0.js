@@ -760,10 +760,23 @@
     });
   }
 
+  function sincronizarAtalho() {
+    const botao = $('exe_acomp_abrir');
+    if (!botao) return;
+    const barra = $('ks_patient_context');
+    const noCabecalho = barra && !barra.hidden && barra.dataset.exePaciente;
+    const destino = noCabecalho ? barra.querySelector('.ks-patient-main') : $('exe_paciente_select')?.closest('.exe-paciente-card');
+    if (destino && botao.parentElement !== destino) destino.appendChild(botao);
+    const select = $('exe_paciente_select');
+    const atual = noCabecalho || select?.value || '';
+    if ($('exe_acomp_dialog')?.open && String(paciente?.id || '') !== String(atual)) $('exe_acomp_dialog').close();
+    if (!noCabecalho && select && !select.value && paciente) aoTrocarPaciente();
+  }
+
   /* ---------------- Ciclo de vida da aba ---------------- */
   async function iniciar() {
     if (!$('exe_paciente_select')) return;
-    if (iniciado) { await preencherPacientes(); enriquecerSugestoes(); return; }
+    if (iniciado) { sincronizarAtalho(); await preencherPacientes(); enriquecerSugestoes(); return; }
     iniciado = true;
     if (!sb()) { avisar('Conexão com o banco indisponível.', 'erro'); return; }
     $('exe_paciente_select').addEventListener('change', aoTrocarPaciente);
@@ -774,9 +787,21 @@
     const acompanhamento = $('exe_acomp_dialog');
     $('exe_acomp_abrir').onclick = () => {
       if (acompanhamento.open) return;
+      const barra = $('ks_patient_context');
+      const id = barra && !barra.hidden ? barra.dataset.exePaciente : '';
+      if (id && String(paciente?.id || '') !== id) {
+        const select = $('exe_paciente_select');
+        if (!Array.from(select.options).some((opcao) => opcao.value === id)) {
+          avisar('Aguarde o carregamento do prontuário para abrir o acompanhamento.', 'aviso');
+          return;
+        }
+        select.value = id;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       acompanhamento.showModal();
       atualizarAcompanhamento();
     };
+    sincronizarAtalho();
     $('exe_acomp_fechar').onclick = () => acompanhamento.close();
     $('exe_acomp_prog').onchange = mostrarPrograma;
     acompanhamento.addEventListener('close', () => {
@@ -799,5 +824,5 @@
   document.addEventListener('kinesys:tela-desativada', (e) => {
     if (e.detail?.id === 'tela_exercicios' && $('exe_acomp_dialog')?.open) $('exe_acomp_dialog').close();
   });
-  window.KineSysExercicios = Object.freeze({ iniciar });
+  window.KineSysExercicios = Object.freeze({ iniciar, sincronizarAtalho });
 })();

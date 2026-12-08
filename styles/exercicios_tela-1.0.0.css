@@ -274,3 +274,12 @@
 @media(prefers-reduced-motion:reduce){
   #tela_exercicios .exe-acomp-dialog::backdrop { animation:none }
 }
+
+/* O atalho segue o prontuário ativo e volta ao seletor ao fechar o contexto. */
+body.ks-has-patient-context #tela_exercicios .exe-paciente-card:not(:has(#exe_acomp_abrir)) { display:none }
+#ks_patient_context[data-exe-paciente] .ks-patient-main { flex-basis:auto; min-width:0 }
+#ks_patient_context .ks-patient-main #exe_acomp_abrir { flex:0 0 auto; min-height:34px; padding:5px 10px; font-size:var(--kds-font-label); white-space:nowrap }
+@media(max-width:760px){
+  #ks_patient_context[data-exe-paciente] .ks-patient-main { flex:1 1 100% }
+  #ks_patient_context .ks-patient-main #exe_acomp_abrir { min-height:40px }
+}

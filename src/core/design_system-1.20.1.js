@@ -60,7 +60,8 @@
         const resumo=document.getElementById('ks_prontuario_resumo');
         if(resumo){resumo.hidden=true;resumo.replaceChildren();}
         const barra=document.getElementById('ks_patient_context');
-        if(barra) barra.hidden=true;
+        if(barra){barra.hidden=true;delete barra.dataset.exePaciente;}
+        window.KineSysExercicios?.sincronizarAtalho();
         document.body.classList.remove('ks-has-patient-context');
         document.querySelectorAll('.ks-patient-card.active').forEach(el=>el.classList.remove('active'));
         document.querySelectorAll('.ks-context-selector-hidden').forEach(el=>el.classList.remove('ks-context-selector-hidden'));
@@ -363,10 +364,17 @@
         const telaAtendimento=TELAS_CONTEXTO_PACIENTE_ATENDIMENTO.has(tela);
         document.body.classList.toggle('ks-has-patient-context',!!p&&telaAtendimento);
         atualizarSeletoresContexto(tela,p);
-        if(!p||!telaAtendimento){ctx.hidden=true;return;}
+        if(p&&tela==='tela_exercicios')ctx.dataset.exePaciente=String(p.id);
+        else delete ctx.dataset.exePaciente;
+        if(!p||!telaAtendimento){
+            ctx.hidden=true;
+            window.KineSysExercicios?.sincronizarAtalho();
+            return;
+        }
         ctx.hidden=false;ctx.querySelector('#ks_patient_name').textContent=p.nome||'Paciente';
         const meta=[]; const idade=(typeof window.idadeNumericaPaciente==='function'?window.idadeNumericaPaciente(p):p.idade)||''; if(idade)meta.push(String(idade).replace(/\s*anos?/i,'')+' anos');if(p.profissao)meta.push(p.profissao);const avs=typeof window.obterAvaliacoes==='function'?window.obterAvaliacoes(p):(p.avaliacoes||[]);if(avs.length)meta.push(`${avs.length} ${avs.length===1?'avaliação':'avaliações'}`);ctx.querySelector('#ks_patient_meta').textContent=meta.join(' · ')||'Prontuário ativo';ctx.querySelector('.ks-patient-avatar').textContent=(p.nome||'P').trim().charAt(0).toUpperCase();
         ctx.querySelectorAll('[data-patient-target]').forEach(b=>{b.hidden=typeof window.telaPermitida==='function'&&!window.telaPermitida(b.dataset.patientTarget);});
+        window.KineSysExercicios?.sincronizarAtalho();
     }
     async function selecionarPacienteControle(idControle, pacienteId, disparar=true, aindaAtual=()=>true){
         if(!idControle||!pacienteId)return false;
