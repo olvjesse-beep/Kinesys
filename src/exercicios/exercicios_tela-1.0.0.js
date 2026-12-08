@@ -764,9 +764,16 @@
     const botao = $('exe_acomp_abrir');
     if (!botao) return;
     const barra = $('ks_patient_context');
-    const noCabecalho = barra && !barra.hidden && barra.dataset.exePaciente;
-    const destino = noCabecalho ? barra.querySelector('.ks-patient-main') : $('exe_paciente_select')?.closest('.exe-paciente-card');
-    if (destino && botao.parentElement !== destino) destino.appendChild(botao);
+    const exercicios = barra && !barra.hidden && barra.dataset.exePaciente
+      ? barra.querySelector('.ks-patient-tabs [data-patient-target="tela_exercicios"]:not([hidden])') : null;
+    const noCabecalho = exercicios ? barra.dataset.exePaciente : '';
+    if (exercicios) {
+      if (botao.previousElementSibling !== exercicios) exercicios.after(botao);
+    } else {
+      const seletor = $('exe_paciente_select')?.closest('.exe-paciente-card');
+      if (seletor && botao.parentElement !== seletor) seletor.appendChild(botao);
+    }
+    botao.classList.toggle('btn-secondary', !exercicios);
     const select = $('exe_paciente_select');
     const atual = noCabecalho || select?.value || '';
     if ($('exe_acomp_dialog')?.open && String(paciente?.id || '') !== String(atual)) $('exe_acomp_dialog').close();
