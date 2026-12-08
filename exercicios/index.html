@@ -11,7 +11,7 @@
   <!-- Segurança: a página só conversa com o banco (2+2 funções por token) e só carrega vídeos/miniaturas por https -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src https:; connect-src https://yulkylvkofeisbjwnxhe.supabase.co; base-uri 'none'; form-action 'none'">
   <link rel="stylesheet" href="../styles/design_tokens.css?v=20261207-ex-r8">
-  <link rel="stylesheet" href="./exercicios.css?v=20261207-ex-r8">
+  <link rel="stylesheet" href="./exercicios.css?v=20261208-video-r1">
 </head>
 <body>
   <div id="ex_demo" class="ex-demo" hidden>Prévia com dados de exemplo</div>
@@ -27,7 +27,7 @@
   <section id="v_inicio" class="ex-inicio" hidden>
     <header class="ex-hero">
       <div class="ex-wrap ex-anima">
-        <div><span class="ex-marca"><i data-icon="folha" data-size="16"></i><span id="i_clinica">KineSys</span></span></div>
+        <div><img class="ex-logo-fisiofix" id="i_logo_fisiofix" src="./fisiofix-logo-branca.webp" alt="FisioFix Fisioterapia" hidden><span class="ex-marca" id="i_marca_clinica"><i data-icon="folha" data-size="16"></i><span id="i_clinica">KineSys</span></span></div>
         <p class="ex-ola" id="i_ola"></p>
         <h1 id="i_titulo">Seus exercícios</h1>
       </div>
@@ -139,6 +139,6 @@
   </section>
 
   <script src="./icones.js?v=20261207-ex-r8"></script>
-  <script src="./exercicios-publico.js?v=20261207-ex-r8"></script>
+  <script src="./exercicios-publico.js?v=20261208-video-r1"></script>
 </body>
 </html>
