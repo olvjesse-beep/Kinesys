@@ -248,7 +248,7 @@
   function anotar(it, eva) {
     const ant = lerLS(K_PEND);
     const pend = { sessao, regs: (ant && ant.sessao === sessao) ? ant.regs : [] };
-    pend.regs = pend.regs.filter((r) => r.i !== it.id); pend.regs.push({ i: it.id, e: eva, d: prog.hoje });
+    pend.regs = pend.regs.filter((r) => r.i !== it.id); pend.regs.push({ i: it.id, e: eva, d: prog.hoje, t: new Date().toISOString() });
     if (!demo) gravarLS(K_PEND, pend);
   }
   async function enviarPendentes(texto) {

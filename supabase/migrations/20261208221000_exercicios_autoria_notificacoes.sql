@@ -103,7 +103,7 @@ create or replace function public.kinesys_exercicios_sessao(p_token text, p_sess
 returns boolean language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare
   v_hoje date := (now() at time zone 'America/Sao_Paulo')::date;
-  v_prog uuid; r jsonb; v_dia date; v_eva int; v_evas numeric[] := '{}';
+  v_prog uuid; r jsonb; v_dia date; v_eva int; v_hora timestamptz; v_evas numeric[] := '{}';
 begin
   if p_token is null or p_token !~ '^[a-f0-9]{20,64}$' then return false; end if;
   select id into v_prog from public.exercicios_programas
@@ -118,8 +118,17 @@ begin
       v_dia := coalesce((r->>'d')::date, v_hoje);
       if v_dia > v_hoje or v_dia < v_hoje - 2 then v_dia := v_hoje; end if;
       v_eva := case when (r->>'e') ~ '^\d{1,2}$' and (r->>'e')::int between 0 and 10 then (r->>'e')::int end;
-      insert into public.exercicios_execucoes (item_id, dia, sessao, eva)
-        select i.id, v_dia, p_sessao, v_eva from public.exercicios_programa_itens i
+      v_hora := null;
+      if (r->>'t') ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$' then
+        begin
+          v_hora := (r->>'t')::timestamptz;
+        exception when datetime_field_overflow or invalid_datetime_format then
+          v_hora := null;
+        end;
+        if v_hora > now() or (v_hora at time zone 'America/Sao_Paulo')::date <> v_dia then v_hora := null; end if;
+      end if;
+      insert into public.exercicios_execucoes (item_id, dia, sessao, eva, registrada_em)
+        select i.id, v_dia, p_sessao, v_eva, coalesce(v_hora,now()) from public.exercicios_programa_itens i
          where i.programa_id = v_prog and i.id::text = r->>'i'
       on conflict (item_id, dia, sessao) do update set eva = excluded.eva;
       if v_eva is not null then v_evas := v_evas || v_eva::numeric; end if;
