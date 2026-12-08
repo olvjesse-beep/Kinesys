@@ -14,6 +14,9 @@
   let programas = [], rascunhos = new Map();
   let programaNotificado = null;
   const enviando = new Set();
+  const marcados = new Set();
+  const rascunhosEditor = new Map();
+  let contextoEditor = '', salvandoPrograma = false;
   const $ = (id) => document.getElementById(id);
   const sb = () => (typeof _supabase !== 'undefined' ? _supabase : null); // cliente do próprio KineSys
   const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -22,7 +25,7 @@
   const ic = (n, t) => (window.KsIcone ? window.KsIcone(n, t) : document.createElement('span'));
 
   let clinicaId = null, biblioteca = [], selecao = [], paciente = null, iniciado = false;
-  let objetivo = '', regiao = '', nivel = 0, modelos = null, baseCatalogo = '', pagina = 1, diasSel = [1, 2, 3, 4, 5], novoId = null, revisaoPac = 0;
+  let objetivo = '', regiao = '', especialidade = '', nivel = 0, modelos = null, baseCatalogo = '', pagina = 1, diasSel = [1, 2, 3, 4, 5], novoId = null, revisaoPac = 0;
 
   function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function urlSegura(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } }
@@ -61,11 +64,20 @@
   function aoTrocarPaciente() {
     const select = $('exe_paciente_select');
     const op = select.selectedOptions[0];
-    paciente = op && op.value ? { id: op.value, nome: op.textContent.trim() } : null;
-    $('exe_link').hidden = true;
-    revisaoPac++;
-    rascunhos.clear();
-    renderBib(false);
+    const identidade = identidadeEditor();
+    const id = op && op.value ? String(op.value) : '';
+    const chave = identidade && id ? identidade + ':' + id : '';
+    const trocou = String(paciente?.id || '') !== id || contextoEditor !== chave;
+    if (trocou) {
+      if (contextoEditor && identidade && contextoEditor.startsWith(identidade + ':')) rascunhosEditor.set(contextoEditor, fotoEditor());
+      paciente = id ? { id, nome: op.textContent.trim() } : null;
+      contextoEditor = chave;
+      $('exe_link').hidden = true;
+      revisaoPac++;
+      rascunhos.clear();
+      recuperarEditor(chave);
+      renderBib(false);
+    }
     atualizarAcompanhamento();
   }
 
@@ -179,45 +191,40 @@
     proprios = (data || []).filter((b) => !doCatalogo.has(b.video_url)).map((b) => ({ ...b, thumb: miniatura(b.video_url) }));
     biblioteca = catalogo.concat(proprios).sort((a, b) => ordemPt(a.nome, b.nome));
   }
-  function passa(b, q, obj, reg, niv) {
-    return (!obj || b.categoria === obj) && (!reg || b.regiao === reg) && (!niv || b.nivel === niv) && (!q || semAcento(b.nome).includes(q));
+  // Agrupamentos de navegação do catálogo, sem inferir indicação clínica.
+  function especialidadesDoExercicio(b) {
+    if (!b.catalogo) return ['Sem classificação'];
+    if (b.categoria === 'Reabilitação vestibular' || b.regiao === 'Vestibular e equilíbrio') return ['Vestibular'];
+    if (b.categoria === 'Condicionamento' || b.categoria === 'Pliometria e agilidade') return ['Esportiva'];
+    if (b.categoria === 'Coordenação e motricidade') return ['Neurológica'];
+    return ['Ortopédica e musculoesquelética'];
   }
-  function chips(boxId, valores, ativo, contar, escolher, rotulo) {
-    const box = $(boxId); box.textContent = '';
-    valores.forEach((v) => {
-      const n = contar(v);
-      const b = el('button', 'exe-chip'); b.type = 'button';
-      b.setAttribute('aria-pressed', v === ativo ? 'true' : 'false');
-      b.disabled = !n && v !== ativo;
-      b.append(document.createTextNode(rotulo ? rotulo(v) : v), el('span', 'exe-chip-n', String(n)));
-      b.onclick = () => escolher(v === ativo ? '' : v);
-      box.appendChild(b);
+  function passa(b, q) {
+    return (!objetivo || b.categoria === objetivo) && (!regiao || b.regiao === regiao)
+      && (!especialidade || especialidadesDoExercicio(b).includes(especialidade))
+      && (!nivel || b.nivel === nivel) && (!q || semAcento(b.nome).includes(q));
+  }
+  function opcoesFiltro(id, vazio, valores, selecionado) {
+    const select = $(id);
+    const opcoes = [[vazio, ''], ...valores].map(([rotulo, valor]) => {
+      const o = el('option', '', rotulo); o.value = valor; return o;
     });
+    select.replaceChildren(...opcoes);
+    select.value = selecionado || '';
   }
   function renderFiltros() {
-    const q = semAcento($('exe_busca').value.trim());
-    const objs = [...new Set(biblioteca.map((b) => b.categoria))].sort(ordemPt);
-    const regs = [...new Set(biblioteca.map((b) => b.regiao))].sort(ordemPt);
-    chips('exe_objetivos', objs, objetivo, (o) => biblioteca.filter((b) => passa(b, q, o, regiao, nivel)).length, (o) => { objetivo = o; aplicar(); });
-    chips('exe_regioes', regs, regiao, (r) => biblioteca.filter((b) => passa(b, q, objetivo, r, nivel)).length, (r) => { regiao = r; aplicar(); });
-    chips('exe_niveis', [1, 2, 3], nivel, (d) => biblioteca.filter((b) => passa(b, q, objetivo, regiao, d)).length, (d) => { nivel = d || 0; aplicar(); }, (d) => NIVEIS[d]);
-    const n = (objetivo ? 1 : 0) + (regiao ? 1 : 0) + (nivel ? 1 : 0);
-    $('exe_filtros_n').hidden = !n; $('exe_filtros_n').textContent = String(n);
-    const at = $('exe_ativos'); at.textContent = ''; at.hidden = !n;
-    [[objetivo, () => { objetivo = ''; }], [regiao, () => { regiao = ''; }], [NIVEIS[nivel], () => { nivel = 0; }]].forEach(([v, limpar]) => {
-      if (!v) return;
-      const c = el('button', 'exe-ativo'); c.type = 'button'; c.setAttribute('aria-label', 'Remover filtro ' + v);
-      c.append(document.createTextNode(v), el('span', 'exe-ativo-x', '×'));
-      c.onclick = () => { limpar(); aplicar(); };
-      at.appendChild(c);
-    });
-    if (n >= 2) { const l = el('button', 'exe-limpar', 'Limpar filtros'); l.type = 'button'; l.onclick = () => { objetivo = ''; regiao = ''; nivel = 0; aplicar(); }; at.appendChild(l); }
+    const listar = (valores) => Array.from(new Set(valores)).filter(Boolean).sort(ordemPt).map((x) => [x,x]);
+    opcoesFiltro('exe_regioes', 'Todas', listar(biblioteca.map((b) => b.regiao)), regiao);
+    opcoesFiltro('exe_especialidades', 'Todas', listar(biblioteca.flatMap(especialidadesDoExercicio)), especialidade);
+    opcoesFiltro('exe_objetivos', 'Todos', listar(biblioteca.map((b) => b.categoria)), objetivo);
+    opcoesFiltro('exe_niveis', 'Todos os níveis', [1,2,3].map((n) => [NIVEIS[n],n]), nivel);
+    $('exe_limpar_filtros').hidden = !(objetivo || regiao || especialidade || nivel || $('exe_busca').value.trim());
   }
   function aplicar() { pagina = 1; renderFiltros(); renderBib(true); }
   function escolhido(b) { return selecao.some((s) => s.exercicio.id === b.id); }
   function renderBib(animar) {
     const q = semAcento($('exe_busca').value.trim());
-    const lista = biblioteca.filter((b) => passa(b, q, objetivo, regiao, nivel));
+    const lista = biblioteca.filter((b) => passa(b, q));
     previaAtiva?.();
     const box = $('exe_bib'); box.textContent = ''; box.classList.toggle('exe-quieto', !animar);
     $('exe_total').textContent = lista.length + (lista.length === 1 ? ' exercício' : ' exercícios');
@@ -301,12 +308,13 @@
   function cartaoExercicio(b, k) {
     const card = el('article', 'exe-ex'); card.style.animationDelay = Math.min(k, 12) * 0.03 + 's';
     const c = el('button', 'exe-ex-selecionar'); c.type = 'button';
-    const marcar = () => { const ja = escolhido(b); card.classList.toggle('escolhido', ja); c.setAttribute('aria-pressed', String(ja)); c.setAttribute('aria-label', (ja ? 'Retirar ' : 'Adicionar ') + b.nome); };
+    const marcar = () => { const ja = escolhido(b); card.classList.toggle('escolhido', ja); c.setAttribute('aria-pressed', String(ja)); c.setAttribute('aria-label', (ja ? 'Retirar ' : 'Adicionar ') + b.nome); c.textContent = ja ? 'Remover' : 'Adicionar'; };
     const mid = criarPreviaExercicio(b, 'exe-ex-mid', card);
     const ok = el('span', 'exe-ex-ok'); ok.appendChild(ic('check', 16)); mid.appendChild(ok);
     const corpo = el('span', 'exe-ex-corpo');
     if (b.nivel) corpo.appendChild(seloNivel(b.nivel));
     corpo.append(el('b', '', b.nome), el('small', '', `${b.regiao} · ${b.categoria}`));
+    c.classList.add('btn-secondary');
     card.append(mid, corpo, c);
     c.onclick = () => {
       if (!paciente) {
@@ -337,49 +345,111 @@
   function pulsar() { const q = $('exe_qtd'); q.classList.remove('pulsa'); void q.offsetWidth; q.classList.add('pulsa'); }
 
   /* ---------------- Programa em montagem ---------------- */
-  function campo(item, chave, rot, ph, numero) {
-    const l = el('label', 'exe-campo'); l.appendChild(el('span', '', rot));
-    const i = el('input'); i.placeholder = ph; i.value = item[chave] ?? '';
-    if (numero) { i.type = 'number'; i.min = chave === 'descanso_seg' ? 0 : 1; i.max = chave === 'descanso_seg' ? 600 : 20; i.inputMode = 'numeric'; }
-    i.oninput = () => { const n = parseInt(i.value, 10); item[chave] = numero ? (Number.isFinite(n) ? n : null) : i.value; resumoItem(item); estimar(); };
-    l.appendChild(i); return l;
+  function campo(item, chave, rotulo, placeholder) {
+    const label = el('label', 'exe-editor-campo');
+    label.appendChild(el('span', 'exe-campo-rotulo', rotulo));
+    const i = el(chave === 'observacao' ? 'textarea' : 'input');
+    i.placeholder = placeholder; i.value = item[chave] ?? '';
+    i.setAttribute('aria-label', rotulo + ' de ' + item.exercicio.nome);
+    const numerico = chave === 'series' || chave === 'descanso_seg' || chave === 'sustentacao';
+    if (numerico) {
+      i.type = 'number'; i.inputMode = 'numeric'; i.step = 1;
+      i.min = chave === 'descanso_seg' ? 0 : 1; i.max = chave === 'series' ? 20 : 600;
+    } else i.maxLength = chave === 'observacao' ? 350 : 40;
+    i.oninput = () => {
+      item[chave] = numerico ? (i.value === '' ? null : i.valueAsNumber) : i.value;
+      estimar();
+    };
+    label.appendChild(i); return label;
   }
-  function textoItem(it) { return [it.series ? it.series + ' ×' : '', it.repeticoes, it.descanso_seg != null ? '· ' + it.descanso_seg + ' s' : ''].filter(Boolean).join(' '); }
-  function resumoItem(it) { const s = document.querySelector(`[data-exe-item="${CSS.escape(String(it.exercicio.id))}"] .exe-esc-resumo`); if (s) s.textContent = textoItem(it); }
+  function textoItem(it) {
+    return [it.series ? it.series + ' ×' : '', it.repeticoes, it.descanso_seg != null ? '· ' + it.descanso_seg + ' s' : ''].filter(Boolean).join(' ');
+  }
+  function observacaoDoItem(it) {
+    return [it.lado && 'Lado: ' + it.lado, it.sustentacao && 'Sustentação: ' + it.sustentacao + ' s',
+      it.ritmo && 'Ritmo: ' + it.ritmo, it.observacao?.trim()].filter(Boolean).join('\n');
+  }
   function estimar() {
     $('exe_qtd').textContent = String(selecao.length);
-    $('exe_estimativa').textContent = selecao.length ? `Duração estimada por sessão: cerca de ${minutos(selecao)} min` : '';
+    $('exe_estimativa').textContent = selecao.length ? 'Duração estimada por sessão: cerca de ' + minutos(selecao) + ' min' : '';
+  }
+  function atualizarSelecaoEmLote() {
+    const todos = $('exe_todos');
+    todos.checked = Boolean(selecao.length) && selecao.every((it) => marcados.has(it));
+    todos.indeterminate = Boolean(marcados.size) && !todos.checked;
+    $('exe_dosagem_aplicar').disabled = !marcados.size;
   }
   function renderSel() {
     previaAtiva?.();
     const ol = $('exe_sel'); ol.textContent = ''; estimar();
-    if (!selecao.length) { ol.appendChild(el('li', 'exe-vazio', paciente ? 'Clique nos exercícios da biblioteca para adicioná-los aqui.' : 'Escolha um paciente e clique nos exercícios da biblioteca.')); return; }
+    for (const it of marcados) if (!selecao.includes(it)) marcados.delete(it);
+    const tem = Boolean(selecao.length);
+    $('exe_dosagem').hidden = !tem; $('exe_editor_colunas').hidden = !tem;
+    atualizarSelecaoEmLote();
+    if (!tem) { ol.appendChild(el('li', 'exe-vazio', paciente ? 'Adicione exercícios pela biblioteca.' : 'Escolha um paciente para montar o programa.')); return; }
     selecao.forEach((it, idx) => {
-      const li = el('li', 'exe-esc' + (it.exercicio.id === novoId ? ' novo' : '')); li.dataset.exeItem = String(it.exercicio.id);
-      const det = el('details'); const sum = el('summary');
-      const t = el('span', 'exe-esc-tit'); t.append(el('b', '', it.exercicio.nome), el('small', 'exe-esc-resumo', textoItem(it)));
-      const alca = el('span', 'exe-esc-alca'); alca.title = 'Arraste para reordenar'; alca.setAttribute('aria-hidden', 'true');
+      const li = el('li', 'exe-esc' + (it.exercicio.id === novoId ? ' novo' : ''));
+      li.dataset.exeItem = String(it.exercicio.id);
+      const row = el('div', 'exe-editor-grid');
+      const principal = el('div', 'exe-editor-item');
+      const ck = el('input');
+      ck.type = 'checkbox'; ck.checked = marcados.has(it);
+      ck.setAttribute('aria-label','Selecionar ' + it.exercicio.nome + ' para aplicar dosagem');
+      ck.onchange = () => { if (ck.checked) marcados.add(it); else marcados.delete(it); atualizarSelecaoEmLote(); };
+      const alca = el('span', 'exe-esc-alca');
+      alca.title = 'Arraste para reordenar'; alca.setAttribute('aria-hidden','true');
       alca.addEventListener('pointerdown', (e) => arrastar(e, li));
-      alca.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
-      sum.append(alca, el('span', 'exe-esc-n', String(idx + 1)), criarPreviaExercicio(it.exercicio, 'exe-ex-mid exe-esc-thumb'), t);
-      const acoes = el('span', 'exe-esc-acoes');
-      [['cima', -1, 'Subir'], ['baixo', 1, 'Descer'], ['lixeira', 0, 'Remover']].forEach(([n, d, rot]) => {
-        const b = el('button', 'exe-ico' + (d ? '' : ' perigo')); b.type = 'button'; b.title = rot; b.setAttribute('aria-label', rot); b.appendChild(ic(n, 16));
-        b.disabled = d !== 0 && (idx + d < 0 || idx + d >= selecao.length);
-        b.onclick = (e) => {
-          e.preventDefault(); e.stopPropagation(); novoId = null;
-          if (d) { const x = selecao[idx]; selecao[idx] = selecao[idx + d]; selecao[idx + d] = x; renderSel(); }
-          else { li.classList.add('sai'); setTimeout(() => { selecao.splice(selecao.indexOf(it), 1); renderSel(); renderBib(false); }, 180); }
+      const detalhes = el('div', 'exe-editor-detalhes'); detalhes.id = 'exe_item_detalhes_' + idx;
+      detalhes.hidden = !it.expandido;
+      const nome = el('button', 'exe-editor-item-nome', it.exercicio.nome);
+      nome.type = 'button'; nome.setAttribute('aria-controls',detalhes.id); nome.setAttribute('aria-expanded',String(!detalhes.hidden));
+      nome.appendChild(ic('baixo', 14));
+      nome.onclick = () => { it.expandido = detalhes.hidden; detalhes.hidden = !it.expandido; nome.setAttribute('aria-expanded',String(it.expandido)); };
+      principal.append(ck, alca, criarPreviaExercicio(it.exercicio, 'exe-ex-mid exe-esc-thumb'), nome);
+      const acoes = el('details', 'exe-editor-acoes');
+      const menu = el('summary', '', 'Mais');
+      menu.setAttribute('aria-label','Mais opções de ' + it.exercicio.nome);
+      const comandos = el('div');
+      [['Subir',-1],['Descer',1],['Remover',0]].forEach(([rotulo, d]) => {
+        const b = el('button','btn-secondary',rotulo); b.type='button';
+        b.disabled = Boolean(d) && (idx+d<0 || idx+d>=selecao.length);
+        b.onclick = () => {
+          novoId = null;
+          if (!d) { selecao.splice(idx,1); renderBib(false); }
+          else [selecao[idx],selecao[idx+d]] = [selecao[idx+d],selecao[idx]];
+          renderSel();
         };
-        acoes.appendChild(b);
+        comandos.appendChild(b);
       });
-      sum.appendChild(acoes); det.appendChild(sum);
-      const corpo = el('div', 'exe-esc-corpo');
-      const linha = el('div', 'exe-esc-linha');
-      linha.append(campo(it, 'series', 'Séries', '3', true), campo(it, 'repeticoes', 'Reps ou tempo', '10 ou 30 s'), campo(it, 'descanso_seg', 'Descanso (s)', '30', true), campo(it, 'carga', 'Carga', 'Opcional'));
-      corpo.append(linha, campo(it, 'observacao', 'Observação para o paciente', 'Opcional'));
-      det.appendChild(corpo); li.appendChild(det); ol.appendChild(li);
+      acoes.append(menu, comandos);
+      row.append(principal, campo(it,'series','Séries','3'),campo(it,'repeticoes','Reps / tempo','10 ou 30 s'),
+        campo(it,'carga','Carga','Sem carga'),campo(it,'descanso_seg','Descanso (s)','30'),acoes);
+      const lado = el('label','exe-editor-campo');
+      lado.appendChild(el('span','exe-campo-rotulo','Lado'));
+      const seletor = el('select'); seletor.setAttribute('aria-label','Lado de ' + it.exercicio.nome);
+      ['','Direito','Esquerdo','Bilateral'].forEach((l) => {
+        const o = el('option','',l || 'Não informado'); o.value = l; seletor.appendChild(o);
+      });
+      seletor.value = it.lado || '';
+      seletor.onchange = () => { it.lado = seletor.value; };
+      lado.appendChild(seletor);
+      detalhes.append(lado, campo(it,'sustentacao','Sustentação (s)','Opcional'),
+        campo(it,'ritmo','Ritmo','Opcional'),campo(it,'observacao','Orientação ao paciente','Opcional'));
+      li.append(row, detalhes); ol.appendChild(li);
     });
+  }
+  function aplicarDosagem() {
+    const campos = [['exe_lote_series','series'],['exe_lote_reps','repeticoes'],['exe_lote_carga','carga'],['exe_lote_descanso','descanso_seg']];
+    const alteracoes = {};
+    for (const [id, chave] of campos) {
+      const campo = $(id);
+      if (!campo.value.trim()) continue;
+      if (!campo.reportValidity()) return;
+      alteracoes[chave] = campo.type === 'number' ? campo.valueAsNumber : campo.value.trim();
+    }
+    if (!Object.keys(alteracoes).length) return avisar('Preencha pelo menos um campo de dosagem.', 'aviso');
+    marcados.forEach((it) => Object.assign(it, alteracoes));
+    renderSel();
   }
   /* Arrastar pela alça (mouse e toque). Os botões subir/descer continuam para teclado. */
   function arrastar(e, li) {
@@ -437,9 +507,10 @@
   async function aplicarModelo(m) {
     if (!paciente) { avisar('Escolha o paciente antes de aplicar um modelo.', 'aviso', 3500); $('exe_paciente_select_busca')?.focus(); return; }
     if (!biblioteca.length) return avisar('A biblioteca ainda está carregando.', 'aviso');
+    const contexto = contextoEditor, pacienteId = paciente.id;
     if (selecao.length) {
       const ok = window.confirmarKineSys ? await window.confirmarKineSys(`Os ${selecao.length} exercícios escolhidos serão substituídos pelos do modelo.`, { titulo: 'Aplicar ' + m.titulo + '?', confirmar: 'Substituir' }) : true;
-      if (ok !== true) return;
+      if (ok !== true || contexto !== contextoEditor || pacienteId !== paciente?.id) return;
     }
     const porVideo = new Map(biblioteca.filter((b) => b.catalogo).map((b) => [b.video_url, b]));
     selecao = m.itens.map((it) => { const b = porVideo.get(baseCatalogo + it.v); return b && { exercicio: b, series: it.se, repeticoes: it.re, carga: '', descanso_seg: it.de ?? null, observacao: '' }; }).filter(Boolean);
@@ -494,7 +565,70 @@
   }
   function resumoConfig() {
     const val = $('exe_validade').value;
-    $('exe_config_resumo').textContent = `${diasSel.length}× na semana · ${$('exe_vezes').value}× ao dia · ${val ? val + ' dias' : 'sem prazo'}`;
+    const dias = [1,2,3,4,5,6,0].filter((d) => diasSel.includes(d)).map((d) => NOMES_DIA[d]).join(', ');
+    $('exe_config_resumo').textContent = (dias || 'Selecione os dias') + ' · ' + $('exe_vezes').value + '× por dia' + (val ? ' · '+val+' dias' : ' · Sem prazo');
+  }
+  function alternarFrequencia(abrir) {
+    $('exe_config').hidden = !abrir;
+    $('exe_frequencia_btn').setAttribute('aria-expanded', String(abrir));
+    if (abrir) $('exe_validade').focus();
+  }
+  function alternarBiblioteca(abrir) {
+    $('exe_biblioteca').hidden = !abrir;
+    $('exe_montagem').classList.toggle('exe-bib-recolhida', !abrir);
+    $('exe_bib_mostrar').hidden = abrir;
+    if (abrir) $('exe_busca').focus();
+    else { previaAtiva?.(); $('exe_bib_mostrar').focus(); }
+  }
+  function identidadeEditor() {
+    const u = typeof usuarioLogado !== 'undefined' ? usuarioLogado : window.usuarioLogado;
+    return u?.id && u?.clinica_id ? String(u.clinica_id) + ':' + String(u.id) : '';
+  }
+  function fotoEditor() {
+    return {
+      titulo: $('exe_titulo').value, orientacoes: $('exe_orient').value, validade: $('exe_validade').value,
+      vezes: $('exe_vezes').value, dias: diasSel.slice(),
+      itens: selecao.map((it) => ({ ...it, exercicio: { ...it.exercicio } }))
+    };
+  }
+  function recuperarEditor(chave) {
+    let r = chave ? rascunhosEditor.get(chave) : null;
+    if (!r && chave) try { r = JSON.parse(sessionStorage.getItem('kinesys:exercicio:rascunho:' + chave)); } catch (_) {}
+    $('exe_titulo').value = r?.titulo ?? 'Seus exercícios';
+    $('exe_orient').value = r?.orientacoes ?? '';
+    $('exe_validade').value = r?.validade ?? '30';
+    $('exe_vezes').value = r?.vezes ?? '1';
+    diasSel = r?.dias || [1,2,3,4,5];
+    selecao = r?.itens || [];
+    marcados.clear(); novoId = null;
+    renderDias(); renderSel();
+  }
+  function salvarRascunho() {
+    if (!contextoEditor) return avisar('Escolha o paciente para salvar o rascunho.', 'aviso');
+    const r = fotoEditor();
+    try {
+      sessionStorage.setItem('kinesys:exercicio:rascunho:' + contextoEditor, JSON.stringify(r));
+      rascunhosEditor.set(contextoEditor, r);
+      avisar('Rascunho salvo nesta aba.', 'sucesso');
+    } catch (_) { avisar('Não foi possível salvar o rascunho nesta aba.', 'erro'); }
+  }
+  function mostrarPreviaPaciente() {
+    if (!selecao.length) return avisar('Adicione exercícios antes de abrir a prévia.', 'aviso');
+    const box = $('exe_previa_conteudo');
+    const lista = el('ol', 'exe-editor-previa-lista');
+    for (const it of selecao) {
+      const li = el('li');
+      const texto = el('div');
+      texto.append(el('strong','',it.exercicio.nome), el('p','',textoItem(it) + (it.carga ? ' · ' + it.carga : '')));
+      const orientacao = observacaoDoItem(it);
+      if (orientacao) texto.appendChild(el('p','exe-editor-orientacao',orientacao));
+      li.append(criarPreviaExercicio(it.exercicio, 'exe-ex-mid exe-esc-thumb'), texto);
+      lista.appendChild(li);
+    }
+    box.replaceChildren(el('h3','',$('exe_titulo').value || 'Seus exercícios'), el('p','exe-nota',$('exe_config_resumo').textContent));
+    if ($('exe_orient').value.trim()) box.appendChild(el('p','exe-editor-orientacao',$('exe_orient').value.trim()));
+    box.appendChild(lista);
+    $('exe_previa').showModal();
   }
   async function idsNoBanco(exs) {
     const urls = [...new Set(exs.filter((e) => e.catalogo).map((e) => e.video_url))];
@@ -516,34 +650,55 @@
   async function salvar() {
     if (!paciente) return avisar('Escolha o paciente.', 'aviso');
     if (!selecao.length) return avisar('Adicione pelo menos um exercício.', 'aviso');
-    if (!diasSel.length) { $('exe_config').open = true; return avisar('Escolha pelo menos um dia da semana.', 'aviso'); }
+    if (!diasSel.length) { alternarFrequencia(true); return avisar('Escolha pelo menos um dia da semana.', 'aviso'); }
+    if (salvandoPrograma) return;
+    const invalido = $('exe_sel').querySelector('input:invalid');
+    if (invalido) {
+      const detalhes = invalido.closest('.exe-editor-detalhes');
+      if (detalhes?.hidden) detalhes.closest('li')?.querySelector('.exe-editor-item-nome')?.click();
+      invalido.reportValidity(); return;
+    }
+    const foto = fotoEditor();
+    const dono = identidadeEditor(), chave = contextoEditor, pacSalvo = paciente.id;
+    if (foto.itens.some((it) => observacaoDoItem(it).length > 500)) return avisar('Reduza a orientação de um exercício para salvar todos os detalhes.', 'aviso');
+    salvandoPrograma = true;
     const btn = $('exe_salvar'); btn.disabled = true; btn.textContent = 'Salvando…';
     try {
-      const dias = $('exe_validade').value;
+      const dias = foto.validade;
       const valido = dias ? isoDia(new Date(Date.now() + dias * 864e5)) : null;
       const { data: g, error } = await sb().from('exercicios_programas').insert({
-        clinica_id: clinicaId, paciente_id: paciente.id, titulo: $('exe_titulo').value.trim() || 'Seus exercícios',
-        orientacoes: $('exe_orient').value.trim(), valido_ate: valido, dias_semana: diasSel, vezes_dia: parseInt($('exe_vezes').value, 10) || 1
+        clinica_id: clinicaId, paciente_id: pacSalvo, titulo: foto.titulo.trim() || 'Seus exercícios',
+        orientacoes: foto.orientacoes.trim(), valido_ate: valido, dias_semana: foto.dias, vezes_dia: parseInt(foto.vezes, 10) || 1
       }).select('id,token').single();
       if (error) throw error;
       try {
-        const ids = await idsNoBanco(selecao.map((s) => s.exercicio));
-        const itens = selecao.map((s, i) => ({ programa_id: g.id, exercicio_id: ids[i], ordem: i, series: s.series || null, repeticoes: s.repeticoes || '',
-          carga: s.carga || '', descanso_seg: s.descanso_seg ?? null, frequencia: '', observacao: s.observacao || '' }));
+        if (dono !== identidadeEditor()) throw new Error('A sessão mudou durante o salvamento.');
+        const ids = await idsNoBanco(foto.itens.map((s) => s.exercicio));
+        if (dono !== identidadeEditor()) throw new Error('A sessão mudou durante o salvamento.');
+        const itens = foto.itens.map((s, i) => ({ programa_id: g.id, exercicio_id: ids[i], ordem: i, series: s.series || null, repeticoes: s.repeticoes || '',
+          carga: s.carga || '', descanso_seg: s.descanso_seg ?? null, frequencia: '', observacao: observacaoDoItem(s) }));
         const { error: e2 } = await sb().from('exercicios_programa_itens').insert(itens);
         if (e2) throw e2;
       } catch (e) { await sb().from('exercicios_programas').delete().eq('id', g.id); throw e; }
+      if (dono !== identidadeEditor() || chave !== contextoEditor || pacSalvo !== paciente?.id) return;
       const url = urlPaciente(g.token);
       $('exe_link_url').textContent = url; $('exe_link').hidden = false;
-      const tituloSalvo = $('exe_titulo').value.trim() || 'Seus exercícios', pacSalvo = paciente.id;
+      const tituloSalvo = foto.titulo.trim() || 'Seus exercícios';
       $('exe_whats').onclick = () => enviarWhats(pacSalvo, g.token, tituloSalvo);
       $('exe_copiar').onclick = () => navigator.clipboard.writeText(url).then(() => avisar('Link copiado.', 'sucesso'));
       avisar('Programa salvo. O link do paciente está pronto.', 'sucesso');
-      selecao = []; novoId = null; renderSel(); renderBib(false); carregarProgramas();
+      if (JSON.stringify(foto) === JSON.stringify(fotoEditor())) {
+        if (chave) {
+          rascunhosEditor.delete(chave);
+          try { sessionStorage.removeItem('kinesys:exercicio:rascunho:' + chave); } catch (_) {}
+        }
+        selecao = []; novoId = null; renderSel(); renderBib(false);
+      }
+      carregarProgramas();
     } catch (e) {
       console.error('KineSys exercícios: falha ao salvar', e);
       avisar('Não foi possível salvar o programa. Nada foi enviado ao paciente.', 'erro', 6000);
-    } finally { btn.disabled = false; btn.textContent = 'Salvar e gerar link'; }
+    } finally { salvandoPrograma = false; btn.disabled = false; btn.textContent = 'Salvar e gerar link'; }
   }
 
   /* ---------------- Programas do paciente ---------------- */
@@ -897,7 +1052,25 @@
     iniciado = true;
     if (!sb()) { avisar('Conexão com o banco indisponível.', 'erro'); return; }
     $('exe_paciente_select').addEventListener('change', aoTrocarPaciente);
-    $('exe_filtros_btn').onclick = () => { const p = $('exe_filtros'); p.hidden = !p.hidden; $('exe_filtros_btn').setAttribute('aria-expanded', String(!p.hidden)); };
+    $('exe_regioes').onchange = (e) => { regiao = e.target.value; aplicar(); };
+    $('exe_especialidades').onchange = (e) => { especialidade = e.target.value; aplicar(); };
+    $('exe_objetivos').onchange = (e) => { objetivo = e.target.value; aplicar(); };
+    $('exe_niveis').onchange = (e) => { nivel = Number(e.target.value); aplicar(); };
+    $('exe_limpar_filtros').onclick = () => {
+      regiao = ''; especialidade = ''; objetivo = ''; nivel = 0; $('exe_busca').value = ''; aplicar();
+    };
+    $('exe_frequencia_btn').onclick = () => alternarFrequencia($('exe_config').hidden);
+    $('exe_bib_recolher').onclick = () => alternarBiblioteca(false);
+    $('exe_bib_mostrar').onclick = () => alternarBiblioteca(true);
+    $('exe_dosagem_aplicar').onclick = aplicarDosagem;
+    $('exe_todos').onchange = (e) => {
+      if (e.target.checked) selecao.forEach((it) => marcados.add(it));
+      else marcados.clear();
+      renderSel();
+    };
+    $('exe_rascunho').onclick = salvarRascunho;
+    $('exe_prever').onclick = mostrarPreviaPaciente;
+    $('exe_previa').addEventListener('close', () => previaAtiva?.());
     let t = null; $('exe_busca').oninput = () => { clearTimeout(t); t = setTimeout(() => { pagina = 1; renderFiltros(); renderBib(false); }, 120); };
     $('exe_mais').onclick = () => { pagina++; renderBib(false); };
     $('exe_salvar').onclick = salvar;
@@ -939,8 +1112,14 @@
   }
   document.addEventListener('kinesys:tela-ativada', (e) => { if (e.detail && e.detail.id === 'tela_exercicios') iniciar(); });
   document.addEventListener('kinesys:tela-desativada', (e) => {
-    if (e.detail?.id === 'tela_exercicios') previaAtiva?.();
+    if (e.detail?.id === 'tela_exercicios') { previaAtiva?.(); if ($('exe_previa')?.open) $('exe_previa').close(); }
     if (e.detail?.id === 'tela_exercicios' && $('exe_acomp_dialog')?.open) $('exe_acomp_dialog').close();
+  });
+  document.addEventListener('kinesys:tela-ativada', (e) => {
+    if (e.detail?.id !== 'tela_login') return;
+    rascunhosEditor.clear(); contextoEditor = '';
+    paciente = null; selecao = []; marcados.clear();
+    if ($('exe_sel')) recuperarEditor('');
   });
   window.KineSysExercicios = Object.freeze({ iniciar, sincronizarAtalho, abrirNotificacao });
 })();

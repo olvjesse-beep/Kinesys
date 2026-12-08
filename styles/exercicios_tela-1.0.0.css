@@ -288,3 +288,82 @@ body.ks-has-patient-context #tela_exercicios .exe-paciente-card:not(:has(#exe_ac
 #tela_exercicios .exe-ex-play { border:0; margin:0; padding:0; cursor:pointer }
 #tela_exercicios .exe-esc-thumb { flex:0 0 56px; width:56px; height:42px; border-radius:6px; overflow:hidden }
 #tela_exercicios .exe-esc-thumb .exe-ex-play { width:24px; height:24px; bottom:2px; left:2px }
+/* Editor de programas */
+#tela_exercicios .exe-montagem{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);align-items:stretch;gap:12px}
+#tela_exercicios .exe-montagem.exe-bib-recolhida{grid-template-columns:minmax(0,1fr)}
+#tela_exercicios .exe-prog,#tela_exercicios #exe_biblioteca{position:static;min-width:0;padding:20px}
+#tela_exercicios .exe-editor-topo,#tela_exercicios .exe-editor-atalhos,#tela_exercicios .exe-bib-resultados{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#tela_exercicios .exe-editor-topo h2{font-size:clamp(23px,2.1vw,31px)}
+#tela_exercicios .exe-editor-cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,1fr);gap:16px;align-items:end}
+#tela_exercicios .exe-editor-cab .input-group{margin:0}
+#tela_exercicios .exe-editor-frequencia{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;background:var(--kds-accent-soft);border-radius:9px;font-size:var(--kds-font-label)}
+#tela_exercicios .exe-editor-frequencia small{display:block;color:var(--kds-text-secondary)}
+#tela_exercicios #exe_frequencia_btn{white-space:nowrap;padding:6px 11px;min-height:36px}
+#tela_exercicios #exe_config{padding:14px;background:var(--kds-surface-soft);border-radius:10px}
+#tela_exercicios .exe-dosagem{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;border:1px solid var(--kds-line-soft);border-radius:10px;background:var(--kds-surface-soft)}
+#tela_exercicios .exe-dosagem input:not([type=checkbox]){flex:1 1 92px;min-width:80px;width:92px;margin:0;min-height:36px;padding:6px 8px}
+#tela_exercicios .exe-check{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#tela_exercicios .exe-editor-item input[type=checkbox],#tela_exercicios .exe-check input{width:16px;height:16px;min-height:0;flex:none;margin:0;accent-color:var(--kds-accent)}
+#tela_exercicios .exe-editor-grid{display:grid;grid-template-columns:minmax(140px,2.25fr) minmax(47px,.63fr) minmax(66px,.95fr) minmax(60px,1fr) minmax(58px,.75fr) minmax(38px,auto);gap:9px;align-items:center;padding:10px 9px}
+#tela_exercicios .exe-editor-colunas{background:var(--kds-accent-soft);border-radius:8px 8px 0 0;font-weight:700;font-size:var(--kds-font-label)}
+#tela_exercicios .exe-editor-colunas > span:first-child{padding-left:20px}
+#tela_exercicios .exe-escolhidos{gap:0;margin:0;max-height:none;overflow:visible}
+#tela_exercicios .exe-esc{background:transparent;border:0;border-bottom:1px solid var(--kds-line-soft);border-radius:0;overflow:visible}
+#tela_exercicios .exe-editor-item{display:flex;align-items:center;gap:6px;min-width:0}
+#tela_exercicios .exe-editor-item-nome{appearance:none;display:flex;align-items:center;justify-content:space-between;gap:4px;flex:1;min-width:0;border:0;background:none;box-shadow:none;margin:0;padding:4px 1px;text-align:left;cursor:pointer;font:650 var(--kds-font-label) var(--kds-font-family-ui);color:var(--kds-text)}
+#tela_exercicios .exe-editor-item-nome svg{flex:none}
+#tela_exercicios .exe-editor-campo{display:grid;gap:4px;min-width:0;font-size:var(--kds-font-label);font-weight:650}
+#tela_exercicios .exe-editor-campo input,#tela_exercicios .exe-editor-campo select,#tela_exercicios .exe-editor-campo textarea{width:100%;min-width:0;margin:0;padding:6px 8px;min-height:36px;font:inherit}
+#tela_exercicios .exe-editor-grid .exe-campo-rotulo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#tela_exercicios .exe-editor-detalhes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;margin:0 9px 10px;background:var(--kds-accent-soft);border-radius:8px}
+#tela_exercicios .exe-editor-detalhes label:last-child{grid-column:1/-1}
+#tela_exercicios .exe-editor-acoes{position:relative}
+#tela_exercicios .exe-editor-acoes summary{min-height:36px;justify-content:center}
+#tela_exercicios .exe-editor-acoes > div{position:absolute;right:0;z-index:10;display:grid;gap:4px;background:var(--kds-surface);border:1px solid var(--kds-line);border-radius:8px;padding:6px;box-shadow:var(--kds-shadow-float)}
+#tela_exercicios .exe-editor-rodape{grid-column:1/-1;position:sticky;bottom:0;z-index:7;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px;background:var(--kds-surface);border:1px solid var(--kds-line-soft);border-radius:10px}
+#tela_exercicios .exe-editor-rodape .exe-salvar{width:auto;margin:0}
+#tela_exercicios .exe-editor-filtros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;font-size:var(--kds-font-label);font-weight:650}
+#tela_exercicios .exe-editor-filtros label{display:grid;gap:4px;min-width:0}
+#tela_exercicios .exe-editor-filtros select{width:100%;min-width:0;margin:0;padding:6px;font-size:inherit}
+#tela_exercicios .exe-bib-resultados{padding:6px 0 9px}
+#tela_exercicios #exe_bib{display:flex;flex-direction:column;gap:0;margin:0}
+#tela_exercicios #exe_bib .exe-ex{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border:0;border-bottom:1px solid var(--kds-line-soft);border-radius:0;background:transparent;box-shadow:none;cursor:default}
+#tela_exercicios #exe_bib .exe-ex:active{transform:none}
+#tela_exercicios #exe_bib .exe-ex-mid{width:68px;height:48px;border-radius:7px;overflow:hidden}
+#tela_exercicios #exe_bib .exe-ex-play{bottom:3px;left:3px;width:26px;height:26px}
+#tela_exercicios #exe_bib .exe-ex-ok{display:none}
+#tela_exercicios #exe_bib .exe-ex-corpo{padding:0;overflow-wrap:anywhere}
+#tela_exercicios #exe_bib .exe-ex-selecionar{position:static;width:auto;min-height:32px;padding:5px 8px;border:1px solid var(--kds-line);background:var(--kds-surface);white-space:nowrap;font-size:var(--kds-font-metadata)}
+#tela_exercicios #exe_bib .exe-ex.escolhido .exe-ex-selecionar{background:var(--kds-accent-soft)}
+#tela_exercicios .exe-editor-preview{width:min(620px,calc(100% - 24px))}
+#tela_exercicios .exe-editor-previa-lista{list-style:none;padding:0;margin:12px 0}
+#tela_exercicios .exe-editor-previa-lista li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--kds-line-soft)}
+#tela_exercicios .exe-editor-orientacao{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:1180px){
+  #tela_exercicios .exe-editor-cab{grid-template-columns:1fr}
+  #tela_exercicios .exe-editor-grid{gap:5px}
+}
+@media(max-width:960px){
+  #tela_exercicios .exe-montagem{grid-template-columns:1fr}
+  #tela_exercicios #exe_biblioteca{order:2}
+  #tela_exercicios .exe-editor-rodape{order:3}
+}
+@media(max-width:610px){
+  #tela_exercicios .exe-prog,#tela_exercicios #exe_biblioteca{padding:12px}
+  #tela_exercicios .exe-editor-colunas{display:none}
+  #tela_exercicios .exe-editor-grid{grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px;padding:8px 2px}
+  #tela_exercicios .exe-editor-item{grid-column:1/-1}
+  #tela_exercicios .exe-editor-grid .exe-campo-rotulo{position:static;width:auto;height:auto;clip-path:none;font-size:11px}
+  #tela_exercicios .exe-editor-detalhes{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 8px}
+  #tela_exercicios .exe-editor-rodape{position:static;justify-content:stretch}
+  #tela_exercicios .exe-editor-rodape button{flex:1 1 auto}
+}
+#tela_exercicios .exe-editor-cab input,#tela_exercicios .exe-editor-filtros select,
+#tela_exercicios .exe-editor-campo input,#tela_exercicios .exe-editor-campo select,#tela_exercicios .exe-editor-campo textarea,
+#tela_exercicios .exe-dosagem input:not([type=checkbox]),#tela_exercicios #exe_busca {
+  border:1px solid var(--kds-line-strong);border-radius:8px;background:var(--kds-surface);color:var(--kds-text);
+  font-weight:500;
+}
+#tela_exercicios .exe-editor-cab input{min-height:42px;padding:8px 10px}
+#tela_exercicios #exe_biblioteca .exe-bib-topo{justify-content:space-between}
+#tela_exercicios .exe-editor-item-nome[aria-expanded="true"] svg{transform:rotate(180deg)}
