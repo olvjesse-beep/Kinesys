@@ -11,6 +11,8 @@
   const NIVEIS = ['', 'Fácil', 'Médio', 'Difícil'];
   const NOMES_DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const POR_PAGINA = 36;
+  let programas = [], rascunhos = new Map();
+  const enviando = new Set();
   const $ = (id) => document.getElementById(id);
   const sb = () => (typeof _supabase !== 'undefined' ? _supabase : null); // cliente do próprio KineSys
   const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -27,7 +29,6 @@
   function miniatura(url) { return url && url.startsWith(R2_BASE) ? R2_BASE + 'miniaturas/' + url.slice(R2_BASE.length).replace(/\.mp4$/i, '.jpg') : null; }
   function isoDia(d) { return new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 10); }
   function dataCurta(iso) { const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${y}`; }
-  function corEva(v) { return v <= 1 ? 'var(--kds-eva-low)' : v <= 3 ? 'var(--kds-eva-mild)' : v <= 5 ? 'var(--kds-eva-moderate)' : v <= 7 ? 'var(--kds-eva-high)' : 'var(--kds-eva-severe)'; }
   function horaMsg(iso) { return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
   function segundosSerie(rep) {
     const t = String(rep || '').toLowerCase();
@@ -61,11 +62,10 @@
     const op = select.selectedOptions[0];
     paciente = op && op.value ? { id: op.value, nome: op.textContent.trim() } : null;
     $('exe_link').hidden = true;
-    $('exe_dica').hidden = !!paciente;
-    $('exe_painel').hidden = !!paciente; if (!paciente) carregarPainel();
-    $('exe_progs_t').textContent = paciente ? 'Programas de ' + paciente.nome.split(' ')[0] : 'Programas do paciente';
+    revisaoPac++;
+    rascunhos.clear();
     renderBib(false);
-    carregarProgramas();
+    atualizarAcompanhamento();
   }
 
   /* ---------------- Sugestões de paciente no padrão da página Pacientes ---------------- */
@@ -111,6 +111,7 @@
   /* ---------------- Painel de acompanhamento da clínica (todas as conversas e adesões) ---------------- */
   async function carregarPainel() {
     const box = $('exe_painel_lista'); if (!box) return;
+    const rev = ++revisaoPac;
     const desde = isoDia(new Date(Date.now() - 6 * 864e5));
     const r = await sb().from('exercicios_programas')
       .select('id,titulo,paciente_id,dias_semana,vezes_dia,criado_em,valido_ate,pacientes(nome),'
@@ -120,6 +121,7 @@
       .eq('exercicios_retornos.lido', false)
       .gte('exercicios_programa_itens.exercicios_execucoes.dia', desde)
       .order('criado_em', { ascending: false }).limit(60);
+    if (rev !== revisaoPac || !$('exe_acomp_dialog').open) return;
     box.textContent = '';
     if (r.error) { box.appendChild(el('p', 'exe-vazio', 'Não foi possível carregar o acompanhamento agora.')); return; }
     const hoje = isoDia(new Date());
@@ -159,7 +161,7 @@
     if (![...s.options].some((o) => o.value === id)) return avisar('Paciente não encontrado na sua lista.', 'aviso');
     s.value = id; s.dispatchEvent(new Event('change', { bubbles: true }));
     if (window.definirPacienteContexto) window.definirPacienteContexto(id);
-    setTimeout(() => $('exe_area_progs').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+
   }
 
   /* ---------------- Biblioteca e filtros combinados (objetivo + região) ---------------- */
@@ -479,7 +481,27 @@
   }
 
   /* ---------------- Programas do paciente ---------------- */
+  function atualizarAcompanhamento() {
+    if (!$('exe_acomp_dialog')?.open) return;
+    $('exe_painel').hidden = Boolean(paciente);
+    $('exe_area_progs').hidden = !paciente;
+    $('exe_progs_t').textContent = paciente?.nome || 'Programas do paciente';
+    if (paciente) return carregarProgramas();
+    $('exe_painel_sub').textContent = '';
+    $('exe_painel_lista').replaceChildren(el('p', 'exe-vazio', 'Carregando acompanhamento…'));
+    return carregarPainel();
+  }
+
+  function mostrarPrograma() {
+    const programa = programas.find((g) => String(g.id) === $('exe_acomp_prog').value);
+    if (programa) $('exe_progs').replaceChildren(cartaoPrograma(programa, 0));
+  }
+
   async function carregarProgramas() {
+    if (!$('exe_acomp_dialog').open) return;
+    const seletor = $('exe_acomp_prog');
+    const anterior = seletor.value;
+    $('exe_prog_label').hidden = true;
     const area = $('exe_area_progs'), box = $('exe_progs'); box.textContent = '';
     area.hidden = !paciente; if (!paciente) return;
     const rev = ++revisaoPac;
@@ -499,7 +521,16 @@
     box.textContent = '';
     if (r.error) { box.appendChild(el('p', 'exe-vazio', 'Não foi possível carregar os programas agora.')); return; }
     if (!r.data.length) { box.appendChild(el('p', 'exe-vazio', 'Este paciente ainda não tem programa. Monte o primeiro abaixo.')); return; }
-    r.data.forEach((g, k) => box.appendChild(cartaoPrograma(g, k)));
+    programas = r.data;
+    seletor.replaceChildren(...programas.map((g) => {
+      const estado = !g.ativo ? 'Encerrado' : g.valido_ate && g.valido_ate < isoDia(new Date()) ? 'Expirado' : 'Ativo';
+      const o = el('option', '', (g.titulo || 'Seus exercícios') + ' · ' + estado);
+      o.value = String(g.id);
+      return o;
+    }));
+    if (programas.some((g) => String(g.id) === anterior)) seletor.value = anterior;
+    $('exe_prog_label').hidden = false;
+    mostrarPrograma();
   }
   function stat(rot, val, sub, cls) { const d = el('div', 'exe-stat'); d.append(el('span', '', rot), el('b', '', val)); if (sub) d.appendChild(el('small', cls || '', sub)); return d; }
   function cartaoPrograma(g, k) {
@@ -526,13 +557,14 @@
       wz.onclick = () => enviarWhats(paciente.id, g.token, g.titulo);
       acoes.append(wz, cp, ver, enc);
     }
-    topo.appendChild(acoes); card.appendChild(topo);
+    const clinico = el('section', 'exe-acomp-clinico');
+    topo.appendChild(acoes); clinico.appendChild(topo);
     const faltam = g.valido_ate ? Math.round((new Date(g.valido_ate + 'T12:00:00') - new Date(hoje + 'T12:00:00')) / 864e5) : null;
     const st = el('div', 'exe-stats');
     st.append(stat('Duração estimada', `~${minutos(itens)} min`), stat('Na semana', `${dias.length}×`, dias.slice().sort().map((d) => NOMES_DIA[d].toLowerCase()).join(' · ')),
       stat('No dia', `${vez}×`), stat('Expira em', g.valido_ate ? dataCurta(g.valido_ate).slice(0, 5) : 'Sem prazo', faltam == null ? '' : faltam < 0 ? 'expirado' : `faltam ${faltam} dias`, faltam != null && faltam <= 7 ? 'aviso' : ''),
       stat('Exercícios', String(itens.length)));
-    card.appendChild(st);
+    clinico.appendChild(st);
     /* Detalhes ficam recolhidos para a tela não pesar */
     const det = el('details', 'exe-pcard-det'); const sum = el('summary', '', 'Exercícios, adesão e dor'); det.appendChild(sum);
     const corpo = el('div', 'exe-pcard-corpo');
@@ -546,32 +578,102 @@
     });
     corpo.appendChild(lista);
     const execs = itens.flatMap((i) => i.exercicios_execucoes || []);
-    const ac = el('div', 'exe-acomp');
-    const ad = el('div'); ad.appendChild(el('h4', '', 'Adesão nos últimos 7 dias'));
-    const sem = el('div', 'exe-semana'); let prev = 0, feitas = 0;
-    const barras = el('div', 'exe-barras'); const medias = [];
-    for (let k2 = 6; k2 >= 0; k2--) {
-      const iso = isoDia(new Date(Date.now() - k2 * 864e5)), dow = new Date(iso + 'T12:00:00Z').getUTCDay();
-      const ses = new Set(execs.filter((e) => e.dia === iso).map((e) => e.sessao)).size;
-      const previsto = dias.includes(dow) && iso >= String(g.criado_em).slice(0, 10);
-      if (previsto) { prev += vez; feitas += Math.min(ses, vez); }
-      const c = el('span', 'exe-sdia ' + (ses >= vez ? 'feito' : ses ? 'parcial' : previsto ? 'previsto' : ''));
-      c.appendChild(document.createTextNode(NOMES_DIA[dow])); if (ses || previsto) c.appendChild(el('small', '', `${ses}/${vez}`));
-      c.title = `${dataCurta(iso)}: ${ses} de ${vez} sessões${previsto ? '' : ' (dia de descanso)'}`; sem.appendChild(c);
-      const ev = execs.filter((e) => e.dia === iso && e.eva != null).map((e) => e.eva);
-      const bar = el('span', ev.length ? '' : 'vazio');
-      if (ev.length) { const m = ev.reduce((a, b) => a + b, 0) / ev.length; medias.push(m); bar.style.height = Math.max(8, m * 10) + '%'; bar.style.background = corEva(m); bar.title = `${dataCurta(iso)}: dor média ${m.toFixed(1).replace('.', ',')}`; }
-      else { bar.style.height = '4%'; bar.title = `${dataCurta(iso)}: sem registro`; }
-      bar.style.animationDelay = (6 - k2) * 0.05 + 's'; barras.appendChild(bar);
-    }
-    ad.append(sem, el('p', 'exe-nota', prev ? `${feitas} de ${prev} sessões previstas (${Math.round(feitas / prev * 100)}%)` : 'Nenhuma sessão prevista nesses dias.'));
-    const dor = el('div'); dor.appendChild(el('h4', '', 'Dor relatada (média por dia)'));
-    const f = (x) => x.toFixed(1).replace('.', ',');
-    dor.append(barras, el('p', 'exe-nota', medias.length > 1 ? `De ${f(medias[0])} para ${f(medias[medias.length - 1])} no período` : medias.length ? `Média ${f(medias[0])} (um registro)` : 'Sem registro de dor no período.'));
-    ac.append(ad, dor); corpo.appendChild(ac); det.appendChild(corpo); card.appendChild(det);
-    card.appendChild(conversa(g, ativo));
+    const periodo = el('select', 'exe-acomp-periodo');
+    periodo.setAttribute('aria-label', 'Período da evolução');
+    [7, 14].forEach((n) => { const o = el('option', '', n + ' dias'); o.value = n; periodo.appendChild(o); });
+    const evo = el('section', 'exe-acomp-evolucao');
+    const tituloEvo = el('div', 'exe-acomp-evo-topo');
+    tituloEvo.append(el('h4', '', 'Evolução do programa'), periodo);
+    const resumo = el('div');
+    const fim = new Date(hoje + 'T12:00:00Z');
+    const renderEvolucao = () => {
+      let previstas = 0, registradas = 0;
+      const pontos = [];
+      for (let i = Number(periodo.value) - 1; i >= 0; i--) {
+        const data = new Date(Number(fim) - i * 864e5);
+        const iso = data.toISOString().slice(0, 10);
+        const execDia = execs.filter((e) => e.dia === iso);
+        const sessoes = new Set(execDia.map((e) => e.sessao)).size;
+        if (ativo && iso >= isoDia(new Date(g.criado_em)) && dias.includes(data.getUTCDay())) {
+          previstas += vez;
+          registradas += Math.min(vez, sessoes);
+        } else if (!ativo) {
+          registradas += sessoes;
+        }
+        const medidas = execDia.filter((e) => e.eva != null && Number(e.eva) >= 0 && Number(e.eva) <= 10);
+        pontos.push({ iso, sessoes, valor: medidas.length ? medidas.reduce((s, e) => s + Number(e.eva), 0) / medidas.length : null });
+      }
+      const ultima = pontos.filter((p) => p.valor !== null).at(-1);
+      const retorno = (g.exercicios_retornos || [])[0];
+      const indicadores = el('div', 'exe-acomp-indicadores');
+      indicadores.append(
+        stat('Sessões registradas no período', previstas ? registradas + ' de ' + previstas : String(registradas)),
+        stat('Última média EVA no período', ultima ? formatarEva(ultima.valor) + ' / 10' : 'Sem registro'),
+        stat('Último retorno', retorno ? horaMsg(retorno.criado_em) : 'Sem retorno')
+      );
+      const atividade = el('div', 'exe-acomp-atividade');
+      atividade.appendChild(el('h4', '', 'Atividade recente'));
+      const recentes = pontos.filter((p) => p.sessoes).slice(-3).reverse();
+      recentes.forEach((p) => {
+        atividade.append(el('p', '', dataCurta(p.iso) + ' · ' + p.sessoes + (p.sessoes === 1 ? ' sessão registrada' : ' sessões registradas') + (p.valor !== null ? ' · EVA média ' + formatarEva(p.valor) : '')));
+      });
+      if (!recentes.length) atividade.append(el('p', 'exe-nota', 'Nenhuma sessão registrada no período.'));
+      resumo.replaceChildren(indicadores, graficoEva(pontos), atividade);
+      motion(resumo, [{ opacity: .55, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 190 });
+    };
+    periodo.onchange = renderEvolucao;
+    renderEvolucao();
+    evo.append(tituloEvo, resumo);
+    det.querySelector('summary').textContent = 'Exercícios do programa';
+    det.appendChild(corpo); clinico.append(evo, det);
+    const chat = conversa(g, ativo);
+    chat.open = true;
+    card.append(clinico, chat);
     return card;
   }
+  const formatarEva = (valor) => valor.toFixed(1).replace('.', ',');
+
+  function graficoEva(pontos) {
+    const box = el('section', 'exe-acomp-grafico');
+    box.appendChild(el('h4', '', 'Dor autorrelatada (EVA)'));
+    if (!pontos.some((p) => p.valor !== null)) {
+      box.appendChild(el('p', 'exe-nota', 'Sem dor registrada no período.'));
+      return box;
+    }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const desenhar = (nome, attrs, texto) => {
+      const no = document.createElementNS(svg.namespaceURI, nome);
+      Object.entries(attrs).forEach(([k, v]) => no.setAttribute(k, v));
+      if (texto != null) no.textContent = texto;
+      svg.appendChild(no);
+    };
+    svg.setAttribute('viewBox', '0 0 480 160');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Média diária da dor, de 0 a 10. Valores disponíveis na lista por data.');
+    const x = (i) => 34 + i * 420 / (pontos.length - 1);
+    const y = (v) => 130 - v * 11;
+    for (let v = 0; v <= 10; v += 2) {
+      desenhar('line', { x1: 30, y1: y(v), x2: 462, y2: y(v), class: 'exe-eva-grade' });
+      desenhar('text', { x: 5, y: y(v) + 4 }, v);
+    }
+    const lista = el('details', 'exe-acomp-valores');
+    lista.appendChild(el('summary', '', 'Ver valores por data'));
+    const dias = el('ul');
+    pontos.forEach(({ iso, valor }, i) => {
+      if (pontos.length === 7 || (i % 3 === 0 && i < pontos.length - 2) || i === pontos.length - 1) {
+        desenhar('text', { x: x(i), y: 151, 'text-anchor': 'middle' }, dataCurta(iso).slice(0, 5));
+      }
+      dias.appendChild(el('li', '', dataCurta(iso) + ' · ' + (valor === null ? 'Sem registro' : formatarEva(valor))));
+      if (valor === null) return;
+      const anterior = pontos[i - 1]?.valor;
+      if (anterior != null) desenhar('line', { x1: x(i - 1), y1: y(anterior), x2: x(i), y2: y(valor), class: 'exe-eva-traco' });
+      desenhar('circle', { cx: x(i), cy: y(valor), r: 4.4, class: 'exe-eva-ponto' });
+    });
+    lista.appendChild(dias);
+    box.append(svg, lista);
+    return box;
+  }
+
   function conversa(g, ativo) {
     const msgs = [
       ...(g.exercicios_mensagens || []).map((m) => ({ tipo: 'm', id: m.id, a: m.autor, t: m.texto, em: m.criado_em, lido: m.lido })),
@@ -597,30 +699,47 @@
       lista.scrollTop = lista.scrollHeight;
     };
     const marcarLidas = () => {
-      if (!novas.length) return;
+      if (!novas.length || !det.isConnected || !det.open || !$('exe_acomp_dialog').open) return;
       const ids = (t) => novas.filter((m) => m.tipo === t).map((m) => m.id);
       if (ids('m').length) sb().from('exercicios_mensagens').update({ lido: true }).in('id', ids('m')).then(() => {});
       if (ids('r').length) sb().from('exercicios_retornos').update({ lido: true }).in('id', ids('r')).then(() => {});
       novas.forEach((m) => { m.lido = true; }); novas.length = 0; sum.querySelector('.exe-novas')?.remove();
     };
     det.addEventListener('toggle', () => { if (det.open) { pintar(); setTimeout(marcarLidas, 1200); } });
-    if (novas.length) setTimeout(() => { det.open = true; }, 300);
+    lista.setAttribute('role', 'log');
+    lista.setAttribute('aria-label', 'Mensagens do programa');
+    pintar();
     det.appendChild(lista);
     if (ativo) {
       const form = el('form', 'exe-chat-form');
       const ta = el('textarea'); ta.rows = 1; ta.maxLength = 1000; ta.placeholder = 'Responder ao paciente…'; ta.setAttribute('aria-label', 'Responder ao paciente');
-      ta.oninput = () => { ta.style.height = ''; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
+      const chave = String(g.id);
+      const contexto = paciente?.id;
+      ta.value = rascunhos.get(chave) || '';
+      ta.oninput = () => { rascunhos.set(chave, ta.value); ta.style.height = ''; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
       const env = el('button', 'btn-primary', 'Enviar'); env.type = 'submit';
       form.onsubmit = async (ev) => {
-        ev.preventDefault(); const texto = ta.value.trim(); if (!texto) return;
+        ev.preventDefault(); const texto = ta.value.trim(); if (!texto || enviando.has(chave) || contexto !== paciente?.id || !$('exe_acomp_dialog').open || !form.isConnected) return;
         env.disabled = true;
-        const { error } = await sb().from('exercicios_mensagens').insert({ programa_id: g.id, autor: 'equipe', texto: texto.slice(0, 1000) });
-        env.disabled = false;
-        if (error) { avisar('Não foi possível enviar a mensagem.', 'erro'); return; }
-        msgs.push({ tipo: 'm', a: 'equipe', t: texto, em: new Date().toISOString(), lido: true }); ta.value = ''; ta.style.height = ''; pintar();
+        enviando.add(chave);
+        try {
+          const { error } = await sb().from('exercicios_mensagens').insert({ programa_id: g.id, autor: 'equipe', texto: texto.slice(0, 1000) });
+          if (error) throw error;
+        } catch (erro) {
+          avisar('Não foi possível enviar a mensagem.', 'erro');
+          return;
+        } finally {
+          env.disabled = false;
+          enviando.delete(chave);
+        }
+        const enviada = { autor: 'equipe', texto, criado_em: new Date().toISOString(), lido: true };
+        (g.exercicios_mensagens ||= []).push(enviada);
+        if (contexto === paciente?.id && rascunhos.get(chave)?.trim() === texto) rascunhos.delete(chave);
+        msgs.push({ tipo: 'm', a: 'equipe', t: texto, em: enviada.criado_em, lido: true }); ta.value = ''; ta.style.height = ''; pintar();
       };
       form.append(ta, env); det.appendChild(form);
     }
+    if (!ativo) det.appendChild(el('p', 'exe-nota', 'Histórico de conversa. Este programa está inativo.'));
     return det;
   }
 
@@ -644,7 +763,7 @@
   /* ---------------- Ciclo de vida da aba ---------------- */
   async function iniciar() {
     if (!$('exe_paciente_select')) return;
-    if (iniciado) { await preencherPacientes(); enriquecerSugestoes(); if (!paciente) carregarPainel(); return; }
+    if (iniciado) { await preencherPacientes(); enriquecerSugestoes(); return; }
     iniciado = true;
     if (!sb()) { avisar('Conexão com o banco indisponível.', 'erro'); return; }
     $('exe_paciente_select').addEventListener('change', aoTrocarPaciente);
@@ -652,16 +771,33 @@
     let t = null; $('exe_busca').oninput = () => { clearTimeout(t); t = setTimeout(() => { pagina = 1; renderFiltros(); renderBib(false); }, 120); };
     $('exe_mais').onclick = () => { pagina++; renderBib(false); };
     $('exe_salvar').onclick = salvar;
+    const acompanhamento = $('exe_acomp_dialog');
+    $('exe_acomp_abrir').onclick = () => {
+      if (acompanhamento.open) return;
+      acompanhamento.showModal();
+      atualizarAcompanhamento();
+    };
+    $('exe_acomp_fechar').onclick = () => acompanhamento.close();
+    $('exe_acomp_prog').onchange = mostrarPrograma;
+    acompanhamento.addEventListener('close', () => {
+      if (acompanhamento.open) return;
+      revisaoPac++;
+      programas = [];
+      $('exe_progs').replaceChildren();
+      if ($('tela_exercicios').getClientRects().length) $('exe_acomp_abrir').focus();
+    });
     $('exe_modelos_btn').onclick = abrirModelos;
     $('exe_validade').onchange = resumoConfig; $('exe_vezes').onchange = resumoConfig;
     instalarCadastro(); renderDias(); renderSel(); renderBib(false);
     const [, clin] = await Promise.all([preencherPacientes(), sb().rpc('kinesys_exercicios_clinica')]);
     enriquecerSugestoes(); setTimeout(enriquecerSugestoes, 400);
-    if (!paciente) carregarPainel();
     clinicaId = clin && clin.data;
     if (!clinicaId) avisar('Seu acesso não está ligado a uma clínica; não é possível salvar programas.', 'erro', 6000);
     await carregarBiblioteca(); renderFiltros(); renderBib(true);
   }
   document.addEventListener('kinesys:tela-ativada', (e) => { if (e.detail && e.detail.id === 'tela_exercicios') iniciar(); });
+  document.addEventListener('kinesys:tela-desativada', (e) => {
+    if (e.detail?.id === 'tela_exercicios' && $('exe_acomp_dialog')?.open) $('exe_acomp_dialog').close();
+  });
   window.KineSysExercicios = Object.freeze({ iniciar });
 })();
