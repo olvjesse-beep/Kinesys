@@ -80,13 +80,13 @@
         }),
         tela_exercicios:Object.freeze({
             id:'exercicios',
-            fragment:'screens/tela_exercicios.html?v=20261209-modelo-r1',
+            fragment:'screens/tela_exercicios.html?v=20261209-categorias-r1',
             styles:Object.freeze([
-                'styles/exercicios_tela-1.0.0.css?v=20261209-modelo-r1'
+                'styles/exercicios_tela-1.0.0.css?v=20261209-categorias-r1'
             ]),
             scripts:Object.freeze([
                 'exercicios/icones.js?v=20261208-aba-r4',
-                'src/exercicios/exercicios_tela-1.0.0.js?v=20261209-modelo-r1'
+                'src/exercicios/exercicios_tela-1.0.0.js?v=20261209-categorias-r1'
             ]),
             afterLoad(){
                 window.KineSysExercicios?.iniciar();
