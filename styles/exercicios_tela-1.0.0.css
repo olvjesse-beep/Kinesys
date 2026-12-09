@@ -531,3 +531,5 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
 #tela_exercicios .exe-modelos-lista{display:grid;gap:6px}
 #tela_exercicios .exe-modelos{max-height:min(540px,72vh)}
 @media(max-width:610px){#tela_exercicios .exe-modelos-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-right:-10px}#tela_exercicios .exe-modelos-cats::-webkit-scrollbar{display:none}#tela_exercicios .exe-modelos-cats .exe-chip{flex:none}}
+#tela_exercicios .exe-modelos{scroll-margin-top:128px}
+#tela_exercicios .exe-modelos-topo[aria-expanded="true"]{background:var(--kds-accent-soft);border-color:var(--kds-accent);color:var(--kds-accent)}

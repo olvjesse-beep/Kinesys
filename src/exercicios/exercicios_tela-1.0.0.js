@@ -581,9 +581,13 @@
 
   /* ---------------- Modelos prontos por disfunção e nível ---------------- */
   async function abrirModelos() {
-    const painel = $('exe_modelos'), btn = $('exe_modelos_btn');
-    const abrir = painel.hidden; painel.hidden = !abrir; btn.setAttribute('aria-expanded', String(abrir));
-    if (!abrir || modelos) return;
+    const painel = $('exe_modelos');
+    const abrir = painel.hidden; painel.hidden = !abrir;
+    ['exe_modelos_btn', 'exe_modelos_topo'].forEach((id) => $(id)?.setAttribute('aria-expanded', String(abrir)));
+    // o painel fica no topo do editor: leva a tela até ele (o atalho também existe no pé da biblioteca)
+    const mostrar = () => { painel.scrollIntoView({ block: 'start', behavior: 'smooth' }); painel.querySelector('.exe-modelos-busca')?.focus({ preventScroll: true }); };
+    if (!abrir) return;
+    if (modelos) { mostrar(); return; }
     painel.textContent = ''; painel.appendChild(el('p', 'exe-vazio', 'Carregando modelos…'));
     try { modelos = (await (await fetch(MODELOS, { cache: 'force-cache' })).json()).modelos || []; }
     catch (e) { modelos = null; painel.textContent = ''; painel.appendChild(el('p', 'exe-vazio', 'Não foi possível carregar os modelos.')); return; }
@@ -602,7 +606,7 @@
     busca.oninput = () => { buscaModelo = busca.value; listarModelos(); };
     const lista = el('div', 'exe-modelos-lista'); lista.setAttribute('aria-live', 'polite');
     painel.append(chips, busca, lista);
-    listarModelos();
+    listarModelos(); mostrar();
   }
   function listarModelos() {
     const lista = $('exe_modelos')?.querySelector('.exe-modelos-lista');
@@ -640,7 +644,7 @@
     $('exe_orient').value = m.orientacoes || '';
     diasSel = (m.dias || [1, 2, 3, 4, 5]).slice(); $('exe_vezes').value = String(m.vezes || 1);
     renderDias(); novoId = null; renderSel(); renderBib(false);
-    $('exe_modelos').hidden = true; $('exe_modelos_btn').setAttribute('aria-expanded', 'false');
+    $('exe_modelos').hidden = true; ['exe_modelos_btn', 'exe_modelos_topo'].forEach((id) => $(id)?.setAttribute('aria-expanded', 'false'));
     [...$('exe_sel').children].forEach((x, i) => motion(x, [{ opacity: 0, transform: 'translateX(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: Math.min(i * 40, 280) }));
     pulsar();
     avisar(`Modelo aplicado: ${selecao.length} exercícios. Revise e ajuste antes de salvar.`, 'sucesso', 4000);
@@ -1224,6 +1228,7 @@
       if ($('tela_exercicios').getClientRects().length) $('exe_acomp_abrir').focus();
     });
     $('exe_modelos_btn').onclick = abrirModelos;
+    if ($('exe_modelos_topo')) $('exe_modelos_topo').onclick = abrirModelos;
     $('exe_validade').onchange = resumoConfig; $('exe_vezes').onchange = resumoConfig;
     instalarCadastro(); renderDias(); opcoesLote(); renderSel(); renderBib(false);
     const [, clin] = await Promise.all([preencherPacientes(), sb().rpc('kinesys_exercicios_clinica')]);

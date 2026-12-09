@@ -80,7 +80,7 @@
         }),
         tela_exercicios:Object.freeze({
             id:'exercicios',
-            fragment:'screens/tela_exercicios.html?v=20261209-modelo-r1',
+            fragment:'screens/tela_exercicios.html?v=20261209-categorias-r1',
             styles:Object.freeze([
                 'styles/exercicios_tela-1.0.0.css?v=20261209-categorias-r1'
             ]),
