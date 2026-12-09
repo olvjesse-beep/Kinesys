@@ -1348,7 +1348,12 @@
         const status=document.getElementById('ks-laudo-status');
         const impedir=(mensagem,controle)=>{
             if(status)status.textContent=mensagem;
-            document.getElementById(controle)?.focus?.();
+            // O motivo do bloqueio precisa aparecer para quem clicou em finalizar:
+            // só o texto do status (acima do relatório) dava a impressão de botão sem ação.
+            if(typeof window.alert==='function')window.alert(mensagem,'aviso');
+            const alvo=document.getElementById(controle);
+            alvo?.scrollIntoView?.({block:'center',behavior:'smooth'});
+            alvo?.focus?.({preventScroll:true});
             return false;
         };
         if(!conferirContextoLaudo()||!laudo||carregamentoLaudo)return impedir('Abra o relatório e aguarde o carregamento para finalizar.', 'ks-laudo-texto');
