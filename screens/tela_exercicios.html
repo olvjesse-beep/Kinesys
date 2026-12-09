@@ -30,52 +30,25 @@
 
 </dialog>
 
-<div class="exe-montagem">
-    <section class="card exe-bib" aria-labelledby="exe_bib_t">
-        <div class="exe-bib-topo">
-            <h2 id="exe_bib_t">Biblioteca de exercícios</h2>
-            <span class="exe-total" id="exe_total" aria-live="polite"></span>
-        </div>
-        <div class="exe-ferramentas">
-            <input type="search" id="exe_busca" class="exe-busca" placeholder="Buscar exercício pelo nome" autocomplete="off" aria-label="Buscar exercício">
-            <button type="button" class="btn-secondary exe-btn-filtros" id="exe_filtros_btn" aria-expanded="false" aria-controls="exe_filtros">Filtros <span class="exe-filtros-n" id="exe_filtros_n" hidden></span></button>
-            <button type="button" class="btn-secondary exe-btn-icone" id="exe_novo" title="Cadastrar exercício próprio" aria-label="Cadastrar exercício próprio">+</button>
-        </div>
-        <div class="exe-filtros" id="exe_filtros" hidden>
-            <div class="exe-filtro-grupo">
-                <span class="exe-filtro-rot">Objetivo</span>
-                <div class="exe-chips" id="exe_objetivos" role="group" aria-label="Filtrar por objetivo"></div>
-            </div>
-            <div class="exe-filtro-grupo">
-                <span class="exe-filtro-rot">Região do corpo</span>
-                <div class="exe-chips" id="exe_regioes" role="group" aria-label="Filtrar por região do corpo"></div>
-            </div>
-            <div class="exe-filtro-grupo">
-                <span class="exe-filtro-rot">Nível de dificuldade</span>
-                <div class="exe-chips" id="exe_niveis" role="group" aria-label="Filtrar por nível de dificuldade"></div>
+<div class="exe-montagem" id="exe_montagem">
+    <section class="card exe-prog" aria-labelledby="exe_prog_t">
+        <div class="exe-editor-topo">
+            <h2 id="exe_prog_t">Editar programa</h2>
+            <div class="exe-editor-atalhos">
+                <button type="button" class="btn-secondary" id="exe_bib_mostrar" hidden>Mostrar biblioteca</button>
             </div>
         </div>
-        <div class="exe-ativos" id="exe_ativos" hidden></div>
-        <div class="exe-grade" id="exe_bib"></div>
-        <button type="button" class="btn-secondary exe-mais" id="exe_mais" hidden>Mostrar mais exercícios</button>
-    </section>
-
-    <aside class="card exe-prog" aria-labelledby="exe_prog_t">
-        <div class="exe-bib-topo">
-            <h2 id="exe_prog_t">Novo programa</h2>
-            <span class="exe-contador" id="exe_qtd">0</span>
+        <div class="exe-editor-cab">
+            <div class="input-group">
+                <label for="exe_titulo">Nome do programa</label>
+                <input id="exe_titulo" value="Seus exercícios" maxlength="80">
+            </div>
+            <div class="exe-editor-frequencia">
+                <div><strong>Frequência semanal</strong><small id="exe_config_resumo"></small></div>
+                <button type="button" class="btn-secondary" id="exe_frequencia_btn" aria-controls="exe_config" aria-expanded="false">Editar frequência</button>
+            </div>
         </div>
-        <button type="button" class="btn-secondary exe-btn-modelos" id="exe_modelos_btn" aria-expanded="false" aria-controls="exe_modelos">Modelos prontos</button>
-        <div class="exe-modelos" id="exe_modelos" hidden></div>
-        <p class="exe-estimativa" id="exe_estimativa" aria-live="polite"></p>
-        <ol class="exe-escolhidos" id="exe_sel"></ol>
-        <details class="exe-config" id="exe_config">
-            <summary><span>Configuração do programa</span><small id="exe_config_resumo"></small></summary>
-            <div class="exe-config-corpo">
-                <div class="input-group">
-                    <label for="exe_titulo">Título</label>
-                    <input id="exe_titulo" value="Seus exercícios" maxlength="80">
-                </div>
+        <div class="exe-config-corpo" id="exe_config" hidden>
                 <div class="grid-2">
                     <div class="input-group">
                         <label for="exe_validade">Válido por</label>
@@ -94,9 +67,22 @@
                     <label for="exe_orient">Descrição do programa (o paciente vê)</label>
                     <textarea id="exe_orient" maxlength="600" rows="3" placeholder="Ex.: fortalecer o ombro sem dor; fazer de manhã; parar se a dor passar de 5/10."></textarea>
                 </div>
-            </div>
-        </details>
-        <button type="button" class="btn-primary exe-salvar" id="exe_salvar">Salvar e gerar link</button>
+        </div>
+        <div class="exe-modelos" id="exe_modelos" hidden></div>
+        <span id="exe_qtd" hidden>0</span><p class="exe-estimativa" id="exe_estimativa" aria-live="polite"></p>
+        <div class="exe-dosagem" id="exe_dosagem" hidden>
+            <label class="exe-check"><input type="checkbox" id="exe_todos"> Selecionar todos</label>
+            <strong>Aplicar dosagem</strong>
+            <select id="exe_lote_series" aria-label="Séries em lote"></select>
+            <select id="exe_lote_reps" aria-label="Repetições ou tempo em lote"></select>
+            <select id="exe_lote_carga" aria-label="Carga em lote"></select>
+            <select id="exe_lote_descanso" aria-label="Descanso em lote"></select>
+            <button type="button" class="exe-aplicar" id="exe_dosagem_aplicar">Aplicar</button>
+        </div>
+        <div class="exe-editor-grid exe-editor-colunas" id="exe_editor_colunas" hidden aria-hidden="true">
+            <span>Exercício</span><span>Séries</span><span>Reps / tempo</span><span>Carga</span><span>Descanso</span><span></span>
+        </div>
+        <ol class="exe-escolhidos" id="exe_sel"></ol>
         <div class="exe-link" id="exe_link" hidden>
             <strong>Link do paciente pronto</strong>
             <code id="exe_link_url"></code>
@@ -105,8 +91,46 @@
                 <button type="button" class="btn-primary exe-btn-whats" id="exe_whats">Enviar no WhatsApp</button>
             </div>
         </div>
+    </section>
+    <aside class="card exe-bib" id="exe_biblioteca" aria-labelledby="exe_bib_t">
+        <div class="exe-bib-topo">
+            <h2 id="exe_bib_t">Biblioteca</h2>
+            <button type="button" class="exe-recolher" id="exe_bib_recolher">Recolher<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="exe-ferramentas">
+            <span class="exe-busca-caixa"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="exe_busca" class="exe-busca" placeholder="Buscar exercício pelo nome" autocomplete="off" aria-label="Buscar exercício pelo nome"></span>
+        </div>
+        <div class="exe-editor-filtros" id="exe_filtros">
+            <label>Região<select id="exe_regioes"></select></label>
+            <label>Especialidade<select id="exe_especialidades"></select></label>
+            <label>Tipo de exercício<select id="exe_objetivos"></select></label>
+            <label>Dificuldade<select id="exe_niveis"></select></label>
+        </div>
+        <div class="exe-bib-resultados">
+            <span class="exe-total" id="exe_total" aria-live="polite"></span>
+            <button type="button" class="exe-limpar" id="exe_limpar_filtros" hidden>Limpar filtros</button>
+        </div>
+        <div class="exe-grade" id="exe_bib"></div>
+        <button type="button" class="btn-secondary exe-mais" id="exe_mais" hidden>Mostrar mais exercícios</button>
+        <div class="exe-bib-extras">
+            <button type="button" class="exe-link-texto" id="exe_modelos_btn" aria-expanded="false" aria-controls="exe_modelos">Usar modelo pronto</button>
+            <button type="button" class="exe-link-texto" id="exe_novo">Cadastrar exercício próprio</button>
+        </div>
     </aside>
+    <div class="exe-editor-rodape">
+            <button type="button" class="btn-secondary" id="exe_rascunho">Salvar rascunho</button>
+            <button type="button" class="btn-secondary" id="exe_prever">Prévia do paciente</button>
+            <button type="button" class="btn-primary exe-salvar" id="exe_salvar">Salvar e gerar link</button>
+        </div>
 </div>
+
+<dialog class="exe-dlg exe-editor-preview" id="exe_previa" aria-labelledby="exe_previa_t">
+    <div class="exe-editor-topo">
+        <h2 id="exe_previa_t">Prévia do paciente</h2>
+        <form method="dialog"><button class="btn-secondary" type="submit" autofocus>Fechar</button></form>
+    </div>
+    <div id="exe_previa_conteudo"></div>
+</dialog>
 
 <dialog class="exe-dlg" id="exe_dlg" aria-labelledby="exe_dlg_t">
     <form method="dialog" id="exe_form">
