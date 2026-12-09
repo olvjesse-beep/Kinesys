@@ -523,3 +523,11 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
   #tela_exercicios .exe-editor-detalhes>label{margin-top:4px}
 }
 #tela_exercicios .exe-editor-acoes.acima>div{top:auto;bottom:calc(100% + 4px)}
+/* Modelos prontos: filtro por categoria clínica (09/12/2026) */
+#tela_exercicios .exe-modelos-cats{margin:2px 0 4px}
+#tela_exercicios .exe-modelos-cats .exe-chip{padding:5px 11px;font-size:var(--kds-font-metadata)}
+#tela_exercicios .exe-modelos-busca{width:100%;min-height:38px;margin:2px 0 6px;padding:8px 12px;border:1px solid var(--kds-line-strong);border-radius:var(--kds-radius-sm);background:var(--kds-surface);font:inherit;color:var(--kds-text)}
+#tela_exercicios .exe-modelos-busca:focus{outline:2px solid var(--kds-accent);outline-offset:1px}
+#tela_exercicios .exe-modelos-lista{display:grid;gap:6px}
+#tela_exercicios .exe-modelos{max-height:min(540px,72vh)}
+@media(max-width:610px){#tela_exercicios .exe-modelos-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-right:-10px}#tela_exercicios .exe-modelos-cats::-webkit-scrollbar{display:none}#tela_exercicios .exe-modelos-cats .exe-chip{flex:none}}

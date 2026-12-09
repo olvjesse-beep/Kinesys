@@ -7,7 +7,9 @@
 
   const R2_BASE = 'https://pub-efd8f301781e4f25885aef0bf513da87.r2.dev/';
   const CATALOGO = 'exercicios/catalogo.json?v=20261208-ex-r10';
-  const MODELOS = 'exercicios/modelos.json?v=20261207-r1';
+  const MODELOS = 'exercicios/modelos.json?v=20261209-categorias-r1';
+  const CATEGORIAS_MODELO = ['Pós-operatório', 'Artropatia', 'Tendinite', 'Lombalgia', 'Cervicalgia', 'Dorsalgia', 'Hérnia de disco', 'DORT', 'Geral'];
+  let categoriaModelo = '', buscaModelo = '';
   const NIVEIS = ['', 'Fácil', 'Médio', 'Difícil'];
   const NOMES_DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const POR_PAGINA = 36;
@@ -586,18 +588,41 @@
     try { modelos = (await (await fetch(MODELOS, { cache: 'force-cache' })).json()).modelos || []; }
     catch (e) { modelos = null; painel.textContent = ''; painel.appendChild(el('p', 'exe-vazio', 'Não foi possível carregar os modelos.')); return; }
     painel.textContent = '';
-    painel.appendChild(el('p', 'exe-dica', 'Escolha a disfunção e o nível. Os exercícios entram no programa e você ajusta o que precisar antes de salvar.'));
-    const grupos = [...new Set(modelos.map((m) => m.grupo))];
+    painel.appendChild(el('p', 'exe-dica', 'Escolha a condição e o nível. Os exercícios entram no programa e você ajusta o que precisar antes de salvar.'));
+    // Filtro por categoria clínica + busca pelo nome da condição
+    const presentes = CATEGORIAS_MODELO.filter((c) => modelos.some((m) => (m.categoria || 'Geral') === c));
+    const chips = el('div', 'exe-chips exe-modelos-cats'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Categoria do modelo');
+    [['', 'Todos'], ...presentes.map((c) => [c, c])].forEach(([valor, rotulo]) => {
+      const b = el('button', 'exe-chip', rotulo); b.type = 'button'; b.dataset.cat = valor;
+      b.setAttribute('aria-pressed', String(categoriaModelo === valor));
+      b.onclick = () => { categoriaModelo = valor; chips.querySelectorAll('.exe-chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cat === valor))); listarModelos(); };
+      chips.appendChild(b);
+    });
+    const busca = el('input', 'exe-modelos-busca'); busca.type = 'search'; busca.placeholder = 'Buscar condição (ex.: coxartrose, LCA, hérnia)'; busca.setAttribute('aria-label', 'Buscar modelo pela condição'); busca.value = buscaModelo;
+    busca.oninput = () => { buscaModelo = busca.value; listarModelos(); };
+    const lista = el('div', 'exe-modelos-lista'); lista.setAttribute('aria-live', 'polite');
+    painel.append(chips, busca, lista);
+    listarModelos();
+  }
+  function listarModelos() {
+    const lista = $('exe_modelos')?.querySelector('.exe-modelos-lista');
+    if (!lista || !modelos) return;
+    const termo = semAcento(buscaModelo.trim());
+    const filtrados = modelos.filter((m) => (!categoriaModelo || (m.categoria || 'Geral') === categoriaModelo)
+      && (!termo || semAcento(m.grupo + ' ' + (m.categoria || '') + ' ' + (m.regiao || '')).includes(termo)));
+    lista.textContent = '';
+    if (!filtrados.length) { lista.appendChild(el('p', 'exe-vazio', 'Nenhum modelo para esse filtro.')); return; }
+    const grupos = [...new Set(filtrados.map((m) => m.grupo))];
     grupos.forEach((gr, i) => {
       const linha = el('div', 'exe-modelo');
       linha.appendChild(el('span', 'exe-modelo-nome', gr));
       const nv = el('span', 'exe-modelo-niveis');
-      modelos.filter((m) => m.grupo === gr).sort((a, b) => a.nivel - b.nivel).forEach((m) => {
-        const b = el('button', 'exe-modelo-nv n' + m.nivel, 'Nível ' + m.nivel); b.type = 'button';
+      filtrados.filter((m) => m.grupo === gr).sort((a, b) => a.nivel - b.nivel).forEach((m) => {
+        const b = el('button', 'exe-modelo-nv n' + m.nivel, (m.categoria === 'Pós-operatório' ? 'Fase ' : 'Nível ') + m.nivel); b.type = 'button';
         b.title = `${m.titulo}: ${m.itens.length} exercícios`; b.onclick = () => aplicarModelo(m);
         nv.appendChild(b);
       });
-      linha.appendChild(nv); painel.appendChild(linha);
+      linha.appendChild(nv); lista.appendChild(linha);
       motion(linha, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: Math.min(i * 30, 280) });
     });
   }
