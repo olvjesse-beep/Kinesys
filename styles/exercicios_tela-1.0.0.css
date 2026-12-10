@@ -542,3 +542,7 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
 #tela_exercicios .exe-edicao-aviso{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:var(--kds-radius-md);background:var(--kds-warning-soft);border:1px solid var(--kds-line);color:var(--kds-text);font-size:var(--kds-font-ui);font-weight:600}
 #tela_exercicios .exe-edicao-aviso[hidden]{display:none}
 #tela_exercicios .exe-edicao-aviso .btn-secondary{margin-left:auto;min-height:34px}
+#tela_exercicios .exe-confirma{width:min(440px,92vw)}
+#tela_exercicios .exe-confirma h2{font-size:var(--kds-font-heading-sm);margin:0 0 8px}
+#tela_exercicios .exe-confirma-texto{margin:0 0 8px;color:var(--kds-text-secondary);line-height:1.45}
+#tela_exercicios .exe-confirma .exe-dlg-acoes .btn-secondary,#tela_exercicios .exe-confirma .exe-dlg-acoes .btn-danger,#tela_exercicios .exe-confirma .exe-dlg-acoes .btn-primary{min-height:40px;padding:0 18px}
