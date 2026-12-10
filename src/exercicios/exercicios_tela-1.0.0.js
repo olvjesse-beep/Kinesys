@@ -19,6 +19,7 @@
   const marcados = new Set();
   const rascunhosEditor = new Map();
   let contextoEditor = '', salvandoPrograma = false;
+  let edicao = null, revContagem = 0; // programa já salvo aberto no editor; contagem de ativos do paciente
   const $ = (id) => document.getElementById(id);
   const sb = () => (typeof _supabase !== 'undefined' ? _supabase : null); // cliente do próprio KineSys
   const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -79,6 +80,7 @@
       rascunhos.clear();
       recuperarEditor(chave);
       renderBib(false);
+      atualizarContagem();
     }
     atualizarAcompanhamento();
   }
@@ -151,18 +153,31 @@
         if (ses) ultima = iso;
         if (dias.includes(dow) && iso >= String(g.criado_em).slice(0, 10)) { prev += vez; feitas += Math.min(ses, vez); }
       }
-      return { g, novas, ades: prev ? Math.round(feitas / prev * 100) : null, ultima };
-    }).sort((a, b) => (b.novas - a.novas) || String(b.ultima).localeCompare(String(a.ultima)));
-    const comNovas = linhas.filter((l) => l.novas).length;
-    $('exe_painel_sub').textContent = linhas.length ? `${linhas.length} ${linhas.length === 1 ? 'programa ativo' : 'programas ativos'}${comNovas ? ` · ${comNovas} com mensagem nova` : ''}` : '';
+      return { g, novas, prev, feitas, ultima };
+    });
+    /* Uma linha por paciente, com quantos programas ativos ele tem */
+    const grupos = new Map();
+    for (const l of linhas) {
+      const k = String(l.g.paciente_id);
+      const x = grupos.get(k) || { g: l.g, progs: [], novas: 0, prev: 0, feitas: 0, ultima: '' };
+      x.progs.push(l.g); x.novas += l.novas; x.prev += l.prev; x.feitas += l.feitas;
+      if (l.ultima > x.ultima) x.ultima = l.ultima;
+      grupos.set(k, x);
+    }
+    const porPaciente = [...grupos.values()].map((x) => ({ ...x, ades: x.prev ? Math.round(x.feitas / x.prev * 100) : null }))
+      .sort((a, b) => (b.novas - a.novas) || String(b.ultima).localeCompare(String(a.ultima)));
+    const comNovas = porPaciente.filter((l) => l.novas).length;
+    $('exe_painel_sub').textContent = linhas.length ? `${porPaciente.length} ${porPaciente.length === 1 ? 'paciente' : 'pacientes'} · ${linhas.length} ${linhas.length === 1 ? 'programa ativo' : 'programas ativos'}${comNovas ? ` · ${comNovas} com mensagem nova` : ''}` : '';
     if (!linhas.length) { box.appendChild(el('p', 'exe-vazio', 'Nenhum programa ativo ainda. Escolha um paciente e monte o primeiro.')); return; }
-    linhas.forEach((l, i) => {
+    porPaciente.forEach((l, i) => {
       const nome = (l.g.pacientes && l.g.pacientes.nome) || 'Paciente';
+      const qtd = l.progs.length;
       const b = el('button', 'exe-linha' + (l.novas ? ' tem-novas' : '')); b.type = 'button';
       const ini = el('span', 'ks-patient-initial', nome.trim().charAt(0).toUpperCase());
       const copy = el('span', 'ks-patient-card-copy');
-      copy.append(el('strong', '', nome), el('small', '', `${l.g.titulo || 'Seus exercícios'} · ${l.ultima ? 'último treino ' + dataCurta(l.ultima).slice(0, 5) : 'sem treino nos últimos 7 dias'}`));
+      copy.append(el('strong', '', nome), el('small', '', `${qtd === 1 ? (l.g.titulo || 'Seus exercícios') : qtd + ' programas ativos'} · ${l.ultima ? 'último treino ' + dataCurta(l.ultima).slice(0, 5) : 'sem treino nos últimos 7 dias'}`));
       const lado = el('span', 'exe-linha-lado');
+      const chip = el('span', 'exe-qtd-ativos', qtd === 1 ? '1 ativo' : qtd + ' ativos'); chip.title = 'Programas ativos deste paciente'; lado.appendChild(chip);
       if (l.ades != null) { const a = el('span', 'exe-ades' + (l.ades < 50 ? ' baixa' : ''), l.ades + '%'); a.title = 'Adesão nos últimos 7 dias'; lado.appendChild(a); }
       if (l.novas) lado.appendChild(el('span', 'exe-novas', l.novas === 1 ? '1 nova' : `${l.novas} novas`));
       b.append(ini, copy, lado);
@@ -692,7 +707,7 @@
   function resumoConfig() {
     const val = $('exe_validade').value;
     const dias = [1,2,3,4,5,6,0].filter((d) => diasSel.includes(d)).map((d) => NOMES_DIA[d]).join(', ');
-    $('exe_config_resumo').textContent = (dias || 'Selecione os dias') + ' · ' + $('exe_vezes').value + '× por dia' + (val ? ' · '+val+' dias' : ' · Sem prazo');
+    $('exe_config_resumo').textContent = (dias || 'Selecione os dias') + ' · ' + $('exe_vezes').value + '× por dia' + (val === 'manter' ? (edicao?.valido_ate ? ' · até ' + dataCurta(edicao.valido_ate).slice(0, 5) : ' · Sem prazo') : val ? ' · '+val+' dias' : ' · Sem prazo');
   }
   function alternarFrequencia(abrir) {
     $('exe_config').hidden = !abrir;
@@ -714,15 +729,17 @@
     return {
       titulo: $('exe_titulo').value, orientacoes: $('exe_orient').value, validade: $('exe_validade').value,
       vezes: $('exe_vezes').value, dias: diasSel.slice(),
-      itens: selecao.map((it) => ({ ...it, exercicio: { ...it.exercicio } }))
+      itens: selecao.map((it) => ({ ...it, exercicio: { ...it.exercicio } })),
+      edicao: edicao ? { ...edicao, itens: edicao.itens.slice() } : null
     };
   }
   function recuperarEditor(chave) {
     let r = chave ? rascunhosEditor.get(chave) : null;
     if (!r && chave) try { r = JSON.parse(sessionStorage.getItem('kinesys:exercicio:rascunho:' + chave)); } catch (_) {}
+    edicao = r?.edicao || null; mostrarEdicao();
     $('exe_titulo').value = r?.titulo ?? 'Seus exercícios';
     $('exe_orient').value = r?.orientacoes ?? '';
-    $('exe_validade').value = r?.validade ?? '30';
+    $('exe_validade').value = r?.validade ?? (edicao ? 'manter' : '30');
     $('exe_vezes').value = r?.vezes ?? '1';
     diasSel = r?.dias || [1,2,3,4,5];
     selecao = r?.itens || [];
@@ -790,13 +807,16 @@
     salvandoPrograma = true;
     const btn = $('exe_salvar'); btn.disabled = true; btn.textContent = 'Salvando…';
     try {
+      let g;
+      if (foto.edicao) { g = await salvarEdicao(foto, dono, pacSalvo); if (!g) return; } else {
       const dias = foto.validade;
       const valido = dias ? isoDia(new Date(Date.now() + dias * 864e5)) : null;
-      const { data: g, error } = await sb().from('exercicios_programas').insert({
+      const { data: novo, error } = await sb().from('exercicios_programas').insert({
         clinica_id: clinicaId, paciente_id: pacSalvo, titulo: foto.titulo.trim() || 'Seus exercícios',
         orientacoes: foto.orientacoes.trim(), valido_ate: valido, dias_semana: foto.dias, vezes_dia: parseInt(foto.vezes, 10) || 1
       }).select('id,token').single();
       if (error) throw error;
+      g = novo;
       try {
         if (dono !== identidadeEditor()) throw new Error('A sessão mudou durante o salvamento.');
         const ids = await idsNoBanco(foto.itens.map((s) => s.exercicio));
@@ -806,25 +826,137 @@
         const { error: e2 } = await sb().from('exercicios_programa_itens').insert(itens);
         if (e2) throw e2;
       } catch (e) { await sb().from('exercicios_programas').delete().eq('id', g.id); throw e; }
+      }
+      atualizarContagem();
       if (dono !== identidadeEditor() || chave !== contextoEditor || pacSalvo !== paciente?.id) return;
       const url = urlPaciente(g.token);
       $('exe_link_url').textContent = url; $('exe_link').hidden = false;
       const tituloSalvo = foto.titulo.trim() || 'Seus exercícios';
       $('exe_whats').onclick = () => enviarWhats(pacSalvo, g.token, tituloSalvo);
       $('exe_copiar').onclick = () => navigator.clipboard.writeText(url).then(() => avisar('Link copiado.', 'sucesso'));
-      avisar('Programa salvo. O link do paciente está pronto.', 'sucesso');
+      avisar(foto.edicao ? 'Alterações salvas. O paciente vê a nova versão no mesmo link.' : 'Programa salvo. O link do paciente está pronto.', 'sucesso', 4500);
       if (JSON.stringify(foto) === JSON.stringify(fotoEditor())) {
         if (chave) {
           rascunhosEditor.delete(chave);
           try { sessionStorage.removeItem('kinesys:exercicio:rascunho:' + chave); } catch (_) {}
         }
-        selecao = []; novoId = null; renderSel(); renderBib(false);
+        selecao = []; novoId = null; edicao = null; mostrarEdicao(); $('exe_titulo').value = 'Seus exercícios'; $('exe_orient').value = ''; $('exe_validade').value = '30'; renderSel(); renderBib(false);
       }
       carregarProgramas();
     } catch (e) {
       console.error('KineSys exercícios: falha ao salvar', e);
-      avisar('Não foi possível salvar o programa. Nada foi enviado ao paciente.', 'erro', 6000);
-    } finally { salvandoPrograma = false; btn.disabled = false; btn.textContent = 'Salvar e gerar link'; }
+      avisar(foto.edicao ? 'Não foi possível salvar todas as alterações. Abra o programa no Acompanhamento para conferir.' : 'Não foi possível salvar o programa. Nada foi enviado ao paciente.', 'erro', 6000);
+    } finally { salvandoPrograma = false; btn.disabled = false; btn.textContent = edicao ? 'Salvar alterações' : 'Salvar e gerar link'; }
+  }
+  /* Atualiza o programa existente: mesmo link; itens mantidos preservam o histórico de treinos */
+  async function salvarEdicao(foto, dono, pacSalvo) {
+    const ed = foto.edicao;
+    const upd = { titulo: foto.titulo.trim() || 'Seus exercícios', orientacoes: foto.orientacoes.trim(), dias_semana: foto.dias,
+      vezes_dia: parseInt(foto.vezes, 10) || 1, atualizado_em: new Date().toISOString() };
+    if (foto.validade !== 'manter') upd.valido_ate = foto.validade ? isoDia(new Date(Date.now() + foto.validade * 864e5)) : null;
+    const { data: g, error } = await sb().from('exercicios_programas').update(upd).eq('id', ed.id).eq('paciente_id', pacSalvo).select('id,token').maybeSingle();
+    if (error) throw error;
+    if (!g) {
+      if (edicao?.id === ed.id) { edicao = null; mostrarEdicao(); }
+      avisar('Este programa não existe mais. Os exercícios continuam no editor: salve como programa novo.', 'aviso', 6000);
+      return null;
+    }
+    if (dono !== identidadeEditor()) throw new Error('A sessão mudou durante o salvamento.');
+    const ids = await idsNoBanco(foto.itens.map((s) => s.exercicio));
+    const linha = (s, i) => ({ exercicio_id: ids[i], ordem: i, series: s.series || null, repeticoes: s.repeticoes || '', carga: s.carga || '',
+      descanso_seg: s.descanso_seg ?? null, frequencia: '', observacao: observacaoDoItem(s) });
+    const mantidos = new Set(foto.itens.map((s) => s.item_id).filter(Boolean));
+    const remover = ed.itens.filter((id) => !mantidos.has(id));
+    if (remover.length) {
+      const { error: e1 } = await sb().from('exercicios_programa_itens').delete().eq('programa_id', ed.id).in('id', remover);
+      if (e1) throw e1;
+    }
+    const res = await Promise.all(foto.itens.map((s, i) => (s.item_id
+      ? sb().from('exercicios_programa_itens').update(linha(s, i)).eq('id', s.item_id).eq('programa_id', ed.id) : null)).filter(Boolean));
+    const falha = res.find((r) => r.error); if (falha) throw falha.error;
+    const novos = foto.itens.map((s, i) => (s.item_id ? null : { programa_id: ed.id, ...linha(s, i) })).filter(Boolean);
+    if (novos.length) { const { error: e3 } = await sb().from('exercicios_programa_itens').insert(novos); if (e3) throw e3; }
+    return g;
+  }
+  function mostrarEdicao() {
+    const sel = $('exe_validade'); if (!sel) return;
+    let m = sel.querySelector('option[value="manter"]');
+    if (edicao) {
+      if (!m) { m = el('option'); m.value = 'manter'; sel.prepend(m); }
+      m.textContent = edicao.valido_ate ? 'Manter (até ' + dataCurta(edicao.valido_ate) + ')' : 'Manter (sem prazo)';
+      $('exe_edicao_txt').textContent = `Editando "${edicao.titulo}". O paciente continua com o mesmo link.`;
+    } else if (m) { if (sel.value === 'manter') sel.value = '30'; m.remove(); }
+    $('exe_edicao').hidden = !edicao;
+    $('exe_prog_t').textContent = edicao ? 'Editar programa salvo' : 'Editar programa';
+    if (!salvandoPrograma) $('exe_salvar').textContent = edicao ? 'Salvar alterações' : 'Salvar e gerar link';
+    resumoConfig();
+  }
+  function lerObservacao(txt) {
+    const r = { lado: '', sustentacao: null, ritmo: '', observacao: '' }, resto = [];
+    String(txt || '').split('\n').forEach((l) => {
+      let m;
+      if ((m = l.match(/^Lado: (.+)$/))) r.lado = m[1];
+      else if ((m = l.match(/^Sustentação: (\d+) s$/))) r.sustentacao = Number(m[1]);
+      else if ((m = l.match(/^Ritmo: (.+)$/))) r.ritmo = m[1];
+      else resto.push(l);
+    });
+    r.observacao = resto.join('\n').trim();
+    return r;
+  }
+  async function editarPrograma(g) {
+    if (!biblioteca.length) return avisar('A biblioteca ainda está carregando.', 'aviso');
+    const titulo = g.titulo || 'Seus exercícios';
+    if (selecao.length && edicao?.id !== g.id) {
+      const ok = window.confirmarKineSys ? await window.confirmarKineSys(`Os ${selecao.length} exercícios que estão no editor serão trocados pelos deste programa.`, { titulo: 'Editar ' + titulo + '?', confirmar: 'Editar' }) : true;
+      if (ok !== true) return;
+    }
+    const porVideo = new Map(biblioteca.filter((b) => b.video_url).map((b) => [b.video_url, b]));
+    const itens = (g.exercicios_programa_itens || []).slice().sort((a, b) => a.ordem - b.ordem);
+    selecao = itens.map((i) => {
+      const b = i.exercicios_biblioteca || {};
+      const ex = biblioteca.find((x) => x.id === i.exercicio_id) || (b.video_url && porVideo.get(b.video_url))
+        || { id: i.exercicio_id, nome: b.nome || 'Exercício', regiao: b.regiao || '', categoria: b.categoria || '', descricao: b.descricao || '', video_url: b.video_url || '', thumb: miniatura(b.video_url) };
+      return { item_id: i.id, exercicio: ex, series: i.series, repeticoes: i.repeticoes || '', carga: i.carga || '', descanso_seg: i.descanso_seg ?? null, ...lerObservacao(i.observacao) };
+    });
+    edicao = { id: g.id, titulo, valido_ate: g.valido_ate || null, itens: itens.map((i) => i.id) };
+    mostrarEdicao();
+    $('exe_titulo').value = titulo; $('exe_orient').value = g.orientacoes || '';
+    $('exe_validade').value = 'manter'; $('exe_vezes').value = String(g.vezes_dia || 1);
+    diasSel = (g.dias_semana || [0, 1, 2, 3, 4, 5, 6]).slice().sort();
+    marcados.clear(); novoId = null; $('exe_link').hidden = true;
+    renderDias(); renderSel(); renderBib(false);
+    $('exe_acomp_dialog').close();
+    $('exe_edicao').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    avisar('Programa aberto no editor. Altere o que precisar e clique em "Salvar alterações".', 'info', 4500);
+  }
+  function cancelarEdicao() {
+    edicao = null; selecao = []; marcados.clear(); novoId = null;
+    $('exe_titulo').value = 'Seus exercícios'; $('exe_orient').value = ''; $('exe_validade').value = '30'; $('exe_vezes').value = '1'; diasSel = [1, 2, 3, 4, 5];
+    if (contextoEditor) { rascunhosEditor.delete(contextoEditor); try { sessionStorage.removeItem('kinesys:exercicio:rascunho:' + contextoEditor); } catch (_) {} }
+    mostrarEdicao(); renderDias(); renderSel(); renderBib(false);
+  }
+  async function apagarPrograma(g) {
+    const titulo = g.titulo || 'Seus exercícios';
+    const texto = 'Apaga o programa, os treinos registrados, a dor (EVA) e a conversa com o paciente. O link para de funcionar. Não dá para desfazer.';
+    const ok = window.confirmarKineSys ? await window.confirmarKineSys(texto, { titulo: `Apagar "${titulo}"?`, confirmar: 'Apagar', destrutivo: true }) : window.confirm(texto);
+    if (ok !== true) return;
+    const { data, error } = await sb().from('exercicios_programas').delete().eq('id', g.id).select('id');
+    if (error || !data?.length) return avisar('Não foi possível apagar o programa.', 'erro');
+    if (edicao?.id === g.id) { edicao = null; mostrarEdicao(); }
+    avisar('Programa apagado.', 'sucesso');
+    atualizarContagem(); carregarProgramas();
+  }
+  async function atualizarContagem() {
+    const chip = $('exe_ativos_qtd'); if (!chip) return;
+    const id = paciente?.id, rev = ++revContagem;
+    if (!id || !sb()) { chip.hidden = true; return; }
+    const { count, error } = await sb().from('exercicios_programas').select('id', { count: 'exact', head: true })
+      .eq('paciente_id', id).eq('ativo', true).or('valido_ate.is.null,valido_ate.gte.' + isoDia(new Date()));
+    if (rev !== revContagem) return;
+    chip.hidden = Boolean(error) || count == null;
+    chip.textContent = count === 1 ? '1 ativo' : count + ' ativos';
+    chip.classList.toggle('zero', !count);
+    chip.title = 'Programas ativos deste paciente';
   }
 
   /* ---------------- Programas do paciente ---------------- */
@@ -858,7 +990,7 @@
     const desde = isoDia(new Date(Date.now() - 13 * 864e5));
     const consultar = () => sb().from('exercicios_programas')
       .select('id,titulo,token,ativo,valido_ate,criado_em,orientacoes,dias_semana,vezes_dia,'
-        + 'exercicios_programa_itens(id,ordem,series,repeticoes,descanso_seg,exercicios_biblioteca(nome,video_url),exercicios_execucoes(dia,sessao,eva,registrada_em)),'
+        + 'exercicios_programa_itens(id,ordem,exercicio_id,series,repeticoes,carga,descanso_seg,observacao,exercicios_biblioteca(nome,regiao,categoria,descricao,video_url),exercicios_execucoes(dia,sessao,eva,registrada_em)),'
         + 'exercicios_retornos(id,texto,eva_media,lido,criado_em),exercicios_mensagens(id,autor,autor_nome,texto,lido,criado_em)')
       .eq('paciente_id', paciente.id)
       .gte('exercicios_programa_itens.exercicios_execucoes.dia', desde)
@@ -878,8 +1010,12 @@
     if (rev !== revisaoPac) return;
     box.textContent = '';
     if (r.error) { box.appendChild(el('p', 'exe-vazio', 'Não foi possível carregar os programas agora.')); return; }
+    $('exe_progs_qtd').textContent = '';
     if (!r.data.length) { box.appendChild(el('p', 'exe-vazio', 'Este paciente ainda não tem programa. Monte o primeiro abaixo.')); return; }
     programas = r.data;
+    const hojeP = isoDia(new Date());
+    const nAtivos = programas.filter((g) => g.ativo && !(g.valido_ate && g.valido_ate < hojeP)).length, nOutros = programas.length - nAtivos;
+    $('exe_progs_qtd').textContent = (nAtivos === 1 ? '1 programa ativo' : nAtivos + ' programas ativos') + (nOutros ? ` · ${nOutros} ${nOutros === 1 ? 'encerrado ou expirado' : 'encerrados ou expirados'}` : '');
     seletor.replaceChildren(...programas.map((g) => {
       const estado = !g.ativo ? 'Encerrado' : g.valido_ate && g.valido_ate < isoDia(new Date()) ? 'Expirado' : 'Ativo';
       const o = el('option', '', (g.titulo || 'Seus exercícios') + ' · ' + estado);
@@ -898,6 +1034,10 @@
     const card = el('article', 'card exe-pcard' + (ativo ? '' : ' encerrado')); card.style.animationDelay = k * 0.05 + 's';
     const topo = el('div', 'exe-pcard-topo');
     topo.append(el('h3', '', g.titulo || 'Seus exercícios'), el('span', 'exe-status' + (ativo ? '' : ' off'), ativo ? 'Ativo' : expirado ? 'Expirado' : 'Encerrado'));
+    const gestao = el('div', 'exe-pcard-gestao');
+    if (ativo) { const ed = el('button', 'btn-secondary', 'Editar'); ed.type = 'button'; ed.onclick = () => editarPrograma(g); gestao.appendChild(ed); }
+    const ap = el('button', 'btn-secondary exe-perigo', 'Apagar'); ap.type = 'button'; ap.onclick = () => apagarPrograma(g);
+    gestao.appendChild(ap); topo.appendChild(gestao);
     const acoes = el('div', 'exe-pcard-acoes');
     if (ativo) {
       const url = urlPaciente(g.token);
@@ -909,7 +1049,7 @@
         const ok = window.confirmarKineSys ? await window.confirmarKineSys('O link deixa de funcionar para o paciente.', { titulo: 'Encerrar este programa?', confirmar: 'Encerrar', destrutivo: true }) : true;
         if (ok !== true) return;
         const { error } = await sb().from('exercicios_programas').update({ ativo: false, atualizado_em: new Date().toISOString() }).eq('id', g.id);
-        if (error) avisar('Não foi possível encerrar.', 'erro'); else { avisar('Programa encerrado.', 'sucesso'); carregarProgramas(); }
+        if (error) avisar('Não foi possível encerrar.', 'erro'); else { avisar('Programa encerrado.', 'sucesso'); if (edicao?.id === g.id) { edicao = null; mostrarEdicao(); } atualizarContagem(); carregarProgramas(); }
       };
       const wz = el('button', 'btn-primary exe-btn-whats', 'Enviar no WhatsApp'); wz.type = 'button';
       wz.onclick = () => enviarWhats(paciente.id, g.token, g.titulo);
@@ -1200,6 +1340,7 @@
     let t = null; $('exe_busca').oninput = () => { clearTimeout(t); t = setTimeout(() => { pagina = 1; renderFiltros(); renderBib(false); }, 120); };
     $('exe_mais').onclick = () => { pagina++; renderBib(false); };
     $('exe_salvar').onclick = salvar;
+    $('exe_edicao_cancelar').onclick = cancelarEdicao;
     const acompanhamento = $('exe_acomp_dialog');
     $('exe_acomp_abrir').onclick = () => {
       if (acompanhamento.open) return;
@@ -1245,7 +1386,7 @@
   document.addEventListener('kinesys:tela-ativada', (e) => {
     if (e.detail?.id !== 'tela_login') return;
     rascunhosEditor.clear(); contextoEditor = '';
-    paciente = null; selecao = []; marcados.clear();
+    paciente = null; selecao = []; marcados.clear(); edicao = null;
     if ($('exe_sel')) recuperarEditor('');
   });
   window.KineSysExercicios = Object.freeze({ iniciar, sincronizarAtalho, abrirNotificacao });

@@ -4,7 +4,7 @@
         <label for="exe_paciente_select">Selecionar Paciente *</label>
         <select id="exe_paciente_select"><option value="">-- Selecione um paciente --</option></select>
     </div>
-    <button class="btn-secondary" type="button" id="exe_acomp_abrir" aria-haspopup="dialog" aria-controls="exe_acomp_dialog">Acompanhamento</button>
+    <button class="btn-secondary" type="button" id="exe_acomp_abrir" aria-haspopup="dialog" aria-controls="exe_acomp_dialog">Acompanhamento<span class="exe-ativos-chip" id="exe_ativos_qtd" hidden></span></button>
 </div>
 
 <dialog class="exe-acomp-dialog" id="exe_acomp_dialog" aria-labelledby="exe_acomp_t">
@@ -23,6 +23,7 @@
 <section class="exe-programas" id="exe_area_progs" hidden aria-labelledby="exe_progs_t">
     <div class="exe-sec-topo">
         <h3 id="exe_progs_t">Programas do paciente</h3>
+        <span class="exe-painel-sub" id="exe_progs_qtd"></span>
         <span class="exe-privado">Só a equipe vê esta área</span>
     </div>
     <label id="exe_prog_label" hidden>Programa<select id="exe_acomp_prog"></select></label><div class="exe-progs" id="exe_progs"></div>
@@ -38,6 +39,10 @@
                 <button type="button" class="btn-secondary exe-modelos-topo" id="exe_modelos_topo" aria-expanded="false" aria-controls="exe_modelos">Modelos prontos</button>
                 <button type="button" class="btn-secondary" id="exe_bib_mostrar" hidden>Mostrar biblioteca</button>
             </div>
+        </div>
+        <div class="exe-edicao-aviso" id="exe_edicao" hidden role="status">
+            <span id="exe_edicao_txt"></span>
+            <button type="button" class="btn-secondary" id="exe_edicao_cancelar">Cancelar edição</button>
         </div>
         <div class="exe-editor-cab">
             <div class="input-group">
