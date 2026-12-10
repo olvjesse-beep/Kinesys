@@ -25,6 +25,22 @@
   const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const ordemPt = (a, b) => a.localeCompare(b, 'pt-BR');
   const avisar = (m, t, ms) => (window.mostrarToastKineSys ? window.mostrarToastKineSys(m, t || 'info', ms) : null);
+  /* Confirmação em <dialog> modal: abre NA FRENTE da janela de Acompanhamento (o aviso padrão do KineSys fica atrás dela) */
+  function confirmar(texto, o = {}) {
+    return new Promise((resolver) => {
+      const d = el("dialog", "exe-dlg exe-confirma"); d.setAttribute("aria-labelledby", "exe_confirma_t");
+      const t = el("h2", "", o.titulo || "Confirmar ação"); t.id = "exe_confirma_t";
+      const acoes = el("div", "exe-dlg-acoes");
+      const nao = el("button", "btn-secondary", o.cancelar || "Cancelar"); nao.type = "button";
+      const sim = el("button", o.destrutivo ? "btn-danger" : "btn-primary", o.confirmar || "Confirmar"); sim.type = "button";
+      acoes.append(nao, sim); d.append(t, el("p", "exe-confirma-texto", texto), acoes);
+      let valor = false;
+      nao.onclick = () => d.close(); sim.onclick = () => { valor = true; d.close(); };
+      d.addEventListener("close", () => { d.remove(); resolver(valor); });
+      ($("tela_exercicios") || document.body).appendChild(d);
+      d.showModal(); nao.focus();
+    });
+  }
   const ic = (n, t) => (window.KsIcone ? window.KsIcone(n, t) : document.createElement('span'));
 
   let clinicaId = null, biblioteca = [], selecao = [], paciente = null, iniciado = false;
@@ -650,7 +666,7 @@
     if (!biblioteca.length) return avisar('A biblioteca ainda está carregando.', 'aviso');
     const contexto = contextoEditor, pacienteId = paciente.id;
     if (selecao.length) {
-      const ok = window.confirmarKineSys ? await window.confirmarKineSys(`Os ${selecao.length} exercícios escolhidos serão substituídos pelos do modelo.`, { titulo: 'Aplicar ' + m.titulo + '?', confirmar: 'Substituir' }) : true;
+      const ok = await confirmar(`Os ${selecao.length} exercícios escolhidos serão substituídos pelos do modelo.`, { titulo: 'Aplicar ' + m.titulo + '?', confirmar: 'Substituir' });
       if (ok !== true || contexto !== contextoEditor || pacienteId !== paciente?.id) return;
     }
     const porVideo = new Map(biblioteca.filter((b) => b.catalogo).map((b) => [b.video_url, b]));
@@ -907,7 +923,7 @@
     if (!biblioteca.length) return avisar('A biblioteca ainda está carregando.', 'aviso');
     const titulo = g.titulo || 'Seus exercícios';
     if (selecao.length && edicao?.id !== g.id) {
-      const ok = window.confirmarKineSys ? await window.confirmarKineSys(`Os ${selecao.length} exercícios que estão no editor serão trocados pelos deste programa.`, { titulo: 'Editar ' + titulo + '?', confirmar: 'Editar' }) : true;
+      const ok = await confirmar(`Os ${selecao.length} exercícios que estão no editor serão trocados pelos deste programa.`, { titulo: 'Editar ' + titulo + '?', confirmar: 'Editar' });
       if (ok !== true) return;
     }
     const porVideo = new Map(biblioteca.filter((b) => b.video_url).map((b) => [b.video_url, b]));
@@ -938,7 +954,7 @@
   async function apagarPrograma(g) {
     const titulo = g.titulo || 'Seus exercícios';
     const texto = 'Apaga o programa, os treinos registrados, a dor (EVA) e a conversa com o paciente. O link para de funcionar. Não dá para desfazer.';
-    const ok = window.confirmarKineSys ? await window.confirmarKineSys(texto, { titulo: `Apagar "${titulo}"?`, confirmar: 'Apagar', destrutivo: true }) : window.confirm(texto);
+    const ok = await confirmar(texto, { titulo: `Apagar "${titulo}"?`, confirmar: 'Apagar', destrutivo: true });
     if (ok !== true) return;
     const { data, error } = await sb().from('exercicios_programas').delete().eq('id', g.id).select('id');
     if (error || !data?.length) return avisar('Não foi possível apagar o programa.', 'erro');
@@ -1046,7 +1062,7 @@
       const ver = el('a', 'btn-secondary', 'Ver como o paciente'); ver.href = url; ver.target = '_blank'; ver.rel = 'noopener';
       const enc = el('button', 'btn-secondary exe-perigo', 'Encerrar'); enc.type = 'button';
       enc.onclick = async () => {
-        const ok = window.confirmarKineSys ? await window.confirmarKineSys('O link deixa de funcionar para o paciente.', { titulo: 'Encerrar este programa?', confirmar: 'Encerrar', destrutivo: true }) : true;
+        const ok = await confirmar('O link deixa de funcionar para o paciente.', { titulo: 'Encerrar este programa?', confirmar: 'Encerrar', destrutivo: true });
         if (ok !== true) return;
         const { error } = await sb().from('exercicios_programas').update({ ativo: false, atualizado_em: new Date().toISOString() }).eq('id', g.id);
         if (error) avisar('Não foi possível encerrar.', 'erro'); else { avisar('Programa encerrado.', 'sucesso'); if (edicao?.id === g.id) { edicao = null; mostrarEdicao(); } atualizarContagem(); carregarProgramas(); }
