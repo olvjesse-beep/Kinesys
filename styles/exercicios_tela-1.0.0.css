@@ -533,3 +533,12 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
 @media(max-width:610px){#tela_exercicios .exe-modelos-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-right:-10px}#tela_exercicios .exe-modelos-cats::-webkit-scrollbar{display:none}#tela_exercicios .exe-modelos-cats .exe-chip{flex:none}}
 #tela_exercicios .exe-modelos{scroll-margin-top:128px}
 #tela_exercicios .exe-modelos-topo[aria-expanded="true"]{background:var(--kds-accent-soft);border-color:var(--kds-accent);color:var(--kds-accent)}
+/* Editar, apagar e contagem de programas ativos (10/12/2026) */
+#tela_exercicios .exe-pcard-gestao{margin-left:auto;display:flex;gap:8px}
+#tela_exercicios .exe-pcard-gestao .btn-secondary{min-height:34px;padding:0 13px;font-size:var(--kds-font-ui)}
+.exe-ativos-chip{display:inline-block;line-height:1.4;margin-left:8px;font-size:var(--kds-font-metadata);font-weight:700;border-radius:var(--kds-radius-pill);padding:2px 9px;background:var(--kds-accent-soft);color:var(--kds-success)}
+.exe-ativos-chip.zero{background:var(--kds-surface-muted);color:var(--kds-muted)}
+#tela_exercicios .exe-qtd-ativos{font-size:var(--kds-font-label);font-weight:700;color:var(--kds-text-secondary);background:var(--kds-surface-muted);border-radius:var(--kds-radius-pill);padding:3px 9px;white-space:nowrap}
+#tela_exercicios .exe-edicao-aviso{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:var(--kds-radius-md);background:var(--kds-warning-soft);border:1px solid var(--kds-line);color:var(--kds-text);font-size:var(--kds-font-ui);font-weight:600}
+#tela_exercicios .exe-edicao-aviso[hidden]{display:none}
+#tela_exercicios .exe-edicao-aviso .btn-secondary{margin-left:auto;min-height:34px}
