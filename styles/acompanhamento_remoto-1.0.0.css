@@ -1,0 +1,126 @@
+/* KineSys · aba Acompanhamento remoto. Mesmo desenho do acompanhamento que ficava dentro de Exercícios,
+   agora como página própria. Usa tokens e componentes do design system (card, input-group, btn-*, ks-patient-picker). */
+#tela_acompanhamento{--acr-gap:18px}
+#tela_acompanhamento [hidden]{display:none!important}
+#tela_acompanhamento h2{margin:0;font-size:var(--kds-font-heading-md);font-weight:720;color:var(--kds-text)}
+#tela_acompanhamento h3,#tela_acompanhamento h4{margin:0;color:var(--kds-text)}
+#tela_acompanhamento .acr-paciente-card{padding-bottom:16px;position:relative;z-index:40;overflow:visible}
+#tela_acompanhamento .acr-paciente-card .input-group{margin-bottom:0}
+#tela_acompanhamento .acr-paciente-card .ks-patient-picker-options{max-height:min(360px,55vh);padding:6px}
+#tela_acompanhamento .exe-dica{margin:8px 0 0;font-size:var(--kds-font-label);color:var(--kds-muted)}
+/* Com um paciente em foco, a barra do paciente substitui o seletor (mesmo padrão das outras abas) */
+body.ks-has-patient-context #tela_acompanhamento .acr-paciente-card{display:none}
+
+/* Topo das seções */
+#tela_acompanhamento .exe-sec-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#tela_acompanhamento .exe-privado{font-size:var(--kds-font-metadata);font-weight:650;color:var(--kds-warning);background:var(--kds-warning-soft);border-radius:var(--kds-radius-pill);padding:4px 10px}
+#tela_acompanhamento .exe-painel-sub{font-size:var(--kds-font-label);color:var(--kds-muted)}
+#tela_acompanhamento .exe-vazio{margin:6px 0;color:var(--kds-muted);font-size:var(--kds-font-content)}
+#tela_acompanhamento .exe-nota{margin:8px 0 0;font-size:var(--kds-font-label);color:var(--kds-muted);font-weight:500}
+#tela_acompanhamento .acr-todos{margin-left:auto;min-height:36px;padding:0 13px;font-size:var(--kds-font-ui)}
+
+/* Painel da clínica: uma linha por paciente */
+#tela_acompanhamento .acr-painel{margin:var(--acr-gap) 0}
+#tela_acompanhamento .exe-painel-lista{display:grid;gap:8px}
+#tela_acompanhamento .exe-linha{display:flex;align-items:center;gap:11px;width:100%;padding:9px 11px;border:1px solid var(--kds-line-soft);border-radius:var(--kds-radius-md);background:rgba(255,255,255,.74);font-family:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
+#tela_acompanhamento .exe-linha:hover{border-color:var(--kds-focus-line);background:var(--kds-surface);box-shadow:var(--kds-shadow-float)}
+#tela_acompanhamento .exe-linha:focus-visible{outline:2px solid var(--kds-accent);outline-offset:2px}
+#tela_acompanhamento .exe-linha.tem-novas{border-left:3px solid var(--kds-danger)}
+#tela_acompanhamento .exe-linha .ks-patient-card-copy{display:flex;flex-direction:column;min-width:0;text-align:left}
+#tela_acompanhamento .exe-linha .ks-patient-card-copy strong{color:var(--kds-text)}
+#tela_acompanhamento .exe-linha .ks-patient-card-copy small{color:var(--kds-muted)}
+#tela_acompanhamento .exe-linha-lado{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+#tela_acompanhamento .exe-ades{font-size:var(--kds-font-label);font-weight:700;color:var(--kds-success);background:var(--kds-accent-soft);border-radius:var(--kds-radius-pill);padding:3px 9px}
+#tela_acompanhamento .exe-ades.baixa{color:var(--kds-warning);background:var(--kds-warning-soft)}
+#tela_acompanhamento .exe-qtd-ativos{font-size:var(--kds-font-label);font-weight:700;color:var(--kds-text-secondary);background:var(--kds-surface-muted);border-radius:var(--kds-radius-pill);padding:3px 9px;white-space:nowrap}
+#tela_acompanhamento .exe-novas{background:var(--kds-danger);color:#fff;font-size:12px;border-radius:var(--kds-radius-pill);padding:2px 8px}
+
+/* Programas de um paciente */
+#tela_acompanhamento .acr-paciente{margin:var(--acr-gap) 0;display:grid;gap:12px}
+#tela_acompanhamento .acr-paciente-topo{margin:0}
+#tela_acompanhamento .acr-prog-label{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;font-weight:650;color:var(--kds-text-secondary)}
+#tela_acompanhamento #acr_prog{width:auto;max-width:min(100%,440px);margin:0}
+#tela_acompanhamento .exe-progs{display:grid;gap:12px}
+#tela_acompanhamento .exe-pcard{margin:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0;padding:0 22px;animation:exe-entra .35s cubic-bezier(.2,.8,.2,1) both}
+#tela_acompanhamento .exe-pcard.encerrado .exe-acomp-clinico{opacity:.78}
+#tela_acompanhamento .exe-acomp-clinico{min-width:0;padding:18px 22px 18px 0}
+#tela_acompanhamento .exe-pcard-topo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#tela_acompanhamento .exe-pcard-topo h3{font-size:var(--kds-font-heading-sm);font-weight:720}
+#tela_acompanhamento .exe-status{font-size:var(--kds-font-metadata);font-weight:700;border-radius:var(--kds-radius-pill);padding:3px 10px;background:var(--kds-accent-soft);color:var(--kds-success)}
+#tela_acompanhamento .exe-status.off{background:var(--kds-surface-muted);color:var(--kds-muted)}
+#tela_acompanhamento .exe-pcard-gestao{margin-left:auto;display:flex;gap:8px}
+#tela_acompanhamento .exe-pcard-gestao .btn-secondary{min-height:34px;padding:0 13px;font-size:var(--kds-font-ui)}
+#tela_acompanhamento .exe-pcard-acoes{display:flex;gap:8px;flex-wrap:wrap}
+#tela_acompanhamento .exe-pcard-acoes .btn-secondary,#tela_acompanhamento .exe-btn-whats{min-height:36px;padding:0 13px;font-size:var(--kds-font-ui);display:inline-flex;align-items:center;text-decoration:none}
+#tela_acompanhamento .exe-perigo:hover{color:var(--kds-danger);border-color:var(--kds-danger-line-strong)}
+#tela_acompanhamento .exe-stats{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+#tela_acompanhamento .exe-stat{background:var(--kds-surface-soft);border:1px solid var(--kds-line-soft);border-radius:var(--kds-radius-md);padding:9px 12px;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+#tela_acompanhamento .exe-stat span{font-size:var(--kds-font-metadata);color:var(--kds-muted)}
+#tela_acompanhamento .exe-stat b{font-size:var(--kds-font-heading-sm);font-weight:720;color:var(--kds-text)}
+#tela_acompanhamento .exe-stat small{font-size:12px;color:var(--kds-muted)}
+#tela_acompanhamento .exe-stat small.aviso{color:var(--kds-warning)}
+
+/* Evolução e dor (EVA) */
+#tela_acompanhamento .exe-acomp-evo-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px}
+#tela_acompanhamento .exe-acomp-evo-topo h4,#tela_acompanhamento .exe-acomp-grafico h4,#tela_acompanhamento .exe-acomp-atividade h4{font-size:var(--kds-font-ui);font-weight:700}
+#tela_acompanhamento .exe-acomp-periodo{width:auto;min-width:90px;margin:0}
+#tela_acompanhamento .exe-acomp-indicadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+#tela_acompanhamento .exe-acomp-indicadores .exe-stat{background:var(--kds-accent-soft)}
+#tela_acompanhamento .exe-acomp-grafico svg{display:block;width:100%;height:auto;margin-top:8px;animation:exe-acomp-grafico .42s ease-out both}
+#tela_acompanhamento .exe-acomp-grafico text{fill:var(--kds-text-secondary);font:11px var(--kds-font-family-ui)}
+#tela_acompanhamento .exe-eva-grade{stroke:var(--kds-line)}
+#tela_acompanhamento .exe-eva-traco{stroke:var(--kds-accent);stroke-width:2}
+#tela_acompanhamento .exe-eva-ponto{fill:var(--kds-accent)}
+#tela_acompanhamento .exe-acomp-valores{margin-top:6px}
+#tela_acompanhamento .exe-acomp-valores ul{margin:6px 0;padding-left:20px;columns:2;color:var(--kds-text-secondary)}
+#tela_acompanhamento .exe-acomp-atividade{margin:14px 0;border-top:1px solid var(--kds-line);padding-top:10px}
+#tela_acompanhamento .exe-acomp-atividade p{color:var(--kds-text-secondary);margin:6px 0}
+
+/* Detalhes recolhidos e conversa */
+#tela_acompanhamento details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:650;color:var(--kds-text-secondary);font-size:var(--kds-font-ui)}
+#tela_acompanhamento details>summary::-webkit-details-marker{display:none}
+#tela_acompanhamento .exe-pcard-det>summary{padding:10px 12px;border:1px solid var(--kds-line-soft);border-radius:var(--kds-radius-md);background:var(--kds-surface-soft);transition:background .2s}
+#tela_acompanhamento details>summary:hover{background:var(--kds-accent-soft)}
+#tela_acompanhamento .exe-pcard-det>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .25s}
+#tela_acompanhamento details[open]>summary::after{transform:rotate(-135deg)}
+#tela_acompanhamento details[open]>.exe-pcard-corpo,#tela_acompanhamento details[open]>.exe-chat{animation:exe-abre .28s ease both}
+#tela_acompanhamento .exe-pcard-corpo{display:grid;gap:14px;padding:14px 2px 2px}
+#tela_acompanhamento .exe-desc{margin:0;font-size:var(--kds-font-content);line-height:var(--kds-leading-text);color:var(--kds-text-secondary);background:var(--kds-accent-soft);border-radius:var(--kds-radius-md);padding:10px 14px;white-space:pre-line}
+#tela_acompanhamento .exe-pitens{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+#tela_acompanhamento .exe-pitem{display:flex;gap:10px;align-items:center;border:1px solid var(--kds-line-soft);border-radius:var(--kds-radius-md);padding:6px}
+#tela_acompanhamento .exe-pitem img,#tela_acompanhamento .exe-pitem-sem{width:54px;height:40px;flex:none;object-fit:cover;border-radius:6px;background:var(--kds-surface-muted)}
+#tela_acompanhamento .exe-pitem div{display:flex;flex-direction:column;min-width:0}
+#tela_acompanhamento .exe-pitem b{font-size:var(--kds-font-label);color:var(--kds-text)}
+#tela_acompanhamento .exe-pitem small{font-size:12px;color:var(--kds-muted)}
+#tela_acompanhamento .exe-conversa{min-width:0;margin:0;padding:18px 0 18px 20px;border-left:1px solid var(--kds-line)}
+#tela_acompanhamento .exe-conversa>summary{padding:0 0 8px;font-size:16px;background:none}
+#tela_acompanhamento .exe-conversa>summary:hover{background:none}
+#tela_acompanhamento .exe-chat{display:flex;flex-direction:column;gap:8px;max-height:min(52vh,500px);min-height:110px;overflow-y:auto;padding:12px 2px 4px}
+#tela_acompanhamento .exe-bolha{max-width:85%;display:flex;flex-direction:column;gap:3px;padding:8px 12px;font-size:var(--kds-font-content);line-height:1.45;overflow-wrap:anywhere}
+#tela_acompanhamento .exe-bolha.paciente{align-self:flex-start;background:var(--kds-surface);border:1px solid var(--kds-line);border-radius:14px 14px 14px 4px;color:var(--kds-text)}
+#tela_acompanhamento .exe-bolha.equipe{align-self:flex-end;background:var(--kds-accent);color:#fff;border-radius:14px 14px 4px 14px}
+#tela_acompanhamento .exe-bolha.nova{border:2px solid #7FD4C9}
+#tela_acompanhamento .exe-bolha-hora{font-size:11.5px;opacity:.8}
+#tela_acompanhamento .exe-bolha-tag{font-size:12px;font-weight:700;opacity:.9}
+#tela_acompanhamento .exe-chat-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+#tela_acompanhamento .exe-chat-form textarea{flex:1;min-width:130px;min-height:42px;max-height:140px;resize:none;margin:0}
+
+/* Aba "Acompanhamento" na barra do paciente: mesmo destaque das outras abas ativas */
+body[data-tela="tela_acompanhamento"] #ks_patient_context .ks-patient-tabs button.active{background:var(--kds-accent-hover);color:#fff}
+
+@keyframes exe-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes exe-abre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes exe-acomp-grafico{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+@media (max-width:900px){
+  #tela_acompanhamento .exe-pcard{grid-template-columns:1fr;padding:0 16px}
+  #tela_acompanhamento .exe-acomp-clinico{padding:14px 0}
+  #tela_acompanhamento .exe-conversa{border-left:0;border-top:1px solid var(--kds-line);padding:14px 0}
+}
+@media (max-width:640px){
+  #tela_acompanhamento .exe-acomp-indicadores{grid-template-columns:1fr}
+  #tela_acompanhamento .exe-pcard-gestao{margin-left:0}
+  #tela_acompanhamento .acr-todos{margin-left:0}
+  #tela_acompanhamento .exe-linha-lado{flex-wrap:wrap;justify-content:flex-end}
+}
+@media (prefers-reduced-motion:reduce){#tela_acompanhamento *{animation:none!important;transition:none!important}}

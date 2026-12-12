@@ -233,13 +233,13 @@ async function abrirNotificacaoAgenda(id) {
     }
     const painel = document.getElementById('ks_notificacoes_painel'); if (painel) painel.hidden = true;
     if (n.tipo === 'exercicio_concluido') {
-        if (typeof telaPermitida !== 'function' || telaPermitida('tela_exercicios')) {
+        if (typeof telaPermitida !== 'function' || telaPermitida('tela_acompanhamento')) {
             try {
-                if (await navegarPara('tela_exercicios') === false) return;
-                await window.KineSysScreenLoader?.ensure('tela_exercicios');
-                if (await window.KineSysExercicios?.abrirNotificacao(String(n.exercicio_paciente_id || ''), String(n.exercicio_programa_id || ''))) return;
+                if (await navegarPara('tela_acompanhamento') === false) return;
+                await window.KineSysScreenLoader?.ensure('tela_acompanhamento');
+                if (await window.KineSysAcompanhamentoRemoto?.abrirNotificacao(String(n.exercicio_paciente_id || ''), String(n.exercicio_programa_id || ''))) return;
             } catch (error) {
-                console.error('Exercícios: não foi possível abrir o acompanhamento pelo aviso.', error);
+                console.error('Acompanhamento remoto: não foi possível abrir o acompanhamento pelo aviso.', error);
             }
         }
         if (typeof mostrarToastKineSys === 'function') mostrarToastKineSys('Não foi possível abrir esse acompanhamento.', 'aviso');

@@ -4,32 +4,7 @@
         <label for="exe_paciente_select">Selecionar Paciente *</label>
         <select id="exe_paciente_select"><option value="">-- Selecione um paciente --</option></select>
     </div>
-    <button class="btn-secondary" type="button" id="exe_acomp_abrir" aria-haspopup="dialog" aria-controls="exe_acomp_dialog">Acompanhamento<span class="exe-ativos-chip" id="exe_ativos_qtd" hidden></span></button>
 </div>
-
-<dialog class="exe-acomp-dialog" id="exe_acomp_dialog" aria-labelledby="exe_acomp_t">
-    <header class="exe-acomp-topo">
-        <h2 id="exe_acomp_t">Acompanhamento</h2>
-        <button class="btn-secondary" type="button" id="exe_acomp_fechar" autofocus>Fechar</button>
-    </header>
-    <section class="exe-painel" id="exe_painel" aria-labelledby="exe_painel_t">
-    <div class="exe-sec-topo">
-        <h3 id="exe_painel_t">Programas ativos da clínica</h3>
-        <span class="exe-painel-sub" id="exe_painel_sub"></span>
-    </div>
-    <div class="exe-painel-lista" id="exe_painel_lista"></div>
-</section>
-
-<section class="exe-programas" id="exe_area_progs" hidden aria-labelledby="exe_progs_t">
-    <div class="exe-sec-topo">
-        <h3 id="exe_progs_t">Programas do paciente</h3>
-        <span class="exe-painel-sub" id="exe_progs_qtd"></span>
-        <span class="exe-privado">Só a equipe vê esta área</span>
-    </div>
-    <label id="exe_prog_label" hidden>Programa<select id="exe_acomp_prog"></select></label><div class="exe-progs" id="exe_progs"></div>
-</section>
-
-</dialog>
 
 <div class="exe-montagem" id="exe_montagem">
     <section class="card exe-prog" aria-labelledby="exe_prog_t">
