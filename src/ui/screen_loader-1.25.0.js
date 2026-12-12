@@ -94,12 +94,12 @@
         }),
         tela_acompanhamento:Object.freeze({
             id:'acompanhamento',
-            fragment:'screens/tela_acompanhamento.html?v=20261212-acompanhamento-r1',
+            fragment:'screens/tela_acompanhamento.html?v=20261212-acompanhamento-r3',
             styles:Object.freeze([
-                'styles/acompanhamento_remoto-1.0.0.css?v=20261212-acompanhamento-r2'
+                'styles/acompanhamento_remoto-1.0.0.css?v=20261212-acompanhamento-r3'
             ]),
             scripts:Object.freeze([
-                'src/exercicios/acompanhamento_remoto-1.0.0.js?v=20261212-acompanhamento-r1'
+                'src/exercicios/acompanhamento_remoto-1.0.0.js?v=20261212-acompanhamento-r3'
             ]),
             afterLoad(){
                 window.KineSysAcompanhamentoRemoto?.iniciar();

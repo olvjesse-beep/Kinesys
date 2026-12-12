@@ -7,17 +7,15 @@
 #tela_acompanhamento .acr-paciente-card{padding-bottom:16px;position:relative;z-index:40;overflow:visible}
 #tela_acompanhamento .acr-paciente-card .input-group{margin-bottom:0}
 #tela_acompanhamento .acr-paciente-card .ks-patient-picker-options{max-height:min(360px,55vh);padding:6px}
-#tela_acompanhamento .exe-dica{margin:8px 0 0;font-size:var(--kds-font-label);color:var(--kds-muted)}
 /* Com um paciente em foco, a barra do paciente substitui o seletor (mesmo padrão das outras abas) */
 body.ks-has-patient-context #tela_acompanhamento .acr-paciente-card{display:none}
 
 /* Topo das seções */
 #tela_acompanhamento .exe-sec-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-#tela_acompanhamento .exe-privado{font-size:var(--kds-font-metadata);font-weight:650;color:var(--kds-warning);background:var(--kds-warning-soft);border-radius:var(--kds-radius-pill);padding:4px 10px}
 #tela_acompanhamento .exe-painel-sub{font-size:var(--kds-font-label);color:var(--kds-muted)}
 #tela_acompanhamento .exe-vazio{margin:6px 0;color:var(--kds-muted);font-size:var(--kds-font-content)}
 #tela_acompanhamento .exe-nota{margin:8px 0 0;font-size:var(--kds-font-label);color:var(--kds-muted);font-weight:500}
-#tela_acompanhamento .acr-todos{margin-left:auto;min-height:36px;padding:0 13px;font-size:var(--kds-font-ui)}
+#tela_acompanhamento .acr-todos{flex:none;min-height:36px;padding:0 14px;font-size:var(--kds-font-ui)}
 
 /* Painel da clínica: uma linha por paciente */
 #tela_acompanhamento .acr-painel{margin:var(--acr-gap) 0}
@@ -37,9 +35,14 @@ body.ks-has-patient-context #tela_acompanhamento .acr-paciente-card{display:none
 
 /* Programas de um paciente */
 #tela_acompanhamento .acr-paciente{margin:var(--acr-gap) 0;display:grid;gap:12px}
-#tela_acompanhamento .acr-paciente-topo{margin:0}
-#tela_acompanhamento .acr-prog-label{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;font-weight:650;color:var(--kds-text-secondary)}
-#tela_acompanhamento #acr_prog{width:auto;max-width:min(100%,440px);margin:0}
+#tela_acompanhamento .acr-paciente-topo{margin:0;display:grid;gap:14px}
+#tela_acompanhamento .acr-paciente-cab{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#tela_acompanhamento .acr-paciente-id{display:flex;align-items:center;gap:12px;min-width:0}
+#tela_acompanhamento .acr-paciente-nome{display:flex;flex-direction:column;gap:2px;min-width:0}
+#tela_acompanhamento .acr-paciente-nome h2{overflow-wrap:anywhere;line-height:1.15}
+#tela_acompanhamento .acr-prog-label{display:grid;gap:6px;margin:0;padding-top:14px;border-top:1px solid var(--kds-line-soft);font-size:var(--kds-font-label);font-weight:650;color:var(--kds-text-secondary)}
+#tela_acompanhamento .acr-prog-label[hidden]{display:none}
+#tela_acompanhamento #acr_prog{width:100%;max-width:440px;margin:0}
 #tela_acompanhamento .exe-progs{display:grid;gap:12px}
 #tela_acompanhamento .exe-pcard{margin:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0;padding:0 22px;animation:exe-entra .35s cubic-bezier(.2,.8,.2,1) both}
 #tela_acompanhamento .exe-pcard.encerrado .exe-acomp-clinico{opacity:.78}
@@ -120,7 +123,6 @@ body[data-tela="tela_acompanhamento"] #ks_patient_context .ks-patient-tabs butto
 @media (max-width:640px){
   #tela_acompanhamento .exe-acomp-indicadores{grid-template-columns:1fr}
   #tela_acompanhamento .exe-pcard-gestao{margin-left:0}
-  #tela_acompanhamento .acr-todos{margin-left:0}
   /* No celular, os selos (ativos, adesão, novas) descem para uma linha própria e o nome usa a largura toda */
   #tela_acompanhamento .exe-linha{flex-wrap:wrap;align-items:flex-start;row-gap:8px}
   #tela_acompanhamento .exe-linha .ks-patient-card-copy{flex:1 1 0}

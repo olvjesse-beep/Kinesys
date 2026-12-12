@@ -93,6 +93,7 @@
     $('acr_painel').hidden = Boolean(paciente);
     $('acr_area_progs').hidden = !paciente;
     $('acr_progs_t').textContent = paciente?.nome || 'Programas do paciente';
+    if ($('acr_progs_ini')) $('acr_progs_ini').textContent = String(paciente?.nome || '').trim().charAt(0).toUpperCase();
     if (!telaAtiva()) return;
     if (paciente) return carregarProgramas();
     $('acr_painel_sub').textContent = '';
@@ -213,7 +214,8 @@
       return o;
     }));
     if (programas.some((g) => String(g.id) === anterior)) seletor.value = anterior;
-    $('acr_prog_label').hidden = false;
+    /* Com um programa só, o cartão abaixo já mostra qual é: o seletor aparece a partir de dois */
+    $('acr_prog_label').hidden = programas.length < 2;
     mostrarPrograma();
   }
 

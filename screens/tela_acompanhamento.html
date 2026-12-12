@@ -4,7 +4,6 @@
         <label for="acr_paciente_select">Selecionar Paciente</label>
         <select id="acr_paciente_select"><option value="">-- Todos os pacientes com programa ativo --</option></select>
     </div>
-    <p class="exe-dica">Sem paciente escolhido, aparecem todos os programas ativos da clínica, com quem mandou mensagem primeiro.</p>
 </div>
 
 <section class="card acr-painel" id="acr_painel" aria-labelledby="acr_painel_t">
@@ -17,13 +16,17 @@
 
 <section class="acr-paciente" id="acr_area_progs" hidden aria-labelledby="acr_progs_t">
     <div class="card acr-paciente-topo">
-        <div class="exe-sec-topo">
-            <h2 id="acr_progs_t">Programas do paciente</h2>
-            <span class="exe-painel-sub" id="acr_progs_qtd"></span>
-            <span class="exe-privado">Só a equipe vê esta área</span>
-            <button type="button" class="btn-secondary acr-todos" id="acr_ver_todos">Ver todos os pacientes</button>
+        <div class="acr-paciente-cab">
+            <div class="acr-paciente-id">
+                <span class="ks-patient-initial" id="acr_progs_ini" aria-hidden="true"></span>
+                <div class="acr-paciente-nome">
+                    <h2 id="acr_progs_t">Programas do paciente</h2>
+                    <span class="exe-painel-sub" id="acr_progs_qtd"></span>
+                </div>
+            </div>
+            <button type="button" class="btn-secondary acr-todos" id="acr_ver_todos">Ver todos</button>
         </div>
-        <label class="acr-prog-label" id="acr_prog_label" hidden>Programa<select id="acr_prog"></select></label>
+        <label class="acr-prog-label" id="acr_prog_label" hidden><span>Programa</span><select id="acr_prog"></select></label>
     </div>
     <div class="exe-progs" id="acr_progs"></div>
 </section>
