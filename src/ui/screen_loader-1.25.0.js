@@ -96,7 +96,7 @@
             id:'acompanhamento',
             fragment:'screens/tela_acompanhamento.html?v=20261212-acompanhamento-r1',
             styles:Object.freeze([
-                'styles/acompanhamento_remoto-1.0.0.css?v=20261212-acompanhamento-r1'
+                'styles/acompanhamento_remoto-1.0.0.css?v=20261212-acompanhamento-r2'
             ]),
             scripts:Object.freeze([
                 'src/exercicios/acompanhamento_remoto-1.0.0.js?v=20261212-acompanhamento-r1'
