@@ -91,6 +91,24 @@
       recuperarEditor(chave);
       renderBib(false);
     }
+    atualizarAtalhoAcompanhamento();
+  }
+
+  /* Atalho para a aba Acompanhamento remoto: aparece quando o paciente tem programa ativo */
+  let revAtalho = 0;
+  async function atualizarAtalhoAcompanhamento() {
+    const botao = $('exe_acomp_ir'), chip = $('exe_ativos_qtd'); if (!botao || !chip) return;
+    const id = paciente?.id, rev = ++revAtalho;
+    const permitido = typeof window.telaPermitida !== 'function' || window.telaPermitida('tela_acompanhamento') !== false;
+    if (!id || !sb() || !permitido) { botao.hidden = true; return; }
+    const { count, error } = await sb().from('exercicios_programas').select('id', { count: 'exact', head: true })
+      .eq('paciente_id', id).eq('ativo', true).or('valido_ate.is.null,valido_ate.gte.' + isoDia(new Date()));
+    if (rev !== revAtalho || String(paciente?.id || '') !== String(id)) return;
+    botao.hidden = Boolean(error) || !count;
+    chip.textContent = count === 1 ? '1 ativo' : (count || 0) + ' ativos';
+  }
+  async function abrirAcompanhamento() {
+    try { await window.navegarPara?.('tela_acompanhamento'); } catch (erro) { console.error('Exercícios: não foi possível abrir o Acompanhamento remoto.', erro); }
   }
 
   /* ---------------- Sugestões de paciente no padrão da página Pacientes ---------------- */
@@ -772,6 +790,7 @@
       const tituloSalvo = foto.titulo.trim() || 'Seus exercícios';
       $('exe_whats').onclick = () => enviarWhats(pacSalvo, g.token, tituloSalvo);
       $('exe_copiar').onclick = () => navigator.clipboard.writeText(url).then(() => avisar('Link copiado.', 'sucesso'));
+      atualizarAtalhoAcompanhamento();
       avisar(foto.edicao ? 'Alterações salvas. O paciente vê a nova versão no mesmo link.' : 'Programa salvo. O link do paciente está pronto.', 'sucesso', 4500);
       if (JSON.stringify(foto) === JSON.stringify(fotoEditor())) {
         if (chave) {
@@ -906,6 +925,7 @@
   }
   /* Programa encerrado ou apagado no Acompanhamento remoto: o editor deixa de apontar para ele */
   document.addEventListener('kinesys:exercicio-programa-alterado', (e) => {
+    atualizarAtalhoAcompanhamento();
     const id = e.detail?.id;
     if (!id || String(edicao?.id || '') !== String(id)) return;
     edicao = null;
@@ -941,6 +961,7 @@
     let t = null; $('exe_busca').oninput = () => { clearTimeout(t); t = setTimeout(() => { pagina = 1; renderFiltros(); renderBib(false); }, 120); };
     $('exe_mais').onclick = () => { pagina++; renderBib(false); };
     $('exe_salvar').onclick = salvar;
+    if ($('exe_acomp_ir')) $('exe_acomp_ir').onclick = abrirAcompanhamento;
     $('exe_edicao_cancelar').onclick = cancelarEdicao;
     $('exe_modelos_btn').onclick = abrirModelos;
     if ($('exe_modelos_topo')) $('exe_modelos_topo').onclick = abrirModelos;

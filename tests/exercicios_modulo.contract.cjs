@@ -55,6 +55,9 @@ assert.match(acomp, /target = 'whatsapp_unico_crm'/, 'acompanhamento reaproveita
 assert.match(acomp, /obterContatoPreferencialPaciente\(p\)/, 'acompanhamento respeita responsável de paciente dependente');
 assert.match(acomp, /KineSysExercicios\?\.abrirEdicao\?\.\(/, 'Editar abre o programa no editor da aba Exercícios');
 assert.ok(!/exe_acomp_dialog|exe_acomp_abrir|exe_painel|exe_progs/.test(frag + aba), 'Exercícios não carrega mais a janela de acompanhamento');
+assert.match(frag, /id="exe_acomp_ir"[^>]*hidden/, 'Exercícios tem atalho escondido para a aba Acompanhamento remoto');
+assert.match(aba, /navegarPara\?\.\('tela_acompanhamento'\)/, 'o atalho de Exercícios navega para a aba Acompanhamento remoto');
+assert.match(aba, /telaPermitida\('tela_acompanhamento'\)/, 'o atalho respeita as permissões do perfil');
 assert.match(aba, /window\.KineSysExercicios = Object\.freeze\(\{ iniciar, abrirEdicao \}\)/, 'Exercícios expõe abrirEdicao para o acompanhamento');
 const avisos = ler('src/agenda/agenda_notificacoes_core-1.20.1.js');
 assert.match(avisos, /KineSysAcompanhamentoRemoto\?\.abrirNotificacao\(/, 'aviso de exercício concluído abre o Acompanhamento remoto');

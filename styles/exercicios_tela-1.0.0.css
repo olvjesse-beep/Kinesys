@@ -468,3 +468,8 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
 #tela_exercicios .exe-confirma h2{font-size:var(--kds-font-heading-sm);margin:0 0 8px}
 #tela_exercicios .exe-confirma-texto{margin:0 0 8px;color:var(--kds-text-secondary);line-height:1.45}
 #tela_exercicios .exe-confirma .exe-dlg-acoes .btn-secondary,#tela_exercicios .exe-confirma .exe-dlg-acoes .btn-danger,#tela_exercicios .exe-confirma .exe-dlg-acoes .btn-primary{min-height:40px;padding:0 18px}
+
+/* Atalho para a aba Acompanhamento remoto (aparece quando o paciente tem programa ativo) */
+#tela_exercicios .exe-acomp-ir{display:inline-flex;align-items:center}
+#tela_exercicios .exe-acomp-ir[hidden]{display:none}
+#tela_exercicios .exe-ativos-chip{display:inline-block;line-height:1.4;margin-left:8px;font-size:var(--kds-font-metadata);font-weight:700;border-radius:var(--kds-radius-pill);padding:2px 9px;background:var(--kds-accent-soft);color:var(--kds-success)}
