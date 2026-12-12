@@ -652,11 +652,12 @@
     }
 
     function resumoTimeline(itens,livres,emAtendimento,concluidos,registrosPendentes){
-        const contar=(n,um,varios)=>`${n} ${n===1?um:varios}`;
+        // Espaço fixo dentro de cada parte: a quebra de linha só acontece entre as partes, nunca deixa uma palavra sozinha.
+        const contar=(n,um,varios)=>`${n}\u00a0${(n===1?um:varios).replace(/ /g,'\u00a0')}`;
         const partes=[];
         if(itens.length)partes.push(contar(itens.length,'atendimento','atendimentos'));
         if(livres.length)partes.push(contar(livres.length,'horário livre','horários livres'));
-        if(emAtendimento)partes.push(`${emAtendimento} em atendimento`);
+        if(emAtendimento)partes.push(`${emAtendimento}\u00a0em\u00a0atendimento`);
         if(concluidos)partes.push(contar(concluidos,'concluído','concluídos'));
         if(registrosPendentes)partes.push(contar(registrosPendentes,'registro pendente','registros pendentes'));
         return partes.join(' · ');

@@ -708,3 +708,27 @@
   }
   #tela_home.ks-prof-home-active #card_painel_fisioterapeuta #ks_prof_pendencias_btn .ks-prof-pending-label{display:none}
 }
+
+/* Meu dia clínico · organização (12/12/2026)
+ * Os textos se equilibram entre as linhas para nunca sobrar uma palavra sozinha,
+ * e no celular Agenda, Atualizar e Pendências ficam lado a lado numa só linha. */
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta #painel_fisio_resumo{text-wrap:balance}
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-day-patient-name,
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-day-category,
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-day-detail,
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-painel-vazio{text-wrap:pretty}
+@media(max-width:820px){
+  #tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-header-actions{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    width:100%!important;
+    gap:8px!important;
+    justify-content:stretch!important;
+  }
+  #tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-header-actions>[data-ks-fisio-agenda],
+  #tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-header-actions>button:not([data-ks-fisio-agenda]):not(#ks_prof_pendencias_btn){
+    flex:1 1 0!important;
+    min-width:0!important;
+    white-space:nowrap!important;
+  }
+}

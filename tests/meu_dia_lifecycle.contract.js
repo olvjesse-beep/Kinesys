@@ -56,7 +56,7 @@ async function testarCancelamentos(){
   const faixasLivres=linhas.filter(row=>row.classList.contains('is-free')).map(row=>row.querySelector('.ks-fisio-day-category').textContent);
   assert.equal(cancelado.querySelector('.ks-fisio-day-detail').textContent,'Atendimento cancelado · horário livre 09:00–09:30');
   assert.deepEqual(faixasLivres,['08:30–09:00','10:30–11:30','12:00–13:00'],'somente os trechos fora dos cancelamentos continuam em linhas próprias (janela de 5 horas)');
-  assert.match(f.ids.painel_fisio_resumo.textContent,/6 atendimentos/,'o resumo também omite os cancelamentos substituídos');
+  assert.match(f.ids.painel_fisio_resumo.textContent,/6\satendimentos/,'o resumo também omite os cancelamentos substituídos');
   assert.equal(JSON.stringify(agenda),original,'a filtragem é somente de apresentação');
   agenda[1]={...agenda[1],status:'cancelado'};
   agenda[2]={...agenda[2],status:'cancelado'};
@@ -77,7 +77,7 @@ async function testarCancelamentos(){
   assert.equal(listaExata.filter(row=>row.classList.contains('is-free')).map(row=>row.querySelector('.ks-fisio-day-category').textContent).join(),'12:00–13:00','o cancelamento livre não vira uma segunda linha livre');
   const canceladoExato=listaExata.find(row=>row.dataset.agendamentoId==='cancelado-09');
   assert.equal(canceladoExato.querySelector('.ks-fisio-day-detail').textContent,'Atendimento cancelado · horário livre 09:00–10:00');
-  assert.match(horarioExato.ids.painel_fisio_resumo.textContent,/2 horários livres/,'o resumo preserva a disponibilidade exibida na linha do cancelamento');
+  assert.match(horarioExato.ids.painel_fisio_resumo.textContent,/2\shorários\slivres/,'o resumo preserva a disponibilidade exibida na linha do cancelamento');
 
   const horarioBloqueado=fixture(agendaHorarioExato,[{data:'2026-09-15',hora_inicio:'09:00',hora_fim:'10:00'}]);
   horarioBloqueado.activate('tela_home');await horarioBloqueado.settle();
