@@ -4,38 +4,14 @@
         <label for="exe_paciente_select">Selecionar Paciente *</label>
         <select id="exe_paciente_select"><option value="">-- Selecione um paciente --</option></select>
     </div>
-    <button class="btn-secondary" type="button" id="exe_acomp_abrir" aria-haspopup="dialog" aria-controls="exe_acomp_dialog">Acompanhamento<span class="exe-ativos-chip" id="exe_ativos_qtd" hidden></span></button>
 </div>
-
-<dialog class="exe-acomp-dialog" id="exe_acomp_dialog" aria-labelledby="exe_acomp_t">
-    <header class="exe-acomp-topo">
-        <h2 id="exe_acomp_t">Acompanhamento</h2>
-        <button class="btn-secondary" type="button" id="exe_acomp_fechar" autofocus>Fechar</button>
-    </header>
-    <section class="exe-painel" id="exe_painel" aria-labelledby="exe_painel_t">
-    <div class="exe-sec-topo">
-        <h3 id="exe_painel_t">Programas ativos da clínica</h3>
-        <span class="exe-painel-sub" id="exe_painel_sub"></span>
-    </div>
-    <div class="exe-painel-lista" id="exe_painel_lista"></div>
-</section>
-
-<section class="exe-programas" id="exe_area_progs" hidden aria-labelledby="exe_progs_t">
-    <div class="exe-sec-topo">
-        <h3 id="exe_progs_t">Programas do paciente</h3>
-        <span class="exe-painel-sub" id="exe_progs_qtd"></span>
-        <span class="exe-privado">Só a equipe vê esta área</span>
-    </div>
-    <label id="exe_prog_label" hidden>Programa<select id="exe_acomp_prog"></select></label><div class="exe-progs" id="exe_progs"></div>
-</section>
-
-</dialog>
 
 <div class="exe-montagem" id="exe_montagem">
     <section class="card exe-prog" aria-labelledby="exe_prog_t">
         <div class="exe-editor-topo">
             <h2 id="exe_prog_t">Editar programa</h2>
             <div class="exe-editor-atalhos">
+                <button type="button" class="btn-secondary exe-acomp-ir" id="exe_acomp_ir" hidden title="Abrir a aba Acompanhamento remoto deste paciente">Acompanhamento<span class="exe-ativos-chip" id="exe_ativos_qtd"></span></button>
                 <button type="button" class="btn-secondary exe-modelos-topo" id="exe_modelos_topo" aria-expanded="false" aria-controls="exe_modelos">Modelos prontos</button>
                 <button type="button" class="btn-secondary" id="exe_bib_mostrar" hidden>Mostrar biblioteca</button>
             </div>
@@ -50,7 +26,8 @@
                 <input id="exe_titulo" value="Seus exercícios" maxlength="80">
             </div>
             <div class="exe-editor-frequencia">
-                <div><strong>Frequência semanal</strong><small id="exe_config_resumo"></small></div>
+                <span class="exe-ico-sec" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <div class="exe-freq-txt"><strong>Frequência semanal</strong><small id="exe_config_resumo"></small></div>
                 <button type="button" class="btn-secondary" id="exe_frequencia_btn" aria-controls="exe_config" aria-expanded="false">Editar frequência</button>
             </div>
         </div>
@@ -75,7 +52,12 @@
                 </div>
         </div>
         <div class="exe-modelos" id="exe_modelos" hidden></div>
-        <span id="exe_qtd" hidden>0</span><p class="exe-estimativa" id="exe_estimativa" aria-live="polite"></p>
+        <div class="exe-lista-cab">
+            <span class="exe-ico-sec" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Exercícios do programa</h3>
+            <span class="exe-contador" id="exe_qtd">0</span>
+            <p class="exe-estimativa" id="exe_estimativa" aria-live="polite"></p>
+        </div>
         <div class="exe-dosagem" id="exe_dosagem" hidden>
             <label class="exe-check"><input type="checkbox" id="exe_todos"> Selecionar todos</label>
             <strong>Aplicar dosagem</strong>
@@ -100,7 +82,7 @@
     </section>
     <aside class="card exe-bib" id="exe_biblioteca" aria-labelledby="exe_bib_t">
         <div class="exe-bib-topo">
-            <h2 id="exe_bib_t">Biblioteca</h2>
+            <h2 id="exe_bib_t"><span class="exe-ico-sec" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Biblioteca</h2>
             <button type="button" class="exe-recolher" id="exe_bib_recolher">Recolher<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <div class="exe-ferramentas">

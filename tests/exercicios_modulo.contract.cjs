@@ -29,6 +29,40 @@ const perm = (perfil) => (script.match(new RegExp('\\n    ' + perfil + ':\\s+\\[
 ['MASTER', 'MASTER_FEM', 'FISIOTERAPEUTA', 'PROFISSIONAL'].forEach((p) => assert.ok(perm(p).includes("'tela_exercicios'"), `${p} deve ver Exercícios`));
 ['SECRETARIA', 'MEDICO', 'NUTRICIONISTA'].forEach((p) => assert.ok(!perm(p).includes('tela_exercicios'), `${p} não deve ver Exercícios`));
 
+// ---------- Acompanhamento remoto: aba própria, separada de Exercícios ----------
+assert.match(index, /<li data-tela-menu="tela_acompanhamento"><a href="#tela_acompanhamento" onclick="navegarPara\('tela_acompanhamento'\); fecharMenu\(\); return false;"> Acompanhamento remoto<\/a><\/li>/, 'Acompanhamento remoto é uma aba do menu do KineSys');
+assert.match(index, /<section id="tela_acompanhamento" class="tela"[^>]*><\/section>/, 'seção da aba Acompanhamento remoto existe e é montada sob demanda');
+assert.match(loader, /tela_acompanhamento:Object\.freeze\(\{\s*id:'acompanhamento',\s*fragment:'screens\/tela_acompanhamento\.html/, 'Acompanhamento remoto usa o carregador sob demanda');
+assert.match(loader, /'src\/exercicios\/acompanhamento_remoto-1\.0\.0\.js\?v=/, 'carregador traz o módulo do acompanhamento');
+const fragAcomp = ler('screens/tela_acompanhamento.html');
+assert.ok(!/<script/i.test(fragAcomp), 'fragmento do acompanhamento não pode conter scripts');
+assert.ok(!/id="tela_acompanhamento"/.test(fragAcomp), 'fragmento do acompanhamento não duplica o ID da tela');
+['acr_paciente_select', 'acr_painel', 'acr_painel_lista', 'acr_area_progs', 'acr_prog', 'acr_progs', 'acr_ver_todos'].forEach((id) => assert.match(fragAcomp, new RegExp(`id="${id}"`), `fragmento do acompanhamento tem ${id}`));
+assert.match(ds, /tela_acompanhamento: \['Acompanhamento remoto',/, 'título da aba Acompanhamento remoto no cabeçalho');
+assert.match(ds, /\['tela_exercicios','Exercícios','dumbbell'\],\['tela_acompanhamento','Acompanhamento remoto','acompanhamento'\]/, 'Acompanhamento remoto fica em ATENDIMENTO, logo depois de Exercícios');
+assert.match(ds, /acompanhamento:'<path /, 'ícone SVG do item Acompanhamento remoto');
+assert.match(ds, /PACIENTE_SELECTS = \[[^\]]*'acr_paciente_select'/, 'Acompanhamento remoto participa do contexto de paciente');
+assert.match(ds, /TELAS_CONTEXTO_PACIENTE_ATENDIMENTO = new Set\(\[[^\]]*'tela_acompanhamento'/, 'barra do paciente aparece no Acompanhamento remoto');
+assert.match(ds, /data-patient-target="tela_acompanhamento"/, 'atalho Acompanhamento na barra do paciente');
+assert.ok(!/sincronizarAtalho|exePaciente/.test(ds), 'barra do paciente não depende mais do botão antigo de Exercícios');
+['MASTER', 'MASTER_FEM', 'FISIOTERAPEUTA', 'PROFISSIONAL'].forEach((p) => assert.ok(perm(p).includes("'tela_acompanhamento'"), `${p} deve ver Acompanhamento remoto`));
+['SECRETARIA', 'MEDICO', 'NUTRICIONISTA'].forEach((p) => assert.ok(!perm(p).includes('tela_acompanhamento'), `${p} não deve ver Acompanhamento remoto`));
+const acomp = ler('src/exercicios/acompanhamento_remoto-1.0.0.js');
+assert.ok(!/createClient/.test(acomp), 'acompanhamento reutiliza o cliente e o login do KineSys');
+assert.match(acomp, /window\.KineSysAcompanhamentoRemoto = Object\.freeze\(\{ iniciar, abrirNotificacao \}\)/, 'módulo do acompanhamento expõe iniciar e abrirNotificacao');
+assert.ok(!/wa\.me|api\.whatsapp\.com/.test(acomp + fragAcomp), 'acompanhamento usa somente web.whatsapp.com, como o CRM');
+assert.match(acomp, /target = 'whatsapp_unico_crm'/, 'acompanhamento reaproveita a mesma aba de WhatsApp do CRM');
+assert.match(acomp, /obterContatoPreferencialPaciente\(p\)/, 'acompanhamento respeita responsável de paciente dependente');
+assert.match(acomp, /KineSysExercicios\?\.abrirEdicao\?\.\(/, 'Editar abre o programa no editor da aba Exercícios');
+assert.ok(!/exe_acomp_dialog|exe_acomp_abrir|exe_painel|exe_progs/.test(frag + aba), 'Exercícios não carrega mais a janela de acompanhamento');
+assert.match(frag, /id="exe_acomp_ir"[^>]*hidden/, 'Exercícios tem atalho escondido para a aba Acompanhamento remoto');
+assert.match(aba, /navegarPara\?\.\('tela_acompanhamento'\)/, 'o atalho de Exercícios navega para a aba Acompanhamento remoto');
+assert.match(aba, /telaPermitida\('tela_acompanhamento'\)/, 'o atalho respeita as permissões do perfil');
+assert.match(aba, /window\.KineSysExercicios = Object\.freeze\(\{ iniciar, abrirEdicao \}\)/, 'Exercícios expõe abrirEdicao para o acompanhamento');
+const avisos = ler('src/agenda/agenda_notificacoes_core-1.20.1.js');
+assert.match(avisos, /KineSysAcompanhamentoRemoto\?\.abrirNotificacao\(/, 'aviso de exercício concluído abre o Acompanhamento remoto');
+assert.match(avisos, /telaPermitida\('tela_acompanhamento'\)/, 'aviso respeita a permissão da aba Acompanhamento remoto');
+
 // ---------- Link do paciente: superfície mínima ----------
 const pac = ler('exercicios/index.html');
 const pacJs = ler('exercicios/exercicios-publico.js');
@@ -76,4 +110,4 @@ modelos.forEach((m) => {
 });
 ['exe_niveis', 'exe_modelos_btn', 'exe_modelos', 'exe_whats'].forEach((id) => assert.match(frag, new RegExp(`id="${id}"`), `fragmento tem ${id}`));
 
-console.log('Exercícios: menu, permissões e isolamento do link do paciente OK');
+console.log('Exercícios e Acompanhamento remoto: menu, permissões e isolamento do link do paciente OK');
