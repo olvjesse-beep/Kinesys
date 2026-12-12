@@ -17,7 +17,7 @@
         tela_agenda: ['Agenda','Semana de atendimento e disponibilidade'],
         tela_avaliacao: ['Avaliação fisioterapêutica','Anamnese, mapeamento e síntese clínica'],
         tela_evolucao: ['Evolução fisioterapêutica','Registro da sessão e resposta ao tratamento'],
-        tela_exercicios: ['Exercícios','Programas em casa com vídeo, adesão e conversa com o paciente'],
+        tela_exercicios: ['Exercícios','Prescreva exercícios para o paciente fazer em casa.'],
         tela_acompanhamento: ['Acompanhamento remoto','Adesão, dor e conversa dos programas de exercícios em casa'],
         tela_midias: ['Documentos','Fotos, documentos e anexos do prontuário'],
         tela_relatorio: ['Relatórios','Relatórios clínicos e declarações'],
