@@ -6,6 +6,9 @@
     'use strict';
 
 
+    // Prancheta com linhas: lê como "registros a concluir", sem parecer uma caixa marcada.
+    const ICONE_PENDENCIAS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8.5 4.5H7A2.5 2.5 0 0 0 4.5 7v11.5A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V7A2.5 2.5 0 0 0 17 4.5h-1.5"/><rect x="8.5" y="2.75" width="7" height="3.5" rx="1.2"/><path d="M8.5 11h7M8.5 15h4.5"/></svg>';
+
     function ehProfissional(){
         const tipo=String(typeof usuarioLogado!=='undefined'?usuarioLogado?.tipo:'').toUpperCase();
         return tipo==='FISIOTERAPEUTA'||tipo==='PROFISSIONAL';
@@ -44,7 +47,9 @@
         const badge=document.getElementById('ks_prof_pendencias_badge');
         const badgeTexto=badge?String(badge.textContent||'0'):'0';
         const badgeHidden=!badge||badge.hidden;
-        btn.innerHTML='<span class="ks-prof-pending-icon" aria-hidden="true">✓</span><span>Pendências</span><strong id="ks_prof_pendencias_badge">'+badgeTexto+'</strong>';
+        btn.setAttribute('aria-label','Pendências de registro');
+        btn.title='Pendências de registro';
+        btn.innerHTML='<span class="ks-prof-pending-icon" aria-hidden="true">'+ICONE_PENDENCIAS+'</span><span class="ks-prof-pending-label">Pendências</span><strong id="ks_prof_pendencias_badge">'+badgeTexto+'</strong>';
         const novoBadge=document.getElementById('ks_prof_pendencias_badge');
         if(novoBadge)novoBadge.hidden=badgeHidden;
         btn.onclick=function(){
