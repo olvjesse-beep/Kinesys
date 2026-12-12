@@ -26,7 +26,8 @@
                 <input id="exe_titulo" value="Seus exercícios" maxlength="80">
             </div>
             <div class="exe-editor-frequencia">
-                <div><strong>Frequência semanal</strong><small id="exe_config_resumo"></small></div>
+                <span class="exe-ico-sec" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <div class="exe-freq-txt"><strong>Frequência semanal</strong><small id="exe_config_resumo"></small></div>
                 <button type="button" class="btn-secondary" id="exe_frequencia_btn" aria-controls="exe_config" aria-expanded="false">Editar frequência</button>
             </div>
         </div>
@@ -51,7 +52,12 @@
                 </div>
         </div>
         <div class="exe-modelos" id="exe_modelos" hidden></div>
-        <span id="exe_qtd" hidden>0</span><p class="exe-estimativa" id="exe_estimativa" aria-live="polite"></p>
+        <div class="exe-lista-cab">
+            <span class="exe-ico-sec" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Exercícios do programa</h3>
+            <span class="exe-contador" id="exe_qtd">0</span>
+            <p class="exe-estimativa" id="exe_estimativa" aria-live="polite"></p>
+        </div>
         <div class="exe-dosagem" id="exe_dosagem" hidden>
             <label class="exe-check"><input type="checkbox" id="exe_todos"> Selecionar todos</label>
             <strong>Aplicar dosagem</strong>
@@ -76,7 +82,7 @@
     </section>
     <aside class="card exe-bib" id="exe_biblioteca" aria-labelledby="exe_bib_t">
         <div class="exe-bib-topo">
-            <h2 id="exe_bib_t">Biblioteca</h2>
+            <h2 id="exe_bib_t"><span class="exe-ico-sec" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Biblioteca</h2>
             <button type="button" class="exe-recolher" id="exe_bib_recolher">Recolher<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <div class="exe-ferramentas">
