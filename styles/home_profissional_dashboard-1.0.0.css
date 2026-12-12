@@ -66,7 +66,6 @@
 .ks-prof-pending-item small{font-size:.76rem;color:#7a898c}
 .ks-prof-pending-time{font-size:.78rem;font-weight:720;color:#466c71}
 .ks-prof-pending-arrow{color:#789094;font-weight:700}
-.ks-prof-home-active #card_crm{margin-top:2px}
 @media(max-width:980px){.ks-prof-home-grid{grid-template-columns:1fr}.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-header-actions{justify-content:flex-start}}
 @media(max-width:820px){.ks-prof-pending-trigger>span:nth-child(2){display:none}.ks-prof-pending-trigger{padding:7px}.ks-prof-module-head{padding-top:16px}}
 @media(max-width:520px){.ks-prof-home-active #card_painel_fisioterapeuta>.card-header{flex-wrap:wrap}.ks-prof-home-grid{gap:10px}.ks-prof-home-module{border-radius:13px}.ks-prof-pending-dialog{width:calc(100vw - 18px)}}
@@ -91,7 +90,6 @@
   .ks-prof-notification-list{padding:0 8px 8px}
   .ks-prof-notification-item{padding:9px 6px}
   .ks-prof-month-number{font-size:1.75rem}
-  .ks-prof-home-active #card_crm{margin-top:0}
 }
 
 /* Home profissional — polish mobile r5 (hierarquia, densidade e toque). */
@@ -303,13 +301,6 @@
     color:var(--kds-muted)!important;
     font-size:var(--kds-font-metadata)!important;
     line-height:var(--kds-leading-text)!important;
-  }
-  .ks-prof-home-active #card_crm{margin-top:2px!important}
-  .ks-prof-home-active #card_crm>summary{
-    min-height:44px;
-    padding:11px 2px!important;
-    color:var(--kds-text-secondary)!important;
-    font-size:var(--kds-font-label)!important;
   }
   .ks-prof-home-active .ks-prof-pending-dialog{
     width:calc(100vw - 16px)!important;
@@ -579,37 +570,6 @@
   background:rgba(255,255,255,.055)!important;
   color:rgba(241,255,253,.82)!important;
 }
-#tela_home.ks-prof-home-active .ks-prof-whatsapp-messages{
-  display:block;
-  margin:18px 0 0!important;
-  border:1px solid rgba(215,228,229,.95)!important;
-  border-radius:18px!important;
-  background:rgba(255,255,255,.86)!important;
-  box-shadow:0 15px 34px rgba(15,65,68,.065)!important;
-  overflow:hidden;
-}
-#tela_home.ks-prof-home-active .ks-prof-whatsapp-messages>summary{
-  min-height:54px!important;
-  padding:16px 20px!important;
-  color:var(--kds-petrol-deep)!important;
-  font-size:1rem!important;
-  font-weight:760!important;
-}
-#tela_home.ks-prof-home-active .ks-prof-whatsapp-messages #card_crm{
-  display:block!important;
-  margin:0!important;
-  padding:18px 20px 20px!important;
-  border:0!important;
-  border-top:1px solid var(--kds-line-soft)!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-}
-#tela_home.ks-prof-home-active .ks-prof-whatsapp-messages #card_crm .card-header{margin-bottom:4px!important}
-#tela_home.ks-prof-home-active .ks-prof-whatsapp-messages #card_crm .card-header h2{font-size:1rem!important}
-#tela_home.ks-prof-home-active .ks-prof-whatsapp-intro{margin:0 0 14px;color:var(--kds-muted);font-size:.8rem}
-#tela_home.ks-prof-home-active .ks-prof-whatsapp-messages .dashboard-grid{margin-bottom:0!important}
-#tela_home.ks-prof-home-active .ks-prof-whatsapp-messages .dashboard-grid button{min-height:44px!important}
 
 .ks-fisio-evolution-dialog{
   width:min(760px,calc(100vw - 28px));
@@ -666,15 +626,7 @@
   .ks-fisio-evolution-summary{grid-template-columns:1fr}
   .ks-fisio-evolution-body{padding:16px}
   .ks-fisio-evolution-legend{align-items:flex-start;flex-direction:column}
-  #tela_home.ks-prof-home-active .ks-prof-whatsapp-messages .dashboard-grid{grid-template-columns:1fr!important}
 }
-
-/* Busca por nome no WhatsApp: mantém o ID legado sem exibir a lista nativa. */
-#card_crm #crm_paciente_select[hidden],#card_crm #crm_paciente_sugestoes[hidden]{display:none!important}
-#card_crm #crm_paciente_sugestoes{max-height:260px;overflow-y:auto;border:1px solid var(--kds-line,#d5e4e2);border-radius:10px;background:var(--kds-surface,#fff);margin-top:6px;padding:4px;min-width:0}
-#card_crm #crm_paciente_sugestoes button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;border:0;border-radius:6px;background:transparent;color:var(--kds-text,#173b45);padding:11px 12px;min-height:44px;font:inherit;cursor:pointer}
-#card_crm #crm_paciente_sugestoes button:hover,#card_crm #crm_paciente_sugestoes button[aria-selected="true"]{background:var(--kds-accent-soft,#e8f4f1)}
-#card_crm #crm_paciente_sugestoes p{margin:8px 12px;color:var(--kds-muted,#607a82)}
 
 /* As três ações são um grupo horizontal. A largura do card, não apenas a
  * janela, determina quando o grupo passa para baixo do nome do paciente. */
@@ -690,4 +642,69 @@
   #tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-day-row{grid-template-columns:minmax(0,1fr)}
   #tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-day-actions{grid-column:1}
   #tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-day-time{display:flex;padding-right:0;border-right:0}
+}
+
+/* Meu dia clínico · 12/12/2026
+ * O resumo some quando não há o que contar (o estado vazio já explica).
+ * Pendências: ícone de prancheta no mesmo vidro dos botões do painel,
+ * com o número de pendências sobreposto quando houver. */
+#card_painel_fisioterapeuta #painel_fisio_resumo:empty{display:none!important}
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-header-actions>#ks_prof_pendencias_btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:39px!important;
+  padding:7px 12px!important;
+  border:1px solid rgba(226,255,250,.3)!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.075)!important;
+  color:#f7fffd!important;
+  box-shadow:none!important;
+}
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-header-actions>#ks_prof_pendencias_btn:hover,
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-header-actions>#ks_prof_pendencias_btn:focus-visible{
+  border-color:rgba(235,255,252,.68)!important;
+  background:rgba(255,255,255,.14)!important;
+}
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-header-actions>#ks_prof_pendencias_btn.has-pending{
+  border-color:rgba(255,207,168,.62)!important;
+  background:rgba(255,186,130,.12)!important;
+  color:#fff7f0!important;
+}
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta #ks_prof_pendencias_btn .ks-prof-pending-icon{
+  display:grid;
+  place-items:center;
+  width:20px;
+  height:20px;
+  border-radius:0;
+  background:transparent!important;
+  color:currentColor!important;
+}
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta #ks_prof_pendencias_btn .ks-prof-pending-icon svg{display:block;width:20px;height:20px}
+#tela_home.ks-prof-home-active #card_painel_fisioterapeuta #ks_prof_pendencias_badge{
+  position:absolute;
+  top:-7px;
+  right:-7px;
+  min-width:20px;
+  height:20px;
+  padding:0 5px;
+  border:2px solid #1d6b69;
+  border-radius:999px;
+  background:#e0794a;
+  color:#fff;
+  font-size:10.5px;
+  font-weight:760;
+}
+@media(max-width:820px){
+  #tela_home.ks-prof-home-active #card_painel_fisioterapeuta .ks-fisio-header-actions>#ks_prof_pendencias_btn{
+    flex:0 0 46px;
+    width:46px;
+    min-width:46px;
+    height:44px;
+    min-height:44px!important;
+    padding:0!important;
+  }
+  #tela_home.ks-prof-home-active #card_painel_fisioterapeuta #ks_prof_pendencias_btn .ks-prof-pending-label{display:none}
 }

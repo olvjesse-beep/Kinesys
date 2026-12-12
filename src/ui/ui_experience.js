@@ -185,7 +185,6 @@
     const recent=q('#lista_pacientes_recentes')?.closest('.card');
     if(recent) recent.classList.add('ks-home-recent-card');
     q('#card_pendencias_clinicas')?.classList.add('ks-home-pending-card');
-    q('#card_crm')?.classList.add('ks-home-crm-legacy-card');
     q('#card_painel_fisioterapeuta')?.classList.add('ks-home-today-card');
   }
 

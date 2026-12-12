@@ -36,8 +36,6 @@ body.ks-design-ready a:focus-visible{outline:3px solid rgba(42,167,157,.20);outl
 .ks-home-stats strong{font-weight:720;margin-top:4px}
 .ks-home-stat-arrow{font-size:var(--kds-font-clinical)!important;color:var(--kds-muted)!important}
 .ks-home-columns{gap:12px}
-.ks-home-crm{border-radius:var(--kds-radius-md);box-shadow:none}
-.ks-home-crm>summary{padding:12px 14px}
 .ks-prontuario-cards{gap:8px}
 .ks-patient-card{border-radius:var(--kds-radius-md)!important;box-shadow:none!important;border-color:var(--kds-line)!important}
 .ks-patient-card:hover{border-color:var(--kds-line-strong)!important;background:var(--kds-surface-soft)}

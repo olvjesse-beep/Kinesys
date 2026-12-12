@@ -11,7 +11,7 @@
     // Mesma regra de consumo da Agenda/Planos, sem transformar falta em atendimento.
     const STATUS_CONSOME_PACOTE = new Set(['atendido','concluido','falta_nao_justificada']);
     const STATUS_AUSENCIA = new Set(['falta_justificada','falta_nao_justificada','faltou']);
-    const JANELA_HOME_MINUTOS = 4 * 60;
+    const JANELA_HOME_MINUTOS = 5 * 60;
     let contextoAgendaHomeFisioterapeuta = null;
     let cargaPainelFisioterapeutaEmAndamento = null;
     let painelFisioterapeutaInicializado = false;
@@ -533,7 +533,8 @@
         if(!header)return;
         let actions=header.querySelector('.ks-fisio-header-actions');
         if(!actions){actions=document.createElement('div');actions.className='ks-fisio-header-actions';header.appendChild(actions);}
-        const original=Array.from(header.children).find(el=>el.tagName==='BUTTON');
+        // O botão de Pendências também fica no cabeçalho até o Início levá-lo para o grupo de ações; ele nunca é o Atualizar.
+        const original=Array.from(header.children).find(el=>el.tagName==='BUTTON'&&el.id!=='ks_prof_pendencias_btn');
         if(original){
             original.textContent='Atualizar';
             original.onclick=null;
@@ -651,10 +652,13 @@
     }
 
     function resumoTimeline(itens,livres,emAtendimento,concluidos,registrosPendentes){
-        const partes=['Próximas 4 horas',`${itens.length} atendimento(s)`,`${livres.length} horário(s) livre(s)`];
+        const contar=(n,um,varios)=>`${n} ${n===1?um:varios}`;
+        const partes=[];
+        if(itens.length)partes.push(contar(itens.length,'atendimento','atendimentos'));
+        if(livres.length)partes.push(contar(livres.length,'horário livre','horários livres'));
         if(emAtendimento)partes.push(`${emAtendimento} em atendimento`);
-        if(concluidos)partes.push(`${concluidos} concluído(s)`);
-        if(registrosPendentes)partes.push(`${registrosPendentes} registro(s) pendente(s)`);
+        if(concluidos)partes.push(contar(concluidos,'concluído','concluídos'));
+        if(registrosPendentes)partes.push(contar(registrosPendentes,'registro pendente','registros pendentes'));
         return partes.join(' · ');
     }
 
@@ -665,7 +669,7 @@
             empty.className='ks-fisio-painel-vazio';
             empty.textContent='Não há atividade clínica disponível nesta janela. Abra a Agenda para consultar outros horários.';
             fragmento.appendChild(empty);
-            resumo.textContent='Próximas 4 horas · sem atendimentos ou horários disponíveis na sua jornada.';
+            resumo.textContent='';
         } else {
             timeline.forEach(item=>fragmento.appendChild(item.tipo==='livre'?montarLinhaLivre(item.intervalo):montarLinha(item)));
             resumo.textContent=resumoTimeline(itens,livres,emAtendimento,concluidos,registrosPendentes);
@@ -684,7 +688,7 @@
         prepararCabecalho(card,Number(card.dataset.ksTotal||0));
         const resumo=document.getElementById('painel_fisio_resumo'),lista=document.getElementById('painel_fisio_lista');
         if(!resumo||!lista)return false;
-        if(!painelFisioterapeutaInicializado)resumo.textContent='Organizando as próximas 4 horas…';
+        if(!painelFisioterapeutaInicializado)resumo.textContent='Carregando sua agenda…';
         if(typeof _supabase==='undefined'||!_supabase){resumo.textContent='Não foi possível acessar sua agenda agora.';return false;}
 
         const perfilInicial=typeof usuarioLogado!=='undefined'?usuarioLogado:null;
@@ -755,7 +759,7 @@
     }
 
     // Assinatura: dados do dia (id/status/horários) + quais atendimentos estão na janela
-    // de 4h e qual está em andamento agora (o Meu dia muda com o relógio também).
+    // de 5h e qual está em andamento agora (o Meu dia muda com o relógio também).
     function assinaturaMeuDia(lista,agoraMin,data){
         const linhas=(lista||[]).map(a=>[a.id,a.status,String(a.hora_inicio||'').slice(0,5),String(a.hora_fim||'').slice(0,5)].join('|')).sort();
         const fimJanela=Math.min(24*60,agoraMin+JANELA_HOME_MINUTOS);

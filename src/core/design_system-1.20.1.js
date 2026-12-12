@@ -541,7 +541,6 @@
         const ancora=home.querySelector(':scope > .card');home.insertBefore(hero,ancora||null);home.insertBefore(grid,ancora||null);
         hero.querySelector('[data-tela]').onclick=()=>window.navegarPara('tela_agenda');
         const rec=home.querySelector('#lista_pacientes_recentes')?.closest('.card');const pend=home.querySelector('#card_pendencias_clinicas');if(rec&&pend){rec.classList.add('card--flat');pend.classList.add('card--flat');grid.append(pend,rec);}
-        const crm=home.querySelector('#card_crm');if(crm&&!crm.closest('details')){const det=document.createElement('details');det.className='ks-home-crm';const sum=document.createElement('summary');sum.textContent='CRM e relacionamento';crm.parentNode.insertBefore(det,crm);det.append(sum,crm);crm.classList.add('ks-home-crm-card');}
     }
     async function atualizarHomeOperacional(){
         const d=document.getElementById('ks_home_date');if(d)d.textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long'}).format(new Date());

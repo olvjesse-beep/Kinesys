@@ -55,8 +55,8 @@ async function testarCancelamentos(){
   assert.equal(cancelado.querySelector('.ks-fisio-day-status').textContent,'Cancelado');
   const faixasLivres=linhas.filter(row=>row.classList.contains('is-free')).map(row=>row.querySelector('.ks-fisio-day-category').textContent);
   assert.equal(cancelado.querySelector('.ks-fisio-day-detail').textContent,'Atendimento cancelado · horário livre 09:00–09:30');
-  assert.deepEqual(faixasLivres,['08:30–09:00','10:30–11:30'],'somente os trechos fora dos cancelamentos continuam em linhas próprias');
-  assert.match(f.ids.painel_fisio_resumo.textContent,/6 atendimento\(s\)/,'o resumo também omite os cancelamentos substituídos');
+  assert.deepEqual(faixasLivres,['08:30–09:00','10:30–11:30','12:00–13:00'],'somente os trechos fora dos cancelamentos continuam em linhas próprias (janela de 5 horas)');
+  assert.match(f.ids.painel_fisio_resumo.textContent,/6 atendimentos/,'o resumo também omite os cancelamentos substituídos');
   assert.equal(JSON.stringify(agenda),original,'a filtragem é somente de apresentação');
   agenda[1]={...agenda[1],status:'cancelado'};
   agenda[2]={...agenda[2],status:'cancelado'};
@@ -72,10 +72,12 @@ async function testarCancelamentos(){
   const horarioExato=fixture(agendaHorarioExato);
   horarioExato.activate('tela_home');await horarioExato.settle();
   const listaExata=horarioExato.ids.painel_fisio_lista.children;
-  assert.equal(listaExata.length,4,'o horário cancelado e livre aparece somente uma vez');
+  assert.equal(listaExata.length,5,'quatro atendimentos e o trecho livre do fim da janela de 5 horas');
+  assert.equal(listaExata.filter(row=>row.dataset.agendamentoId==='cancelado-09').length,1,'o horário cancelado e livre aparece somente uma vez');
+  assert.equal(listaExata.filter(row=>row.classList.contains('is-free')).map(row=>row.querySelector('.ks-fisio-day-category').textContent).join(),'12:00–13:00','o cancelamento livre não vira uma segunda linha livre');
   const canceladoExato=listaExata.find(row=>row.dataset.agendamentoId==='cancelado-09');
   assert.equal(canceladoExato.querySelector('.ks-fisio-day-detail').textContent,'Atendimento cancelado · horário livre 09:00–10:00');
-  assert.match(horarioExato.ids.painel_fisio_resumo.textContent,/1 horário\(s\) livre\(s\)/,'o resumo preserva a disponibilidade exibida na linha do cancelamento');
+  assert.match(horarioExato.ids.painel_fisio_resumo.textContent,/2 horários livres/,'o resumo preserva a disponibilidade exibida na linha do cancelamento');
 
   const horarioBloqueado=fixture(agendaHorarioExato,[{data:'2026-09-15',hora_inicio:'09:00',hora_fim:'10:00'}]);
   horarioBloqueado.activate('tela_home');await horarioBloqueado.settle();
@@ -113,10 +115,10 @@ async function testarCancelamentos(){
   assert.match(dashboard,/e\.detail\?\.id==='tela_home'\)atualizar\(\)/,'professional Home rebuilds its approved two-column composition whenever the screen opens');
   assert.match(dashboard,/eyebrow\.textContent='ÂNCORA CLÍNICA'/,'professional Home keeps the selected visual direction');
   assert.doesNotMatch(dashboard,/\bicone\(/,'professional Home cannot depend on an undefined icon helper during composition');
-  assert.doesNotMatch(dashboard,/crm\.hidden=true;crm\.dataset\.profHomeLegacyHidden='1'/,'WhatsApp messaging remains available at the end of the Home');
-  assert.match(dashboard,/mensagens\.classList\.add\('ks-prof-whatsapp-messages'\)/,'messaging tools become a dedicated final Home container');
-  assert.match(dashboard,/resumo\.textContent='Mensagens por WhatsApp'/,'legacy CRM wording is replaced with a clear WhatsApp label');
-  assert.match(dashboard,/home\.appendChild\(mensagens\)/,'WhatsApp messaging is positioned after the clinical Home content');
+  // 12/12/2026: a caixa "Mensagens por WhatsApp" foi retirada do sistema a pedido do usuário.
+  assert.doesNotMatch(dashboard,/ks-prof-whatsapp-messages|Mensagens por WhatsApp|card_crm/,'a caixa de mensagens por WhatsApp não volta ao Início');
+  assert.doesNotMatch(read('index.html'),/id="card_crm"|enviarWhatsApp\(/,'o Início não traz mais a caixa de envio rápido por WhatsApp');
+  assert.doesNotMatch(read('src/home/home_fisioterapeuta_util-1.24.0.js'),/Próximas \d horas|próximas \d horas/,'o Meu dia não repete a frase da janela de horas');
   assert.match(dashboard,/weekday:'long',day:'2-digit',month:'long',year:'numeric'/,'professional Home date matches the approved visual with year');
   const dashboardCss=read('styles/home_profissional_dashboard-1.0.0.css');
   assert.match(dashboardCss,/\.is-cancelled :is\(\.ks-fisio-day-patient-name,\.ks-fisio-day-status\)\{color:/,'cancelamentos visíveis usam uma cor própria no painel');

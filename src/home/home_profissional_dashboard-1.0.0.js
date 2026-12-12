@@ -106,7 +106,8 @@
             const btn=document.createElement('button');
             btn.type='button';btn.id='ks_prof_pendencias_btn';btn.className='ks-prof-pending-trigger';
             btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-controls','ks_prof_pendencias_dialog');
-            btn.innerHTML=`<span>Pendências</span><strong id="ks_prof_pendencias_badge" hidden>0</strong>`;
+            btn.setAttribute('aria-label','Pendências de registro');
+            btn.innerHTML=`<span class="ks-prof-pending-icon" aria-hidden="true"></span><span class="ks-prof-pending-label">Pendências</span><strong id="ks_prof_pendencias_badge" hidden>0</strong>`;
             btn.addEventListener('click',abrirPendencias);
             header.appendChild(btn);
         }
@@ -139,8 +140,7 @@
                     <p class="ks-prof-dialog-intro">Itens concluídos na agenda que ainda precisam do respectivo registro clínico.</p>
                     <div id="ks_prof_pendencias_list" class="ks-prof-pending-list"></div>
                 </dialog>`;
-            const crm=document.getElementById('card_crm');
-            if(crm&&crm.parentElement===home)home.insertBefore(workspace,crm);else home.appendChild(workspace);
+            home.appendChild(workspace);
             workspace.querySelector('#ks_prof_month_toggle')?.addEventListener('click',alternarMes);
             workspace.querySelector('#ks_prof_notifications_toggle')?.addEventListener('click',alternarNotificacoes);
             workspace.querySelector('[data-prof-close]')?.addEventListener('click',fecharPendencias);
@@ -160,26 +160,6 @@
         const relacionamento=workspace.querySelector('.ks-prof-month-card')||document.querySelector('#ks_prof_home_focus .ks-prof-month-card');
         [prioridades,notificacoes,relacionamento].forEach(modulo=>{if(modulo&&modulo.parentElement!==apoio)apoio.appendChild(modulo);});
         if(painel.parentElement!==foco)foco.appendChild(painel);
-        const crmCard=document.getElementById('card_crm');
-        const mensagens=crmCard?.closest('details.ks-home-crm');
-        if(crmCard&&mensagens){
-            mensagens.classList.add('ks-prof-whatsapp-messages');
-            mensagens.hidden=false;
-            mensagens.open=true;
-            const resumo=mensagens.querySelector('summary');
-            if(resumo)resumo.textContent='Mensagens por WhatsApp';
-            const titulo=crmCard.querySelector('.card-header h2');
-            if(titulo)titulo.textContent='Envio rápido';
-            const label=crmCard.querySelector('label[for="crm_paciente_busca"]');
-            if(label)label.textContent='Buscar paciente pelo nome';
-            let intro=crmCard.querySelector('.ks-prof-whatsapp-intro');
-            if(!intro){intro=document.createElement('p');intro.className='ks-prof-whatsapp-intro';crmCard.querySelector('.card-header')?.after(intro);}
-            intro.textContent='Envie lembretes e mensagens de acompanhamento pelo WhatsApp cadastrado do paciente.';
-            const botoes=crmCard.querySelectorAll('.dashboard-grid button');
-            const rotulos=['Enviar check-in de 24h','Enviar lembrete de exercícios','Enviar lembrete da sessão'];
-            botoes.forEach((botao,indice)=>{if(rotulos[indice])botao.textContent=rotulos[indice];});
-            if(mensagens.parentElement!==home||home.lastElementChild!==mensagens)home.appendChild(mensagens);
-        }
         return workspace;
     }
 
