@@ -101,6 +101,22 @@
     return carregarPainel();
   }
 
+  function agruparSessoes(itens) {
+    const porDia = new Map();
+    itens.forEach((item, i) => (item.exercicios_execucoes || []).forEach((e) => {
+      if (!porDia.has(e.dia)) porDia.set(e.dia, new Map());
+      const dia = porDia.get(e.dia);
+      if (!dia.has(e.sessao)) dia.set(e.sessao, new Set());
+      dia.get(e.sessao).add(i);
+    }));
+    return porDia;
+  }
+  function resumoSessoes(dia, total) {
+    const sessoes = [...(dia?.values() || [])];
+    const concluidas = total ? sessoes.filter((feitos) => feitos.size === total).length : 0;
+    return { concluidas, iniciadas: sessoes.length - concluidas };
+  }
+
   /* ---------------- Painel da clínica (todas as conversas e adesões) ---------------- */
   async function carregarPainel() {
     const box = $('acr_painel_lista'); if (!box || !sb()) return;
@@ -120,13 +136,14 @@
     const hoje = isoDia(new Date());
     const linhas = (r.data || []).filter((g) => !g.valido_ate || g.valido_ate >= hoje).map((g) => {
       const novas = (g.exercicios_mensagens || []).length + (g.exercicios_retornos || []).length;
-      const execs = (g.exercicios_programa_itens || []).flatMap((i) => i.exercicios_execucoes || []);
+      const itens = g.exercicios_programa_itens || [];
+      const porDia = agruparSessoes(itens);
       const dias = g.dias_semana || [0, 1, 2, 3, 4, 5, 6], vez = g.vezes_dia || 1;
       let prev = 0, feitas = 0, ultima = '';
       for (let k = 6; k >= 0; k--) {
         const iso = isoDia(new Date(Date.now() - k * 864e5)), dow = new Date(iso + 'T12:00:00Z').getUTCDay();
-        const ses = new Set(execs.filter((e) => e.dia === iso).map((e) => e.sessao)).size;
-        if (ses) ultima = iso;
+        const { concluidas: ses, iniciadas } = resumoSessoes(porDia.get(iso), itens.length);
+        if (ses || iniciadas) ultima = iso;
         if (dias.includes(dow) && iso >= String(g.criado_em).slice(0, 10)) { prev += vez; feitas += Math.min(ses, vez); }
       }
       return { g, novas, prev, feitas, ultima };
@@ -307,14 +324,16 @@
     tituloEvo.append(el('h4', '', 'Evolução do programa'), periodo);
     const resumo = el('div');
     const fim = new Date(hoje + 'T12:00:00Z');
+    const porDia = agruparSessoes(itens);
     const renderEvolucao = () => {
-      let previstas = 0, registradas = 0;
+      let previstas = 0, registradas = 0, iniciadas = 0;
       const pontos = [];
       for (let i = Number(periodo.value) - 1; i >= 0; i--) {
         const data = new Date(Number(fim) - i * 864e5);
         const iso = data.toISOString().slice(0, 10);
         const execDia = execs.filter((e) => e.dia === iso);
-        const sessoes = new Set(execDia.map((e) => e.sessao)).size;
+        const { concluidas: sessoes, iniciadas: parciais } = resumoSessoes(porDia.get(iso), itens.length);
+        iniciadas += parciais;
         if (ativo && iso >= isoDia(new Date(g.criado_em)) && dias.includes(data.getUTCDay())) {
           previstas += vez;
           registradas += Math.min(vez, sessoes);
@@ -328,7 +347,8 @@
       const retorno = (g.exercicios_retornos || [])[0];
       const indicadores = el('div', 'exe-acomp-indicadores');
       indicadores.append(
-        stat('Sessões registradas no período', previstas ? registradas + ' de ' + previstas : String(registradas)),
+        stat('Sessões concluídas', previstas ? registradas + ' de ' + previstas : String(registradas)),
+        stat('Sessões iniciadas (incompletas)', String(iniciadas)),
         stat('Última média EVA no período', ultima ? formatarEva(ultima.valor) + ' / 10' : 'Sem registro'),
         stat('Último retorno', retorno ? horaMsg(retorno.criado_em) : 'Sem retorno')
       );
@@ -348,7 +368,11 @@
       for (const s of recentes) {
         const hora = s.hora ? new Date(s.hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : 'Horário não registrado';
         const eva = s.evas.length ? 'EVA média ' + formatarEva(s.evas.reduce((a, b) => a + b, 0) / s.evas.length) : 'EVA sem registro';
-        atividade.append(el('p', '', dataCurta(s.dia) + ' · ' + hora + ' · Sessão ' + s.numero + ' · ' + eva));
+        const feitos = porDia.get(s.dia)?.get(s.numero)?.size || 0;
+        const status = feitos === itens.length ? 'Concluído' : 'Iniciado';
+        const detalhe = el('p', '', dataCurta(s.dia) + ' · ' + hora + ' · Sessão ' + s.numero + ' · ' + eva + ' · ');
+        detalhe.append(el('strong', '', status), document.createTextNode(' · ' + feitos + ' de ' + itens.length + ' exercícios'));
+        atividade.append(detalhe);
       }
       if (!recentes.length) atividade.append(el('p', 'exe-nota', 'Nenhuma sessão registrada no período.'));
       resumo.replaceChildren(indicadores, graficoEva(pontos), atividade);

@@ -579,3 +579,46 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
   #tela_exercicios .exe-editor-frequencia{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:14px}
   #tela_exercicios #exe_frequencia_btn{grid-column:1/-1;width:100%;min-height:44px;justify-content:center}
 }
+
+/* Mantém a orientação na sequência Nome → Orientações → Frequência. */
+#tela_exercicios .exe-editor-cab{grid-template-columns:minmax(0,1fr)}
+#tela_exercicios .exe-editor-cab #exe_orient_help{display:block;margin-top:6px;font-size:var(--kds-font-metadata)}
+/* Prévia: aplica o arranjo compacto nativo também na biblioteca estreita de desktop. */
+#tela_exercicios .exe-bib{container-type:inline-size}
+@container (max-width:340px){
+ #tela_exercicios #exe_bib .exe-ex{grid-template-columns:72px minmax(0,1fr);row-gap:8px}
+ #tela_exercicios #exe_bib .exe-ex-mid{width:72px;height:50px}
+ #tela_exercicios #exe_bib .exe-ex-selecionar{grid-column:2;justify-self:start}
+}
+/* Ajuste de apresentação: mantém controles e tokens nativos. */
+#tela_exercicios .exe-edicao-aviso:not([hidden]){
+ display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;
+ margin:0 0 18px;padding:7px 10px 7px 12px;
+ background:var(--kds-surface-soft);border:1px solid var(--kds-line-soft);
+ color:var(--kds-text-secondary);border-radius:var(--kds-radius-md);box-shadow:none;
+}
+#tela_exercicios #exe_edicao_txt{font-size:var(--kds-font-label);font-weight:500;line-height:1.35;flex:1 1 190px}
+#tela_exercicios #exe_edicao_cancelar{
+ flex:0 0 auto;min-height:44px;margin:0;padding:4px 9px;border:0;box-shadow:none;
+ background:transparent;color:var(--kds-accent-hover);font-size:var(--kds-font-label);font-weight:650;
+}
+#tela_exercicios #exe_edicao_cancelar:hover{background:var(--kds-accent-soft)}
+#tela_exercicios .exe-editor-cab{gap:16px}
+#tela_exercicios .exe-editor-cab #exe_orient_help{margin-top:7px;color:var(--kds-text-secondary);line-height:1.4}
+#tela_exercicios #exe_orient{line-height:1.45}
+@media(max-width:610px){
+ #tela_exercicios .exe-edicao-aviso:not([hidden]){justify-content:flex-start;padding:8px 10px;gap:2px 12px}
+ #tela_exercicios #exe_edicao_txt{flex:0 1 auto}
+ #tela_exercicios #exe_edicao_cancelar{text-align:left;padding-left:0;min-height:44px}
+ #tela_exercicios .exe-editor-topo .exe-editor-atalhos{justify-content:flex-start}
+ #tela_exercicios .exe-editor-topo .exe-modelos-topo{width:auto;min-height:44px;padding-inline:15px}
+}
+
+/* Frequência: preserve cada abreviação como uma unidade. */
+#tela_exercicios #exe_dias{display:flex;flex-wrap:wrap;gap:4px}
+#tela_exercicios #exe_dias .exe-dia{
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:1 0 34px;min-inline-size:34px;max-inline-size:56px;min-block-size:44px;
+  padding:0 3px;font-size:var(--kds-font-metadata);line-height:1.15;
+  white-space:nowrap;overflow-wrap:normal;word-break:normal;
+}

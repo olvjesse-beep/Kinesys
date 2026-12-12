@@ -55,9 +55,34 @@ assert.match(acomp, /target = 'whatsapp_unico_crm'/, 'acompanhamento reaproveita
 assert.match(acomp, /obterContatoPreferencialPaciente\(p\)/, 'acompanhamento respeita responsável de paciente dependente');
 assert.match(acomp, /KineSysExercicios\?\.abrirEdicao\?\.\(/, 'Editar abre o programa no editor da aba Exercícios');
 assert.ok(!/exe_acomp_dialog|exe_acomp_abrir|exe_painel|exe_progs/.test(frag + aba), 'Exercícios não carrega mais a janela de acompanhamento');
-assert.match(frag, /id="exe_acomp_ir"[^>]*hidden/, 'Exercícios tem atalho escondido para a aba Acompanhamento remoto');
-assert.match(aba, /navegarPara\?\.\('tela_acompanhamento'\)/, 'o atalho de Exercícios navega para a aba Acompanhamento remoto');
-assert.match(aba, /telaPermitida\('tela_acompanhamento'\)/, 'o atalho respeita as permissões do perfil');
+assert.doesNotMatch(frag + aba, /exe_acomp_ir/, 'o editor não repete o atalho do menu');
+const titulo = frag.indexOf('id="exe_titulo"');
+const orientacao = frag.indexOf('id="exe_orient"');
+const recolhivel = frag.indexOf('id="exe_config"');
+assert.ok(titulo >= 0 && titulo < orientacao && orientacao < recolhivel, 'orientações visíveis após o nome, fora das opções de frequência');
+assert.match(aba, /O link do paciente continua o mesmo\./);
+const cssExe = ler('styles/exercicios_tela-1.0.0.css');
+assert.match(cssExe, /#exe_dias \.exe-dia\s*\{[^}]*white-space:nowrap/);
+const vm = require('node:vm');
+const helpers = acomp.slice(acomp.indexOf('  function agruparSessoes('), acomp.indexOf('  /* ---------------- Painel da clínica'));
+const { agruparSessoes, resumoSessoes } = vm.runInNewContext(helpers + '\n({ agruparSessoes, resumoSessoes })');
+const registro = (dia, sessao) => ({ dia, sessao });
+const seg = '2026-12-07', qua = '2026-12-09', sex = '2026-12-11';
+const itensSessao = Array.from({length:5}, (_, i) => ({exercicios_execucoes: [
+  registro(seg, 1), registro(sex, 1), ...(i === 0 ? [registro(qua, 1), registro(qua, 1), registro(seg, 2)] : [])
+]}));
+const diasSessoes = agruparSessoes(itensSessao);
+const cSeg = resumoSessoes(diasSessoes.get(seg),5);
+const cQua = resumoSessoes(diasSessoes.get(qua),5);
+const cSex = resumoSessoes(diasSessoes.get(sex),5);
+assert.equal(cSeg.concluidas,1); assert.equal(cSeg.iniciadas,1);
+assert.equal(cQua.concluidas,0); assert.equal(cQua.iniciadas,1);
+assert.equal(cSex.concluidas,1); assert.equal(cSex.iniciadas,0);
+assert.equal(cSeg.concluidas+cQua.concluidas+cSex.concluidas,2);
+assert.equal(resumoSessoes(undefined,5).concluidas,0);
+assert.equal(resumoSessoes(agruparSessoes([]).get(seg),0).concluidas,0);
+assert.match(acomp, /concluidas: ses, iniciadas/);
+assert.match(acomp, /concluidas: sessoes, iniciadas: parciais/);
 assert.match(aba, /window\.KineSysExercicios = Object\.freeze\(\{ iniciar, abrirEdicao \}\)/, 'Exercícios expõe abrirEdicao para o acompanhamento');
 const avisos = ler('src/agenda/agenda_notificacoes_core-1.20.1.js');
 assert.match(avisos, /KineSysAcompanhamentoRemoto\?\.abrirNotificacao\(/, 'aviso de exercício concluído abre o Acompanhamento remoto');

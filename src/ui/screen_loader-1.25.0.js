@@ -80,13 +80,13 @@
         }),
         tela_exercicios:Object.freeze({
             id:'exercicios',
-            fragment:'screens/tela_exercicios.html?v=20261212-acompanhamento-r3',
+            fragment:'screens/tela_exercicios.html?v=20261212-exercicios-r4',
             styles:Object.freeze([
-                'styles/exercicios_tela-1.0.0.css?v=20261212-acompanhamento-r3'
+                'styles/exercicios_tela-1.0.0.css?v=20261212-exercicios-r4'
             ]),
             scripts:Object.freeze([
                 'exercicios/icones.js?v=20261208-aba-r4',
-                'src/exercicios/exercicios_tela-1.0.0.js?v=20261212-acompanhamento-r3'
+                'src/exercicios/exercicios_tela-1.0.0.js?v=20261212-exercicios-r4'
             ]),
             afterLoad(){
                 window.KineSysExercicios?.iniciar();
@@ -94,12 +94,12 @@
         }),
         tela_acompanhamento:Object.freeze({
             id:'acompanhamento',
-            fragment:'screens/tela_acompanhamento.html?v=20261212-acompanhamento-r3',
+            fragment:'screens/tela_acompanhamento.html?v=20261212-exercicios-r4',
             styles:Object.freeze([
-                'styles/acompanhamento_remoto-1.0.0.css?v=20261212-acompanhamento-r3'
+                'styles/acompanhamento_remoto-1.0.0.css?v=20261212-exercicios-r4'
             ]),
             scripts:Object.freeze([
-                'src/exercicios/acompanhamento_remoto-1.0.0.js?v=20261212-acompanhamento-r3'
+                'src/exercicios/acompanhamento_remoto-1.0.0.js?v=20261212-exercicios-r4'
             ]),
             afterLoad(){
                 window.KineSysAcompanhamentoRemoto?.iniciar();
