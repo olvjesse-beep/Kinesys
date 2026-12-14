@@ -87,7 +87,7 @@ function agendaMobilePresentation(){
   diasVisiveisDaSemana:()=>[{dataISO:'2026-11-04',data:new Date('2026-11-04T12:00:00'),diaSemana:3}],
   limitesHorariosGrade:()=>({inicio:480,fim:900}),instanteAgendaSaoPaulo:()=>({data:'2026-11-04'}),
   obterFeriadoAgenda:()=>null,janelasAgendaPara:()=>[{inicio:480,fim:720},{inicio:840,fim:900}],
-  bloqueiosAgendaPara:()=>[],minutoDentroDeJanela:(m,j)=>j.some(x=>m>=x.inicio&&m<x.fim),bloqueioNoMinuto:()=>null,
+  bloqueiosAgendaPara:()=>[{hora_inicio:'11:00',hora_fim:'11:30',motivo:'Ausência de teste'}],minutoDentroDeJanela:(m,j)=>j.some(x=>m>=x.inicio&&m<x.fim),bloqueioNoMinuto:(m,bs)=>m>=660&&m<690?bs[0]:null,
   intervaloEntreJanelasAgenda:m=>m>=720&&m<840?{inicio:720,fim:840}:null,intervalosEntreJanelasAgenda:()=>[{inicio:720,fim:840}],
   horaCurta:x=>String(x).slice(0,5),horaParaMinutos:x=>Number(x.slice(0,2))*60+Number(x.slice(3,5)),minutosParaHora:m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),
   escapeHTML:x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
@@ -98,6 +98,11 @@ function agendaMobilePresentation(){
  const source=read('src/agenda/agenda-1.20.0.js');
  w.eval(source.slice(source.indexOf('function renderizarGradeSemanal('),source.indexOf('\nasync function renderizarPainelAgenda')));
  w.renderizarGradeSemanal(null,null,'p1');
+ const slotsBloqueados=[...d.querySelectorAll('#agenda_semana_grade .agenda-celula.bloqueado')];
+ assert.equal(slotsBloqueados.length,3);
+ assert(slotsBloqueados.every(e=>e.title.includes('Ausência de teste')&&!e.hasAttribute('tabindex')&&!e.hasAttribute('role')));
+ assert.equal(slotsBloqueados[0].querySelector('.agenda-bloqueio-texto').hidden,true);
+ slotsBloqueados[0].click();assert.equal(opened.length,0);
  w.eval(read('src/agenda/agenda_lifecycle-1.0.0.js'));
  const drain=()=>{let n=0;while(frames.length&&n++<20)frames.shift()();assert(n<20,'organização converge, sem loop de frames');};
  w.KineSysAgendaLifecycle.activate();drain();
@@ -108,6 +113,7 @@ function agendaMobilePresentation(){
  assert.equal(list.hidden,false);assert.equal(list.querySelectorAll('.ks-agenda-day-action').length,2,'simultâneos permanecem acessíveis; outro profissional não entra');
  assert.match(list.textContent,/Ana Martins/);assert.doesNotMatch(list.textContent,/Clara Ribeiro/);
  assert.match(list.textContent,/Avaliação/);assert.equal(list.querySelectorAll('.ks-agenda-day-interval').length,1);
+ assert.equal(list.querySelectorAll('.ks-agenda-day-block').length,1);assert.match(list.querySelector('.ks-agenda-day-block').textContent,/11:00 · Bloqueado · Ausência de teste/);
  assert(Array.from(list.querySelectorAll('.ks-agenda-day-free')).some(e=>e.textContent.startsWith('08:30')),'intervalo parcial continua acionável, além das horas cheias');
  list.querySelector('.ks-agenda-day-action').click();assert.deepEqual(opened,['a']);
  const old=list.querySelector('.ks-agenda-day-action');
