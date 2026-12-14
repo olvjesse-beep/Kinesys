@@ -523,8 +523,6 @@
     function prepararCabecalho(card,total=0){
         card.classList.add('ks-fisio-util','ks-fisio-util-compact');
         card.classList.remove('is-expanded');
-        const eyebrow=card.querySelector('.eyebrow');
-        if(eyebrow) eyebrow.textContent='ROTINA CLÍNICA';
         const titulo=document.getElementById('painel_fisio_titulo');
         if(titulo) titulo.textContent='Meu dia clínico';
         const resumo=document.getElementById('painel_fisio_resumo');

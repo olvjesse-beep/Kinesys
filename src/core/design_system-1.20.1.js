@@ -11,7 +11,7 @@
     const DS_VERSION = '1.11.2';
     const APP_VERSION = typeof KINESYS_APP_VERSION !== 'undefined' ? KINESYS_APP_VERSION : '1.12.0';
     const TITULOS = {
-        tela_home: ['Visão geral','O que precisa da sua atenção hoje'],
+        tela_home: ['Visão geral',''],
         tela_cadastro: ['Novo paciente','Cadastro administrativo e contato'],
         tela_buscar: ['Pacientes','Prontuários e histórico clínico'],
         tela_agenda: ['Agenda','Semana de atendimento e disponibilidade'],
