@@ -256,7 +256,8 @@ body.ks-has-patient-context #tela_exercicios .exe-paciente-card { display:none }
 #tela_exercicios .exe-editor-filtros select{width:100%;min-width:0;margin:0;padding:6px;font-size:inherit}
 #tela_exercicios .exe-bib-resultados{padding:6px 0 9px}
 #tela_exercicios #exe_bib{display:flex;flex-direction:column;gap:0;margin:0}
-#tela_exercicios #exe_bib .exe-ex{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border:0;border-bottom:1px solid var(--kds-line-soft);border-radius:0;background:transparent;box-shadow:none;cursor:default}
+/* Na lista rolável, cada exercício mantém a altura do próprio conteúdo. */
+#tela_exercicios #exe_bib .exe-ex{display:grid;flex:0 0 auto;grid-template-columns:68px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border:0;border-bottom:1px solid var(--kds-line-soft);border-radius:0;background:transparent;box-shadow:none;cursor:default}
 #tela_exercicios #exe_bib .exe-ex:active{transform:none}
 #tela_exercicios #exe_bib .exe-ex-mid{width:68px;height:48px;border-radius:7px;overflow:hidden}
 #tela_exercicios #exe_bib .exe-ex-play{bottom:3px;left:3px;width:26px;height:26px}
@@ -393,7 +394,7 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
 #tela_exercicios .exe-limpar{border:0;background:none;padding:0;color:var(--kds-accent-hover);font:600 15px var(--kds-font-family-ui);text-decoration:underline;cursor:pointer;min-height:0}
 #tela_exercicios #exe_bib .exe-ex{grid-template-columns:96px minmax(0,1fr) auto;gap:20px;padding:12px 0}
 #tela_exercicios #exe_bib .exe-ex-mid{width:96px;height:60px;border-radius:6px}
-#tela_exercicios #exe_bib .exe-ex-play{left:62px}
+#tela_exercicios #exe_bib .exe-ex-play{left:auto;right:4px}
 #tela_exercicios #exe_bib .exe-ex-corpo b{font-size:16.5px;font-weight:650;color:var(--kds-petrol-deep);line-height:1.3}
 #tela_exercicios #exe_bib .exe-ex-selecionar,#tela_exercicios #exe_bib .exe-ex.escolhido .exe-ex-selecionar{min-height:32px;padding:6px 16px;border:1px solid #CFE4DE;background:var(--kds-accent-soft);color:var(--kds-accent-hover);border-radius:var(--kds-radius-sm);font-size:15px;font-weight:600}
 #tela_exercicios #exe_bib .exe-ex-selecionar:hover{background:var(--kds-teal-soft)}
