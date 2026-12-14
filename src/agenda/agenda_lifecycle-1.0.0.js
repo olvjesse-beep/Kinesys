@@ -5,14 +5,15 @@
 (function instalarAgendaLifecycle(){
     'use strict';
 
-    const VERSION='1.0.0-mobile-textos-r3';
+    const VERSION='1.0.0-mobile-hoje-r1';
     const MOBILE_STYLE_ID='ks_agenda_mobile_style';
     const MOBILE_STYLE_SRC='styles/agenda_mobile-1.0.0.css?v=20260913-mobile-r2';
     const MOBILE_GRID_STYLE_ID='ks_agenda_mobile_grid_style';
     const MOBILE_GRID_STYLE_SRC='styles/agenda_mobile_grid-1.0.0.css?v=20261105-mobile-textos-r3';
     const MOBILE_ORDER_STYLE_ID='ks_agenda_mobile_order_style';
-    const MOBILE_ORDER_STYLE_SRC='styles/agenda_mobile_order-1.0.0.css?v=20261105-mobile-textos-r3';
+    const MOBILE_ORDER_STYLE_SRC='styles/agenda_mobile_order-1.0.0.css?v=20261214-hoje-r1';
     const origensMobile=new Map();
+    const mesesCurtos=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
     let relogioTimer=null;
     let resizeObserver=null;
     let mutationObserver=null;
@@ -65,6 +66,8 @@
     }
 
     function restaurarOrdemDesktopAgenda(){
+        const volta=document.querySelector('#ks_agenda_mobile_order .btn-hoje-agenda');
+        if(volta){volta.hidden=false;volta.textContent='Hoje';}
         Array.from(origensMobile.entries()).reverse().forEach(([no,marcador])=>{
             if(marcador.parentNode){
                 marcador.parentNode.insertBefore(no,marcador.nextSibling);
@@ -189,8 +192,15 @@
             campo.insertBefore(rotulo,input);
         }
         const [ano,mes,dia]=input.value.split('-');
-        const texto=dia?`${dia}/${mes}/${ano}`:'Selecionar data';
+        const hoje=typeof instanteAgendaSaoPaulo==='function'?instanteAgendaSaoPaulo().data:'';
+        const noDiaAtual=Boolean(hoje&&input.value===hoje);
+        const texto=!dia?'Selecionar data':noDiaAtual?`Hoje, ${Number(dia)} ${mesesCurtos[Number(mes)-1]}`:`${dia}/${mes}/${ano}`;
         if(rotulo.textContent!==texto)rotulo.textContent=texto;
+        const volta=campo.closest('.agenda-semana-nav')?.querySelector('.btn-hoje-agenda');
+        if(volta){
+            if(volta.textContent!=='Voltar para hoje')volta.textContent='Voltar para hoje';
+            if(volta.hidden!==noDiaAtual)volta.hidden=noDiaAtual;
+        }
     }
 
     function prepararCabecalhoMobile(hostTopo,nav,data){
@@ -205,7 +215,13 @@
             const resumo=document.createElement('summary');resumo.textContent='Cores';detalhes.appendChild(resumo);hostTopo.appendChild(detalhes);
         }
         if(legenda&&legenda.parentElement!==detalhes)detalhes.appendChild(legenda);
-        if(data&&nav&&data.parentElement!==nav)nav.appendChild(data);
+        if(data&&nav){
+            const volta=nav.querySelector('.btn-hoje-agenda');
+            const proxima=nav.querySelector('button[onclick="mudarSemanaAgenda(1)"]');
+            if(proxima&&(data.parentElement!==nav||data.nextElementSibling!==proxima))nav.insertBefore(data,proxima);
+            else if(data.parentElement!==nav)nav.appendChild(data);
+            if(volta&&nav.lastElementChild!==volta){registrarOrigemMobile(volta);nav.appendChild(volta);}
+        }
         atualizarDataVisivelMobile(data);
         let dias=document.getElementById('ks_agenda_mobile_days');
         if(!dias){dias=document.createElement('div');dias.id='ks_agenda_mobile_days';dias.setAttribute('role','group');dias.setAttribute('aria-label','Dias da semana');hostTopo.appendChild(dias);}
@@ -399,6 +415,7 @@
     function atualizarSeAtiva(){
         if(destruido||!telaAgendaAtiva()||document.visibilityState!=='visible')return;
         if(typeof atualizarMarcadorAgoraAgenda==='function')atualizarMarcadorAgoraAgenda();
+        if(modoMobileAgenda())atualizarDataVisivelMobile(document.querySelector('#ks_agenda_mobile_order .ks-agenda-mobile-date'));
     }
 
     function tentarAlinharHoje(){

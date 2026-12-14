@@ -2135,7 +2135,7 @@ async function selecionarPeriodoAgenda(periodo) {
 }
 
 async function irParaHojeAgenda() {
-    agendaDataSelecionada = new Date();
+    agendaDataSelecionada = new Date(instanteAgendaSaoPaulo().data + 'T12:00:00');
     const input = document.getElementById('agenda_data_input');
     if (input) input.value = formatarDataISO(agendaDataSelecionada);
     await renderizarPainelAgenda();
