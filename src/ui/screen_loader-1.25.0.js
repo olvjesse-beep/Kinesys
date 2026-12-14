@@ -112,7 +112,7 @@
                 'styles/agenda_mobile-1.0.0.css?v=20260913-mobile-r2',
                 'styles/agenda_mobile_grid-1.0.0.css?v=20261105-mobile-textos-r3',
                 'styles/agenda_mobile_controls-1.0.0.css?v=20260914-controls-r29',
-                'styles/agenda_mobile_order-1.0.0.css?v=20261214-hoje-r1',
+                'styles/agenda_mobile_order-1.0.0.css?v=20261214-sem-cores-r1',
                 'styles/agenda_profissional_picker-1.0.0.css?v=20260914-r42',
                 'styles/agenda_new_appointment_clean-1.0.0.css?v=20260914-r44'
             ]),
@@ -120,7 +120,7 @@
                 'src/agenda/agenda-1.20.0.js?v=20261104-mobile-dia-r1&compact_time=20260910-r2&data_cache=20260911-r2&patient_autocomplete=20260911-r1&audit=20261026-completa-r1&desvinculo=20261106-r1&confirmacao=20261107-r2&bloqueio-visual=20261214-r1&hoje=20261214-r1',
                 'src/agenda/agenda_profissional_picker-1.0.0.js?v=20260914-r42',
                 'src/agenda/agenda_new_appointment_clean-1.0.0.js?v=20260914-r43',
-                'src/agenda/agenda_lifecycle-1.0.0.js?v=20261214-hoje-r1'
+                'src/agenda/agenda_lifecycle-1.0.0.js?v=20261214-sem-cores-r1'
             ])
         })
     });

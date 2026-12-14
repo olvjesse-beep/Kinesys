@@ -82,6 +82,7 @@ function agendaMobilePresentation(){
  d.getElementById('tela_agenda').prepend(tabs);
  const data=d.getElementById('agenda_data_input'),nav=d.querySelector('.agenda-semana-nav'),parentData=data.parentElement.parentElement,parentNav=nav.parentElement;
  const voltaHoje=nav.querySelector('.btn-hoje-agenda'), botoesDesktop=[...nav.querySelectorAll(':scope > button')];
+ const legenda=d.querySelector('#agenda_painel .agenda-color-legend'), origemLegenda=legenda.parentElement;
  let clicouHoje=0;
  voltaHoje.addEventListener('click',()=>{clicouHoje++;data.value='2026-11-04';w.KineSysAgendaLifecycle.limparResumoDiario();});
  data.value='2026-11-04';data.addEventListener('change',()=>changed.push(data.value));
@@ -113,6 +114,8 @@ function agendaMobilePresentation(){
  assert.equal(rotuloData.textContent,'Hoje, 4 nov');
  assert.equal(voltaHoje.hidden,true);
  assert.equal(voltaHoje.textContent,'Voltar para hoje');
+ assert.equal(d.getElementById('ks_agenda_mobile_legend'),null);
+ assert.equal(legenda.parentElement,origemLegenda,'Não mover nem duplicar a legenda da agenda desktop');
  assert.equal(data.closest('.input-group').nextElementSibling,botoesDesktop[2]);
  assert.equal(data.type,'date','a data deve continuar usando o seletor nativo');
  const list=d.getElementById('ks_agenda_mobile_day_list');
@@ -141,6 +144,7 @@ function agendaMobilePresentation(){
  assert.equal(d.querySelector('.ks-agenda-mobile-date-value'),null);
  assert.equal(voltaHoje.hidden,false);assert.equal(voltaHoje.textContent,'Hoje');
  assert.deepEqual([...nav.querySelectorAll(':scope > button')],botoesDesktop);
+ assert.equal(legenda.parentElement,origemLegenda);
  assert.equal(d.getElementById('ks_agenda_mobile_order'),null);assert.equal(d.getElementById('ks_agenda_mobile_day_list'),null,'desktop não recebe lista nem controles novos');
  w.KineSysAgendaLifecycle.destroy();dom.window.close();
  console.log('agenda_mobile: OK (Dia/Semana, simultâneos, origem canônica, carga/erro, troca de escopo, data e restauração desktop)');
