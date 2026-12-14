@@ -113,7 +113,7 @@ async function testarCancelamentos(){
   assert.match(dashboard,/apoio\.id='ks_prof_home_support'/,'professional Home keeps a dedicated support column');
   assert.match(dashboard,/ks-prof-priorities-card/,'professional Home keeps priorities beside the clinical day');
   assert.match(dashboard,/e\.detail\?\.id==='tela_home'\)atualizar\(\)/,'professional Home rebuilds its approved two-column composition whenever the screen opens');
-  assert.match(dashboard,/eyebrow\.textContent='ÂNCORA CLÍNICA'/,'professional Home keeps the selected visual direction');
+  assert.doesNotMatch(dashboard,/ÂNCORA CLÍNICA/,'professional Home must not reintroduce the removed label');
   assert.doesNotMatch(dashboard,/\bicone\(/,'professional Home cannot depend on an undefined icon helper during composition');
   // 12/12/2026: a caixa "Mensagens por WhatsApp" foi retirada do sistema a pedido do usuário.
   assert.doesNotMatch(dashboard,/ks-prof-whatsapp-messages|Mensagens por WhatsApp|card_crm/,'a caixa de mensagens por WhatsApp não volta ao Início');

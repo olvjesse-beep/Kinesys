@@ -69,9 +69,7 @@
     function restaurarCardsLegados(){
         document.querySelectorAll('[data-prof-home-legacy-hidden="1"]').forEach(el=>{el.hidden=false;delete el.dataset.profHomeLegacyHidden;});
         const hero=document.getElementById('ks_home_hero');
-        const eyebrow=hero?.querySelector('.ks-eyebrow');
         const agenda=hero?.querySelector('.ks-home-primary');
-        if(eyebrow?.dataset.profHomeOriginal){eyebrow.textContent=eyebrow.dataset.profHomeOriginal;delete eyebrow.dataset.profHomeOriginal;}
         if(agenda?.dataset.profHomeHidden==='1'){agenda.hidden=false;delete agenda.dataset.profHomeHidden;}
     }
 
@@ -91,13 +89,8 @@
         home.classList.add('ks-prof-home-active');
         esconderCardsLegados();
         const hero=document.getElementById('ks_home_hero');
-        const eyebrow=hero?.querySelector('.ks-eyebrow');
         const dataHero=document.getElementById('ks_home_date');
         const agendaHero=hero?.querySelector('.ks-home-primary');
-        if(eyebrow){
-            if(!eyebrow.dataset.profHomeOriginal)eyebrow.dataset.profHomeOriginal=eyebrow.textContent||'PAINEL OPERACIONAL';
-            eyebrow.textContent='ÂNCORA CLÍNICA';
-        }
         if(dataHero)dataHero.textContent=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(new Date());
         if(agendaHero){agendaHero.hidden=true;agendaHero.dataset.profHomeHidden='1';}
 
