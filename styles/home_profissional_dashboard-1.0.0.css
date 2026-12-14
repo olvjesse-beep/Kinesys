@@ -364,8 +364,7 @@
 }
 #tela_home.ks-prof-home-active .ks-home-hero .ks-home-primary{display:none!important}
 #tela_home.ks-prof-home-active .ks-home-hero .ks-eyebrow{
-  color:var(--kds-muted);
-  letter-spacing:.04em;
+  display:none;
 }
 #tela_home.ks-prof-home-active .ks-home-hero h2{
   font-size:clamp(2rem,3vw,2.8rem)!important;

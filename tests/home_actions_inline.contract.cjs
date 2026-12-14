@@ -32,7 +32,10 @@ assert(!home.includes('ROTINA CLÍNICA'));
 assert.match(html,/<h2 id="painel_fisio_titulo">/);
 assert.match(dashboard,/id="ks_prof_month_toggle" aria-expanded="false" aria-controls="ks_prof_month_details"/);
 assert.match(dashboard,/id="ks_prof_notification_count"/);
-console.log('PASS Visão geral: sete textos removidos, títulos, contadores e controles mantidos.');
+assert.doesNotMatch(dashboard,/ÂNCORA CLÍNICA/);
+assert.match(css,/#tela_home\.ks-prof-home-active \.ks-home-hero \.ks-eyebrow\{\s*display:none;\s*\}/);
+assert.match(design,/PAINEL OPERACIONAL<\/span><h2 id="ks_home_greeting">/,'A saudação e o cabeçalho dos demais perfis não mudam');
+console.log('PASS Visão geral: rótulos decorativos removidos, títulos, contadores e controles mantidos.');
 
 function notificationsSetup(){
  const listeners={},opened=[];
