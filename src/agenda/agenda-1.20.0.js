@@ -2306,7 +2306,8 @@ function renderizarGradeSemanal(inicio, fim, profissionalFiltro) {
             } else if (bloq) {
                 const inicioBloq = !bloq.hora_inicio || horaCurta(bloq.hora_inicio) === hh;
                 cell.title = `Horário bloqueado${bloq.motivo ? ': ' + bloq.motivo : ''}. Não oferecer para pacientes.`;
-                if (inicioBloq || r === 0) cell.innerHTML = `<div class="agenda-bloqueio-texto">${escapeHTML(bloq.motivo ? 'Bloqueado · ' + bloq.motivo : 'Bloqueado')}</div>`;
+                // O rótulo alimenta a lista do dia; na grade de 10 minutos ele fica cortado.
+                if (inicioBloq || r === 0) cell.innerHTML = `<div class="agenda-bloqueio-texto" hidden>${escapeHTML(bloq.motivo ? 'Bloqueado · ' + bloq.motivo : 'Bloqueado')}</div>`;
             } else if (intervalo) {
                 const rotuloIntervalo = `Intervalo · ${minutosParaHora(intervalo.inicio)}–${minutosParaHora(intervalo.fim)}`;
                 cell.title = `${rotuloIntervalo}. Não oferecer para pacientes.`;
