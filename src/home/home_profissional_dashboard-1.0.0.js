@@ -118,19 +118,19 @@
             workspace.innerHTML=`
                 <div class="ks-prof-home-grid">
                     <article class="ks-prof-home-module ks-prof-priorities-card" id="ks_prof_priorities_card">
-                        <div class="ks-prof-module-title"><span><small>FOCO CLÍNICO</small><strong>Prioridades de hoje</strong><em>O que precisa da sua atenção</em></span></div>
+                        <div class="ks-prof-module-title"><span><strong>Prioridades de hoje</strong></span></div>
                         <div id="ks_prof_priorities_list" class="ks-prof-priorities-list"><p class="ks-prof-empty">Carregando prioridades…</p></div>
                     </article>
                     <article class="ks-prof-home-module ks-prof-month-card" id="ks_prof_month_card">
                         <button type="button" class="ks-prof-module-head" id="ks_prof_month_toggle" aria-expanded="false" aria-controls="ks_prof_month_details">
-                            <span><small>CRM E RELACIONAMENTO</small><strong>Acompanhamento de pacientes</strong></span>
+                            <span><strong>Acompanhamento de pacientes</strong></span>
                             <span class="ks-prof-month-number" id="ks_prof_month_total">—</span>
                         </button>
                         <p class="ks-prof-module-sub" id="ks_prof_month_sub">Carregando ${escapar(nomeMesAtual())}…</p>
                         <div id="ks_prof_month_details" class="ks-prof-expand-panel" hidden></div>
                     </article>
                     <article class="ks-prof-home-module ks-prof-notifications-card">
-                        <div class="ks-prof-module-title"><span><small>ATENÇÃO</small><strong>Notificações</strong><em>Aniversários de hoje e avisos recentes da Agenda.</em></span><span class="ks-prof-notification-count" id="ks_prof_notification_count" hidden>0</span></div>
+                        <div class="ks-prof-module-title"><span><strong>Notificações</strong></span><span class="ks-prof-notification-count" id="ks_prof_notification_count" hidden>0</span></div>
                         <div id="ks_prof_notifications_list" class="ks-prof-notification-list"><p class="ks-prof-empty">Carregando notificações…</p></div>
                         <button type="button" id="ks_prof_notifications_toggle" class="ks-prof-notifications-toggle" aria-expanded="false" aria-controls="ks_prof_notifications_list" hidden>Expandir avisos</button>
                     </article>

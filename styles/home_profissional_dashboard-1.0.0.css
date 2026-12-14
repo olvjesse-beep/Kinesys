@@ -414,12 +414,8 @@
   font-size:1.08rem;
   letter-spacing:-.018em;
 }
-#tela_home.ks-prof-home-active .ks-prof-home-support .ks-prof-module-title em{
-  margin-top:3px;
-  color:var(--kds-muted);
-  font-size:.76rem;
-  font-style:normal;
-}
+body[data-tela="tela_home"] #ks_page_subtitle:empty{display:none}
+#tela_home.ks-prof-home-active .ks-prof-home-support .ks-prof-module-title{align-items:center}
 .ks-prof-priorities-list{display:grid;padding:0 14px 14px}
 .ks-prof-priority-item{
   display:grid;
@@ -482,11 +478,8 @@
   align-items:flex-start!important;
   padding:27px 28px 14px!important;
 }
-#tela_home.ks-prof-home-active #card_painel_fisioterapeuta .eyebrow{
-  color:rgba(235,255,251,.78)!important;
-  font-size:.72rem!important;
-  letter-spacing:.07em!important;
-  text-transform:uppercase!important;
+@media(min-width:821px){
+  #tela_home.ks-prof-home-active #card_painel_fisioterapeuta.ks-fisio-util-compact>.card-header{align-items:center!important}
 }
 #tela_home.ks-prof-home-active #card_painel_fisioterapeuta #painel_fisio_titulo{
   color:#fff!important;

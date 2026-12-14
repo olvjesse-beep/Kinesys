@@ -19,6 +19,21 @@ console.log('PASS Meu dia: grupo horizontal, responsividade pelo card, títulos 
 // Nenhum aviso de produção é consultado, marcado como lido ou apagado.
 const vm=require('node:vm');
 const dashboard=fs.readFileSync('src/home/home_profissional_dashboard-1.0.0.js','utf8');
+// Removing decorative copy must not remove card headings or their controls.
+const design=fs.readFileSync('src/core/design_system-1.20.1.js','utf8');
+assert.match(design,/tela_home: \['Visão geral',''\]/);
+assert.match(design,/tela_agenda: \['Agenda','Semana de atendimento e disponibilidade'\]/);
+assert.match(css,/body\[data-tela="tela_home"\] #ks_page_subtitle:empty\{display:none\}/);
+for (const text of ['FOCO CLÍNICO','O que precisa da sua atenção','CRM E RELACIONAMENTO','<small>ATENÇÃO</small>','Aniversários de hoje e avisos recentes da Agenda.']) {
+ assert(!dashboard.includes(text),'O cabeçalho não deve repetir: '+text);
+}
+for (const title of ['Prioridades de hoje','Notificações','Acompanhamento de pacientes']) assert(dashboard.includes('<strong>'+title+'</strong>'));
+assert(!home.includes('ROTINA CLÍNICA'));
+assert.match(html,/<h2 id="painel_fisio_titulo">/);
+assert.match(dashboard,/id="ks_prof_month_toggle" aria-expanded="false" aria-controls="ks_prof_month_details"/);
+assert.match(dashboard,/id="ks_prof_notification_count"/);
+console.log('PASS Visão geral: sete textos removidos, títulos, contadores e controles mantidos.');
+
 function notificationsSetup(){
  const listeners={},opened=[];
  class Element{
