@@ -7,8 +7,8 @@
 
   const R2_BASE = 'https://pub-efd8f301781e4f25885aef0bf513da87.r2.dev/';
   const CATALOGO = 'exercicios/catalogo.json?v=20261214-vedius-2394';
-  const MODELOS = 'exercicios/modelos.json?v=20261209-categorias-r1';
-  const CATEGORIAS_MODELO = ['Pós-operatório', 'Artropatia', 'Tendinite', 'Lombalgia', 'Cervicalgia', 'Dorsalgia', 'Hérnia de disco', 'DORT', 'Geral'];
+  const MODELOS = 'exercicios/modelos.json?v=20261215-modelos-evidencia-r1';
+  const CATEGORIAS_MODELO = ['Pós-operatório', 'Artropatia', 'Tendinite', 'Lombalgia', 'Cervicalgia', 'Dorsalgia', 'Hérnia de disco', 'DORT', 'Neurologia', 'Geral'];
   let categoriaModelo = '', buscaModelo = '';
   const NIVEIS = ['', 'Fácil', 'Médio', 'Difícil'];
   const NOMES_DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -578,23 +578,68 @@
       const nv = el('span', 'exe-modelo-niveis');
       filtrados.filter((m) => m.grupo === gr).sort((a, b) => a.nivel - b.nivel).forEach((m) => {
         const b = el('button', 'exe-modelo-nv n' + m.nivel, (m.categoria === 'Pós-operatório' ? 'Fase ' : 'Nível ') + m.nivel); b.type = 'button';
-        b.title = `${m.titulo}: ${m.itens.length} exercícios`; b.onclick = () => aplicarModelo(m);
+        b.title = `${m.titulo}: ${m.itens.length} exercícios`; if (m.objetivoClinico) b.setAttribute('aria-expanded', 'false'); b.onclick = () => m.objetivoClinico ? revisarModelo(m, linha, b) : aplicarModelo(m);
         nv.appendChild(b);
       });
       linha.appendChild(nv); lista.appendChild(linha);
       motion(linha, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: Math.min(i * 30, 280) });
     });
   }
+  function revisarModelo(modelo, linha, origem) {
+    const painel = $('exe_modelos');
+    const anterior = painel.querySelector('.exe-modelo-revisao');
+    const jaAberto = origem.getAttribute('aria-expanded') === 'true';
+    const aberto = painel.querySelector('[aria-expanded="true"].exe-modelo-nv');
+    aberto?.setAttribute('aria-expanded', 'false');
+    aberto?.removeAttribute('aria-controls');
+    anterior?.remove();
+    if (jaAberto) return;
+
+    const revisao = el('section', 'exe-modelo-revisao');
+    revisao.id = 'exe_modelo_revisao';
+    origem.setAttribute('aria-expanded', 'true');
+    origem.setAttribute('aria-controls', revisao.id);
+    revisao.setAttribute('aria-label', modelo.titulo);
+    revisao.append(
+      el('strong', '', modelo.titulo),
+      el('p', '', modelo.objetivoClinico),
+      el('p', '', modelo.aplicabilidadeClinica),
+      el('p', '', modelo.progressaoClinica),
+      el('p', 'exe-dica', 'Séries, repetições e frequência são pontos de partida editáveis. Revise a dose e a indicação antes de salvar.')
+    );
+    const fontes = el('ul', 'exe-modelo-fontes');
+    for (const fonte of modelo.referencias || []) {
+      const url = urlSegura(fonte.url);
+      if (!url) continue;
+      const item = el('li');
+      const link = el('a', '', fonte.titulo);
+      link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      item.appendChild(link); fontes.appendChild(item);
+    }
+    if (fontes.children.length) revisao.appendChild(fontes);
+    const aplicar = el('button', 'btn-primary', 'Usar este modelo');
+    aplicar.type = 'button'; aplicar.onclick = () => aplicarModelo(modelo);
+    revisao.appendChild(aplicar);
+    linha.after(revisao);
+    revisao.scrollIntoView({ block: 'nearest' });
+  }
   async function aplicarModelo(m) {
     if (!paciente) { avisar('Escolha o paciente antes de aplicar um modelo.', 'aviso', 3500); $('exe_paciente_select_busca')?.focus(); return; }
     if (!biblioteca.length) return avisar('A biblioteca ainda está carregando.', 'aviso');
+    const porVideo = new Map(biblioteca.filter((b) => b.catalogo).map((b) => [b.video_url, b]));
+    const exercicios = m.itens.map((it) => {
+      const exercicio = porVideo.get(baseCatalogo + it.v);
+      return exercicio && { exercicio, series: it.se, repeticoes: it.re, carga: '', descanso_seg: it.de ?? null, observacao: '' };
+    });
+    if (!exercicios.length || exercicios.some((it) => !it)) {
+      return avisar('Alguns vídeos deste modelo não estão disponíveis no catálogo. O programa atual foi mantido.', 'aviso', 5000);
+    }
     const contexto = contextoEditor, pacienteId = paciente.id;
     if (selecao.length) {
       const ok = await confirmar(`Os ${selecao.length} exercícios escolhidos serão substituídos pelos do modelo.`, { titulo: 'Aplicar ' + m.titulo + '?', confirmar: 'Substituir' });
       if (ok !== true || contexto !== contextoEditor || pacienteId !== paciente?.id) return;
     }
-    const porVideo = new Map(biblioteca.filter((b) => b.catalogo).map((b) => [b.video_url, b]));
-    selecao = m.itens.map((it) => { const b = porVideo.get(baseCatalogo + it.v); return b && { exercicio: b, series: it.se, repeticoes: it.re, carga: '', descanso_seg: it.de ?? null, observacao: '' }; }).filter(Boolean);
+    selecao = exercicios;
     $('exe_titulo').value = m.titulo.replace(/ · nível \d$/, '') + ' · nível ' + m.nivel;
     $('exe_orient').value = m.orientacoes || '';
     diasSel = (m.dias || [1, 2, 3, 4, 5]).slice(); $('exe_vezes').value = String(m.vezes || 1);
