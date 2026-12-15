@@ -623,3 +623,15 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
   padding:0 3px;font-size:var(--kds-font-metadata);line-height:1.15;
   white-space:nowrap;overflow-wrap:normal;word-break:normal;
 }
+
+#tela_exercicios .exe-modelo-revisao {
+  padding: 14px;
+  border: 1px solid var(--kds-line-soft);
+  border-radius: var(--kds-radius-md);
+  background: var(--kds-surface);
+  color: var(--kds-text);
+  overflow-wrap: anywhere;
+}
+#tela_exercicios .exe-modelo-revisao p { margin: 8px 0; }
+#tela_exercicios .exe-modelo-fontes { margin: 8px 0 14px; padding-inline-start: 20px; }
+#tela_exercicios .exe-modelo-nv[aria-expanded="true"] { border-color: currentColor; }

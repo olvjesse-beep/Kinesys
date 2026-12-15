@@ -132,11 +132,24 @@ const idsVideo = catalogo.itens.map((x) => x.v.replace(/\.mp4$/, '').split('-').
 assert.strictEqual(new Set(idsVideo).size, idsVideo.length, 'nenhum vídeo repetido no catálogo (mesmo ID original)');
 assert.strictEqual(new Set(catalogo.itens.map((x) => x.v)).size, catalogo.itens.length, 'nenhuma chave de vídeo repetida');
 const { modelos } = JSON.parse(ler('exercicios/modelos.json'));
-assert.ok(modelos.length >= 30, 'modelos prontos publicados');
+const grupos = new Map();
+assert.equal(new Set(modelos.map((m) => m.id)).size, modelos.length, "IDs de modelos únicos");
 modelos.forEach((m) => {
-  assert.ok([1, 2, 3].includes(m.nivel) && m.itens.length >= 4, `modelo completo: ${m.id}`);
+  const niveis = grupos.get(m.grupo) || new Set();
+  assert.ok(!niveis.has(m.nivel), "nível único por condição: " + m.id);
+  niveis.add(m.nivel); grupos.set(m.grupo, niveis);
+  const revisado = Boolean(m.objetivoClinico);
+  assert.ok([1, 2, 3].includes(m.nivel) && m.itens.length >= (revisado ? 2 : 4), "modelo completo: " + m.id);
+  if (revisado) {
+    assert.ok(m.progressaoClinica && m.aplicabilidadeClinica, "contexto e progressão por modelo");
+    assert.ok(m.referencias?.length && m.referencias.every((r) => r.titulo && new URL(r.url).protocol === "https:"), "referências verificáveis");
+    assert.ok(new Set(m.itens.map((i) => i.v)).size === m.itens.length, "exercícios distintos no modelo");
+  }
   m.itens.forEach((i) => assert.ok(videos.has(i.v), `vídeo do modelo existe no catálogo: ${m.id} ${i.v}`));
 });
+const revisados = modelos.filter((m) => m.objetivoClinico);
+const condicoesRevisadas = new Set(revisados.map((m) => m.grupo));
+assert.ok(condicoesRevisadas.size >= 30 && [...condicoesRevisadas].every((grupo) => [1, 2, 3].every((nivel) => revisados.some((m) => m.grupo === grupo && m.nivel === nivel))), "30 condições referenciadas com progressão nos três níveis");
 ['exe_niveis', 'exe_modelos_btn', 'exe_modelos', 'exe_whats'].forEach((id) => assert.match(frag, new RegExp(`id="${id}"`), `fragmento tem ${id}`));
 
 console.log('Exercícios e Acompanhamento remoto: menu, permissões e isolamento do link do paciente OK');
