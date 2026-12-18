@@ -355,28 +355,49 @@
      Só fala com o banco por kinesys_exercicios_conversa / kinesys_exercicios_mensagem, sempre com o token do link. */
   const K_VISTO = 'ksexv:' + token;
   let conversa = [], conversaAberta = false, conversaCarregada = false, consultaConversa = null;
+  let ultimaAnimada = '', vistoNestaPagina = '';
   const DEMO_CONVERSA = [
-    { a: 'equipe', t: 'Comece leve. No isométrico, segure só até sentir o músculo trabalhar.', em: new Date(Date.now() - 3 * 864e5).toISOString() },
+    { a: 'equipe', nome: 'Jessé Gonçalves', t: 'Comece leve. No isométrico, segure só até sentir o músculo trabalhar.', em: new Date(Date.now() - 3 * 864e5).toISOString() },
     { a: 'paciente', t: 'Consegui fazer tudo. A ponte incomodou um pouco no final.', em: new Date(Date.now() - 2 * 864e5).toISOString(), eva: 3, s: true },
-    { a: 'equipe', t: 'Reduzi para 2 séries de 10 nesse. Me conte como foi na próxima.', em: new Date(Date.now() - 864e5).toISOString() }
+    { a: 'equipe', nome: 'Jessé Gonçalves', t: 'Reduzi para 2 séries de 10 nesse. Me conte como foi na próxima.', em: new Date(Date.now() - 864e5).toISOString() }
   ];
   function horaCurta(iso) {
     const d = new Date(iso); if (isNaN(d)) return '';
     return d.toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '');
   }
-  function novasDaEquipe() {
-    const visto = lerLS(K_VISTO) || '';
-    return conversa.filter((m) => m.a === 'equipe' && m.em > visto).length;
+  function nomeNaConversa(m) {
+    const nome = m.a === 'equipe' ? m.nome : prog?.paciente;
+    return (typeof nome === 'string' && nome.trim()) || (m.a === 'equipe' ? 'Fisioterapeuta' : 'Paciente');
+  }
+  function marcarEquipeVista() {
+    const ultima = conversa.reduce((v, m) => m.a === 'equipe' && typeof m.em === 'string' && m.em > v ? m.em : v, vistoNestaPagina);
+    if (ultima === vistoNestaPagina) return;
+    vistoNestaPagina = ultima;
+    if (!demo && ultima > (lerLS(K_VISTO) || '')) gravarLS(K_VISTO, ultima);
   }
   function pintarResumo() {
-    const n = novasDaEquipe(), ult = conversa[conversa.length - 1];
-    const aviso = $('c_resposta_aviso');
-    aviso.hidden = conversaAberta || !n;
-    const resposta = n ? conversa.filter((m) => m.a === 'equipe').at(-1) : null;
-    aviso.textContent = resposta ? (resposta.nome ? resposta.nome + ' respondeu · Abrir conversa' : 'Nova resposta do fisioterapeuta · Abrir conversa') : '';
-    $('c_novas').hidden = conversaAberta || !n; $('c_novas').textContent = n === 1 ? '1 nova' : `${n} novas`;
-    $('c_resumo').textContent = conversaAberta ? 'Toque para minimizar'
-      : (ult ? `${ult.a === 'equipe' ? ult.nome || 'Fisioterapeuta' : 'Você'}: ${ult.t.length > 46 ? ult.t.slice(0, 45) + '…' : ult.t}` : 'Tire dúvidas ou conte como está');
+    const salvo = lerLS(K_VISTO) || '';
+    const visto = salvo > vistoNestaPagina ? salvo : vistoNestaPagina;
+    const novas = conversa.filter((m) => m.a === 'equipe' && typeof m.em === 'string' && m.em > visto);
+    const aviso = $('c_resposta_aviso'), status = $('c_resposta_status');
+    const mostrarAviso = !conversaAberta && novas.length > 0;
+    aviso.hidden = !mostrarAviso;
+    const rotulo = !mostrarAviso ? '' : novas.length === 1 ? 'Nova mensagem do fisioterapeuta'
+      : `${novas.length} novas mensagens do fisioterapeuta`;
+    aviso.setAttribute('aria-label', rotulo ? rotulo + '. Abrir conversa' : 'Abrir conversa');
+    if (status.textContent !== rotulo) status.textContent = rotulo;
+    if (!mostrarAviso) {
+      aviso.classList.remove('ex-resposta-anima');
+      ultimaAnimada = '';
+      return;
+    }
+    const maisRecente = novas.reduce((v, m) => m.em > v ? m.em : v, '');
+    if (maisRecente !== ultimaAnimada) {
+      ultimaAnimada = maisRecente;
+      aviso.classList.remove('ex-resposta-anima');
+      void aviso.offsetWidth;
+      aviso.classList.add('ex-resposta-anima');
+    }
   }
   function pintarConversa() {
     const box = $('c_lista'); box.textContent = '';
@@ -385,7 +406,11 @@
       const b = el('div', 'ex-bolha ' + (m.a === 'equipe' ? 'equipe' : 'eu'));
       if (m.s) b.appendChild(el('small', 'ex-bolha-tag', 'Retorno da sessão' + (m.eva != null ? ` · dor ${String(m.eva).replace('.', ',')}` : '')));
       b.appendChild(el('span', '', m.t));
-      b.appendChild(el('small', 'ex-bolha-hora', `${m.a === 'equipe' ? m.nome || 'Fisioterapeuta' : 'Você'} · ${horaCurta(m.em)}`));
+      const assinatura = el('small', 'ex-bolha-hora');
+      assinatura.appendChild(el('strong', '', nomeNaConversa(m)));
+      const hora = horaCurta(m.em);
+      if (hora) assinatura.appendChild(document.createTextNode(' · ' + hora));
+      b.appendChild(assinatura);
       box.appendChild(b);
     });
     box.scrollTop = box.scrollHeight;
@@ -403,8 +428,7 @@
         conversaCarregada = true;
         $('c_box').hidden = false;
         if (conversaAberta && mudou) {
-          const ult = conversa.filter((m) => m.a === 'equipe').at(-1);
-          if (ult) gravarLS(K_VISTO, ult.em);
+          marcarEquipeVista();
           pintarConversa();
         }
         pintarResumo();
@@ -419,7 +443,7 @@
     $('c_corpo').hidden = !conversaAberta;
     if (conversaAberta) {
       pintarConversa();
-      const ult = conversa.filter((m) => m.a === 'equipe').pop(); if (ult && !demo) gravarLS(K_VISTO, ult.em);
+      marcarEquipeVista();
       if (!demo) carregarConversa();
     }
     pintarResumo();
