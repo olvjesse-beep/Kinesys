@@ -146,7 +146,9 @@
   const id=registro.id.trim(),pergunta=registro.pergunta.trim(),resposta=registro.resposta.trim();
   if(!id||!pergunta||!resposta||!registro.contexto)return false;
   const anteriores=respostasRadar().filter(item=>!(item.id===id&&item.contexto===registro.contexto));
-  preservado.entrevistaRadar=[...anteriores,{id,pergunta,resposta,contexto:registro.contexto,regiaoId:String(registro.regiaoId||''),tipo:registro.tipo==='seguranca'?'seguranca':'anamnese',origem:'entrevista_radar'}];
+  // opcoes: ids das opções marcadas nas perguntas com check (19/12/2026).
+  const opcoes=Array.isArray(registro.opcoes)?registro.opcoes.filter(o=>typeof o==='string'&&o).slice(0,20):null;
+  preservado.entrevistaRadar=[...anteriores,{id,pergunta,resposta,contexto:registro.contexto,regiaoId:String(registro.regiaoId||''),tipo:registro.tipo==='seguranca'?'seguranca':'anamnese',origem:'entrevista_radar',...(opcoes?{opcoes}:{})}];
   window.agendarAutosaveKineSys?.();
   return true;
  }

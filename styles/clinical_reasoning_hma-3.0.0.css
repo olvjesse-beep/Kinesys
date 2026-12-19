@@ -360,3 +360,31 @@
   #tela_avaliacao .ks30-entrevista label{animation:ks30-pergunta-in .2s ease-out}
   @keyframes ks30-pergunta-in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 }
+
+/* ---------- Perguntas dirigidas com opções (check) — 19/12/2026 ---------- */
+#tela_avaliacao .ks30-check{display:grid;gap:12px;margin:4px 0 6px}
+#tela_avaliacao .ks30-check-legenda{margin:0;font-size:.82rem;color:var(--kds-muted, #5b6b73);display:flex;align-items:center;gap:6px}
+#tela_avaliacao .ks30-check-pergunta{margin:0;padding:10px 12px 12px;border:1px solid var(--kds-line-soft);border-radius:var(--kds-radius-sm);background:var(--kds-surface);min-width:0}
+#tela_avaliacao .ks30-check-pergunta.is-respondida{border-color:var(--kds-accent)}
+#tela_avaliacao .ks30-check-pergunta legend{padding:0 4px;font-weight:700;color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-check-pergunta legend small{font-weight:400;color:var(--kds-muted, #5b6b73);font-size:.78rem}
+#tela_avaliacao .ks30-check-regiao{font-weight:600;font-size:.75rem;padding:1px 6px;border-radius:999px;background:var(--kds-accent-soft);color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-check-opcoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#tela_avaliacao .ks30-check-opcao{
+  display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;
+  border:1px solid var(--kds-line);border-radius:999px;background:var(--kds-surface);
+  color:var(--kds-petrol-deep);font:inherit;font-size:.88rem;line-height:1.2;text-align:left;cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+}
+#tela_avaliacao .ks30-check-opcao:hover,#tela_avaliacao .ks30-check-opcao:focus-visible{border-color:var(--kds-accent);outline:none}
+#tela_avaliacao .ks30-check-opcao[aria-pressed="true"]{background:var(--kds-accent);border-color:var(--kds-accent);color:#fff;font-weight:700}
+#tela_avaliacao .ks30-check-opcao[aria-pressed="true"]::before{content:"✓";font-weight:700}
+#tela_avaliacao .ks30-check-opcao.is-qp[aria-pressed="true"]{background:var(--kds-accent-soft);color:var(--kds-petrol-deep);border-style:dashed}
+#tela_avaliacao .ks30-check-tag{flex:0 0 auto;white-space:nowrap;font-size:.68rem;font-weight:700;letter-spacing:.03em;padding:1px 5px;border-radius:4px;background:var(--kds-petrol-deep);color:#fff}
+#tela_avaliacao .ks30-check-alerta{margin:8px 0 0;font-size:.85rem}
+#tela_avaliacao .ks30-check-subtitulo{margin:6px 0 0;font-weight:700;font-size:.85rem;color:var(--kds-muted, #5b6b73);text-transform:uppercase;letter-spacing:.04em}
+@media (max-width:640px){
+  #tela_avaliacao .ks30-check-pergunta{padding:8px 10px 10px}
+  #tela_avaliacao .ks30-check-opcao{flex:1 1 auto;justify-content:center;min-height:44px;border-radius:12px;padding:8px 12px}
+  #tela_avaliacao .ks30-check-legenda{align-items:flex-start}
+}

@@ -28,7 +28,13 @@
     let pacienteDasHipoteses='';
 
     function n(v=''){
-        return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+        return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()
+            // Tempos verbais da fala do paciente (19/12/2026), iguais ao normalizador do motor HMA.
+            .replace(/\b(?:torci|torceu|torcer|torcendo|torcia|torco|torcido|torcida)\b/g,'torceu')
+      .replace(/\b(?:travei|trava|travou|travar|travando|travava|travam|travado|travada)\b/g,'travou')
+      .replace(/\b(?:falseia|falseou|falsear|falseando|falseava|falseei|falseiam)\b/g,'falseou')
+      .replace(/\b(?:estala|estalou|estalar|estalando|estalava|estalei|estalam)\b/g,'estalou')
+      .replace(/\b(?:bloqueia|bloqueou|bloquear|bloqueando|bloqueava|bloqueei)\b/g,'bloqueou');
     }
     function esc(v=''){
         return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
@@ -62,6 +68,23 @@
     function textoHipoteseHMA(h){
         return [h?.nome||'',...arr(h?.aFavor),...arr(h?.aConfirmar)].join(' ');
     }
+    const ANATOMIA_EVIDENCIA=new Set(['joelho','joelhos','ombro','ombros','quadril','lombar','coluna','costas','cervical','pescoco','cotovelo','punho','mao','maos','dedo','dedos','pe','pes','tornozelo','calcanhar','perna','pernas','coxa','braco','antebraco','patela','virilha','nadega','gluteo','tibia','canela','panturrilha','polegar','halux','dedao','mandibula','atm','cabeca','toracica','costela','escapula']);
+    const VERBOS_PRESENTES_EVIDENCIA=new Set(['trava','travam','falseia','incha','doi','piora','sente','sinto','estala','bloqueia','dobra','cede','escapa','sai']);
+    const ehVerboEvidencia=p=>VERBOS_PRESENTES_EVIDENCIA.has(p)||(p.length>=5&&/(?:ou|eu|iu|ava|avam|iam)$/.test(p));
+    // Palavra na posição i está sob negação? Olha até 4 palavras antes.
+    function palavraNegadaEvidencia(partes,i){
+        for(let j=i-1;j>=Math.max(0,i-4);j--){
+            const w=partes[j],w2=j>0?partes[j-1]+' '+w:w;
+            const negaVerbo=w==='nao'||w==='nunca';
+            const negaNome=['sem','nega','negou','negando'].includes(w)||w2==='ausencia de'||/^nao (?:apresenta|relata|tem|refere)$/.test(w2);
+            if(!negaVerbo&&!negaNome)continue;
+            const entre=partes.slice(j+1,i+1);
+            if(partes.slice(j+1,i).some(w=>['com','mas','porem','apresenta','refere','relata','tem','sente','agora','depois','apos'].includes(w)))return false; // 'sem trauma, com estalos': a negação acabou
+            if(negaNome&&entre.some(ehVerboEvidencia))return false; // "sem inchaço, travou": o verbo é afirmação nova
+            return true;
+        }
+        return false;
+    }
     function evidenciasDaHistoria(texto,termos){
         const clausulas=String(texto||'').split(/[.;!?\n]|\b(?:mas|porém|porem|entretanto)\b/i);
         const positivas=[],negadas=[];
@@ -74,8 +97,14 @@
                 const partes=n(c).split(' ');
                 const pos=palavras.map(p=>partes.findIndex(x=>x===p||(p.length>=6&&x.length>=6&&x.startsWith(p.slice(0,-2)))));
                 if(pos.some(i=>i<0)||Math.max(...pos)-Math.min(...pos)>12)return;
-                const inicio=Math.min(...pos),antes=partes.slice(Math.max(0,inicio-4),inicio).join(' ');
-                if(/(?:^| )(?:nega|negou|sem|ausencia de|nao apresenta|nao relata|nao tem)(?: |$)/.test(antes)){negado=true;return;}
+                // Negação antes de QUALQUER palavra do termo que não seja só anatomia (19/12/2026). Antes olhava só a
+                // primeira palavra: em "dor no joelho ... sem torção ou travamento", "travou o joelho" começava em
+                // "joelho" e o "sem" do travamento ficava de fora → termo negado virava evidência a favor.
+                // Regra gramatical: "sem"/"nega"/"ausência de" negam SUBSTANTIVO ("sem travamento", "nega falseio");
+                // um VERBO depois deles é afirmação nova ("sem inchaço, travou o joelho"). Só "não"/"nunca" negam verbo.
+                const naoAnatomicas=palavras.map((p,k)=>[p,pos[k]]).filter(([p])=>!ANATOMIA_EVIDENCIA.has(p));
+                const conferir=naoAnatomicas.length?naoAnatomicas.map(([,i])=>i):[Math.min(...pos)];
+                if(conferir.some(i=>palavraNegadaEvidencia(partes,i))){negado=true;return;}
                 afirmado=true;
             });
             if(afirmado)positivas.push(termo);else if(negado)negadas.push(termo);
@@ -261,6 +290,102 @@
         return nomeHipotesesHMA(hmaResultado).filter(h=>!contextual||!h.evidenciasCompartilhadas||h.evidenciasCompartilhadas.id===item.id);
     }
 
+    /* ---------- Perfil do paciente: cadastro + QP (19/12/2026) ----------
+       O que está no cadastro (idade, sexo, profissão, esporte, comorbidades, cirurgias)
+       entra no raciocínio sem precisar ser repetido na QP. Ver database/perfil_paciente_condicoes. */
+    const TERMOS_TRAUMA=['trauma','torceu','queda','caiu','entorse','pancada','batida','acidente','pisou em falso','luxou','impacto','chute','contusao','bolada','estalo','colisao','levou um tombo','tombo','bateu','bati','painel'];
+    const NUMEROS_EXTENSO={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,doze:12,quinze:15,vinte:20,trinta:30,alguns:3,algumas:3,poucos:2,poucas:2};
+    function duracaoDiasHMA(t){
+        if(/\b(?:hoje|desde ontem|ontem|anteontem)\b/.test(t))return 1;
+        const m=t.match(/\b(?:ha|faz|desde ha|por|durante|ja tem)\s+(?:mais de\s+|uns\s+|umas\s+|cerca de\s+|quase\s+)?(\d+|[a-z]+)\s+(dia|dias|semana|semanas|mes|meses|ano|anos)\b/);
+        if(!m)return null;
+        const q=/^\d+$/.test(m[1])?Number(m[1]):NUMEROS_EXTENSO[m[1]];
+        if(!q)return null;
+        return q*({dia:1,dias:1,semana:7,semanas:7,mes:30,meses:30,ano:365,anos:365})[m[2]];
+    }
+    function idadeDoTextoHMA(t){
+        const re=/(?:\b([a-z]+)\s+)?\b(\d{1,3})\s+anos\b/g;let m;
+        while((m=re.exec(t))){if(['ha','faz','por','durante','uns','cerca','ultimos','desde','mais','quase'].includes(m[1]))continue;const v=Number(m[2]);if(v>=5&&v<=105)return v;}
+        return null;
+    }
+    function perfilDoCaso(contexto,historia){
+        const texto=n(historia),historiaCompleta=n(contexto?.hma||hmaAtual()||historia);
+        const trauma=evidenciasDaHistoria(String(historia||'').replace(/torc\w*\s+(?:(?:o|a|os|as)\s+)?(?:panos?|roupas?|toalhas?)/gi,''),TERMOS_TRAUMA);
+        const mec=n(contexto?.mecanismo||'');
+        const negaTrauma=/\b(?:sem (?:trauma|causa aparente|motivo aparente|queda|historia de trauma|evento traumatico)|nega trauma|negou trauma|insidios\w*|do nada|aos poucos|gradual\w*|progressivamente|sem fator desencadeante)\b/.test(texto)||/insidios|repetitiv|sobrecarga/.test(mec);
+        const afirmaTrauma=!negaTrauma&&(trauma.positivas.length>0||/trauma|queda|entorse|acidente/.test(mec));
+        const idadeCadastro=Number(contexto?.idade);
+        const idade=Number.isFinite(idadeCadastro)&&idadeCadastro>0?idadeCadastro:idadeDoTextoHMA(historiaCompleta);
+        const sx=n(contexto?.sexo||'');
+        const sexo=/^f/.test(sx)?'f':/^m/.test(sx)?'m':(/\b(?:gestante|gravida|puerpera|pos parto|paciente do sexo feminino)\b/.test(historiaCompleta)?'f':'');
+        const dias=duracaoDiasHMA(texto)??duracaoDiasHMA(historiaCompleta);
+        const curso=dias==null?'':dias<42?'agudo':dias>=90?'cronico':'subagudo';
+        const comorb=contexto?.comorbidades&&typeof contexto.comorbidades==='object'&&!Array.isArray(contexto.comorbidades)?contexto.comorbidades:{};
+        const comorbidades=new Set(Object.keys(comorb).filter(k=>comorb[k]===true));
+        ['diabetico','tabagista','hipertenso'].forEach(k=>{if(contexto?.[k])comorbidades.add(k);});
+        if(/\bdiabet/.test(historiaCompleta))comorbidades.add('diabetico');
+        if(/\b(?:tabagista|fumante|fuma)\b/.test(historiaCompleta))comorbidades.add('tabagista');
+        const cirurgiaTexto=n([contexto?.textoCirurgias||'',...arr(contexto?.cirurgias).map(x=>typeof x==='string'?x:(x?.texto||x?.chave||''))].join(' '));
+        const cirurgiaHMA=evidenciasDaHistoria(historia,['cirurgia','operou','operado','operada','pos operatorio','artroscopia','reconstrucao','protese','artroplastia','osteossintese','tenorrafia','artrodese']).positivas.length>0;
+        return {idade,sexo,dias,curso,afirmaTrauma,negaTrauma,comorbidades:[...comorbidades],temCirurgia:!!cirurgiaTexto||cirurgiaHMA,
+            ocupacao:n((contexto?.ocupacao||'')+' '+historiaCompleta),esporte:n((contexto?.esporte||'')+' '+historiaCompleta),
+            idadeDoCadastro:Number.isFinite(idadeCadastro)&&idadeCadastro>0,ocupacaoCadastro:n(contexto?.ocupacao||''),esporteCadastro:n(contexto?.esporte||'')};
+    }
+    const CACHE_PERFIL_CASO=new WeakMap();
+    function perfilDoCasoMemo(contexto,historia){
+        if(!contexto||typeof contexto!=='object')return perfilDoCaso(contexto,historia);
+        const c=CACHE_PERFIL_CASO.get(contexto);
+        if(c&&c.historia===historia&&c.hma===hmaAtual())return c.perfil;
+        const perfil=perfilDoCaso(contexto,historia);CACHE_PERFIL_CASO.set(contexto,{historia,hma:hmaAtual(),perfil});return perfil;
+    }
+    function contemPalavra(texto,lista){return arr(lista).map(n).find(x=>x&&new RegExp('(?:^| )'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?: |$)').test(texto))||'';}
+    function scorePerfilPaciente(item,historia,perfil,scoreBase=0){
+        const pc=(typeof window!=='undefined'&&window.KineSysPerfilCondicoes||{})[item?.id];
+        if(!pc)return {score:0,contrib:[]};
+        // Regra: o cadastro (idade, sexo, profissão, esporte, comorbidade) REFORÇA ou ENFRAQUECE uma hipótese
+        // que já tem base na história; sozinho não cria hipótese. Penalidades valem sempre.
+        let maisHistoria=0,maisContexto=0,menos=0;const contrib=[],contribContexto=[];
+        const termos=evidenciasDaHistoria(historia,pc.termos);
+        if(termos.positivas.length){maisHistoria+=1.6;contrib.push(`condição citada na história (${termos.positivas[0]})`);}
+        else if(termos.negadas.length){menos+=2;contrib.push('menos compatível: condição negada na história');}
+        let somaHistoria=0;
+        arr(pc.historia).forEach(([lista,peso])=>{const e=evidenciasDaHistoria(historia,lista);if(e.positivas.length){somaHistoria+=peso;contrib.push(`história: ${e.positivas[0]}`);}});
+        maisHistoria+=Math.min(1.4,somaHistoria);
+        const temBase=maisHistoria>0||scoreBase>=.5;
+        if(perfil.idade&&Array.isArray(pc.idade)){
+            const [min,max]=pc.idade;
+            if(perfil.idade>=min&&perfil.idade<=max){if(!item?.idadeFaixaBonus)maisContexto+=.5;contribContexto.push(`faixa etária típica (${perfil.idade} anos${perfil.idadeDoCadastro?', cadastro':''})`);}
+            else if(perfil.idade<min-10||perfil.idade>max+10){menos+=.6;contrib.push(`menos compatível: idade fora da faixa típica (${perfil.idade} anos)`);}
+            else if(perfil.idade<min-5||perfil.idade>max+5){menos+=.3;contrib.push(`menos compatível: idade abaixo/acima da faixa típica (${perfil.idade} anos)`);}
+        }
+        if(perfil.sexo&&pc.sexo&&perfil.sexo===pc.sexo){maisContexto+=.2;contribContexto.push('sexo com maior prevalência');}
+        if(pc.trauma==='exige'){
+            if(perfil.negaTrauma){menos+=2;contrib.push('menos compatível: condição traumática, mas a história nega trauma');}
+            else if(perfil.afirmaTrauma)maisContexto+=.4;
+            else if(perfil.curso==='cronico'){menos+=1;contrib.push('menos compatível: queixa crônica sem trauma relatado');}
+            else{menos+=.5;contrib.push('menos compatível: nenhum trauma relatado');}
+        } else if(pc.trauma==='sem'){
+            if(perfil.negaTrauma){maisContexto+=.4;contribContexto.push('início insidioso / sem trauma');}
+            else if(perfil.afirmaTrauma){menos+=.4;contrib.push('menos compatível: condição em geral não traumática');}
+        }
+        if(pc.curso&&perfil.curso&&perfil.curso!=='subagudo'){
+            if(pc.curso===perfil.curso){maisContexto+=.4;contribContexto.push(perfil.curso==='cronico'?'queixa crônica compatível':'queixa aguda compatível');}
+            else{menos+=.4;contrib.push(`menos compatível: queixa ${perfil.curso==='cronico'?'crônica':'aguda'}`);}
+        }
+        const oc=contemPalavra(perfil.ocupacao,pc.ocupacoes),es=contemPalavra(perfil.esporte,pc.esportes);
+        if(oc){maisContexto+=.4;contribContexto.push(`exposição ocupacional (${oc}${perfil.ocupacaoCadastro.includes(n(oc))?', cadastro':''})`);}
+        if(es){maisContexto+=.4;contribContexto.push(`exposição esportiva (${es}${perfil.esporteCadastro.includes(n(es))?', cadastro':''})`);}
+        const com=arr(pc.comorbidades).find(c=>arr(perfil.comorbidades).includes(c));
+        if(com){maisContexto+=Number(pc.pesoComorbidade)||.4;contribContexto.push(`comorbidade relacionada (${com})`);}
+        if(pc.posOp&&!perfil.temCirurgia&&!termos.positivas.length){menos+=2.5;contrib.push('menos compatível: hipótese pós-operatória sem cirurgia registrada');}
+        if(item?.id==='meniscal_traumatica'){
+            if(perfil.afirmaTrauma)contrib.push('padrão traumático (mecanismo de trauma relatado)');
+            else if(perfil.idade>=40)contrib.push('padrão degenerativo provável (≥40 anos, sem trauma relatado)');
+        }
+        const mais=maisHistoria+(temBase?maisContexto:0);
+        return {score:Math.round((Math.min(2.4,mais)-menos)*100)/100,contrib:temBase?[...contrib,...contribContexto]:contrib};
+    }
+
     function scoreHistoriaItem(item,grupo,idRegiao,contexto,hmaResultado){
         const contrib=[]; let score=0;
         const historiaRegional=contexto?.hmaRegional??hmaAtual();
@@ -329,6 +454,11 @@
 
         const funil=contribuicaoSemanticaFunil(item,hmaResultado);
         if(funil.score){score+=funil.score;contrib.push(funil.motivo);if(!melhor)melhor=funil.perfil;}
+
+        const check=scoreRespostasCheck(item?.id,idRegiao,historiaRegional);
+        if(check.score||check.contrib.length){score+=check.score;contrib.push(...check.contrib);}
+        const perfilPaciente=scorePerfilPaciente(item,historiaRegional,perfilDoCasoMemo(contexto,historiaRegional),score);
+        if(perfilPaciente.score||perfilPaciente.contrib.length){score+=perfilPaciente.score;contrib.push(...perfilPaciente.contrib);}
 
         return {score:Math.round(score*100)/100,contrib:uniq(contrib),hmaMatch:melhor,similaridade:sim,grupo,idRegiao};
     }
@@ -561,9 +691,9 @@
         atm:[
             ['A dor familiar é provocada pela mastigação ou abertura da boca?','semiologia'],
             ['A mandíbula trava ou impede a abertura habitual?','semiologia'],
-            ['Houve mudança recente da mordida após trauma?','seguranca']],
+            ['Houve mudança recente da mordida após trauma?','seguranca','trauma']],
         ombro:[
-            ['Houve trauma com perda súbita da capacidade de mover o ombro?','seguranca'],
+            ['Houve trauma com perda súbita da capacidade de mover o ombro?','seguranca','trauma'],
             ['A dor aparece ao elevar o braço ou também quando outra pessoa o movimenta?','semiologia'],
             ['A dor é localizada no ombro ou começa no pescoço?','semiologia']],
         lombar:[
@@ -572,23 +702,25 @@
             ['Está ocorrendo perda progressiva de força em alguma perna?','seguranca'],
             ['Até onde os sintomas se irradiam na perna?','semiologia']],
         joelho:[
-            ['Houve trauma recente com incapacidade para sustentar o peso na perna?','seguranca'],
-            ['O joelho apresentou inchaço nas primeiras horas após o trauma?','semiologia'],
+            ['Houve trauma recente com incapacidade para sustentar o peso na perna?','seguranca','trauma'],
+            ['O joelho apresentou inchaço nas primeiras horas após o trauma?','semiologia','trauma'],
+            ['O joelho incha depois de caminhar, agachar ou ficar muito tempo em pé?','semiologia','sem_trauma'],
+            ['Ao levantar pela manhã ou após ficar sentado, o joelho fica rígido? Por quanto tempo?','semiologia','sem_trauma'],
             ['O joelho fica realmente bloqueado ou apenas dói ao movimentar?','semiologia']],
         quadril:[
-            ['Houve queda ou trauma com dificuldade importante para apoiar o membro?','seguranca'],
+            ['Houve queda ou trauma com dificuldade importante para apoiar o membro?','seguranca','trauma'],
             ['A dor familiar se localiza na virilha, na lateral do quadril ou na região glútea?','semiologia'],
             ['A dor piora ao deitar sobre o lado afetado?','semiologia']],
         tornozelo_pe:[
-            ['Após o trauma, conseguiu apoiar e dar quatro passos?','seguranca'],
+            ['Após o trauma, conseguiu apoiar e dar quatro passos?','seguranca','trauma'],
             ['A dor fica no osso, nos ligamentos ou no tendão?','semiologia'],
-            ['O tornozelo falseia ou houve entorses repetidas?','semiologia']],
+            ['O tornozelo falseia ou houve entorses repetidas?','semiologia','trauma']],
         cotovelo:[
-            ['Houve trauma importante com perda de movimento do cotovelo?','seguranca'],
+            ['Houve trauma importante com perda de movimento do cotovelo?','seguranca','trauma'],
             ['Onde está a dor: lado medial, lateral, anterior ou posterior?','semiologia'],
             ['Há dormência ou formigamento no anelar e no dedo mínimo?','semiologia']],
         punho_mao:[
-            ['Houve trauma recente com deformidade ou dor óssea focal?','seguranca'],
+            ['Houve trauma recente com deformidade ou dor óssea focal?','seguranca','trauma'],
             ['Há perda progressiva de força ou de destreza na mão?','seguranca'],
             ['Quais dedos apresentam alteração de sensibilidade?','semiologia']],
         coluna_toracica:[
@@ -601,7 +733,11 @@
         const incluir=(p,origem,regiaoId='')=>{
             const texto=String(typeof p==='string'?p:p?.texto||'').trim();
             if(!texto||!texto.includes('?'))return;
-            const regiao=String(p?.regiaoId||regiaoId||''),normalizado=n(texto);
+            // Regiões com perguntas de check: localização e semiologia já são marcadas no check.
+            const regiaoDaPergunta=String(p?.regiaoId||regiaoId||(arr(plano?.regioes).length===1?plano.regioes[0].id:''));
+            if(regiaoDaPergunta&&arr(bancoCheck()[regiaoDaPergunta]).length&&(origem==='semiologia'||/onde exatamente/i.test(texto)||
+                (['motor_regional','lacuna'].includes(origem)&&!ALERTA_ENTREVISTA_LIVRE.test(n(texto)))))return;
+            const regiao=String(p?.regiaoId||regiaoId||''),normalizado=n(texto.replace(/^[A-Za-zÀ-ú\/ ]{3,30}:\s+/,''));
             // A mesma pergunta genérica não é repetida; queixas de regiões
             // diferentes conservam IDs e respostas independentes.
             if(lista.some(q=>n(q.texto)===normalizado&&
@@ -611,8 +747,11 @@
         };
         // Segurança primeiro em cada região ativa, sem concluir pela resposta.
         const regiaoIds=uniq(arr(plano?.regioes).map(r=>r?.id).filter(Boolean));
+        // Perguntas de trauma só quando cabem: trauma relatado, ou nem negado nem queixa crônica (19/12/2026).
+        const perfil=plano?.perfilPaciente||{};
+        const cabe=p=>!p[2]||(p[2]==='trauma'?(perfil.afirmaTrauma||(!perfil.negaTrauma&&(!perfil.curso||perfil.curso==='agudo'))):p[2]==='sem_trauma'?!perfil.afirmaTrauma:true);
         regiaoIds.forEach(regiaoId=>arr(PERGUNTAS_REGIONAIS[regiaoId])
-            .filter(p=>p[1]==='seguranca').forEach(p=>incluir({texto:p[0],regiaoId},'seguranca')));
+            .filter(p=>p[1]==='seguranca'&&cabe(p)).forEach(p=>incluir({texto:p[0],regiaoId},'seguranca')));
         arr(plano?.perguntasEntrevista).forEach(p=>incluir(p,'raciocinio'));
         ['Cervical','Ombro','Cotovelo','Punho'].forEach(regiao=>
             arr(exam['perguntasDirigidas'+regiao]).forEach(p=>incluir(p,'motor_regional',regiao==='Punho'?'punho_mao':n(regiao))));
@@ -620,7 +759,7 @@
             arr(exam[chave]).forEach(f=>arr(f.perguntas).forEach(p=>incluir(p,'motor_regional',chave==='familiasPunho'?'punho_mao':n(chave.replace('familias',''))))));
         arr(plano?.lacunas).forEach(p=>incluir(p,'lacuna'));
         regiaoIds.forEach(regiaoId=>arr(PERGUNTAS_REGIONAIS[regiaoId])
-            .filter(p=>p[1]==='semiologia').forEach(p=>incluir({texto:p[0],regiaoId},'semiologia')));
+            .filter(p=>p[1]==='semiologia'&&cabe(p)).forEach(p=>incluir({texto:p[0],regiaoId},'semiologia')));
         return lista;
     }
     function posicionarModelo03(secao=document.getElementById('ks30_entrevista')){
@@ -638,6 +777,97 @@
         if(cartao&&destinoRadar&&cartao.parentElement!==destinoRadar)destinoRadar.appendChild(cartao);
     }
 
+    /* ---------- Perguntas dirigidas com opções (check) — 19/12/2026 ----------
+       Banco: database/perguntas_check. A QP pré-marca opções (sugestão "da QP"); a resposta marcada
+       pelo profissional soma efeitos nas hipóteses. Opção já pré-marcada pela QP não soma de novo. */
+    // Perguntas livres que continuam mesmo com check: sinais de alerta (o check cobre localização, início e comportamento).
+    const ALERTA_ENTREVISTA_LIVRE=/\b(febre|calafrio|cancer|perda de peso|urin|intestin|marcha|desequilibr|caminhar|visao|fala|engolir|ataxia|ptose|subit|imunossup|drogas|desajeitad|tropec|deformidade|cirurgia)/;
+    function bancoCheck(){return (typeof window!=='undefined'&&window.KineSysPerguntasCheck)||{};}
+    function idCheck(regiaoId,perguntaId){return 'check:'+regiaoId+':'+perguntaId;}
+    // 'pos' | 'neg' | '' para um termo (frase contígua) no texto, com escopo de negação.
+    function termoNaQP(texto,termo){
+        const alvo=n(termo).split(' ').filter(Boolean);if(!alvo.length)return '';
+        let achou='';
+        String(texto||'').split(/[.;!?\n]|\b(?:mas|porém|porem|entretanto)\b/i).forEach(c=>{
+            const partes=n(c).split(' ');
+            for(let i=0;i+alvo.length<=partes.length;i++){
+                if(alvo.every((w,k)=>partes[i+k]===w)){
+                    if(palavraNegadaEvidencia(partes,i)){if(!achou)achou='neg';}else achou='pos';
+                }
+            }
+        });
+        return achou;
+    }
+    function opcoesDaQP(pergunta,texto){
+        const marcadas=[];
+        // Início/mecanismo vale para a queixa inteira: se a frase foi dividida entre regiões, procura no relato completo.
+        if(pergunta.id==='inicio'&&!arr(pergunta.opcoes).some(o=>arr(o.qp).some(t=>termoNaQP(texto,t)==='pos'))){const completo=hmaAtual();if(completo&&completo!==texto)texto=texto+'. '+completo;}
+        arr(pergunta.opcoes).forEach(o=>{
+            if(arr(o.qp).some(t=>termoNaQP(texto,t)==='pos'))marcadas.push(o.id);
+            else if(arr(o.qpNegado).length&&arr(o.qpNegado).some(t=>termoNaQP(texto,t)==='neg'))marcadas.push(o.id);
+        });
+        // opção exclusiva ("Nenhum", "Não") não convive com achados positivos
+        const exclusivas=arr(pergunta.opcoes).filter(o=>o.exclusiva||arr(o.qpNegado).length).map(o=>o.id);
+        const positivas=marcadas.filter(id=>!exclusivas.includes(id));
+        const final=positivas.length?positivas:marcadas;
+        if(pergunta.tipo!=='unica'||final.length<2)return final;
+        const especificidade=id=>Math.max(0,...arr(pergunta.opcoes.find(o=>o.id===id)?.qp).filter(t=>termoNaQP(texto,t)==='pos').map(t=>String(t).length));
+        return [final.slice().sort((a,b)=>especificidade(b)-especificidade(a))[0]];
+    }
+    function respostasCheck(regiaoId){
+        const prefixo='check:'+regiaoId+':';
+        return respostasEntrevista().filter(r=>String(r.id||'').startsWith(prefixo));
+    }
+    function historiaDaRegiao(plano,regiaoId){return String(plano?.hmaPorRegiao?.[regiaoId]||hmaAtual()||'');}
+    function perguntasCheck(plano){
+        const B=bancoCheck(),perfil=plano?.perfilPaciente||{},saida=[];
+        arr(plano?.regioes).forEach(r=>{
+            const lista=arr(B[r.id]);if(!lista.length)return;
+            const texto=historiaDaRegiao(plano,r.id);
+            const salvas=new Map(respostasCheck(r.id).map(x=>[x.id,x]));
+            const ativas=new Set(arr(plano?.hipoteses).filter(h=>h.regiaoId===r.id).map(h=>h.id));
+            const candidatas=lista.filter(q=>!q.quando||(q.quando==='trauma'?perfil.afirmaTrauma:q.quando==='sem_trauma'?!perfil.afirmaTrauma:true)).map((q,ordem)=>{
+                const id=idCheck(r.id,q.id),salva=salvas.get(id);
+                const daQP=opcoesDaQP(q,texto);
+                const marcadas=salva?arr(salva.opcoes).filter(o=>q.opcoes.some(x=>x.id===o)):daQP;
+                // relevância: quanto as opções mexem nas hipóteses ativas do caso
+                let relevancia=0;
+                q.opcoes.forEach(o=>Object.entries(o.efeitos||{}).forEach(([h,w])=>{relevancia+=ativas.has(h)?Math.abs(w):Math.abs(w)*.15;}));
+                if(q.sempre)relevancia+=100;
+                return {id,perguntaId:q.id,regiaoId:r.id,regiaoNome:r.nome||r.id,texto:q.texto,tipo:q.tipo,ordem,relevancia,
+                    respondida:!!salva,preenchidaPelaQP:!salva&&daQP.length>0,
+                    alertas:q.opcoes.filter(o=>o.alerta&&marcadas.includes(o.id)).map(o=>o.alerta),
+                    opcoes:q.opcoes.map(o=>({id:o.id,rotulo:o.rotulo,exclusiva:!!o.exclusiva,marcada:marcadas.includes(o.id),daQP:daQP.includes(o.id)}))};
+            });
+            const escolhidas=candidatas.filter(q=>q.respondida||q.preenchidaPelaQP||q.relevancia>=.6)
+                .sort((a,b)=>b.relevancia-a.relevancia||a.ordem-b.ordem).slice(0,6).sort((a,b)=>a.ordem-b.ordem);
+            saida.push(...escolhidas);
+        });
+        return saida;
+    }
+    // Efeito das respostas marcadas na prioridade de uma hipótese.
+    function scoreRespostasCheck(itemId,regiaoId,historia){
+        const lista=arr(bancoCheck()[regiaoId]);if(!lista.length)return {score:0,contrib:[]};
+        let score=0;const contrib=[];
+        respostasCheck(regiaoId).forEach(r=>{
+            const q=lista.find(x=>idCheck(regiaoId,x.id)===r.id);if(!q)return;
+            const daQP=opcoesDaQP(q,historia);
+            arr(r.opcoes).forEach(oid=>{
+                const o=q.opcoes.find(x=>x.id===oid);const w=Number(o?.efeitos?.[itemId]||0);
+                if(!o||!w)return;
+                const peso=daQP.includes(oid)?w*.5:w;score+=peso;
+                contrib.push((w<0?'menos compatível: ':'')+(daQP.includes(oid)?'queixa: ':'entrevista: ')+o.rotulo.toLowerCase());
+            });
+        });
+        return {score:Math.max(-2.5,Math.min(2.5,score)),contrib};
+    }
+    function registrarCheck(pergunta,opcoes,contexto){
+        const api=window.KineSysContextoAnamnese;if(!api?.registrarRadar)return false;
+        if(!opcoes.length)return !!api.excluirRadar?.(pergunta.id,contexto);
+        const rotulos=pergunta.opcoes.filter(o=>opcoes.includes(o.id)).map(o=>o.rotulo);
+        return api.registrarRadar({id:pergunta.id,pergunta:pergunta.texto+' ('+pergunta.regiaoNome+')',resposta:rotulos.join('; '),opcoes,contexto,tipo:'anamnese',regiaoId:pergunta.regiaoId});
+    }
+
     function renderEntrevista(plano,host,rascunho){
         const api=window.KineSysContextoAnamnese;
         if(!api?.registrarRadar||!host)return;
@@ -645,8 +875,21 @@
         const respondidas=new Set(registros.map(r=>r.id));
         const perguntas=perguntasEntrevista(plano);
         const atual=perguntas.find(p=>!respondidas.has(p.id));
-        if(!perguntas.length&&!registros.length)return;
-        const concluidas=perguntas.filter(p=>respondidas.has(p.id)).length;
+        const checks=perguntasCheck(plano);
+        if(!perguntas.length&&!registros.length&&!checks.length)return;
+        const concluidas=perguntas.filter(p=>respondidas.has(p.id)).length+checks.filter(q=>q.respondida||q.preenchidaPelaQP).length;
+        const totalPerguntas=perguntas.length+checks.length;
+        const registrosTexto=registros.filter(r=>!String(r.id||'').startsWith('check:'));
+        const multiRegiao=uniq(checks.map(q=>q.regiaoId)).length>1;
+        const blocoCheck=checks.length?'<div class="ks30-check" aria-label="Perguntas dirigidas">'+
+            (checks.some(q=>q.preenchidaPelaQP)?'<p class="ks30-check-legenda"><span class="ks30-check-tag">QP</span> marcado a partir da queixa. Toque para corrigir.</p>':'')+
+            checks.map(q=>'<fieldset class="ks30-check-pergunta'+(q.respondida?' is-respondida':'')+'" data-check="'+esc(q.id)+'">'+
+                '<legend>'+esc(q.texto)+(multiRegiao?' <span class="ks30-check-regiao">'+esc(q.regiaoNome)+'</span>':'')+(q.tipo==='multipla'?' <small>pode marcar mais de uma</small>':'')+'</legend>'+
+                '<div class="ks30-check-opcoes" role="group">'+q.opcoes.map(o=>
+                    '<button type="button" class="ks30-check-opcao'+(o.daQP&&!q.respondida?' is-qp':'')+'" data-opcao="'+esc(o.id)+'" aria-pressed="'+(o.marcada?'true':'false')+'">'+
+                    esc(o.rotulo)+(o.daQP&&!q.respondida?'<span class="ks30-check-tag">QP</span>':'')+'</button>').join('')+'</div>'+
+                q.alertas.map(a=>'<p class="ks30-check-alerta" role="alert">'+esc(a)+'</p>').join('')+
+            '</fieldset>').join('')+'</div>':'';
         const secao=document.createElement('section');
         secao.id='ks30_entrevista';
         secao.className='ks30-entrevista';
@@ -658,18 +901,19 @@
             const resposta=n(r.resposta);
             return !/^(nao\b|nega\b|sem\b|nenhum\b|nenhuma\b)/.test(resposta)||/^nao (investigad|sei\b|lembro\b|tenho certeza\b)/.test(resposta);
         });
-        const historico=registros.length?'<details><summary>Respostas registradas ('+registros.length+')</summary><div class="ks30-entrevista-historico">'+registros.map((r,i)=>
-            '<div><strong>'+esc(r.pergunta)+'</strong><p>'+esc(r.resposta)+'</p><button type="button" data-radar-excluir="'+i+'" class="btn-link-compacto">Revisar</button></div>').join('')+'</div></details>':'';
-        secao.innerHTML='<div class="ks30-entrevista-cabecalho"><h3>Entrevista clínica</h3><span>'+concluidas+' de '+perguntas.length+'</span></div>'+
-            '<progress class="ks30-entrevista-progresso" aria-label="Perguntas registradas" max="'+Math.max(1,perguntas.length)+'" value="'+concluidas+'"></progress>'+
+        const historico=registrosTexto.length?'<details><summary>Respostas registradas ('+registrosTexto.length+')</summary><div class="ks30-entrevista-historico">'+registrosTexto.map(r=>
+            '<div><strong>'+esc(r.pergunta)+'</strong><p>'+esc(r.resposta)+'</p><button type="button" data-radar-excluir="'+registros.indexOf(r)+'" class="btn-link-compacto">Revisar</button></div>').join('')+'</div></details>':'';
+        secao.innerHTML='<div class="ks30-entrevista-cabecalho"><h3>Entrevista clínica</h3><span>'+concluidas+' de '+totalPerguntas+'</span></div>'+
+            '<progress class="ks30-entrevista-progresso" aria-label="Perguntas registradas" max="'+Math.max(1,totalPerguntas)+'" value="'+concluidas+'"></progress>'+
             (pendentesSeguranca.length?'<p role="alert">Triagem de segurança: '+pendentesSeguranca.length+' resposta(s) exigem revisão profissional.</p>':'')+
-            (atual?'<label for="ks30_resposta_radar"><strong>'+esc(atual.texto)+'</strong></label>'+
+            blocoCheck+
+            (atual?(checks.length?'<p class="ks30-check-subtitulo">Outras perguntas</p>':'')+'<label for="ks30_resposta_radar"><strong>'+esc(atual.texto)+'</strong></label>'+
             (atual.origem==='seguranca'?'<div class="ks30-entrevista-opcoes" aria-label="Respostas rápidas de segurança"><button type="button" data-radar-opcao="Sim.">Sim</button><button type="button" data-radar-opcao="Não.">Não</button><button type="button" data-radar-opcao="Não sei">Não sei</button></div>':'')+
             '<textarea id="ks30_resposta_radar" rows="2" placeholder="Registre o relato específico do paciente"></textarea>'+
             '<div class="ks30-entrevista-acoes"><button type="button" class="btn-primary" data-radar-registrar>Registrar resposta</button>'+
             '<button type="button" class="btn-secondary" data-radar-pular>Não investigado</button></div>'+
             '<small>Relatos orientam a investigação; respostas isoladas não confirmam diagnóstico.</small>':
-            '<p>Sem novas perguntas prioritárias nesta avaliação.</p>')+historico;
+            (checks.length?'':'<p>Sem novas perguntas prioritárias nesta avaliação.</p>'))+historico;
         host.prepend(secao);
         posicionarModelo03(secao);
         if(atual){
@@ -692,6 +936,17 @@
                 salvar(false);
             }));
         }
+        secao.querySelectorAll('.ks30-check-pergunta').forEach(fs=>{
+            const q=checks.find(x=>x.id===fs.dataset.check);if(!q)return;
+            fs.querySelectorAll('[data-opcao]').forEach(botao=>botao.addEventListener('click',()=>{
+                const oid=botao.dataset.opcao,opcao=q.opcoes.find(o=>o.id===oid);
+                let marcadas=q.opcoes.filter(o=>o.marcada).map(o=>o.id);
+                if(q.tipo==='unica')marcadas=marcadas.includes(oid)&&q.respondida?[]:[oid];
+                else if(marcadas.includes(oid))marcadas=marcadas.filter(x=>x!==oid);
+                else marcadas=opcao?.exclusiva?[oid]:[...marcadas.filter(x=>!q.opcoes.find(o=>o.id===x)?.exclusiva),oid];
+                if(registrarCheck(q,marcadas,contexto))atualizar(true);
+            }));
+        });
         secao.querySelectorAll('[data-radar-excluir]').forEach(b=>b.addEventListener('click',()=>{
             const r=registros[Number(b.dataset.radarExcluir)];
             if(r&&api.excluirRadar?.(r.id,contexto))atualizar(true);
@@ -700,6 +955,7 @@
 
     function gerarPlano(){
         window.KineSysEvidenceProfiles?.instalarBanco(banco());
+        window.KineSysCondicoesAmpliadas?.instalarBanco(banco());
         const pacienteId=String(document.getElementById('select_paciente_precadastro')?.value||
             (typeof pacienteAtualId!=='undefined'?pacienteAtualId:'')||document.getElementById('paciente_nome')?.value||'').trim();
         if(pacienteId&&pacienteDasHipoteses&&pacienteId!==pacienteDasHipoteses){
@@ -709,6 +965,7 @@
         const contexto=contextoAtual(), historiaOriginal=hmaAtual();
         const queixas=vincularQueixas(queixasDaAvaliacao(),historiaOriginal);
         const relatosAdicionais=respostasEntrevista()
+            .filter(r=>!String(r.id||'').startsWith('check:'))
             .filter(r=>r.regiaoId||queixas.length<=1)
             .map(r=>String(r.resposta||'').trim())
             .filter(t=>t.length>=8&&!/^(sim|n[aã]o|talvez|n[aã]o investigado|n[aã]o sei)$/i.test(t));
@@ -738,11 +995,14 @@
                 const complementos=[q.historia,...q.trechos].filter(t=>t&&!n(hmaPorRegiao[r.id]).includes(n(t)));
                 if(complementos.length)hmaPorRegiao[r.id]=combinarRelatos([hmaPorRegiao[r.id],...complementos]);
             }
+            // Região única cuja história ficou vazia (ex.: "formigamento nos 3 primeiros dedos": "dedos" não diz se é mão ou pé): usa o relato inteiro.
+            if(!n(hmaPorRegiao[r.id])&&regioes.length===1)hmaPorRegiao[r.id]=hma;
             leiturasPorRegiao[r.id]=analisarHistoria({...contexto,...contextoIrradiacaoPorRegiao[r.id]},hmaPorRegiao[r.id])||{sinais:[],diferenciais:[],lacunas:[]};
         });
         const contextoDaRegiao=r=>semantica?{...contexto,hmaRegional:hmaPorRegiao[r.id],...contextoIrradiacaoPorRegiao[r.id]}:contexto;
         const multiplasNaRegiao=new Set(regioes.filter(r=>queixas.filter(q=>q.regiaoId===r.id).length>1).map(r=>r.id));
-        const semHistoria=new Set(queixas.filter(q=>q.regiaoId&&!temHistoriaDaQueixa(q)&&!historiaOriginal).map(q=>q.regiaoId));
+        // QP sem história não gera hipótese — exceto quando o profissional já marcou respostas no check da região (19/12/2026).
+        const semHistoria=new Set(queixas.filter(q=>q.regiaoId&&!temHistoriaDaQueixa(q)&&!historiaOriginal&&!respostasCheck(q.regiaoId).length).map(q=>q.regiaoId));
         const individuais=new Map();
         for(const q of queixas){
             const regiao=regioes.find(r=>r.id===q.regiaoId);
@@ -764,7 +1024,9 @@
             geradoEm:new Date().toISOString(),
             insuficiente:false,
             fonteHMA:String(hmaResultado?.versaoMotor||window.KINESYS_HMA_ENGINE_VERSION||''),
-            contextoResumo:{idade:contexto?.idade||null,mecanismo:contexto?.mecanismo||'',medicamentos:contexto?.textoMedicamentos||'',cirurgias:contexto?.textoCirurgias||''},
+            contextoResumo:{idade:contexto?.idade||null,sexo:contexto?.sexo||'',ocupacao:contexto?.ocupacao||'',esporte:contexto?.esporte||'',mecanismo:contexto?.mecanismo||'',medicamentos:contexto?.textoMedicamentos||'',cirurgias:contexto?.textoCirurgias||''},
+            // Perfil do caso (cadastro + QP): idade, sexo, trauma, tempo de queixa, exposições. Usado por perguntas e laudo.
+            perfilPaciente:perfilDoCaso(contexto,hma),
             hmaResultado,regioes,hipoteses,exame,hmaPorRegiao,contextoIrradiacaoPorRegiao,problemas:semantica?.problemas||[],
             lacunas:uniq(arr(hmaResultado?.lacunas)),respostasEntrevista:respostasEntrevista(),
             aviso:'Prioridade de investigação; não representa probabilidade diagnóstica nem substitui decisão profissional.'
@@ -1051,6 +1313,7 @@
     window.KineSysMotorClinico3={version:VERSION,ultimoPlano:null,gerarPlano,atualizar,auditoria,agendar:agendarAtualizacao,
         naturezaVerificacao,rotulosNatureza:ROTULOS_NATUREZA,
         respostasAtivas:respostasEntrevista,
+        perguntasCheck,
         perguntasDisponiveis:perguntasEntrevista,
         listarHipotesesDisponiveis,adicionarHipotese,descartarHipotese,chaveHipotese,hipotesesManuais};
     window.gerarPlanoClinicoHMAKineSys=gerarPlano;
