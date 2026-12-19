@@ -146,7 +146,7 @@
   const id=registro.id.trim(),pergunta=registro.pergunta.trim(),resposta=registro.resposta.trim();
   if(!id||!pergunta||!resposta||!registro.contexto)return false;
   const anteriores=respostasRadar().filter(item=>!(item.id===id&&item.contexto===registro.contexto));
-  preservado.entrevistaRadar=[...anteriores,{id,pergunta,resposta,contexto:registro.contexto,regiaoId:String(registro.regiaoId||''),origem:'entrevista_radar'}];
+  preservado.entrevistaRadar=[...anteriores,{id,pergunta,resposta,contexto:registro.contexto,regiaoId:String(registro.regiaoId||''),tipo:registro.tipo==='seguranca'?'seguranca':'anamnese',origem:'entrevista_radar'}];
   window.agendarAutosaveKineSys?.();
   return true;
  }
