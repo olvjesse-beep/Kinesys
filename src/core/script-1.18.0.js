@@ -398,6 +398,7 @@ function navegarPara(idTela, contextoEdicao = false, pacienteFinanceiroId = '') 
         fecharBuscaPacientesPreCadastro();
         if(document.getElementById('paciente_nome')) document.getElementById('paciente_nome').value = "";
         if(document.getElementById('paciente_idade')) document.getElementById('paciente_idade').value = "";
+        window.sexoPacienteAvaliacaoKineSys = '';
         if(document.getElementById('paciente_ocupacao')) document.getElementById('paciente_ocupacao').value = "";
         if(document.getElementById('paciente_esporte')) document.getElementById('paciente_esporte').value = "";
         if(document.getElementById('paciente_hma')) document.getElementById('paciente_hma').value = "";
@@ -776,6 +777,8 @@ async function carregarPacienteParaEdicao(id, avaliacaoIdEditar = null) {
     document.getElementById('paciente_nome').value = p.nome || "";
     if (p.idade) document.getElementById('paciente_idade').value = p.idade.replace(' anos', '').trim();
     if (p.profissao) document.getElementById('paciente_ocupacao').value = p.profissao || "";
+    // Sexo do cadastro entra no raciocínio clínico sem precisar ser repetido na QP (19/12/2026).
+    window.sexoPacienteAvaliacaoKineSys = String(p.sexo || '');
 
     const avaliacaoRecente = avaliacaoIdEditar ? obterAvaliacoes(p).find(a=>String(a.id)===String(avaliacaoIdEditar)) : obterAvaliacaoMaisRecente(p);
     if (avaliacaoRecente) {
@@ -2635,6 +2638,7 @@ function coletarContextoClinico() {
             .filter(r=>r.id&&r.resposta),
         origemIrradiacao: removerAcentos(origemIrradiacao), irradiacao: removerAcentos(irradiacao), tipoDor, mecanismo,
         esporte: removerAcentos(esporte), ocupacao: removerAcentos(ocupacao), eva, idade, fatoresPiora,
+        sexo: removerAcentos(String(window.sexoPacienteAvaliacaoKineSys || '')).toLowerCase(),
         exposicoesOcupacionais, exposicoesEsportivas, yellowFlags, textoMedicamentos: removerAcentos(textoMedicamentos),
         textoCirurgias: removerAcentos(cirurgias.map(c=>`${c.chave} ${c.texto}`).join(' ')), cirurgias,
         textoCombinado: removerAcentos(textoCombinado), comorbidades, fonte, topologia
@@ -11708,13 +11712,31 @@ document.addEventListener('click', e => {
   "dorsiflexaoCarregadaTornozelo": "dor anterior em dorsiflexão carregada do tornozelo"
 };
 
+  // Desempenho (19/12/2026): o motor compara milhares de termos do banco com cada cláusula da HMA e normalizava
+  // os MESMOS termos a cada leitura (~64% do tempo). normalizar() é pura: o resultado é guardado (limite de memória).
+  var CACHE_NORMALIZAR_HMA = new Map();
   function normalizar(valor) {
+    var chave = String(valor || '');
+    var guardado = CACHE_NORMALIZAR_HMA.get(chave);
+    if (guardado !== undefined) return guardado;
+    var resultado = normalizarSemCacheHMA(chave);
+    if (CACHE_NORMALIZAR_HMA.size >= 50000) CACHE_NORMALIZAR_HMA.clear();
+    CACHE_NORMALIZAR_HMA.set(chave, resultado);
+    return resultado;
+  }
+  function normalizarSemCacheHMA(valor) {
     return String(valor || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
       .replace(/\bencima\b/g, 'em cima')
       .replace(/\b(durmo|dorme|dormia|dormindo|dormir)\b/g, 'dormir')
       .replace(/\b(deito|deita|deitado|deitada|deitando|deitar)\b/g, 'deitar')
       .replace(/\b(apoio|apoia|apoiado|apoiada|apoiando|apoiar)\b/g, 'apoiar')
       .replace(/\bpra\b/g, 'para')
+      // Tempos verbais da fala do paciente (19/12/2026): "torci", "trava", "travei" = mesmo achado de "torceu"/"travou".
+      .replace(/\b(?:torci|torceu|torcer|torcendo|torcia|torco|torcido|torcida)\b/g,'torceu')
+      .replace(/\b(?:travei|trava|travou|travar|travando|travava|travam|travado|travada)\b/g,'travou')
+      .replace(/\b(?:falseia|falseou|falsear|falseando|falseava|falseei|falseiam)\b/g,'falseou')
+      .replace(/\b(?:estala|estalou|estalar|estalando|estalava|estalei|estalam)\b/g,'estalou')
+      .replace(/\b(?:bloqueia|bloqueou|bloquear|bloqueando|bloqueava|bloqueei)\b/g,'bloqueou')
       .replace(/\s+/g, ' ').trim();
   }
 
@@ -11748,10 +11770,16 @@ document.addEventListener('click', e => {
 
   function escaparRegexHMA(valor) { return String(valor || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
+  var CACHE_REGEX_TERMO_HMA = new Map();
   function indiceTermoComLimitesHMA(parte, termo) {
     // O matcher clínico de substring respeita limites de palavra.
     // Evita falsos positivos graves como "anca" dentro de "pancada".
-    var re = new RegExp('(?:^|\\s)' + escaparRegexHMA(termo) + '(?=$|\\s)');
+    var re = CACHE_REGEX_TERMO_HMA.get(termo);
+    if (!re) {
+      re = new RegExp('(?:^|\\s)' + escaparRegexHMA(termo) + '(?=$|\\s)'); // sem flag g: exec não guarda estado
+      if (CACHE_REGEX_TERMO_HMA.size >= 20000) CACHE_REGEX_TERMO_HMA.clear();
+      CACHE_REGEX_TERMO_HMA.set(termo, re);
+    }
     var m = re.exec(parte || '');
     if (!m) return -1;
     return m.index + (m[0].charAt(0) === ' ' ? 1 : 0);

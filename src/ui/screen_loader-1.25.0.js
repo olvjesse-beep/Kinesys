@@ -40,7 +40,7 @@
                 'database/mapeamento_regioes-1.0.0.js?v=20260911-phase3b-r1',
                 'database/mapeamento_clinico_core-1.0.0.js?v=20260911-phase3e-r1',
                 'src/clinical/clinical_language_rules-1.0.0.js?v=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&validacao=20261130-r1&aviso=20261209-r1',
-                'src/clinical/clinical_semantic_graph-1.0.0.js?v=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&validacao=20261130-r1',
+                'src/clinical/clinical_semantic_graph-1.0.0.js?v=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&validacao=20261130-r1&cadastro=20261219-r1',
                 'src/clinical/clinical_document_analyzer-1.0.0.js?v=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&audit=20261026-completa-r1&narrativa=20261026-assuntos-r1&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&validacao=20261130-r1',
                 'src/clinical/evaluation_document_review-1.0.0.js?v=20261024-semantica-seis-r2&finalizacao=20261130-r1',
                 'database/clinical_evidence_profiles-1.0.0.js?v=20261027-radar-condicoes-r1',
@@ -51,7 +51,8 @@
                 'src/clinical/proms_escalas.js',
                 'src/clinical/evaluation_context_panels-1.18.3.js?v=20261025-relatorio-cirurgias-r1&anterior=20261020-contexto-indice-r1&eva=20261026-lightglass-r1&queixas=20261127-lado-r1&radar=20261219-entrevista-r1',
                 'src/clinical/avaliacao_experiencia-1.22.0.js?v=20261012-visual-harmony-r4&finalizacao=20261130-r1',
-                'src/clinical/clinical_reasoning_hma-3.0.0.js?v=20261027-radar-condicoes-r1&queixas=20261127-hma-unica-r1&validacao=20261130-r1&radar=20261219-entrevista-r1&qualidade=20261219-r2',
+                'database/perfil_paciente_condicoes-1.0.0.js?v=20261219-cadastro-r1',
+                'src/clinical/clinical_reasoning_hma-3.0.0.js?v=20261027-radar-condicoes-r1&queixas=20261127-hma-unica-r1&validacao=20261130-r1&radar=20261219-entrevista-r1&qualidade=20261219-r2&cadastro=20261219-r1',
                 'src/clinical/clinical_region_loader-1.0.0.js?v=20261022-radar-evidencias-r1&qualidade=20261219-r2'
             ]),
             afterLoad(){

@@ -11,20 +11,20 @@
  const natural=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a.at(-1);
  const sentence=t=>{t=String(t||'').trim().replace(/[.;,\s]+$/,'');return t?t[0].toUpperCase()+t.slice(1)+'.':'';};
  const REGIOES=Object.freeze({
-  cervical:/\b(?:coluna cervical|cervical|cervicalgia|pescoco|nuca)\b/g,
-  ombro:/\b(?:ombros?|escapulas?|escapular|romboides|manguito|glenoumeral|trapezio|serr[aá]til)\b/g,
-  cotovelo:/\b(?:cotovelos?|epicondilos?|epicondilo lateral|epicondilo medial)\b/g,
-  punho_mao:/\b(?:punhos?|maos?|carpo|palma da mao|dedos? da mao|qui rodactilo|quirodactilos?)\b/g,
-  coluna_toracica:/\b(?:coluna toracica|toracica|torax|interescapular|costelas?)\b/g,
-  lombar:/\b(?:lombar|lombossacra|lombalgia|sacroiliaca)\b/g,
-  quadril:/\b(?:quadris|quadril|virilha|pelve|glute[oa]s?|nadegas?|coxartrose)\b/g,
-  joelho:/\b(?:joelhos?|patela|gonartrose)\b/g,
-  tornozelo_pe:/\b(?:tornozelos?|pes?|halux|pododactilos?|calcaneo|calcanhar|plantar|antepe|mediope)\b/g,
+  cervical:/\b(?:coluna cervical|cervical|cervicalgia|cervicobraquialgia|pescoco|nuca|torcicolo)\b/g,
+  ombro:/\b(?:ombros?|omalgia|escapulas?|escapular|romboides|manguito|glenoumeral|trapezio|acromio|acromioclavicular|claviculas?|deltoides?|supraespinh?al|infraespinh?al|subescapular|serr[aá]til)\b/g,
+  cotovelo:/\b(?:cotovelos?|olecrano|epitroclea|epicondilos?|epicondilo lateral|epicondilo medial)\b/g,
+  punho_mao:/\b(?:punhos?|maos?|carpo|metacarpos?|polegar(?:es)?|escafoide|palma da mao|dedos? da mao|qui rodactilo|quirodactilos?)\b/g,
+  coluna_toracica:/\b(?:coluna toracica|dorsalgia|toracica|torax|interescapular|costelas?)\b/g,
+  lombar:/\b(?:lombar|lombossacra|lombalgia|lombociatalgia|sacroiliaca|sacro|sacral|coccix|cintura(?! escapular))\b/g,
+  quadril:/\b(?:quadris|quadril|coxalgia|virilha|pelve|bacia|trocanter|trocanterica|isquios?|isquiatica|tuberosidade isquiatica|inguinal|pubis|pubalgia|adutores|glute[oa]s?|nadegas?|coxartrose)\b/g,
+  joelho:/\b(?:joelhos?|patelas?|rotulas?|gonartrose|gonalgia|interlinha|meniscos?|poplitea|fossa poplitea|pata de ganso|tuberosidade (?:da )?tibia|femoropatelar|patelofemoral)\b/g,
+  tornozelo_pe:/\b(?:tornozelos?|pes?|talalgia|metatarsalgia|podalgia|tarsalgia|halux|maleolos?|aquiles|metatarsos?|metatarsal|sesamoides?|dedao do pe|tarso|pododactilos?|calcaneo|calcanhar|plantar|antepe|mediope)\b/g,
   cefaleia:/\b(?:cefaleia|dor de cabeca|enxaqueca|migranea)\b/g,
   atm:/\b(?:mandibula|temporomandibular|atm|orofacial)\b/g
  });
  const CONCEITOS=Object.freeze({
-  dor:/\b(?:dor|dores|doi|doem|doendo|dolorimento|fisgada|pontada|desconforto)\b/g,
+  dor:/\b(?:dor|dores|doi|doem|doendo|dolorimento|fisgada|pontada|desconforto|lombalgia|lombalgias|lombociatalgia|cervicalgia|cervicobraquialgia|dorsalgia|gonalgia|omalgia|coxalgia|talalgia|metatarsalgia|podalgia|tarsalgia)\b/g,
   parestesia:/\b(?:dormencia|dormentes?|parestesia|formigamento|formiga|choques?|adormecimento)\b/g,
   fraqueza:/\b(?:fraqueza|perda de forca|reducao da forca|deficit de forca)\b/g,
   cefaleia:/\bcefaleia\b/g,edema:/\b(?:edema|inchaco|inchado)\b/g,
@@ -315,7 +315,13 @@
  }
  function porRegiao(relato,id){
   // Não leva sintomas/diagnósticos de outra região para uma hipótese local.
-  return relato.fatos.filter(f=>f.proposicoes.some(p=>p.regiaoId===id&&p.sujeito==='paciente'&&p.temporalidade!=='anterior')||
+  // Relato de UMA região só: trecho sem região explícita ("agora ele trava", "dor na parte de dentro") pertence
+  // a ela (19/12/2026). Antes sumia da história regional e a evidência mais forte do caso não chegava às hipóteses.
+  const regioesDoRelato=uniq(relato.fatos.flatMap(f=>f.proposicoes.map(p=>p.regiaoId).concat(entidades(f.origens[0]?.trecho||'').map(e=>e.regiaoId))).filter(Boolean));
+  const herdaRegiao=f=>regioesDoRelato.length===1&&regioesDoRelato[0]===id&&
+    !entidades(f.origens[0]?.trecho||'').some(e=>e.regiaoId||e.segmentoId)&&
+    (!f.proposicoes.length||f.proposicoes.some(p=>!p.regiaoId&&p.sujeito==='paciente'&&p.temporalidade!=='anterior'));
+  return relato.fatos.filter(f=>f.proposicoes.some(p=>p.regiaoId===id&&p.sujeito==='paciente'&&p.temporalidade!=='anterior')||herdaRegiao(f)||
     // Vocabulário não extraído (por exemplo um nome de condição) não deve
     // desaparecer do analisador clínico já existente. Só admite aqui uma região
     // explícita única, deixando negação/sujeito ao analisador clínico original.
