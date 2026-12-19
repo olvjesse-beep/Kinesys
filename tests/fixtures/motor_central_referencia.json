@@ -1,0 +1,801 @@
+{
+ "gerado": "2026-12-19 a partir do main 1f8d3f6 (antes das otimizações)",
+ "casos": [
+  {
+   "texto": "meu juelho ta doendo dmais qdo desço escada",
+   "sha256": "0e98536b03386d0e2e1ec8e3d4685c0715c2569949a6c22e8f88807ff6dcdcbe"
+  },
+  {
+   "texto": "dor nas cadeiras quando abaixo",
+   "sha256": "963cc40d16f4649f36b40d2119e1f6d567dc6c024ac43d12c9a3cc397150f343"
+  },
+  {
+   "texto": "dor no espinhaço",
+   "sha256": "a03606b6e3f59bb70995d1c07ab9225c4dcdd88cf555357250509694fdd1d647"
+  },
+  {
+   "texto": "dor na batata da perna ao correr",
+   "sha256": "e681d46ae51259e906f80fdff36b54c6dfecad8c8cd1187fd19fffc3a58124e6"
+  },
+  {
+   "texto": "dor no peito do pe",
+   "sha256": "1dbd49ffa1d678908730a49cfaf4e5c23b1d8c59dc2d15979a927fbc3f62b716"
+  },
+  {
+   "texto": "dor no cangote",
+   "sha256": "c71be2386055f27b89b69badf1a49ad7a5da42f1e9509b6411f28a1bb6ea6768"
+  },
+  {
+   "texto": "dor na boca do estomago e nas costas",
+   "sha256": "423b1ded425b5aba3f02bc1aa3361d6f5848401947515f5302fe4cec6714e25b"
+  },
+  {
+   "texto": "braco dormente e formigando ate os dedos, dor no pescoco",
+   "sha256": "98eeb696f7665c1b52eb6fcd8b62dcdef64d684a6f32ebed89bfc4e05bb0ce70"
+  },
+  {
+   "texto": "DOR NO OMBRO DIREITO AO LEVANTAR O BRAÇO!!!",
+   "sha256": "5acff25443c004c4cf9fecc275e22e14872491134e7e6df3931009d928983c02"
+  },
+  {
+   "texto": "joelho estralando e doendo",
+   "sha256": "0985b496e34bb190ed8ffe9e27277072ed575c9eff03326330c5a62e89e3b915"
+  },
+  {
+   "texto": "travou a coluna",
+   "sha256": "9866584d1cb12056cc813eea0c52cb0351745fb0750fc43cb7c2a7ed983944df"
+  },
+  {
+   "texto": "mao formigando de noite",
+   "sha256": "6f55f3f370ba9a86b6444b3745ff2ce69eaab7c5de0f09080cecd323db91753e"
+  },
+  {
+   "texto": "Dor lombar sem irradiação, nega formigamento e nega perda de força.",
+   "sha256": "82747db2bcc2ba7421aff41e45cd7121a59fa51ee602d69ff064655f537aa22e"
+  },
+  {
+   "texto": "Dor no joelho sem trauma, sem inchaço e sem falseio, há 1 ano.",
+   "sha256": "d79b532b3e7dbbf4baae9efaf8af09985dd4183791f4924ccf7a12c79c3e31ad"
+  },
+  {
+   "texto": "Dor no ombro, não houve queda nem luxação.",
+   "sha256": "d596878ce44584397c53dbff21be5f50da929ce1eca05cb358ec502ca19f3ac9"
+  },
+  {
+   "texto": "Dor cervical, não desce para o braço.",
+   "sha256": "66fb8b535432b0b3e6852ce575754302fd6d19118067e92794b1f0f8f5c78bb2"
+  },
+  {
+   "texto": "Paciente nega dormência na mão; dor no punho ao apoiar.",
+   "sha256": "dfd1c3230ca4f24b37ed486282348df0412164471d1bb15c3600b22debe83d2d"
+  },
+  {
+   "texto": "Dor no calcanhar, não é pela manhã, piora no fim do dia.",
+   "sha256": "6b83090389da20d48b891d77d0677767b7172f1129c2dc433fde172080349383"
+  },
+  {
+   "texto": "Mãe tem artrose no joelho. Paciente com dor lombar ao ficar em pé.",
+   "sha256": "3c8842c3a3f84f505d738fdfc8dbe52f99a98175b917092190818e1e6115012c"
+  },
+  {
+   "texto": "Dor no ombro. Fez cirurgia de joelho há 10 anos, sem queixas no joelho.",
+   "sha256": "d99cd987b3f40d17f560319e80919f4376b210ff49d32b3ff1b5e0ba4b0cb360"
+  },
+  {
+   "texto": "Dor no punho; o marido teve túnel do carpo.",
+   "sha256": "9f20403bd2d578dd4bfa764ac30788b5bd1c3176f77a243c898411247c0e02de"
+  },
+  {
+   "texto": "Teve hérnia de disco há 5 anos, hoje dor no ombro ao elevar o braço.",
+   "sha256": "564371acc0bfdbf466fc07276f4589cbcb7e9df25ffdf997206e3b28664526b2"
+  },
+  {
+   "texto": "Já luxou o ombro na adolescência; atualmente dor no ombro ao dormir de lado, há 3 meses.",
+   "sha256": "3d800cd46b014e13451ffb7284889408051d64d49d6754b07362e4487a091b40"
+  },
+  {
+   "texto": "Entorse de tornozelo há 10 anos. Agora dor no joelho ao agachar.",
+   "sha256": "ad9ed945cb4be1979a5fd943e26b5e25acc3d52f7b29026639343e4996437308"
+  },
+  {
+   "texto": "Dor no joelho ao subir escadas, rigidez matinal curta.",
+   "sha256": "777dcc13271fae7d2fc582875374b3cbb1dffdd997d0da0d3edb67d9caac7237"
+  },
+  {
+   "texto": "Dor na virilha ao calçar meias.",
+   "sha256": "c862952f5928b1dc00d81d88dceb6ea240ead60e0518449c45368cf1833fde45"
+  },
+  {
+   "texto": "Dor no ombro rígido.",
+   "sha256": "dc4d37e3ca75b1c56998de1dcbe6dfc0b3b0ddefc89e2f40e58bbf22e407a6f6"
+  },
+  {
+   "texto": "Dor na base do polegar ao abrir pote.",
+   "sha256": "863a3f7fc6e910a748fc69787688fb4139d2297eeb25af53836eaf095a44a1a3"
+  },
+  {
+   "texto": "Dor no joelho após o parto.",
+   "sha256": "8b339358b7dd52b5449dd4c48dbf02d2cca633c916422bf1e7c22621b43cd808"
+  },
+  {
+   "texto": "Dor lombar.",
+   "sha256": "9118839b89fda590f35e811cc702aded0882cfb9708cbcd91ebad6e4da76461e"
+  },
+  {
+   "texto": "Dor lombar com incontinência urinária nova e dormência na região da sela.",
+   "sha256": "5acf9d3fc35e995d929d4644d0cc93d3b112878cca48efb10b9aa067583cd79e"
+  },
+  {
+   "texto": "Dor lombar noturna que não melhora com repouso, perda de peso, histórico de câncer de mama.",
+   "sha256": "f11b89649d83d769331b18dbe9ae59f70c243271dd2f1390b23e6030ab3d933b"
+  },
+  {
+   "texto": "Dor nas costas entre as escápulas com aperto no peito, suor frio e falta de ar.",
+   "sha256": "e97c3db69ef12c2411131926f28fe793527576379d2e142225ebd5d629cb8655"
+  },
+  {
+   "texto": "Panturrilha inchada, vermelha e quente após voo longo, dor atrás do joelho.",
+   "sha256": "92579ffddc9cbfe034bd4f8cee25bfc4f6c56cfe441f109f66add944767be33d"
+  },
+  {
+   "texto": "Dor no pescoço após acidente de carro, formigamento nos quatro membros.",
+   "sha256": "6d4c3392b0fbfca0e3f76bf6e225be959821aafcd36cab781a958f7f98c50c2b"
+  },
+  {
+   "texto": "Dor de cabeça súbita, a pior da vida, com rigidez no pescoço.",
+   "sha256": "d3bdce37ed703a9c0d2e382a56c06c4d5e66ea2a19ebf293085f042d68024051"
+  },
+  {
+   "texto": "Joelho quente, vermelho e inchado com febre, sem trauma.",
+   "sha256": "d3cecc023e3e4a0c4ee3876cd6527f52fd61d9f7947eb1607b558ea7fa011d99"
+  },
+  {
+   "texto": "Caiu da própria altura, dor no quadril e não consegue apoiar, perna encurtada e rodada para fora.",
+   "sha256": "3fe202be7d5fddd2ddfec7de08274c5838d202a22e5ad9f4547ea535fa5c7481"
+  },
+  {
+   "texto": "Dor lombar após queda, osteoporose, uso de corticoide.",
+   "sha256": "a477e5db1563cf8abdc9e225a5296d4034bcad5d7d7af5be9c6236dc03f8eecf"
+  },
+  {
+   "texto": "Hemiparesia à direita após AVC há 3 meses, ombro doloroso.",
+   "sha256": "b91440114b610a42bb6ac53def56461ec113e57cbb01c63f9d59cafbd0859304"
+  },
+  {
+   "texto": "Tremor de repouso e rigidez, diagnóstico de Parkinson, dor lombar.",
+   "sha256": "06ea90afc1b79b9c4eb92887153cf5d85b78871ea588be3db2925f877cb662bf"
+  },
+  {
+   "texto": "Dor lombar que desce para a lateral do quadril e coxa.",
+   "sha256": "a12683a201d44bf78c2c5153a82547d18360798649c0cf7eab406dc1ac32c0f2"
+  },
+  {
+   "texto": "Dor no pescoço e no ombro direito, sem formigamento.",
+   "sha256": "447603162355e0211bdc2638f33ceb9363ae0cb4ad7acec388b51e1f45488417"
+  },
+  {
+   "texto": "Dor nos dois joelhos e nas duas mãos, rigidez matinal de 2 horas.",
+   "sha256": "9642e9e72a0669e5f59693378ab7b52f9cef8fd7e646f9b223c3d0f22e2ab79a"
+  },
+  {
+   "texto": "Dor em todo o corpo, cansaço, sono ruim.",
+   "sha256": "7499e269349f58eacca73f2cc4d7978bdfc787def4e6bced875726b4ab75cd10"
+  },
+  {
+   "texto": "RM mostra protrusão discal L4-L5, dor lombar sem irradiação.",
+   "sha256": "9e1b9d54481c4046f48e0cc21ad09ddc3bb7a224ef002c99b311d9b6a48d2930"
+  },
+  {
+   "texto": "Ultrassom: tendinose do supraespinal. Dor ao elevar o braço.",
+   "sha256": "b811215cb937d01b3f79629b41a58841422a7944095f61969fa92eaca20a6a83"
+  },
+  {
+   "texto": "RM: lesão degenerativa do menisco medial, sem trauma, dor ao agachar.",
+   "sha256": "8fd95c1391db4feb89ee104486e09d272c7f8d162f4efd0cf2dc36ab8a885b43"
+  },
+  {
+   "texto": "Diagnóstico médico de fascite plantar.",
+   "sha256": "303386790b622a3b68b213a516dc903a2adbadabcdc8d87c01d8c99a5b3a5bc1"
+  },
+  {
+   "texto": "Encaminhado com CID M54.5.",
+   "sha256": "84871763b63489e1935a0e85f1d0aa4526a80d57b17810a4593fe85fc295a9e4"
+  },
+  {
+   "texto": "Pós-operatório de reconstrução do LCA há 6 semanas.",
+   "sha256": "6e779e2e8a64ab84b700eaac3e868d0164b4bba5de64c4827c6ccbbcf69d432f"
+  },
+  {
+   "texto": "PO de artroplastia total de quadril há 1 mês.",
+   "sha256": "44eb680a3302b15fccef3f9305a4745f84817779aa594671fefdbec33beb6b27"
+  },
+  {
+   "texto": "Reparo do manguito rotador há 2 meses.",
+   "sha256": "f836e1a29f9474be9f26e4bcbd1b2d1f36de9729dddb6a3a192d7252626facaa"
+  },
+  {
+   "texto": "Dor na face lateral do joelho esquerdo e na medial do direito.",
+   "sha256": "5c5c36579b28ac478b226aee34c2e1bac040ea5aa30315bafccea3c830b97c7c"
+  },
+  {
+   "texto": "Dor na lateral do cotovelo e não na medial.",
+   "sha256": "c74756b1dfb0e6fd0ac2325087a7ebda0961cd237eb346471096c7812d46a98b"
+  },
+  {
+   "texto": "Dor medial, não lateral, no tornozelo após entorse em eversão.",
+   "sha256": "a650257a361080f7c47298642804cf427c7cbeaf674dc5455bfba321857b4e3a"
+  },
+  {
+   "texto": "",
+   "sha256": "5d1b7f5fcca7f0685b73f8937477b8100c4bc0a4d28c48ed616eac40168e95c3"
+  },
+  {
+   "texto": "dor",
+   "sha256": "6284a6534b88db7bc8964e81d08c54fd7bfce25dc8ca1cddf977039756508f45"
+  },
+  {
+   "texto": "asdfgh qwerty",
+   "sha256": "5555c80b4356ccff7c31d6f210c792f3cde37a6f8a56bccce1dacfa75806348c"
+  },
+  {
+   "texto": "Paciente veio para avaliação.",
+   "sha256": "5e01dafccf3141c10027d0edf625ac680a5f86e2b78a0477b6a0523905d3982e"
+  },
+  {
+   "texto": "Paciente de 45 anos, professora, relata que há aproximadamente seis meses começou a sentir dor no ombro direito, inicialmente leve, mas que foi piorando progressivamente, principalmente ao pendurar roupas no varal e ao pentear o cabelo; refere também que à noite não consegue deitar sobre o lado direito; nega trauma; já fez anti-inflamatório com melhora parcial; tem hipotireoidismo; pratica caminhada.",
+   "sha256": "86d1d337b1f415099ecc9dcf669dfc4d6c3848da34f11f39b9cf8bf14b9abb96"
+  },
+  {
+   "texto": "Dor glútea profunda ao sentar, sem sinais radiculares, suspeita de síndrome do glúteo profundo.",
+   "sha256": "ef36e7154e8398c268d538324873bb8de8f8d0cd9e73695efaa9170ddc7df6db"
+  },
+  {
+   "texto": "Tendinopatia glútea com dor ao deitar de lado e subir escadas.",
+   "sha256": "ac0663d52ea1214b896fbce0246cf9fd19e0f63bea587c715de2c44a2caae8d0"
+  },
+  {
+   "texto": "Dor patelofemoral bilateral em corredora.",
+   "sha256": "6de03cdf2bdcfa129482bd15bb175ceb535359cd7931fb4a74ea6d5f89c9c4f5"
+  },
+  {
+   "texto": "Epicondilalgia lateral.",
+   "sha256": "c4bdca04ec253182e7863ab4a5717498c27ac4f1e824d6b57eb4983ae059956f"
+  },
+  {
+   "texto": "Disfunção temporomandibular com estalo e dor ao mastigar.",
+   "sha256": "56b2d3f8dec0cb798bb615f9f5b1ba27a6f3de71017ee5afa870d218065610d5"
+  },
+  {
+   "texto": "Cefaleia cervicogênica unilateral que piora com a postura.",
+   "sha256": "fc05ffff14ec9d051a4ff660c7cd29d8c91583ee30f2203720a713c09ff52b85"
+  },
+  {
+   "texto": "meus joelhos doem muito qdo subo escada",
+   "sha256": "30400b3d05273f55cd259ceb4bf09c2c1fa7d2cf76f0b6061daba1dc3fb72dac"
+  },
+  {
+   "texto": "to com dor nas cadeiras faz uma semana",
+   "sha256": "57a5c111d770922f02e6a068586b228a4bf1c51c77545a7f4a8f85dc0381585e"
+  },
+  {
+   "texto": "cangote travado desde ontem",
+   "sha256": "141caf8c89172150d79d45fe8967b91d2f6c02b8b5800d1f83c73550a7479926"
+  },
+  {
+   "texto": "minha munheca dói quando digito",
+   "sha256": "a42d5a7c0bb58635a0367b847d7edb355363da92e9c8f6181b23bfde6dcece2c"
+  },
+  {
+   "texto": "dói a batata da perna quando caminho e passa quando paro",
+   "sha256": "e6aee5328baa9a67d0c341d55294a1e28a7d0184407fb463dd14e0f1e2fd101a"
+  },
+  {
+   "texto": "o dedão do pé tá inchado e vermelho, dói até o lençol",
+   "sha256": "ab77a4cb416004d2a8ff745d315071be16bd1bf17ddf958a5ddf5151c3c73709"
+  },
+  {
+   "texto": "Peito do pé inchado depois de correr",
+   "sha256": "e0030ecbe2a085d4358973e79c389ea05e918d8f3f86165ea8f7991bb015044d"
+  },
+  {
+   "texto": "Dor no peito ao respirar fundo e falta de ar",
+   "sha256": "d84d0c6bb6eb3bcb9f6994af3c08fa54c8957fc38b94eddbc2f412f27a20737e"
+  },
+  {
+   "texto": "Encaminhamento: CID M75.1 ombro direito",
+   "sha256": "04752e92961ab6d1fa09778286ddaca31e6ef12fbdd9bb41db6bb6e84a799488"
+  },
+  {
+   "texto": "CID: M17.1",
+   "sha256": "28445aca1caaf0be34664d37d7224d15028a553cd09eef688c3cc7cd40a530f3"
+  },
+  {
+   "texto": "M54.2",
+   "sha256": "596bf9930ab058ac2b13b67ef895e1915dc31cd3c6636fe9ce36636292554a92"
+  },
+  {
+   "texto": "Encaminhado por G56.0",
+   "sha256": "21914f30ca1f62ae24e13cd8cde68fba992f2aa4931bace18c46ace7c3693e7d"
+  },
+  {
+   "texto": "PO de reconstrução de LCA joelho esquerdo, 3 semanas",
+   "sha256": "2d3a070f2a19ad4b06a486a55ff40ea31e03e8529b183eb49831a8f0e2d769a4"
+  },
+  {
+   "texto": "ATJ direita há 15 dias",
+   "sha256": "da965bdd779072e362843208e4190d0c456b7a404e126c17084bb75502bf67eb"
+  },
+  {
+   "texto": "Pós-op de reparo do manguito há 6 semanas",
+   "sha256": "4de36b1857ef786f883e3de4b218fb197146f50417affa306b3088a1f1af6fc6"
+  },
+  {
+   "texto": "Fez artroscopia de ombro há 2 meses",
+   "sha256": "0ea070126a54d10cb5bad54459cca88f8424c84cce044fc070741aaa9b5dc86b"
+  },
+  {
+   "texto": "Sem trauma, dor no tornozelo ao correr",
+   "sha256": "8972ba8582511875cd4c2eba467d564783296f282421211bf50c53f5a91b60ee"
+  },
+  {
+   "texto": "Nega trauma, febre ou perda de peso. Dor lombar mecânica.",
+   "sha256": "049fe4c6468be4c627dbe9e35d73be946936dffbd6e4c8f4f479cf30e0b4cb65"
+  },
+  {
+   "texto": "Sem dor de cabeça súbita; cefaleia tensional no fim do dia.",
+   "sha256": "65dcf5e5f61494057f3771fb88965abac2091ecfb92b0ef3a5e7efe644af322f"
+  },
+  {
+   "texto": "Pai teve AVC; paciente com dor no ombro ao elevar o braço",
+   "sha256": "ea70584b9906925658f0ed16d0d4765ee1cccc093a4ed27f53e3e7adfcc823ef"
+  },
+  {
+   "texto": "Irmã tem fibromialgia. Dor no joelho ao agachar.",
+   "sha256": "b64b6bd4fba07867e8868792856b188651e3adce234613752e7ef779ad2255db"
+  },
+  {
+   "texto": "RM: abaulamento discal L5-S1. Dor lombar ao ficar sentado, sem irradiação.",
+   "sha256": "8a24a45367749bd8f6c2323dd04bdfb3705d3367ff34f73468410314eb2191cb"
+  },
+  {
+   "texto": "RM: hérnia L5-S1 com dor que desce pela perna até o pé e formigamento.",
+   "sha256": "f6e7f009a2ad41d9526af3afd73e310d277c59738fb3ddc2ac568b0bf6be79eb"
+  },
+  {
+   "texto": "RX: artrose do joelho. Dor ao caminhar.",
+   "sha256": "1dd35d6ee4e161bacf3122839c70eefa458551fe8cf0fec9b914bf59283a7da0"
+  },
+  {
+   "texto": "Cefaleia de início súbito, explosiva, durante esforço.",
+   "sha256": "c85f2ba5979540b63aafd2c5be1c3a3fd2338b49b68b5fce07d5426d143d2dc6"
+  },
+  {
+   "texto": "Após queda de moto, dormência nos braços e pernas e dor no pescoço",
+   "sha256": "e882085e9ded025d2ae47113007699e099909151427f9164e7351dd6ad5780ec"
+  },
+  {
+   "texto": "Idosa caiu em casa, dor na virilha, não consegue andar",
+   "sha256": "87de0798ff7c0c7679e70001393a139f5557546e749e3cb1515ff21d9d617cca"
+  },
+  {
+   "texto": "Rigidez matinal de 90 minutos nas mãos, punhos inchados dos dois lados",
+   "sha256": "7f2edc10d5890f53bf30df26e124cc1156b23a15724a7e0a5cc145d15d219db4"
+  },
+  {
+   "texto": "Rigidez matinal de 10 minutos no joelho, artrose",
+   "sha256": "9cd01678b2a1caae16aaa08947a90d92294a79400af013c958d2585ac2614e73"
+  },
+  {
+   "texto": "Dor na barriga que vai para as costas após comer gordura",
+   "sha256": "706624cb642c6bfe322e144fea355b20e7491439a99c28a39c0ed6394691d925"
+  },
+  {
+   "texto": "Dor lombar ao ficar de pé muito tempo",
+   "sha256": "ec44b62516c31c64fea27b469ede4d3976d2096729864cc0c6aa4dabe8de117b"
+  },
+  {
+   "texto": "Dor nos pés ao ficar em pé o dia todo",
+   "sha256": "f2e5cd1d704064d9d7f13cecab2c0b4c98c3fa22bc3fa5b54cc355c91234a2d1"
+  },
+  {
+   "texto": "Gonalgia D há 3m, piora ao agachar",
+   "sha256": "6405b1bfa4748229248cbbf19d5cb0574f6d57759161dd77b00c66bd9d2d3f03"
+  },
+  {
+   "texto": "Lombalgia c/ irradiação p/ MIE até o pé",
+   "sha256": "2f6764314cd2bd0fb9e432b44b3498a0162dc7e55a26415786ca60dd4e49a1b5"
+  },
+  {
+   "texto": "Omalgia E, dor noturna, ADM reduzida em RE",
+   "sha256": "1282f222f585928375ed4ade761e219f1b47def345e5b45a2253475ae692e139"
+  },
+  {
+   "texto": "Cervicobraquialgia D c/ parestesia em MSD",
+   "sha256": "b585f1e5860069c3fe6d7dbf79899008d6036259c70e5f0bbc541e0fa967ba43"
+  },
+  {
+   "texto": "Pcte refere dor em tornozelo D pós entorse em inversão há 2d",
+   "sha256": "0985b27d6a459f25c9466f1ae1826df9fc1f1e7bd60616777ce9dbd691e5154a"
+  },
+  {
+   "texto": "LCA roto, aguarda cirurgia",
+   "sha256": "9022c08bb79ce4ac6b4055f2b9aecadb13fdd2dc575553ad87414c2138a7118c"
+  },
+  {
+   "texto": "Dor em ombro D, sinal de Neer e Hawkins +",
+   "sha256": "574a8af70047673852778ebfceb1ed109533ec9dd6bc13fa4acfd6e664214165"
+  },
+  {
+   "texto": "Shin splints, dor na canela ao correr",
+   "sha256": "d0deb4411bfec8be8d9e8d665c92917d856b85a1a4378a2e9509a820355cc3a3"
+  },
+  {
+   "texto": "Canelite em corredora iniciante",
+   "sha256": "12968a5527a189610d19deaffe3e4bc3c04b62840c7322d5fad3f1d7aa985fbe"
+  },
+  {
+   "texto": "Jumper knee, joga vôlei",
+   "sha256": "22f24b3e8a21b17d216ffdabbd9c327dc1e4c6f3189f2364712577105ec8e2d5"
+  },
+  {
+   "texto": "Tennis elbow há 2 meses",
+   "sha256": "159d069a657e574824e265c9d04124e093acbe750b37d8303b65a73ae9d7a709"
+  },
+  {
+   "texto": "Runner knee, dor lateral",
+   "sha256": "01e25856517fb5f50490675c841a5c4c138a366aba77ba9d5e15086a3b68df2a"
+  },
+  {
+   "texto": "Pubalgia no jogador de futebol",
+   "sha256": "883a4bb6ad3d21880e1cf2b2e5370cbdc86000d55b6f1ecf1a54e5aaa720c8ca"
+  },
+  {
+   "texto": "Dor no ombro do nadador",
+   "sha256": "850cf7079fa34fb8b46efa2b81b1e1c9c06613f01f4d0c9a57e433b03655e9b9"
+  },
+  {
+   "texto": "Dor lombar súbita ao levantar caixa há 2 horas, não consegue se mexer",
+   "sha256": "1e1ab2a6f3da554a7a222805621aef4bcc70640848d20e069511c51e7fed3736"
+  },
+  {
+   "texto": "Dor lombar há 15 anos, todos os dias, piora com estresse",
+   "sha256": "593c99605311ffde1652bd930a48961c8fec60036621fd0dbd420361c5d3c80b"
+  },
+  {
+   "texto": "Dor no ombro há 2 anos que foi travando aos poucos",
+   "sha256": "c261f83a264e8cfe7c3b66c562d7c31873da6c952e13c9af46fed867401becb9"
+  },
+  {
+   "texto": "Dor no calcanhar em criança que joga futebol",
+   "sha256": "655bfbde751179453824a60a3c9020987177ff17ed26deda18be6dd3bf8c8598"
+  },
+  {
+   "texto": "Menino de 12 anos mancando com dor no joelho, sem trauma",
+   "sha256": "fb3b986d036f3a63d04d4a6440d4feed5f589bea1b56dddfb238193c8be5ef3f"
+  },
+  {
+   "texto": "Escoliose em adolescente, dor nas costas",
+   "sha256": "74ae88deb557c9e4dbe0f6290512b8245839b3c4b5e6281b356c5719e03879fc"
+  },
+  {
+   "texto": "Dor abaixo da patela em adolescente que salta",
+   "sha256": "abc01f0012b707774b02d07104c7d79f05e0cccc7f47f479f503df98bb7d605f"
+  },
+  {
+   "texto": "Gestante 30 semanas com dor na pelve ao virar na cama e subir escada",
+   "sha256": "112c3cef364217d52f1a98f3b80fc0f06b09ebb10f50076a761be24f2788dd72"
+  },
+  {
+   "texto": "Grávida com formigamento nas mãos à noite",
+   "sha256": "316bfe885e3708399e6d8ce5558ca3832346c8eaf9694bcbc11c445bf6ca5fdc"
+  },
+  {
+   "texto": "Pós-parto com perda de urina ao tossir",
+   "sha256": "1c179e6019822c54c8bd2e2604afd9c62b7301773de86e78567549883d4e1a53"
+  },
+  {
+   "texto": "Diástase abdominal após gestação",
+   "sha256": "7f837d511b1b52362db3ffbbe5d3e56411b93a9e327125077e10f6e62ce3d007"
+  },
+  {
+   "texto": "Whiplash após batida de carro por trás, dor cervical há 1 semana",
+   "sha256": "473d2da55fe013399168e768e69affa37992b6150520bca0cbf32eca453ced91"
+  },
+  {
+   "texto": "Tontura ao girar o pescoço, dor cervical",
+   "sha256": "e74c8455b4676de1f76bc53a19f7fabb6ea47e2e7a731eb7af2316ea58c013d1"
+  },
+  {
+   "texto": "Dor lombar que piora em extensão e ao ficar em pé, melhora ao sentar, sem irradiação",
+   "sha256": "9763abb5a8335e1bb316f40f9d4b0d8a49664df4d35834c0a71391e3e343b946"
+  },
+  {
+   "texto": "Dor lombar inflamatória, rigidez matinal de 1 hora, melhora com exercício, jovem",
+   "sha256": "0d7c350d6f327a63274f15370518f5296a18e07fe6109ba1ee11d7786cad7f52"
+  },
+  {
+   "texto": "Fibromialgia, dor generalizada há anos",
+   "sha256": "d37b592ee7236f50460842d57c811ef59bf3ecc585e51b57ba069c95e264c1a8"
+  },
+  {
+   "texto": "Hipermobilidade articular, várias luxações",
+   "sha256": "7d8c25615ff906da6c4e72cc39be3741c9bf3b2a541d78c2e5cee7925e3aa256"
+  },
+  {
+   "texto": "Caiu com a mão espalmada, dor na tabaqueira anatômica",
+   "sha256": "b98329a6347fa4eb6a07bd659ed562da815ba47202a3df3adca10cbf4441125f"
+  },
+  {
+   "texto": "Dor no punho do lado do mindinho com formigamento no anelar e mínimo, ciclista",
+   "sha256": "1f0765c2fa12ab8f43cea467c1349721de4b0b40db9d82adb7930a00c2920b45"
+  },
+  {
+   "texto": "Torceu o pé e dói na base do quinto metatarso",
+   "sha256": "e534a92e162ab800fab4f2baf0115aa7fbbd290ea5431556308226a2d28f9721"
+  },
+  {
+   "texto": "Dor atrás do calcanhar com caroço, sapato aperta",
+   "sha256": "becd38b88fd7e46f38134e7243d290a4236b2934f68b5d9ee645c8d2b8f3c5ce"
+  },
+  {
+   "texto": "Dor na perna em queimação durante a corrida que some ao parar, sensação de pressão",
+   "sha256": "fddb678dfb40f76dc8a4a95fd824fef35d6c7995b7a64473b0417d9ab4bd78ca"
+  },
+  {
+   "texto": "Pós-operatório de prótese total de joelho, rigidez",
+   "sha256": "b00c46c8484c3505e2d4e24f2c888f87b8fafe32fecedfa000308b56a65ac0ff"
+  },
+  {
+   "texto": "Pós-operatório de reparo do manguito rotador há 4 semanas, usa tipoia",
+   "sha256": "51d71dec67acc49bd22b6d0e3faabc2685446b381a890ccbadcbb035da4273d6"
+  },
+  {
+   "texto": "Fratura de clavícula há 6 semanas",
+   "sha256": "34b964804091148ef57b19bd905289e32b5ab2cc48e22aafc293d45ef6097e5d"
+  },
+  {
+   "texto": "Fratura de patela operada",
+   "sha256": "b73a18f576104a23c9e07ab834d3effffd4bfb9470ef7e0952d1e325f1213492"
+  },
+  {
+   "texto": "Hipercifose, dor no meio das costas, trabalha curvado",
+   "sha256": "fae47c7b3d74bb515c8710d864d1fc9c7eef1ab517a51278d2ff3c9248cd4044"
+  },
+  {
+   "texto": "Dor lombar após cirurgia de artrodese",
+   "sha256": "b82b420d5513c801597d8c959c895b24dabed9b379bbb9c025fa3676de8f72a8"
+  },
+  {
+   "texto": "Osteoporose, sem dor, quer prevenir quedas",
+   "sha256": "6564de81ebac527f77998607587cb02e489f2247f353718275f14cd3225757ce"
+  },
+  {
+   "texto": "Lesão muscular na coxa posterior ao correr, senti uma fisgada",
+   "sha256": "470e9fe847d08386100279047e62cd6718025ee4a2e56e53bf6676bf67d7496a"
+  },
+  {
+   "texto": "Contusão na coxa (paulistinha) no futebol",
+   "sha256": "e7d113698fc8a0324ad034aaece41e204de3a4c3039a01a2df4b422b0fb0dec6"
+  },
+  {
+   "texto": "Dor no dedo após bolada, não estica a ponta do dedo",
+   "sha256": "c860be1488d8a8ec69daad1d2014eb2fc3ddb1923afd68a5e4d76a493b568ebd"
+  },
+  {
+   "texto": "Tendinite do glúteo médio",
+   "sha256": "886a2fa4a3e9c58b2ce5126c8e4dcc89d416651bf5d699d88e6517099ae36cfa"
+  },
+  {
+   "texto": "Bursite no ombro",
+   "sha256": "f8aea7cba5342e688c8899ecb4b32d5d7a3176eb8c1c50e3eebb22e6964a0e7f"
+  },
+  {
+   "texto": "Bursite no joelho, ajoelha muito no trabalho",
+   "sha256": "a1b59186eec7e651e37bb2e0a5e21b637fd18a0fce55efca52fbccee74bb96ec"
+  },
+  {
+   "texto": "Dor lombar há 1 mês, piora ao sentar. Tem perdido peso sem querer e sente febre à noite. Trabalha em escritório.",
+   "sha256": "6a9e81559dd207318ba6ce88f8fdef032dbd3c83f98b317b20821823defca38b"
+  },
+  {
+   "texto": "Paciente com dor no ombro esquerdo que piora ao subir escada e melhora em repouso, com falta de ar.",
+   "sha256": "c93e51e6a39a87f3e7fd25661424d38686af440baed94a8f1d531b053f380c43"
+  },
+  {
+   "texto": "Dor no ombro direito, tem cálculo na vesícula, dor piora após comer.",
+   "sha256": "aa3c49022c60edb51ab4732b3b1c0100cb3c25d1da53e7c867c35c80df7ad920"
+  },
+  {
+   "texto": "Dor no quadril com histórico de câncer de próstata",
+   "sha256": "db53179b29c03dd384935edb2390d4dc3bf2289610d8fbeedaae2e549bfc3d1e"
+  },
+  {
+   "texto": "Dor nas costas e na perna, fraqueza progressiva nas duas pernas, tropeçando",
+   "sha256": "3acda3a6eb1779ab6431e13e63d0bd8e022ff1c446c7e2886dc72ad4750ff86a"
+  },
+  {
+   "texto": "Dor cervical com mãos desajeitadas, deixa cair objetos",
+   "sha256": "068687ef06e75359e7855c63b8742fef9e245e1f98da3f67a1ba4057b9fe7bb6"
+  },
+  {
+   "texto": "Cefaleia nova após os 50 anos com dor na mandíbula ao mastigar",
+   "sha256": "c626abd6731e7639755d2743ff1504ab97612ee3110f29f1a666d8815fee9c82"
+  },
+  {
+   "texto": "Dor nas costas em usuário de drogas injetáveis com febre",
+   "sha256": "8291076e0a13fbd6c207a077f82084664a1f016e8ac50e3ccdbeb2692be02b79"
+  },
+  {
+   "texto": "Dor no joelho direito... na verdade é o esquerdo",
+   "sha256": "267da7240a7d55fffd73ee30dc1b250ed6e583105f89d6830e1b68398910e6c7"
+  },
+  {
+   "texto": "Dor no ombro, mas o que incomoda mesmo é o pescoço",
+   "sha256": "52eac68df671f1a04d6547326de98d0b70ba4e44e3eff0cdd7374eca7a6915c8"
+  },
+  {
+   "texto": "Não sente dor, só formigamento no pé",
+   "sha256": "c9a612b55ab6b2374cee62ae54fa0df3e8d7ca91f84dff4192d7551daf599b8e"
+  },
+  {
+   "texto": "Criança de 8 anos com dor no joelho depois de cair de bicicleta, anda normal",
+   "sha256": "e7f46942e300659edacc5a4da54571d2928605aabf7f60fd514a470032db1954"
+  },
+  {
+   "texto": "Paciente de 40 anos mancando por entorse de tornozelo",
+   "sha256": "4072d6eac004f51e7ac94dfd12b4648024467c4c64e9a5698007df8f5f0e5cee"
+  },
+  {
+   "texto": "Dor no punho, sem queda, dor na tabaqueira ao digitar",
+   "sha256": "22b928457289c7b303d3d8eead3aa87c910190702ea697863c5678588d4f2629"
+  },
+  {
+   "texto": "Dor no ombro direito, operou a vesícula há 5 anos, dor ao levantar o braço",
+   "sha256": "f0b40d11b97ed57c299e7540b6d5f334c021499034dd5cb9f04139be0350fa91"
+  },
+  {
+   "texto": "Dor lombar, nega febre, fez tratamento de câncer de pele há 10 anos",
+   "sha256": "4484ea3e5afb8a109e380dac988b842386f31b6c22bd4477fabd516bee102f20"
+  },
+  {
+   "texto": "Dor lombar. Mãe teve câncer de mama.",
+   "sha256": "2f05a1e0a12065c8a7c57a7810d2c6b7eaacdc48bbe527578ae473c9048de6c2"
+  },
+  {
+   "texto": "Dor lombar, perdeu peso fazendo dieta",
+   "sha256": "a59b7eddd1401efaa1ba892a450ebf73bc8c5739b8205e924fa313187800f7ee"
+  },
+  {
+   "texto": "Dor no quadril, nega câncer",
+   "sha256": "074a43c1a0044955e6fa4b023082015cb1febe8218c196de0c578701901f06b8"
+  },
+  {
+   "texto": "Dor no pescoço após dormir de mau jeito, tontura ao levantar da cama de manhã",
+   "sha256": "36f7b9f02254cec93aa286d7de8ab58318ed71d5afc3d32bb13c37b6637c4465"
+  },
+  {
+   "texto": "Dor de cabeça que melhora com dipirona, igual às outras",
+   "sha256": "196a7d5ad819805803eeb6f6334f40cf9f21e70efddd0aa2e7f33f2884f8c2cd"
+  },
+  {
+   "texto": "Dor lombar em usuário de drogas injetáveis, sem febre",
+   "sha256": "801dc4151cc1f513f91641aea6774321b8a560f842da24e3e86c5d7bc7175db1"
+  },
+  {
+   "texto": "Menina de 6 anos mancando há 2 semanas, dor na coxa",
+   "sha256": "5efcc98edcac6fa99bf53c06f72c0191c7b4de51d6176d135f36a11f13f4aec2"
+  },
+  {
+   "texto": "Adolescente 13a, obeso, manca e dói o joelho esquerdo",
+   "sha256": "bb7f322ecd55adf727812d8b00454e790f9f7ef6128ed00e85a27657bb2c8835"
+  },
+  {
+   "texto": "Levou um tombo de bike, apoiou na mão, dor na tabaqueira anatômica",
+   "sha256": "4821f3a6c12eebeea5ea75e04817b1b6e5c2fc31c2cbd1a63758986bf757dd62"
+  },
+  {
+   "texto": "Dor nas costas, ex-usuário de drogas injetáveis, febre há 3 dias",
+   "sha256": "ee9905c29822e9fa5e1be8b5da5710c462ae571aed2fd4855206c502a50de009"
+  },
+  {
+   "texto": "Dor no ombro direito e náusea depois do almoço, tem pedra na vesícula",
+   "sha256": "cf6c2120ef57d88a545b840514031da0054f551fef9eec7aa3e22d46ffa57742"
+  },
+  {
+   "texto": "Dor no quadril. Teve câncer de mama há 3 anos.",
+   "sha256": "66f402578e727df22d6f5655714b8e6958ecc05463c55a46c0e2261b40a5842e"
+  },
+  {
+   "texto": "Dor lombar, emagreceu 8 kg sem querer",
+   "sha256": "7c2d62cf94ed827035a6eb3bb87b9d0ee2c973230a95238050668d2b04e97be2"
+  },
+  {
+   "texto": "Fez reconstrução do LCA há 3 semanas",
+   "sha256": "875ceadf6a10c9dd368801e5047eb635c2fb70f1ccba34f96a498c522cf83317"
+  },
+  {
+   "texto": "Colocou prótese de joelho há 1 mês",
+   "sha256": "551e93c358dc0c7dfe95f11139df8414ea4bdd09e55a26a9ba5228c183033d8c"
+  },
+  {
+   "texto": "Operou o manguito há 6 semanas, ainda de tipoia",
+   "sha256": "3a2afbf57e8c7ebfed0ac23677895de89396b12b13b07a86e9827356d2952a87"
+  },
+  {
+   "texto": "Prótese de quadril há 20 dias, anda de andador",
+   "sha256": "d0a231cbcec949080f2c974fbd16137279160de21db7d0a9fa68babafc313b6a"
+  },
+  {
+   "texto": "Corredora com canelite",
+   "sha256": "9809f07c7e080adb34857c3d45fbf3e1c85ff9a8008aa7bcfa1d334dcd8fe82f"
+  },
+  {
+   "texto": "Dor atrás do calcanhar onde o sapato aperta, tem um caroço",
+   "sha256": "a1e14ead68fb536c008e104f5e88e02c6f5208a80919711423b1dec601c0c47a"
+  },
+  {
+   "texto": "Criança de 10 anos, joga futebol, dor no calcanhar",
+   "sha256": "44692c7ab800f617efd417598ce8534f71ad8cc528a22ec4ba91a24d710d3589"
+  },
+  {
+   "texto": "Torceu o pé e dói na base do quinto metatarso",
+   "sha256": "e534a92e162ab800fab4f2baf0115aa7fbbd290ea5431556308226a2d28f9721"
+  },
+  {
+   "texto": "Bateu o carro, efeito chicote, dor no pescoço",
+   "sha256": "b4bf1ad361857b5c66db32271a493f5205cb86c4a54403d388feac94a85a24a3"
+  },
+  {
+   "texto": "Escoliose, dor no meio das costas",
+   "sha256": "634021566a22d79a95af8b05db93d27423abf09b63a3dffb8a630e45b1d2acff"
+  },
+  {
+   "texto": "Ciclista com formigamento no mindinho e anelar, apoia muito no guidão",
+   "sha256": "fef176b8fc14d4b34e7842a65d7063b52789c4739d1bdb0d5a57e29a5f2132c2"
+  },
+  {
+   "texto": "Rigidez matinal nas mãos por mais de 1 hora, punhos inchados",
+   "sha256": "560aa68c3b681dab1ebaa1ad6311041ddb4efc1610bcb0794d3b64756fb32e83"
+  },
+  {
+   "texto": "Nega canelite, dor no joelho ao correr",
+   "sha256": "3caa6248752f1f1b3a21b573bcbd1e49f2f5710f4528e4f10d618f5ae09d619f"
+  },
+  {
+   "texto": "Marido tem prótese de quadril. Eu tenho dor no joelho.",
+   "sha256": "5cadccb5b75960d334d410492b8b6c496e4a87e07a6da32960a03ec308d6b8ae"
+  },
+  {
+   "texto": "Sem Neer positivo, dor no cotovelo lateral",
+   "sha256": "3eff2262999cde24c32a78f28f1c18dd53ae3d63bd4e744344ab59d531a58150"
+  },
+  {
+   "texto": "O que mais incomoda é o joelho, mas também dói o tornozelo",
+   "sha256": "22fb4853e5d88ff62f30a4583dca42942ab24045bc09cd846ad918c00e820880"
+  },
+  {
+   "texto": "Jogador de tênis com dor no ombro",
+   "sha256": "07c95ad3deaf5c31741e636d41a18c70774a4649924ac4eb091eb7cb3975f3e8"
+  },
+  {
+   "texto": "Nao sinto dor so dormencia na mao",
+   "sha256": "c21900f9d8d9ab8e92f29cc0a328da641c3a735e85b66d7b16912f4f1cbed6e3"
+  },
+  {
+   "texto": "Paciente com histórico de dor lombar, hoje dor no ombro",
+   "sha256": "b387c3e9fa4d60241caf0a7803fcaa213ab692ca93d97be67087204bda8d9fce"
+  },
+  {
+   "texto": "<script>",
+   "sha256": "39f801a6fd99462f45c37d6e025a56dd35c976bcfd1f5e0b595a91e4030f1326"
+  },
+  {
+   "texto": "Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. Dor no joelho ao agachar. ",
+   "sha256": "6b04c7acce330f2e34387dc5dbdb86014ab6a04023eeeaf20b1778c13ab5b1ac"
+  },
+  {
+   "texto": "Paciente refere dor lombar há 3 meses que irradia para a perna esquerda até o pé, com formigamento, piora ao sentar, nega febre, sem perda de força. Também dor no ombro direito ao elevar o braço, não passa do cotovelo.Paciente refere dor lombar há 3 meses que irradia para a perna esquerda até o pé, com formigamento, piora ao sentar, nega febre, sem perda de força. Também dor no ombro direito ao elevar o braço, não passa do cotovelo.Paciente refere dor lombar há 3 meses que irradia para a perna esquerda até o pé, com formigamento, piora ao sentar, nega febre, sem perda de força. Também dor no ombro direito ao elevar o braço, não passa do cotovelo.Paciente refere dor lombar há 3 meses que irradia para a perna esquerda até o pé, com formigamento, piora ao sentar, nega febre, sem perda de força. Também dor no ombro direito ao elevar o braço, não passa do cotovelo.Paciente refere dor lombar há 3 meses que irradia para a perna esquerda até o pé, com formigamento, piora ao sentar, nega febre, sem perda de força. Também dor no ombro direito ao elevar o braço, não passa do cotovelo.",
+   "sha256": "f6b53de3068c5fe129fadc46405f5f6ee54ebbc8393c9148cc9e6fa8d1a30de6"
+  }
+ ]
+}
