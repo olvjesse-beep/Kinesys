@@ -613,9 +613,11 @@
         const secao=document.createElement('section');
         secao.className='ks30-entrevista';
         secao.setAttribute('aria-label','Entrevista clínica');
+        const pendentesSeguranca=registros.filter(r=>r.tipo==='seguranca'&&
+            !/^(n[aã]o[.! ]|nega\b|nenhum\b|sem\b)/i.test(String(r.resposta||'').trim()));
         const historico=registros.length?'<details><summary>Respostas registradas ('+registros.length+')</summary><div class="ks30-entrevista-historico">'+registros.map((r,i)=>
             '<div><strong>'+esc(r.pergunta)+'</strong><p>'+esc(r.resposta)+'</p><button type="button" data-radar-excluir="'+i+'" class="btn-link-compacto">Revisar</button></div>').join('')+'</div></details>':'';
-        secao.innerHTML='<h3>Entrevista clínica</h3>'+
+        secao.innerHTML='<h3>Entrevista clínica</h3>'+ (pendentesSeguranca.length?'<p role="alert">Triagem de segurança: '+pendentesSeguranca.length+' resposta(s) exigem revisão profissional.</p>':'')+
             (atual?'<label for="ks30_resposta_radar"><strong>'+esc(atual.texto)+'</strong></label>'+
             '<textarea id="ks30_resposta_radar" rows="2" placeholder="Registre o relato específico do paciente"></textarea>'+
             '<div class="ks30-entrevista-acoes"><button type="button" class="btn-primary" data-radar-registrar>Registrar resposta</button>'+
@@ -627,7 +629,7 @@
             const salvar=(pular)=>{
                 const resposta=pular?'Não investigado':String(secao.querySelector('#ks30_resposta_radar')?.value||'').trim();
                 if(!resposta)return;
-                if(api.registrarRadar({id:atual.id,pergunta:atual.texto,resposta,contexto,regiaoId:atual.regiaoId||((plano.regioes||[]).length===1?plano.regioes[0].id:'')})){
+                if(api.registrarRadar({id:atual.id,pergunta:atual.texto,resposta,contexto,tipo:atual.origem==='seguranca'?'seguranca':'anamnese',regiaoId:atual.regiaoId||((plano.regioes||[]).length===1?plano.regioes[0].id:'')})){
                     atualizar(true);
                 }
             };
