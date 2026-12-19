@@ -252,3 +252,63 @@
 }
 .ks-queixas-avaliacao details > summary { cursor: pointer; }
 .ks-queixas-avaliacao ul { margin-block: .4rem; padding-inline-start: 1.25rem; }
+
+
+/* Entrevista clínica: mesma hierarquia, grade e tokens oficiais da avaliação. */
+#tela_avaliacao .ks30-entrevista{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--kds-space-3);
+  margin:0 0 16px;
+  padding:16px;
+  border:1px solid var(--kds-line);
+  border-radius:var(--kds-radius-md);
+  background:var(--kds-surface-soft);
+  min-width:0;
+}
+#tela_avaliacao .ks30-entrevista h3{
+  margin:0;
+  color:var(--kds-text);
+  font-family:var(--kds-font-family-ui);
+  font-size:var(--kds-font-heading-sm);
+  line-height:var(--kds-leading-ui);
+}
+#tela_avaliacao .ks30-entrevista label{
+  display:block;
+  color:var(--kds-text);
+  font-size:var(--kds-font-content);
+  line-height:var(--kds-leading-text);
+}
+#tela_avaliacao .ks30-entrevista textarea{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-height:85px;
+  padding:10px 12px;
+  border:1px solid var(--kds-line);
+  border-radius:var(--kds-radius-sm);
+  font-family:var(--kds-font-family-ui);
+  font-size:var(--kds-font-field);
+  background:var(--kds-surface);
+  color:var(--kds-text);
+  resize:vertical;
+}
+#tela_avaliacao .ks30-entrevista-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tela_avaliacao .ks30-entrevista-acoes button{min-height:var(--kds-button-height)}
+#tela_avaliacao .ks30-entrevista small{
+  color:var(--kds-muted);
+  font-size:var(--kds-font-label);
+  line-height:var(--kds-leading-text);
+}
+#tela_avaliacao .ks30-entrevista-historico{display:grid;gap:8px;margin-top:10px}
+#tela_avaliacao .ks30-entrevista-historico>div{
+  padding:10px;
+  border:1px solid var(--kds-line-soft);
+  border-radius:var(--kds-radius-sm);
+  overflow-wrap:anywhere;
+}
+#tela_avaliacao .ks30-entrevista-historico p{margin:6px 0}
+@media(max-width:620px){
+  #tela_avaliacao .ks30-entrevista{padding:12px}
+  #tela_avaliacao .ks30-entrevista-acoes button{flex:1 1 100%}
+}

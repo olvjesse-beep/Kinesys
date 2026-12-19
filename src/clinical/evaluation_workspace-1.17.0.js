@@ -556,7 +556,7 @@
     }
     function comporDocumentoSemantico(plano){
         const grupos=[
-            ['História clínica',['queixa','associados','repercussoes','diagnosticos_relatados','indicacoes_relatadas','caracterizacao','continuidade','inicio']],
+            ['História clínica',['queixa','associados','repercussoes','diagnosticos_relatados','indicacoes_relatadas','caracterizacao','continuidade','inicio','entrevista']],
             ['Antecedentes e contexto',['antecedentes','cirurgias','medicamentos','trabalho','atividade','rotina','informacoes_complementares','complemento']],
             ['Exames de imagem',['imagem']],
             ['Exame físico-funcional e correlação clínica',['exame_livre','exame','sintese','limite']],
@@ -681,6 +681,15 @@
             if(id&&!queixa.fatoRelatoId)queixa.fatoRelatoId=id;
         }
         paragrafos.forEach(p=>blocos.push(p));
+        // Inclui apenas respostas da entrevista do contexto clínico atual.
+        // Não reclassifica respostas como testes ou diagnósticos.
+        const respostasAtuais=window.KineSysMotorClinico3?.respostasAtivas?.()||[];
+        (Array.isArray(respostasAtuais)?respostasAtuais:[]).forEach(r=>{
+            const pergunta=String(r?.pergunta||'').trim(),resposta=String(r?.resposta||'').trim();
+            if(!pergunta||!resposta||/^n[aã]o investigado$/i.test(resposta))return;
+            adicionar('entrevista','Entrevista: '+pergunta+' Resposta informada: '+resposta,
+                [{campo:'contextoAnamnese.entrevistaRadar',perguntaId:r.id,regiaoId:r.regiaoId||''}]);
+        });
         // Composição estruturada existente, mas sem copiar a HMA novamente.
         const semRelato={...d,relatoParaDedupe:relato.origem,campos:{...d.campos,paciente_hma:'',hma:''}};
         const grupoContexto=t=>/procedimento|cirúrg|cirurg|trauma|órtese|apoio de carga/i.test(t)?'cirurgias':/medicamento|infiltraç/i.test(t)?'medicamentos':/imagem/i.test(t)?'imagem':/atividade profissional|rotina de trabalho|ocupacional|exposição de/i.test(t)?'trabalho':/pratica |atividade física|prática envolve|carga recente/i.test(t)?'atividade':'antecedentes';

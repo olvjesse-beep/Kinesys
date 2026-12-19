@@ -128,7 +128,14 @@
         estado.resultadosSchemaVersion=2;
     }
     function fingerprintContextoSeguranca232(contexto=coletarContextoClinico()){
-        const material=[contexto?.hma||'',contexto?.origemIrradiacao||'',contexto?.irradiacao||'',contexto?.idade||'',contexto?.mecanismo||''].map(v=>removerAcentos(String(v)).replace(/\s+/g,' ').trim()).join('|');
+        // Toda alteração em QP, respostas ou HMA invalida revisão anterior.
+        // Não misturar respostas de queixas diferentes na mesma string.
+        const material=JSON.stringify([
+            contexto?.hma||'',contexto?.origemIrradiacao||'',contexto?.irradiacao||'',
+            contexto?.idade||'',contexto?.mecanismo||'',
+            Array.isArray(contexto?.relatosQueixas)?contexto.relatosQueixas:[],
+            Array.isArray(contexto?.respostasEntrevista)?contexto.respostasEntrevista:[]
+        ].map(v=>typeof v==='string'?removerAcentos(v).replace(/\s+/g,' ').trim():v));
         return hashCurto232(material);
     }
 
@@ -481,6 +488,34 @@
     function contextoTem232(t,regex){return fatoNaoNegado232(t,regex);}
 
     window.detectarAlertasTextuaisHMA = function(contexto){
+        // Preservar o escopo de cada queixa: sinais de relatos independentes
+        // não devem formar um alerta composto artificialmente.
+        const respostas=Array.isArray(contexto?.respostasEntrevista)?contexto.respostasEntrevista:[];
+        const triagensPendentes=respostas.filter(r=>{
+            if(!r||typeof r!=='object'||r.tipo!=='seguranca')return false;
+            const resposta=removerAcentos(String(r.resposta||'').trim()).toLowerCase();
+            // Não investigado, sim, dúvida ou narrativa ambígua NÃO liberam segurança.
+            return !/^(nao\b|nega\b|sem\b|nenhum\b|nenhuma\b)/.test(resposta)||/^nao investigad/.test(resposta);
+        });
+        const relatos=[
+            ...(Array.isArray(contexto?.relatosQueixas)?contexto.relatosQueixas:[])
+                .map(q=>typeof q==='string'?q:[q?.texto,q?.historia].filter(Boolean).join('. ')),
+            ...respostas.map(r=>typeof r==='string'?r:String(r?.resposta||''))
+                .filter(t=>t.length>=8&&!/^(sim|nao|n[aã]o investigado|talvez)$/i.test(t.trim()))
+        ].filter(Boolean);
+        if(relatos.length||triagensPendentes.length){
+            const geral=window.detectarAlertasTextuaisHMA({...contexto,relatosQueixas:[],respostasEntrevista:[]});
+            const porRelato=relatos.flatMap(hma=>window.detectarAlertasTextuaisHMA({
+                hma,idade:contexto?.idade,irradiacao:'',origemIrradiacao:'',relatosQueixas:[],respostasEntrevista:[]
+            }));
+            const revisoes=triagensPendentes.map(r=>({
+                id:'revisao_entrevista_'+hashCurto232(String(r.id||r.pergunta||'')),
+                titulo:'Resposta de segurança pendente de revisão',
+                desc:'Confira o relato da entrevista e registre a decisão clínica. Não indica diagnóstico.',
+                regioes:r.regiaoId?[r.regiaoId]:null
+            }));
+            return [...new Map([...geral,...porRelato,...revisoes].map(alerta=>[alerta.id,alerta])).values()];
+        }
         const t=removerAcentos([contexto?.hma||'',contexto?.irradiacao||'',contexto?.origemIrradiacao||''].join(' '));
         const alertas=[],push=(id,titulo,desc,cond,regioes=null)=>{if(cond)alertas.push({id,titulo,desc,regioes});};
         const tem=(re)=>contextoTem232(t,re);
@@ -494,7 +529,9 @@
         const febre=tem(/\bfebre\b/),secrecao=tem(/secrecao[^.;!?\n]{0,30}ferida|pus|ferida[^.;!?\n]{0,25}abriu|calor[^.;!?\n]{0,25}ferida|rubor[^.;!?\n]{0,25}ferida/);
         push('infeccao_posop','Possível complicação infecciosa','Febre, secreção, calor/rubor progressivo ou piora sistêmica no pós-operatório devem ser revistos.',febre||secrecao);
 
-        const sela=tem(/anestesia[^.;!?\n]{0,25}sela/),urin=tem(/perda[^.;!?\n]{0,25}urina|retencao[^.;!?\n]{0,25}urina/),fecal=tem(/incontinencia[^.;!?\n]{0,25}fecal/),bilateral=tem(/fraqueza[^.;!?\n]{0,35}(?:duas pernas|bilateral)/);
+        const sela=tem(/anestesia[^.;!?\n]{0,25}sela|(?:perda|alteracao|reducao)[^.;!?\n]{0,38}sensibilidade[^.;!?\n]{0,38}(?:perine|genital|perianal|regiao da sela)|(?:dormencia|formigamento)[^.;!?\n]{0,30}(?:perine|genital|perianal|regiao da sela)/);
+        const urin=tem(/(?:perda|retencao)[^.;!?\n]{0,25}urina|(?:dificuldade|hesitacao)[^.;!?\n]{0,32}(?:iniciar[^.;!?\n]{0,15}(?:micc|urin)|urinar|micc)|(?:perda|diminuicao|alteracao)[^.;!?\n]{0,38}(?:sensacao|sensibilidade)[^.;!?\n]{0,35}(?:bexiga|urina|micc)|(?:incontinencia|retencao)[^.;!?\n]{0,20}urin|(?:jato|fluxo)[^.;!?\n]{0,20}urinario[^.;!?\n]{0,28}(?:fraco|enfraquec|reduzid|diminu|alter)|(?:perda|alteracao)[^.;!?\n]{0,20}controle[^.;!?\n]{0,22}(?:bexiga|urin)/);
+        const fecal=tem(/incontinencia[^.;!?\n]{0,25}fecal/),bilateral=tem(/fraqueza[^.;!?\n]{0,35}(?:duas pernas|bilateral)/);
         push('cauda_equina','Possível síndrome de cauda equina','Alteração esfincteriana, anestesia em sela ou déficit bilateral/progressivo exige triagem urgente.',sela||urin||fecal||bilateral,['lombar']);
 
         const fraq=tem(/fraqueza|perda[^.;!?\n]{0,20}forca/),prog=tem(/piorando|progressiv|progressao/),paralis=tem(/paralis/);

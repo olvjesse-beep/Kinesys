@@ -823,7 +823,15 @@ async function carregarPacienteParaEdicao(id, avaliacaoIdEditar = null) {
             if (document.getElementById('chk_aine_recente')) document.getElementById('chk_aine_recente').checked = !!med.aineRecente;
         }
 
-        if (avaliacaoRecente.mapeamento?.clinicaEstruturada) preencherClinicaEstruturada({...avaliacaoRecente.mapeamento.clinicaEstruturada,laudo:avaliacaoIdEditar?avaliacaoRecente.mapeamento.clinicaEstruturada.laudo:null});
+        if (avaliacaoRecente.mapeamento?.clinicaEstruturada) {
+            const anterior=avaliacaoRecente.mapeamento.clinicaEstruturada;
+            // Na reavaliação, entrevista e laudo anteriores são histórico,
+            // não respostas atuais. Edição do mesmo registro preserva ambos.
+            const contextoAnamnese=avaliacaoIdEditar?anterior.contextoAnamnese:
+                {...(anterior.contextoAnamnese||{}),entrevistaRadar:[]};
+            preencherClinicaEstruturada({...anterior,contextoAnamnese,
+                laudo:avaliacaoIdEditar?anterior.laudo:null});
+        }
         else preencherClinicaEstruturada({});
         window.preencherCirurgiasAvaliacaoKineSys?.(avaliacaoRecente.mapeamento?.clinicaEstruturada?.cirurgias||avaliacaoRecente.cirurgias||[]);
         window.preencherMedicamentosAvaliacaoKineSys?.(avaliacaoRecente.mapeamento?.clinicaEstruturada?.medicamentos||avaliacaoRecente.medicamentos||[]);
@@ -2619,7 +2627,13 @@ function coletarContextoClinico() {
     const textoCombinado = [hma, origemIrradiacao, irradiacao, mecanismo].filter(Boolean).join(' ');
     const topologia = analisarTopologiaSintomasKineSys(hma, origemIrradiacao, irradiacao);
     return {
-        hma: removerAcentos(hma), relatosQueixas, origemIrradiacao: removerAcentos(origemIrradiacao), irradiacao: removerAcentos(irradiacao), tipoDor, mecanismo,
+        hma: removerAcentos(hma), relatosQueixas,
+        respostasEntrevista:(window.KineSysMotorClinico3?.respostasAtivas?.()||[])
+            .map(r=>({id:String(r.id||''),pergunta:String(r.pergunta||''),
+                resposta:String(r.resposta||'').trim(),tipo:r.tipo==='seguranca'?'seguranca':'anamnese',
+                regiaoId:String(r.regiaoId||'')}))
+            .filter(r=>r.id&&r.resposta),
+        origemIrradiacao: removerAcentos(origemIrradiacao), irradiacao: removerAcentos(irradiacao), tipoDor, mecanismo,
         esporte: removerAcentos(esporte), ocupacao: removerAcentos(ocupacao), eva, idade, fatoresPiora,
         exposicoesOcupacionais, exposicoesEsportivas, yellowFlags, textoMedicamentos: removerAcentos(textoMedicamentos),
         textoCirurgias: removerAcentos(cirurgias.map(c=>`${c.chave} ${c.texto}`).join(' ')), cirurgias,
@@ -12806,7 +12820,13 @@ document.addEventListener('click', e => {
     var box = document.getElementById('ks20_hma_radar');
     var lista = document.getElementById('ks20_hma_insights');
     if (!campo || !box || !lista) return;
-    var r = window.analisarHMAClinicaKineSys(campo.value, {
+    // Usar as queixas registradas sem alterar o campo original da HMA.
+    // A avaliação do Motor 3 já considera essas mesmas queixas no plano de exame.
+    var relatosDoRadar = (window.KineSysQueixasAvaliacao?.coletar?.() || [])
+      .map(function(q){ return [q?.texto, q?.historia].filter(Boolean).join('. '); })
+      .filter(Boolean);
+    var textoParaAnalise = [campo.value, ...relatosDoRadar].filter(Boolean).join('\n');
+    var r = window.analisarHMAClinicaKineSys(textoParaAnalise, {
       origemIrradiacao: document.getElementById('paciente_origem_irradiacao')?.value?.trim() || '',
       irradiacao: document.getElementById('paciente_irradiacao')?.value?.trim() || ''
     });
@@ -12845,6 +12865,12 @@ document.addEventListener('click', e => {
     box.dataset.raciocinio = JSON.stringify(r.raciocinio || null);
     box.dataset.fatos = JSON.stringify({ versao: VERSAO_MOTOR_HMA, local: r.local, eventos: r.eventos || [], eventosClinicos: r.eventosClinicos || [], clausulas: r.clausulas || [], provenienciaSinais: r.provenienciaSinais || {}, negacoesDetectadas: r.negacoesDetectadas || [], topologiaAnatomica:r.topologiaAnatomica||null, conflitosLateralidade:r.conflitosLateralidade||[], sobreposicoesEvidencia: r.sobreposicoesEvidencia || [], sinais: r.sinais || [], achados: r.achados, suspeitaPrincipal: r.suspeitaPrincipal, diferenciais: r.diferenciais, lacunas: r.lacunas, alertas: r.alertas, raciocinio:r.raciocinio||null });
   };
+  // O Motor 3 emite atualização também quando a QP é editada.
+  document.addEventListener('kinesys:motor3-plano-atualizado', function(){
+    if (document.getElementById('tela_avaliacao')?.classList.contains('ativa')) {
+      window.renderizarRadarHMAKineSys?.();
+    }
+  });
 })();
 
 /* ========================================================================== 

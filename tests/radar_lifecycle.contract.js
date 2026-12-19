@@ -202,3 +202,218 @@ assert.strictEqual(preencherGTPS(['positivo','positivo','','']),'positivo','palp
 assert.notStrictEqual(preencherGTPS(['negativo','negativo','positivo','positivo']),'positivo','dois itens acessórios não substituem os testes estudados');
 assert.notStrictEqual(preencherGTPS(['positivo','inconclusivo','positivo','positivo']),'positivo','abdução inconclusiva não equivale a positiva');
 console.log('Scientific library integration: eight patterns + negation, family attribution and published cluster boundaries OK');
+
+
+/* Radar: QP e HMA devem compartilhar a triagem, com segurança por queixa. */
+{
+ const clinicalEngine=fs.readFileSync('src/clinical/clinical_engine-1.17.0.js','utf8');
+ const inicio=clinicalEngine.indexOf('    function fatoNaoNegado232(');
+ const fim=clinicalEngine.indexOf('    function fingerprintRotas23(',inicio);
+ assert.ok(inicio>=0&&fim>inicio,'extrair o detector real de alertas');
+ const contextoAlertas={window:{},removerAcentos:s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};
+ vm.runInNewContext(clinicalEngine.slice(inicio,fim),contextoAlertas);
+ const detectar=contextoAlertas.window.detectarAlertasTextuaisHMA;
+ assert.strictEqual(typeof detectar,'function');
+ const cenarios=[
+  ['QP com alerta de cauda equina',{hma:'',relatosQueixas:['Dor lombar com retenção urinária e anestesia em sela.']},'cauda_equina',true],
+  ['Negação explícita da QP',{hma:'',relatosQueixas:['Dor lombar sem retenção urinária. Nega anestesia em sela.']},'cauda_equina',false],
+  ['Alerta permanece na HMA',{hma:'Dor lombar com retenção urinária nova.'},'cauda_equina',true],
+  ['Alerta em segunda queixa',{hma:'Dor lombar mecânica.',relatosQueixas:['Dor no ombro ao elevar o braço.','Dor lombar com retenção urinária.']},'cauda_equina',true],
+  ['Queixas independentes não fabricam combinação',{hma:'',relatosQueixas:['Dor na panturrilha sem edema.','Edema unilateral na mão.']},'vascular_mmii',false],
+  ['QP com cefaleia súbita',{hma:'',relatosQueixas:['Cefaleia súbita de intensidade máxima em segundos.']},'cefaleia_subita',true],
+  ['Cefaleia sem início súbito',{hma:'',relatosQueixas:['Cefaleia habitual sem início súbito.']},'cefaleia_subita',false]
+ ];
+ for(const [nome,contexto,id,esperado] of cenarios){
+  assert.strictEqual(detectar(contexto).some(a=>a.id===id),esperado,nome);
+ }
+ const inicioRadar=source.indexOf('  window.renderizarRadarHMAKineSys = function () {');
+ const fimRadar=source.indexOf('\n  };',inicioRadar);
+ assert.ok(inicioRadar>=0&&fimRadar>inicioRadar,'extrair o Radar existente');
+ const trechoRadar=source.slice(inicioRadar,fimRadar+5);
+ const capturados=[],campo={value:''},box={hidden:false,dataset:{}},lista={innerHTML:''};
+ const radarEnv={
+  KineSysQueixasAvaliacao:{coletar:()=>[{texto:'Dor lombar com retenção urinária.',historia:''}]},
+  analisarHMAClinicaKineSys:texto=>{
+   capturados.push(texto);
+   return {achados:[{titulo:'Queixa',valor:'Lombar'}],alertas:[],suspeitaPrincipal:null,diferenciais:[],mencoesCondicoes:[],lacunas:[],perguntasEntrevista:[],raciocinio:null,sinais:[]};
+  }
+ };
+ const dom={getElementById:id=>id==='paciente_hma'?campo:id==='ks20_hma_radar'?box:id==='ks20_hma_insights'?lista:null};
+ const preparar=new Function('window','document','escapeHTML','VERSAO_MOTOR_HMA',trechoRadar+'\nreturn window.renderizarRadarHMAKineSys;');
+ const render=preparar(radarEnv,dom,x=>String(x),'regressao');
+ render();
+ assert.strictEqual(capturados[0],'Dor lombar com retenção urinária.','QP isolada deve integrar o Radar');
+ assert.strictEqual(campo.value,'','QP não pode sobrescrever a HMA');
+ campo.value='Dor cervical há uma semana.';
+ radarEnv.KineSysQueixasAvaliacao.coletar=()=>[];
+ render();
+ assert.strictEqual(capturados[1],campo.value,'HMA isolada deve continuar sendo analisada');
+ assert.match(source,/document\.addEventListener\('kinesys:motor3-plano-atualizado'/,
+  'alterar a QP deve atualizar a mesma visualização');
+ console.log('Radar QP/HMA: 7 casos de segurança, 2 leituras e evento de atualização OK');
+}
+
+
+/* Entrevista sequencial: persistência canônica, revisão, deduplicação e isolamento. */
+{
+ const contextSource=fs.readFileSync('src/clinical/evaluation_context_panels-1.18.3.js','utf8');
+ const from=contextSource.indexOf(' function respostasRadar(){');
+ const to=contextSource.indexOf(' window.KineSysContextoAnamnese=',from);
+ assert(from>=0&&to>from,'entrevista deve reutilizar o contexto estruturado existente');
+ const testContext={window:{agendarAutosaveKineSys(){}},JSON};
+ vm.createContext(testContext);
+ vm.runInContext('let preservado={};\n'+contextSource.slice(from,to)+
+   '\nthis.api={respostasRadar,registrarRadar,excluirRadar};this.serializar=()=>JSON.parse(JSON.stringify(preservado));'+
+   'this.preencher=x=>{preservado=JSON.parse(JSON.stringify(x||{}));};',testContext);
+ const dados={id:'pergunta:localizacao',pergunta:'Onde está a dor?',resposta:'Dor lateral no ombro direito.',contexto:'pacienteA/queixaA',regiaoId:'ombro'};
+ assert(testContext.api.registrarRadar(dados),'registro válido');
+ assert.strictEqual(testContext.api.respostasRadar().length,1);
+ assert(testContext.api.registrarRadar({...dados,resposta:'Dor anterior no ombro direito.'}));
+ assert.strictEqual(testContext.api.respostasRadar().length,1,'revisão da mesma pergunta não duplica resposta');
+ assert.strictEqual(testContext.api.respostasRadar()[0].resposta,'Dor anterior no ombro direito.');
+ const salvo=testContext.serializar();
+ testContext.preencher({});
+ assert.strictEqual(testContext.api.respostasRadar().length,0,'troca de paciente não conserva respostas');
+ testContext.preencher(salvo);
+ assert.strictEqual(testContext.api.respostasRadar().length,1,'resposta deve sobreviver ao JSON da avaliação');
+ assert(testContext.api.excluirRadar(dados.id,dados.contexto),'revisão remove apenas o registro escolhido');
+ assert.strictEqual(testContext.api.respostasRadar().length,0);
+ assert(!testContext.api.registrarRadar({...dados,resposta:''}),'resposta vazia não deve ser gravada');
+
+ const motorSource=fs.readFileSync('src/clinical/clinical_reasoning_hma-3.0.0.js','utf8');
+ const p=motorSource.indexOf('    function contextoEntrevista(){');
+ const q=motorSource.indexOf('    function gerarPlano(){',p);
+ assert(p>=0&&q>p,'perguntas devem pertencer ao Motor 3 existente');
+ let hma='Dor no ombro direito.',queixa=[{id:'q1',texto:'Dor no ombro direito.',historia:''}];
+ const api={respostasRadar:()=>testContext.api.respostasRadar()};
+ const ambiente={window:{KineSysQueixasAvaliacao:{coletar:()=>queixa},KineSysContextoAnamnese:api},
+  document:{getElementById:id=>id==='paciente_nome'?{value:'Paciente sintético'}:id==='paciente_hma'?{value:hma}:null},
+  hmaAtual:()=>hma,arr:x=>Array.isArray(x)?x:[],uniq:x=>[...new Set(x)],n:s=>String(s||'').toLowerCase().trim()};
+ vm.createContext(ambiente);
+ vm.runInContext(motorSource.slice(p,q)+'\nthis.chave=contextoEntrevista;this.perguntas=perguntasEntrevista;this.respostas=respostasEntrevista;',ambiente);
+ const plano={perguntasEntrevista:[{texto:'Onde está a dor?'}],exame:{perguntasDirigidasCervical:['Há alteração de força?','Onde está a dor?']},
+  lacunas:['Avaliar força no exame físico','Quando começaram os sintomas?']};
+ const perguntas=ambiente.perguntas(plano);
+ assert.strictEqual(perguntas.length,3,'perguntas idênticas não devem repetir e testes não são perguntas');
+ const chaveA=ambiente.chave();
+ assert(testContext.api.registrarRadar({...dados,id:perguntas[0].id,contexto:chaveA}));
+ assert.strictEqual(ambiente.respostas().length,1);
+ hma='Dor no joelho esquerdo.';queixa=[{id:'q2',texto:'Dor no joelho esquerdo.',historia:''}];
+ assert.notStrictEqual(ambiente.chave(),chaveA,'contexto precisa mudar ao trocar queixa/HMA');
+ assert.strictEqual(ambiente.respostas().length,0,'resposta antiga não pode influenciar a nova avaliação');
+ console.log('Entrevista Radar: persistência, revisão, 3 perguntas e isolamento de contexto OK');
+}
+
+
+/* Entrevista por região e decisão de segurança vinculada ao texto atual. */
+{
+ const raw=fs.readFileSync('src/clinical/clinical_reasoning_hma-3.0.0.js','utf8');
+ const inicio=raw.indexOf('    const PERGUNTAS_REGIONAIS=');
+ const fim=raw.indexOf('    function renderEntrevista(',inicio);
+ assert(inicio>=0&&fim>inicio,'catálogo regional deve permanecer no Motor 3');
+ const mock={arr:x=>Array.isArray(x)?x:[],uniq:x=>[...new Set(x)],n:x=>String(x||'').toLowerCase(),
+   window:{KineSysContextoAnamnese:{respostasRadar:()=>[]}},
+   document:{getElementById:()=>null},hmaAtual:()=>''};
+ vm.createContext(mock);
+ vm.runInContext(raw.slice(inicio,fim)+'\nthis.questionar=perguntasEntrevista;',mock);
+ const regionais=['cervical','cefaleia','atm','ombro','lombar','joelho','quadril','tornozelo_pe','cotovelo','punho_mao','coluna_toracica'];
+ for(const regiaoId of regionais){
+  const perguntas=mock.questionar({regioes:[{id:regiaoId}],perguntasEntrevista:[],exame:{},lacunas:[]});
+  assert(perguntas.length>=3,regiaoId+' deve ter questões de triagem e semiologia');
+  assert(perguntas.some(p=>p.origem==='seguranca'),regiaoId+' sem triagem');
+  assert(perguntas.some(p=>p.origem==='semiologia'),regiaoId+' sem semiologia');
+  assert(perguntas.every(p=>p.regiaoId===regiaoId&&p.texto.includes('?')),regiaoId+' sem proveniência regional');
+ }
+ const engine=fs.readFileSync('src/clinical/clinical_engine-1.17.0.js','utf8');
+ const start=engine.indexOf('    function fatoNaoNegado232('),end=engine.indexOf('    function fingerprintRotas23(',start);
+ const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const hash=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return String(h);};
+ const e={window:{},removerAcentos:normal,hashCurto232:hash};
+ vm.createContext(e);
+ vm.runInContext(engine.slice(start,end),e);
+ const pergunta={id:'seguranca-urinaria',pergunta:'Houve alteração recente para iniciar ou controlar a urina?',tipo:'seguranca',regiaoId:'lombar'};
+ const detect=arr=>e.window.detectarAlertasTextuaisHMA({hma:'Dor lombar habitual.',respostasEntrevista:arr}).map(x=>x.id);
+ assert(detect([{...pergunta,resposta:'Sim'}]).some(id=>id.startsWith('revisao_entrevista_')),'sim exige revisão');
+ assert(detect([{...pergunta,resposta:'Não investigado'}]).some(id=>id.startsWith('revisao_entrevista_')),'não investigado exige revisão');
+ assert(!detect([{...pergunta,resposta:'Nega alterações urinárias.'}]).some(id=>id.startsWith('revisao_entrevista_')),'negação explícita não vira alerta afirmativo');
+ const fpStart=engine.indexOf('    function fingerprintContextoSeguranca232(');
+ const fpEnd=engine.indexOf('\n    }',fpStart)+6;
+ assert(fpStart>=0&&fpEnd>fpStart);
+ vm.runInContext(engine.slice(fpStart,fpEnd),e);
+ const base={hma:'Dor lombar habitual.',relatosQueixas:['Dor lombar.'],respostasEntrevista:[]};
+ const fpa=e.fingerprintContextoSeguranca232(base);
+ assert.notEqual(e.fingerprintContextoSeguranca232({...base,relatosQueixas:['Dor lombar com retenção urinária.']}),fpa,'QP nova invalida segurança');
+ assert.notEqual(e.fingerprintContextoSeguranca232({...base,respostasEntrevista:[{...pergunta,resposta:'Sim'}]}),fpa,'resposta nova invalida segurança');
+ console.log('11 regiões: perguntas clínicas, triagem conservadora e fingerprint de segurança OK');
+}
+
+
+/* Referência clínica de triagem: casos construídos antes da execução, sem inferência de diagnóstico.
+ * VA/DoD Low Back Pain CPG (2022): https://www.healthquality.va.gov/guidelines/Pain/lbp/
+ * NHS National Suspected Cauda Equina Pathway (2025): https://gettingitrightfirsttime.co.uk/wp-content/uploads/2025/07/National-Suspected-Cauda-Equina-Pathway-September-2025.pdf
+ * IFOMPT Cervical Framework (2023): doi:10.2519/jospt.2022.11147
+ * Resultado esperado significa 'encaminhar para revisão de segurança', não doença confirmada.
+ */
+{
+ const engine=fs.readFileSync('src/clinical/clinical_engine-1.17.0.js','utf8');
+ const start=engine.indexOf('    function fatoNaoNegado232(');
+ const end=engine.indexOf('    function fingerprintRotas23(',start);
+ assert(start>=0&&end>start,'detector de alertas deve existir');
+ const normal=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const hash=x=>String(x).length+':'+x;
+ const context={window:{},removerAcentos:normal,hashCurto232:hash};
+ vm.createContext(context);
+ vm.runInContext(engine.slice(start,end),context);
+ const casos=[
+  ['CES: retenção recente','Dor lombar com retenção urinária nova.','cauda_equina',true],
+  ['CES: alteração urinária precoce','Dor lombar com nova dificuldade para iniciar micção.','cauda_equina',true],
+  ['CES: alteração sensitiva perineal','Dor lombar com perda de sensibilidade perineal recente.','cauda_equina',true],
+  ['CES: alteração sensitiva genital','Dor lombar acompanhada de alteração da sensibilidade genital.','cauda_equina',true],
+  ['CES: retenção negada','Dor lombar sem retenção urinária. Nega anestesia em sela.','cauda_equina',false],
+  ['CES: hesitação negada','Dor lombar sem dificuldade para iniciar a micção.','cauda_equina',false],
+  ['CES: perda sensitiva negada','Dor lombar, sem perda de sensibilidade perineal.','cauda_equina',false],
+  ['Vascular: dor/edema unilateral','Dor panturrilha direita com edema unilateral.','vascular_mmii',true],
+  ['Vascular: edema negado','Dor na panturrilha, mas sem edema unilateral.','vascular_mmii',false],
+  ['Infecção: febre negada','Dor lombar sem febre, sem infecção.','infeccao_posop',false],
+  ['Infecção: febre relatada','Dor após cirurgia, com febre persistente.','infeccao_posop',true],
+  ['Cefaleia: início explosivo','Cefaleia súbita, intensidade máxima em segundos.','cefaleia_subita',true],
+  ['Cefaleia: início súbito negado','Cefaleia recorrente sem início súbito.','cefaleia_subita',false],
+  ['Cefaleia: fala alterada','Cefaleia nova com fala enrolada.','cefaleia_neurologica',true],
+  ['Cefaleia: fala e fraqueza negadas','Cefaleia sem fala enrolada e sem fraqueza.','cefaleia_neurologica',false],
+  ['Cervical: perda de destreza','Dor cervical e perda progressiva de destreza manual.','mielopatia_cervical',true],
+  ['Cervical: perda de destreza negada','Dor cervical sem desequilíbrio e sem perda de destreza.','mielopatia_cervical',false],
+  ['Cardiovascular: esforço e sintomas autonômicos','Dor no ombro esquerdo ao esforço, acompanhada de pressão no peito e suor frio.','possivel_isquemia_cardiaca_referida',true],
+  ['Cardiovascular: sintomas autonômicos negados','Dor no ombro após exercício. Nega suor frio, pressão no peito e falta de ar.','possivel_isquemia_cardiaca_referida',false],
+  ['Respiratório: falta de ar','Dor torácica e falta de ar.','tep',true],
+  ['Respiratório: falta de ar negada','Dor torácica sem falta de ar.','tep',false],
+  ['CES: nova dificuldade para urinar','Dor lombar e dificuldade nova para urinar.','cauda_equina',true],
+  ['CES: jato urinário enfraquecido','Dor lombar e jato urinário enfraqueceu recentemente.','cauda_equina',true],
+  ['CES: perda sensação vesical','Dor lombar e perda recente da sensação de bexiga cheia.','cauda_equina',true],
+  ['CES: dormência genital','Dor lombar e dormência genital recente.','cauda_equina',true],
+  ['CES: dormência no períneo','Dor lombar e dormência no períneo desde ontem.','cauda_equina',true],
+  ['CES: incontinência nova','Dor lombar e incontinência urinária nova.','cauda_equina',true],
+  ['CES: perda de controle vesical','Dor lombar e perda do controle da bexiga.','cauda_equina',true],
+  ['CES: dificuldade urinária negada','Dor lombar. Nega dificuldade para urinar.','cauda_equina',false],
+  ['CES: dormência genital negada','Dor lombar sem dormência na região genital.','cauda_equina',false],
+  ['Cefaleia: diplopia e disartria','Cefaleia nova com visão dupla e disartria.','cefaleia_neurologica',true],
+  ['Cefaleia: alteração neurológica negada','Cefaleia recorrente sem visão dupla ou alteração da fala.','cefaleia_neurologica',false],
+  ['Quadril: febre negada','Dor no quadril. Nega febre e mal-estar.','infeccao_posop',false],
+  ['Quadril: febre presente','Dor no quadril. Febre e calafrios.','infeccao_posop',true],
+  ['Cefaleia cervical: ptose','Cefaleia nova com ptose palpebral e pupila menor.','vascular_cervical_rastreamento',true],
+  ['Cefaleia cervical: ptose negada','Cefaleia nova sem ptose ou alteração pupilar.','vascular_cervical_rastreamento',false],
+  ['Respiratório: dispneia negada','Dor na região torácica com respiração profunda, nega falta de ar.','tep',false]
+ ];
+ let TP=0,TN=0,FP=0,FN=0;
+ for(const [nome,hma,id,esperado] of casos){
+  const alerta=context.window.detectarAlertasTextuaisHMA({hma}).some(a=>a.id===id);
+  if(esperado&&alerta)TP++;
+  else if(esperado&&!alerta)FN++;
+  else if(!esperado&&alerta)FP++;
+  else TN++;
+  assert.strictEqual(alerta,esperado,nome);
+ }
+ assert.equal(TP+TN+FP+FN,casos.length);
+ assert.equal(FN,0,'nenhum cenário prioritário pode falhar silenciosamente');
+ assert.equal(FP,0,'negativas não podem disparar alerta afirmado');
+ console.log('Qualidade da triagem de referência: 37/37 casos; TP='+TP+' TN='+TN+' FP='+FP+' FN='+FN+' (amostra artificial, NÃO sensibilidade clínica)');
+}

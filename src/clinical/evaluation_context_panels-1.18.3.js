@@ -133,7 +133,33 @@
   alertas.slice(0,2).forEach(alerta=>{const row=el('div','context-radar-row');row.dataset.nivel=alerta.nivel;row.append(el('strong','',alerta.titulo),el('p','',alerta.desc));root.append(row);});
   if(alertas.length>2)root.append(el('p','context-radar-more','Mais '+(alertas.length-2)+' alerta(s). Abra Ver alertas para revisar todos.'));
  }
- window.KineSysContextoAnamnese={coletar,preencher,limpar,atualizarAlertas,atualizar:()=>paineis.forEach(atualizar)};
+ // A entrevista utiliza o mesmo JSON já salvo na avaliação.
+ // Toda resposta conserva a pergunta, o contexto da queixa e o texto original.
+ function respostasRadar(){
+  return (Array.isArray(preservado.entrevistaRadar)?preservado.entrevistaRadar:[])
+   .filter(item=>item&&typeof item.id==='string'&&typeof item.resposta==='string')
+   .map(item=>({...item}));
+ }
+ function registrarRadar(registro){
+  if(!registro||typeof registro.id!=='string'||typeof registro.pergunta!=='string'||
+     typeof registro.resposta!=='string'||typeof registro.contexto!=='string')return false;
+  const id=registro.id.trim(),pergunta=registro.pergunta.trim(),resposta=registro.resposta.trim();
+  if(!id||!pergunta||!resposta||!registro.contexto)return false;
+  const anteriores=respostasRadar().filter(item=>!(item.id===id&&item.contexto===registro.contexto));
+  preservado.entrevistaRadar=[...anteriores,{id,pergunta,resposta,contexto:registro.contexto,regiaoId:String(registro.regiaoId||''),tipo:registro.tipo==='seguranca'?'seguranca':'anamnese',origem:'entrevista_radar'}];
+  window.agendarAutosaveKineSys?.();
+  return true;
+ }
+ function excluirRadar(id,contexto){
+  const anteriores=respostasRadar();
+  const restantes=anteriores.filter(item=>item.id!==id||item.contexto!==contexto);
+  if(restantes.length===anteriores.length)return false;
+  preservado.entrevistaRadar=restantes;
+  window.agendarAutosaveKineSys?.();
+  return true;
+ }
+ window.KineSysContextoAnamnese={coletar,preencher,limpar,atualizarAlertas,atualizar:()=>paineis.forEach(atualizar),
+  respostasRadar,registrarRadar,excluirRadar};
 
  const porId=id=>document.getElementById(id);
  const historiasSalvas=new WeakMap();

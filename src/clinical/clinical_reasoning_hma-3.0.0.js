@@ -517,6 +517,134 @@
         return Boolean(q.historia||q.trechos.some(t=>n(t).replace(/[^\p{L}\p{N}]/gu,'')!==n(q.texto).replace(/[^\p{L}\p{N}]/gu,'')));
     }
 
+    function contextoEntrevista(){
+        const identidade=window.obterContextoAvaliacaoKineSys?.()||{};
+        const paciente=identidade.pacienteId
+            ? [identidade.clinicaId,identidade.pacienteId]
+            : [String(document.getElementById('select_paciente_precadastro')?.value||
+                document.getElementById('paciente_nome')?.value||'').trim()];
+        const queixas=arr(window.KineSysQueixasAvaliacao?.coletar?.()).map(q=>[q.id,q.texto,q.historia].join(':'));
+        return JSON.stringify([paciente,hmaAtual(),queixas]);
+    }
+    function respostasEntrevista(){
+        const contexto=contextoEntrevista();
+        return arr(window.KineSysContextoAnamnese?.respostasRadar?.()).filter(r=>r.contexto===contexto);
+    }
+    // Perguntas de triagem e semiologia propostas para revisão clínica.
+    // Não são instrumentos validados nem substituem os protocolos do banco.
+    const PERGUNTAS_REGIONAIS=Object.freeze({
+        cervical:[
+            ['Houve perda progressiva de destreza ou força nas mãos?','seguranca'],
+            ['Percebeu piora do equilíbrio ou da marcha?','seguranca'],
+            ['Os sintomas do braço mudam quando movimenta o pescoço?','semiologia']],
+        cefaleia:[
+            ['A dor de cabeça começou abruptamente e atingiu intensidade máxima em segundos?','seguranca'],
+            ['Houve alteração recente da fala ou perda de força junto com a cefaleia?','seguranca'],
+            ['Quanto dura cada episódio de cefaleia?','semiologia']],
+        atm:[
+            ['A dor familiar é provocada pela mastigação ou abertura da boca?','semiologia'],
+            ['A mandíbula trava ou impede a abertura habitual?','semiologia'],
+            ['Houve mudança recente da mordida após trauma?','seguranca']],
+        ombro:[
+            ['Houve trauma com perda súbita da capacidade de mover o ombro?','seguranca'],
+            ['A dor aparece ao elevar o braço ou também quando outra pessoa o movimenta?','semiologia'],
+            ['A dor é localizada no ombro ou começa no pescoço?','semiologia']],
+        lombar:[
+            ['Houve alteração recente para iniciar ou controlar a urina?','seguranca'],
+            ['Percebeu perda nova de sensibilidade na região genital ou perineal?','seguranca'],
+            ['Está ocorrendo perda progressiva de força em alguma perna?','seguranca'],
+            ['Até onde os sintomas se irradiam na perna?','semiologia']],
+        joelho:[
+            ['Houve trauma recente com incapacidade para sustentar o peso na perna?','seguranca'],
+            ['O joelho apresentou inchaço nas primeiras horas após o trauma?','semiologia'],
+            ['O joelho fica realmente bloqueado ou apenas dói ao movimentar?','semiologia']],
+        quadril:[
+            ['Houve queda ou trauma com dificuldade importante para apoiar o membro?','seguranca'],
+            ['A dor familiar se localiza na virilha, na lateral do quadril ou na região glútea?','semiologia'],
+            ['A dor piora ao deitar sobre o lado afetado?','semiologia']],
+        tornozelo_pe:[
+            ['Após o trauma, conseguiu apoiar e dar quatro passos?','seguranca'],
+            ['A dor fica no osso, nos ligamentos ou no tendão?','semiologia'],
+            ['O tornozelo falseia ou houve entorses repetidas?','semiologia']],
+        cotovelo:[
+            ['Houve trauma importante com perda de movimento do cotovelo?','seguranca'],
+            ['Onde está a dor: lado medial, lateral, anterior ou posterior?','semiologia'],
+            ['Há dormência ou formigamento no anelar e no dedo mínimo?','semiologia']],
+        punho_mao:[
+            ['Houve trauma recente com deformidade ou dor óssea focal?','seguranca'],
+            ['Há perda progressiva de força ou de destreza na mão?','seguranca'],
+            ['Quais dedos apresentam alteração de sensibilidade?','semiologia']],
+        coluna_toracica:[
+            ['A dor vem acompanhada de falta de ar?','seguranca'],
+            ['A dor ocorre junto com pressão ou aperto no peito?','seguranca'],
+            ['O sintoma familiar se modifica ao girar o tronco?','semiologia']]
+    });
+    function perguntasEntrevista(plano){
+        const exam=plano?.exame||{},lista=[];
+        const incluir=(p,origem,regiaoId='')=>{
+            const texto=String(typeof p==='string'?p:p?.texto||'').trim();
+            if(!texto||!texto.includes('?'))return;
+            const regiao=String(p?.regiaoId||regiaoId||''),normalizado=n(texto);
+            // A mesma pergunta genérica não é repetida; queixas de regiões
+            // diferentes conservam IDs e respostas independentes.
+            if(lista.some(q=>n(q.texto)===normalizado&&
+                (!q.regiaoId||!regiao||q.regiaoId===regiao)))return;
+            const id='pergunta:'+(regiao||'geral')+':'+normalizado;
+            lista.push({id,texto,origem,regiaoId:regiao});
+        };
+        // Segurança primeiro em cada região ativa, sem concluir pela resposta.
+        const regiaoIds=uniq(arr(plano?.regioes).map(r=>r?.id).filter(Boolean));
+        regiaoIds.forEach(regiaoId=>arr(PERGUNTAS_REGIONAIS[regiaoId])
+            .filter(p=>p[1]==='seguranca').forEach(p=>incluir({texto:p[0],regiaoId},'seguranca')));
+        arr(plano?.perguntasEntrevista).forEach(p=>incluir(p,'raciocinio'));
+        ['Cervical','Ombro','Cotovelo','Punho'].forEach(regiao=>
+            arr(exam['perguntasDirigidas'+regiao]).forEach(p=>incluir(p,'motor_regional',regiao==='Punho'?'punho_mao':n(regiao))));
+        ['familiasCervical','familiasOmbro','familiasCotovelo','familiasPunho'].forEach(chave=>
+            arr(exam[chave]).forEach(f=>arr(f.perguntas).forEach(p=>incluir(p,'motor_regional',chave==='familiasPunho'?'punho_mao':n(chave.replace('familias',''))))));
+        arr(plano?.lacunas).forEach(p=>incluir(p,'lacuna'));
+        regiaoIds.forEach(regiaoId=>arr(PERGUNTAS_REGIONAIS[regiaoId])
+            .filter(p=>p[1]==='semiologia').forEach(p=>incluir({texto:p[0],regiaoId},'semiologia')));
+        return lista;
+    }
+    function renderEntrevista(plano,host){
+        const api=window.KineSysContextoAnamnese;
+        if(!api?.registrarRadar||!host)return;
+        const contexto=contextoEntrevista(),registros=respostasEntrevista();
+        const respondidas=new Set(registros.map(r=>r.id));
+        const perguntas=perguntasEntrevista(plano);
+        const atual=perguntas.find(p=>!respondidas.has(p.id));
+        const secao=document.createElement('section');
+        secao.className='ks30-entrevista';
+        secao.setAttribute('aria-label','Entrevista clínica');
+        const pendentesSeguranca=registros.filter(r=>r.tipo==='seguranca'&&
+            !/^(n[aã]o[.! ]|nega\b|nenhum\b|sem\b)/i.test(String(r.resposta||'').trim()));
+        const historico=registros.length?'<details><summary>Respostas registradas ('+registros.length+')</summary><div class="ks30-entrevista-historico">'+registros.map((r,i)=>
+            '<div><strong>'+esc(r.pergunta)+'</strong><p>'+esc(r.resposta)+'</p><button type="button" data-radar-excluir="'+i+'" class="btn-link-compacto">Revisar</button></div>').join('')+'</div></details>':'';
+        secao.innerHTML='<h3>Entrevista clínica</h3>'+ (pendentesSeguranca.length?'<p role="alert">Triagem de segurança: '+pendentesSeguranca.length+' resposta(s) exigem revisão profissional.</p>':'')+
+            (atual?'<label for="ks30_resposta_radar"><strong>'+esc(atual.texto)+'</strong></label>'+
+            '<textarea id="ks30_resposta_radar" rows="2" placeholder="Registre o relato específico do paciente"></textarea>'+
+            '<div class="ks30-entrevista-acoes"><button type="button" class="btn-primary" data-radar-registrar>Registrar resposta</button>'+
+            '<button type="button" class="btn-secondary" data-radar-pular>Não investigado</button></div>'+
+            '<small>Relatos orientam a investigação; respostas isoladas não confirmam diagnóstico.</small>':
+            '<p>Sem novas perguntas prioritárias nesta avaliação.</p>')+historico;
+        host.prepend(secao);
+        if(atual){
+            const salvar=(pular)=>{
+                const resposta=pular?'Não investigado':String(secao.querySelector('#ks30_resposta_radar')?.value||'').trim();
+                if(!resposta)return;
+                if(api.registrarRadar({id:atual.id,pergunta:atual.texto,resposta,contexto,tipo:atual.origem==='seguranca'?'seguranca':'anamnese',regiaoId:atual.regiaoId||((plano.regioes||[]).length===1?plano.regioes[0].id:'')})){
+                    atualizar(true);
+                }
+            };
+            secao.querySelector('[data-radar-registrar]').addEventListener('click',()=>salvar(false));
+            secao.querySelector('[data-radar-pular]').addEventListener('click',()=>salvar(true));
+        }
+        secao.querySelectorAll('[data-radar-excluir]').forEach(b=>b.addEventListener('click',()=>{
+            const r=registros[Number(b.dataset.radarExcluir)];
+            if(r&&api.excluirRadar?.(r.id,contexto))atualizar(true);
+        }));
+    }
+
     function gerarPlano(){
         window.KineSysEvidenceProfiles?.instalarBanco(banco());
         const pacienteId=String(document.getElementById('select_paciente_precadastro')?.value||
@@ -527,7 +655,13 @@
         if(pacienteId)pacienteDasHipoteses=pacienteId;
         const contexto=contextoAtual(), historiaOriginal=hmaAtual();
         const queixas=vincularQueixas(queixasDaAvaliacao(),historiaOriginal);
-        const hma=queixas.length?combinarRelatos([historiaOriginal,...queixas.flatMap(q=>[q.texto,q.historia])]):historiaOriginal;
+        const relatosAdicionais=respostasEntrevista()
+            .filter(r=>r.regiaoId||queixas.length<=1)
+            .map(r=>String(r.resposta||'').trim())
+            .filter(t=>t.length>=8&&!/^(sim|n[aã]o|talvez|n[aã]o investigado|n[aã]o sei)$/i.test(t));
+        const hma=relatosAdicionais.length||queixas.length
+            ? combinarRelatos([historiaOriginal,...queixas.flatMap(q=>[q.texto,q.historia]),...relatosAdicionais])
+            : historiaOriginal;
         const hmaResultado=analisarHistoria(contexto,hma);
         if(!hmaResultado||hma.length<5){
             ultimoPlano={versao:VERSION,geradoEm:new Date().toISOString(),insuficiente:true,hmaResultado,contexto,regioes:[],hipoteses:[],exame:{seguranca:[],modificadores:[],clusters:[],testesPrioritarios:[],analises:[]}};
@@ -579,7 +713,7 @@
             fonteHMA:String(hmaResultado?.versaoMotor||window.KINESYS_HMA_ENGINE_VERSION||''),
             contextoResumo:{idade:contexto?.idade||null,mecanismo:contexto?.mecanismo||'',medicamentos:contexto?.textoMedicamentos||'',cirurgias:contexto?.textoCirurgias||''},
             hmaResultado,regioes,hipoteses,exame,hmaPorRegiao,contextoIrradiacaoPorRegiao,problemas:semantica?.problemas||[],
-            lacunas:uniq(arr(hmaResultado?.lacunas)),
+            lacunas:uniq(arr(hmaResultado?.lacunas)),respostasEntrevista:respostasEntrevista(),
             aviso:'Prioridade de investigação; não representa probabilidade diagnóstica nem substitui decisão profissional.'
         };
         if(typeof window.enriquecerPlanoOmbroKineSys==='function'){
@@ -719,6 +853,7 @@
             ${outras.length?`<details><summary>Outras hipóteses em investigação (${outras.length})</summary><div class="ks30-bridge-hypotheses">${outras.map(h=>chip(`${h.regiaoNome||h.regiaoId} · ${h.nome}`)).join('')}</div></details>`:''}
             ${mod.length?`<div class="ks30-bridge-modifiers"><strong>Modificadores</strong><span>${mod.map(x=>esc(x.titulo)).join(' · ')}</span></div>`:''}
             <small>O exame deve confirmar, enfraquecer ou manter abertas essas hipóteses. Nenhuma hipótese é fechada apenas pela HMA.</small>`;
+        renderEntrevista(plano,host);
     }
 
     function garantirUI(){
@@ -735,7 +870,7 @@
         const c=contextoAtual();
         const cirurgias=arr(c?.cirurgias).map(x=>typeof x==='string'?x:(x?.texto||x?.nome||''));
         return JSON.stringify({
-            hma:n(hmaAtual()), queixas:queixasDaAvaliacao(), origem:n(c?.origemIrradiacao||''), irradiacao:n(c?.irradiacao||''),
+            hma:n(hmaAtual()), queixas:queixasDaAvaliacao(), respostas:respostasEntrevista(), origem:n(c?.origemIrradiacao||''), irradiacao:n(c?.irradiacao||''),
             mecanismo:n(c?.mecanismo||''), idade:Number(c?.idade)||0,
             fatores:arr(c?.fatoresPiora).map(n).sort(),
             medicamentos:n(c?.textoMedicamentos||arr(c?.medicamentos).join(' ')),
@@ -837,6 +972,8 @@
     }
 
     window.KineSysMotorClinico3={version:VERSION,ultimoPlano:null,gerarPlano,atualizar,auditoria,agendar:agendarAtualizacao,
+        respostasAtivas:respostasEntrevista,
+        perguntasDisponiveis:perguntasEntrevista,
         listarHipotesesDisponiveis,adicionarHipotese,descartarHipotese,chaveHipotese,hipotesesManuais};
     window.gerarPlanoClinicoHMAKineSys=gerarPlano;
     window.obterPlanoExameHMAKineSys=function(idRegiao=''){
