@@ -18,6 +18,7 @@ const ARQUIVOS = [
   'database/clinical_evidence_profiles-1.0.0.js',
   'src/clinical/clinical_evidence_reasoning-1.0.0.js',
   'database/perfil_paciente_condicoes-1.0.0.js',
+  'database/perguntas_check-1.0.0.js',
   'src/clinical/clinical_reasoning_hma-3.0.0.js',
   'src/clinical/clinical_reasoning_shoulder-3.1.0.js',
   'src/clinical/clinical_reasoning_elbow-3.1.0.js',
@@ -27,11 +28,12 @@ const ARQUIVOS = [
 
 function carregarMotor({ raiz = resolve(__dirname, '..', '..'), core = 'src/core/script-1.18.0.js' } = {}) {
   const ler = (p) => fs.readFileSync(resolve(raiz, p), 'utf8').replace(/\r\n/g, '\n');
-  let hmaAtual = '', cadastroAtual = {};
+  let hmaAtual = '', cadastroAtual = {}, respostasAtuais = [];
   const ambiente = { console: { log() {}, warn() {}, error() {}, info() {} }, setTimeout: () => 0, clearTimeout() {}, coletarContextoClinico: () => ({ ...cadastroAtual }),
     document: { readyState: 'loading', addEventListener() {}, querySelectorAll: () => [],
       getElementById: (id) => (id === 'paciente_hma' ? { value: hmaAtual } : id === 'paciente_nome' ? { value: 'Caso sintético' } : null) } };
   ambiente.window = ambiente;
+  ambiente.KineSysContextoAnamnese = { respostasRadar: () => respostasAtuais.map((r) => ({ contexto: JSON.stringify([['Caso sintético'], hmaAtual, []]), ...r })), registrarRadar: () => true, excluirRadar: () => true };
   vm.createContext(ambiente);
   const codigo = ler(core);
   const inicioMotor = codigo.lastIndexOf('(function () {', codigo.indexOf('var VERSAO_MOTOR_HMA'));
@@ -49,8 +51,10 @@ function carregarMotor({ raiz = resolve(__dirname, '..', '..'), core = 'src/core
   if (typeof perguntasDisponiveis !== 'function') throw new Error('Motor 3 sem perguntasDisponiveis');
   return {
     // cadastro = o que coletarContextoClinico() entrega na tela: { idade, ocupacao, esporte, mecanismo, comorbidades, fatoresPiora, ... }
-    plano(hma, cadastro = {}) { hmaAtual = String(hma); cadastroAtual = cadastro || {}; const p = ambiente.gerarPlanoClinicoHMAKineSys(); if (hmaAtual !== String(hma)) throw new Error('HMA alterada pelo motor'); return p; },
+    // respostas = [{ id: 'check:joelho:mecanicos', opcoes: ['agarramento'] }] (simula o que foi marcado na tela)
+    plano(hma, cadastro = {}, respostas = []) { hmaAtual = String(hma); cadastroAtual = cadastro || {}; respostasAtuais = respostas || []; const p = ambiente.gerarPlanoClinicoHMAKineSys(); if (hmaAtual !== String(hma)) throw new Error('HMA alterada pelo motor'); return p; },
     perguntas: (plano) => perguntasDisponiveis(plano),
+    perguntasCheck: (plano) => ambiente.KineSysMotorClinico3.perguntasCheck(plano),
     banco: () => vm.runInContext('BANCO_MAPEAMENTO_CLINICO', ambiente),
     ambiente,
   };
@@ -69,4 +73,4 @@ function resumoPlano(p, perguntas) {
   };
 }
 
-module.exports = { carregarMotor, resumoPlano };
+module.exports = { carregarMotor, resumoPlano, ARQUIVOS };

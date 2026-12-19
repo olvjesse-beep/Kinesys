@@ -453,6 +453,8 @@
         const funil=contribuicaoSemanticaFunil(item,hmaResultado);
         if(funil.score){score+=funil.score;contrib.push(funil.motivo);if(!melhor)melhor=funil.perfil;}
 
+        const check=scoreRespostasCheck(item?.id,idRegiao,historiaRegional);
+        if(check.score||check.contrib.length){score+=check.score;contrib.push(...check.contrib);}
         const perfilPaciente=scorePerfilPaciente(item,historiaRegional,perfilDoCasoMemo(contexto,historiaRegional),score);
         if(perfilPaciente.score||perfilPaciente.contrib.length){score+=perfilPaciente.score;contrib.push(...perfilPaciente.contrib);}
 
@@ -729,6 +731,9 @@
         const incluir=(p,origem,regiaoId='')=>{
             const texto=String(typeof p==='string'?p:p?.texto||'').trim();
             if(!texto||!texto.includes('?'))return;
+            // Regiões com perguntas de check: localização e semiologia já são marcadas no check.
+            const regiaoDaPergunta=String(p?.regiaoId||regiaoId||'');
+            if(regiaoDaPergunta&&arr(bancoCheck()[regiaoDaPergunta]).length&&(origem==='semiologia'||/onde exatamente/i.test(texto)))return;
             const regiao=String(p?.regiaoId||regiaoId||''),normalizado=n(texto.replace(/^[A-Za-zÀ-ú\/ ]{3,30}:\s+/,''));
             // A mesma pergunta genérica não é repetida; queixas de regiões
             // diferentes conservam IDs e respostas independentes.
@@ -769,6 +774,90 @@
         if(cartao&&destinoRadar&&cartao.parentElement!==destinoRadar)destinoRadar.appendChild(cartao);
     }
 
+    /* ---------- Perguntas dirigidas com opções (check) — 19/12/2026 ----------
+       Banco: database/perguntas_check. A QP pré-marca opções (sugestão "da QP"); a resposta marcada
+       pelo profissional soma efeitos nas hipóteses. Opção já pré-marcada pela QP não soma de novo. */
+    function bancoCheck(){return (typeof window!=='undefined'&&window.KineSysPerguntasCheck)||{};}
+    function idCheck(regiaoId,perguntaId){return 'check:'+regiaoId+':'+perguntaId;}
+    // 'pos' | 'neg' | '' para um termo (frase contígua) no texto, com escopo de negação.
+    function termoNaQP(texto,termo){
+        const alvo=n(termo).split(' ').filter(Boolean);if(!alvo.length)return '';
+        let achou='';
+        String(texto||'').split(/[.;!?\n]|\b(?:mas|porém|porem|entretanto)\b/i).forEach(c=>{
+            const partes=n(c).split(' ');
+            for(let i=0;i+alvo.length<=partes.length;i++){
+                if(alvo.every((w,k)=>partes[i+k]===w)){
+                    if(palavraNegadaEvidencia(partes,i)){if(!achou)achou='neg';}else achou='pos';
+                }
+            }
+        });
+        return achou;
+    }
+    function opcoesDaQP(pergunta,texto){
+        const marcadas=[];
+        arr(pergunta.opcoes).forEach(o=>{
+            if(arr(o.qp).some(t=>termoNaQP(texto,t)==='pos'))marcadas.push(o.id);
+            else if(arr(o.qpNegado).length&&arr(o.qpNegado).some(t=>termoNaQP(texto,t)==='neg'))marcadas.push(o.id);
+        });
+        // opção exclusiva ("Nenhum", "Não") não convive com achados positivos
+        const exclusivas=arr(pergunta.opcoes).filter(o=>o.exclusiva||arr(o.qpNegado).length).map(o=>o.id);
+        const positivas=marcadas.filter(id=>!exclusivas.includes(id));
+        const final=positivas.length?positivas:marcadas;
+        return pergunta.tipo==='unica'?final.slice(0,1):final;
+    }
+    function respostasCheck(regiaoId){
+        const prefixo='check:'+regiaoId+':';
+        return respostasEntrevista().filter(r=>String(r.id||'').startsWith(prefixo));
+    }
+    function historiaDaRegiao(plano,regiaoId){return String(plano?.hmaPorRegiao?.[regiaoId]||hmaAtual()||'');}
+    function perguntasCheck(plano){
+        const B=bancoCheck(),perfil=plano?.perfilPaciente||{},saida=[];
+        arr(plano?.regioes).forEach(r=>{
+            const lista=arr(B[r.id]);if(!lista.length)return;
+            const texto=historiaDaRegiao(plano,r.id);
+            const salvas=new Map(respostasCheck(r.id).map(x=>[x.id,x]));
+            const ativas=new Set(arr(plano?.hipoteses).filter(h=>h.regiaoId===r.id).map(h=>h.id));
+            const candidatas=lista.filter(q=>!q.quando||(q.quando==='trauma'?perfil.afirmaTrauma:q.quando==='sem_trauma'?!perfil.afirmaTrauma:true)).map((q,ordem)=>{
+                const id=idCheck(r.id,q.id),salva=salvas.get(id);
+                const daQP=opcoesDaQP(q,texto);
+                const marcadas=salva?arr(salva.opcoes).filter(o=>q.opcoes.some(x=>x.id===o)):daQP;
+                // relevância: quanto as opções mexem nas hipóteses ativas do caso
+                let relevancia=0;
+                q.opcoes.forEach(o=>Object.entries(o.efeitos||{}).forEach(([h,w])=>{relevancia+=ativas.has(h)?Math.abs(w):Math.abs(w)*.15;}));
+                if(q.sempre)relevancia+=100;
+                return {id,perguntaId:q.id,regiaoId:r.id,regiaoNome:r.nome||r.id,texto:q.texto,tipo:q.tipo,ordem,relevancia,
+                    respondida:!!salva,preenchidaPelaQP:!salva&&daQP.length>0,
+                    alertas:q.opcoes.filter(o=>o.alerta&&marcadas.includes(o.id)).map(o=>o.alerta),
+                    opcoes:q.opcoes.map(o=>({id:o.id,rotulo:o.rotulo,exclusiva:!!o.exclusiva,marcada:marcadas.includes(o.id),daQP:daQP.includes(o.id)}))};
+            });
+            const escolhidas=candidatas.filter(q=>q.respondida||q.preenchidaPelaQP||q.relevancia>=.6)
+                .sort((a,b)=>b.relevancia-a.relevancia||a.ordem-b.ordem).slice(0,6).sort((a,b)=>a.ordem-b.ordem);
+            saida.push(...escolhidas);
+        });
+        return saida;
+    }
+    // Efeito das respostas marcadas na prioridade de uma hipótese.
+    function scoreRespostasCheck(itemId,regiaoId,historia){
+        const lista=arr(bancoCheck()[regiaoId]);if(!lista.length)return {score:0,contrib:[]};
+        let score=0;const contrib=[];
+        respostasCheck(regiaoId).forEach(r=>{
+            const q=lista.find(x=>idCheck(regiaoId,x.id)===r.id);if(!q)return;
+            const daQP=opcoesDaQP(q,historia);
+            arr(r.opcoes).forEach(oid=>{
+                const o=q.opcoes.find(x=>x.id===oid);const w=Number(o?.efeitos?.[itemId]||0);
+                if(!o||!w||daQP.includes(oid))return;
+                score+=w;contrib.push((w<0?'menos compatível: ':'')+'entrevista: '+o.rotulo.toLowerCase());
+            });
+        });
+        return {score:Math.max(-2.5,Math.min(2.5,score)),contrib};
+    }
+    function registrarCheck(pergunta,opcoes,contexto){
+        const api=window.KineSysContextoAnamnese;if(!api?.registrarRadar)return false;
+        if(!opcoes.length)return !!api.excluirRadar?.(pergunta.id,contexto);
+        const rotulos=pergunta.opcoes.filter(o=>opcoes.includes(o.id)).map(o=>o.rotulo);
+        return api.registrarRadar({id:pergunta.id,pergunta:pergunta.texto+' ('+pergunta.regiaoNome+')',resposta:rotulos.join('; '),opcoes,contexto,tipo:'anamnese',regiaoId:pergunta.regiaoId});
+    }
+
     function renderEntrevista(plano,host,rascunho){
         const api=window.KineSysContextoAnamnese;
         if(!api?.registrarRadar||!host)return;
@@ -776,8 +865,21 @@
         const respondidas=new Set(registros.map(r=>r.id));
         const perguntas=perguntasEntrevista(plano);
         const atual=perguntas.find(p=>!respondidas.has(p.id));
-        if(!perguntas.length&&!registros.length)return;
-        const concluidas=perguntas.filter(p=>respondidas.has(p.id)).length;
+        const checks=perguntasCheck(plano);
+        if(!perguntas.length&&!registros.length&&!checks.length)return;
+        const concluidas=perguntas.filter(p=>respondidas.has(p.id)).length+checks.filter(q=>q.respondida||q.preenchidaPelaQP).length;
+        const totalPerguntas=perguntas.length+checks.length;
+        const registrosTexto=registros.filter(r=>!String(r.id||'').startsWith('check:'));
+        const multiRegiao=uniq(checks.map(q=>q.regiaoId)).length>1;
+        const blocoCheck=checks.length?'<div class="ks30-check" aria-label="Perguntas dirigidas">'+
+            (checks.some(q=>q.preenchidaPelaQP)?'<p class="ks30-check-legenda"><span class="ks30-check-tag">QP</span> marcado a partir da queixa. Toque para corrigir.</p>':'')+
+            checks.map(q=>'<fieldset class="ks30-check-pergunta'+(q.respondida?' is-respondida':'')+'" data-check="'+esc(q.id)+'">'+
+                '<legend>'+esc(q.texto)+(multiRegiao?' <span class="ks30-check-regiao">'+esc(q.regiaoNome)+'</span>':'')+(q.tipo==='multipla'?' <small>pode marcar mais de uma</small>':'')+'</legend>'+
+                '<div class="ks30-check-opcoes" role="group">'+q.opcoes.map(o=>
+                    '<button type="button" class="ks30-check-opcao'+(o.daQP&&!q.respondida?' is-qp':'')+'" data-opcao="'+esc(o.id)+'" aria-pressed="'+(o.marcada?'true':'false')+'">'+
+                    esc(o.rotulo)+(o.daQP&&!q.respondida?'<span class="ks30-check-tag">QP</span>':'')+'</button>').join('')+'</div>'+
+                q.alertas.map(a=>'<p class="ks30-check-alerta" role="alert">'+esc(a)+'</p>').join('')+
+            '</fieldset>').join('')+'</div>':'';
         const secao=document.createElement('section');
         secao.id='ks30_entrevista';
         secao.className='ks30-entrevista';
@@ -789,18 +891,19 @@
             const resposta=n(r.resposta);
             return !/^(nao\b|nega\b|sem\b|nenhum\b|nenhuma\b)/.test(resposta)||/^nao (investigad|sei\b|lembro\b|tenho certeza\b)/.test(resposta);
         });
-        const historico=registros.length?'<details><summary>Respostas registradas ('+registros.length+')</summary><div class="ks30-entrevista-historico">'+registros.map((r,i)=>
-            '<div><strong>'+esc(r.pergunta)+'</strong><p>'+esc(r.resposta)+'</p><button type="button" data-radar-excluir="'+i+'" class="btn-link-compacto">Revisar</button></div>').join('')+'</div></details>':'';
-        secao.innerHTML='<div class="ks30-entrevista-cabecalho"><h3>Entrevista clínica</h3><span>'+concluidas+' de '+perguntas.length+'</span></div>'+
-            '<progress class="ks30-entrevista-progresso" aria-label="Perguntas registradas" max="'+Math.max(1,perguntas.length)+'" value="'+concluidas+'"></progress>'+
+        const historico=registrosTexto.length?'<details><summary>Respostas registradas ('+registrosTexto.length+')</summary><div class="ks30-entrevista-historico">'+registrosTexto.map(r=>
+            '<div><strong>'+esc(r.pergunta)+'</strong><p>'+esc(r.resposta)+'</p><button type="button" data-radar-excluir="'+registros.indexOf(r)+'" class="btn-link-compacto">Revisar</button></div>').join('')+'</div></details>':'';
+        secao.innerHTML='<div class="ks30-entrevista-cabecalho"><h3>Entrevista clínica</h3><span>'+concluidas+' de '+totalPerguntas+'</span></div>'+
+            '<progress class="ks30-entrevista-progresso" aria-label="Perguntas registradas" max="'+Math.max(1,totalPerguntas)+'" value="'+concluidas+'"></progress>'+
             (pendentesSeguranca.length?'<p role="alert">Triagem de segurança: '+pendentesSeguranca.length+' resposta(s) exigem revisão profissional.</p>':'')+
-            (atual?'<label for="ks30_resposta_radar"><strong>'+esc(atual.texto)+'</strong></label>'+
+            blocoCheck+
+            (atual?(checks.length?'<p class="ks30-check-subtitulo">Outras perguntas</p>':'')+'<label for="ks30_resposta_radar"><strong>'+esc(atual.texto)+'</strong></label>'+
             (atual.origem==='seguranca'?'<div class="ks30-entrevista-opcoes" aria-label="Respostas rápidas de segurança"><button type="button" data-radar-opcao="Sim.">Sim</button><button type="button" data-radar-opcao="Não.">Não</button><button type="button" data-radar-opcao="Não sei">Não sei</button></div>':'')+
             '<textarea id="ks30_resposta_radar" rows="2" placeholder="Registre o relato específico do paciente"></textarea>'+
             '<div class="ks30-entrevista-acoes"><button type="button" class="btn-primary" data-radar-registrar>Registrar resposta</button>'+
             '<button type="button" class="btn-secondary" data-radar-pular>Não investigado</button></div>'+
             '<small>Relatos orientam a investigação; respostas isoladas não confirmam diagnóstico.</small>':
-            '<p>Sem novas perguntas prioritárias nesta avaliação.</p>')+historico;
+            (checks.length?'':'<p>Sem novas perguntas prioritárias nesta avaliação.</p>'))+historico;
         host.prepend(secao);
         posicionarModelo03(secao);
         if(atual){
@@ -823,6 +926,17 @@
                 salvar(false);
             }));
         }
+        secao.querySelectorAll('.ks30-check-pergunta').forEach(fs=>{
+            const q=checks.find(x=>x.id===fs.dataset.check);if(!q)return;
+            fs.querySelectorAll('[data-opcao]').forEach(botao=>botao.addEventListener('click',()=>{
+                const oid=botao.dataset.opcao,opcao=q.opcoes.find(o=>o.id===oid);
+                let marcadas=q.opcoes.filter(o=>o.marcada).map(o=>o.id);
+                if(q.tipo==='unica')marcadas=marcadas.includes(oid)&&q.respondida?[]:[oid];
+                else if(marcadas.includes(oid))marcadas=marcadas.filter(x=>x!==oid);
+                else marcadas=opcao?.exclusiva?[oid]:[...marcadas.filter(x=>!q.opcoes.find(o=>o.id===x)?.exclusiva),oid];
+                if(registrarCheck(q,marcadas,contexto))atualizar(true);
+            }));
+        });
         secao.querySelectorAll('[data-radar-excluir]').forEach(b=>b.addEventListener('click',()=>{
             const r=registros[Number(b.dataset.radarExcluir)];
             if(r&&api.excluirRadar?.(r.id,contexto))atualizar(true);
@@ -840,6 +954,7 @@
         const contexto=contextoAtual(), historiaOriginal=hmaAtual();
         const queixas=vincularQueixas(queixasDaAvaliacao(),historiaOriginal);
         const relatosAdicionais=respostasEntrevista()
+            .filter(r=>!String(r.id||'').startsWith('check:'))
             .filter(r=>r.regiaoId||queixas.length<=1)
             .map(r=>String(r.resposta||'').trim())
             .filter(t=>t.length>=8&&!/^(sim|n[aã]o|talvez|n[aã]o investigado|n[aã]o sei)$/i.test(t));
@@ -873,7 +988,8 @@
         });
         const contextoDaRegiao=r=>semantica?{...contexto,hmaRegional:hmaPorRegiao[r.id],...contextoIrradiacaoPorRegiao[r.id]}:contexto;
         const multiplasNaRegiao=new Set(regioes.filter(r=>queixas.filter(q=>q.regiaoId===r.id).length>1).map(r=>r.id));
-        const semHistoria=new Set(queixas.filter(q=>q.regiaoId&&!temHistoriaDaQueixa(q)&&!historiaOriginal).map(q=>q.regiaoId));
+        // QP sem história não gera hipótese — exceto quando o profissional já marcou respostas no check da região (19/12/2026).
+        const semHistoria=new Set(queixas.filter(q=>q.regiaoId&&!temHistoriaDaQueixa(q)&&!historiaOriginal&&!respostasCheck(q.regiaoId).length).map(q=>q.regiaoId));
         const individuais=new Map();
         for(const q of queixas){
             const regiao=regioes.find(r=>r.id===q.regiaoId);
@@ -1184,6 +1300,7 @@
     window.KineSysMotorClinico3={version:VERSION,ultimoPlano:null,gerarPlano,atualizar,auditoria,agendar:agendarAtualizacao,
         naturezaVerificacao,rotulosNatureza:ROTULOS_NATUREZA,
         respostasAtivas:respostasEntrevista,
+        perguntasCheck,
         perguntasDisponiveis:perguntasEntrevista,
         listarHipotesesDisponiveis,adicionarHipotese,descartarHipotese,chaveHipotese,hipotesesManuais};
     window.gerarPlanoClinicoHMAKineSys=gerarPlano;
