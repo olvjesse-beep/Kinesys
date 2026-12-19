@@ -12806,7 +12806,13 @@ document.addEventListener('click', e => {
     var box = document.getElementById('ks20_hma_radar');
     var lista = document.getElementById('ks20_hma_insights');
     if (!campo || !box || !lista) return;
-    var r = window.analisarHMAClinicaKineSys(campo.value, {
+    // Usar as queixas registradas sem alterar o campo original da HMA.
+    // A avaliação do Motor 3 já considera essas mesmas queixas no plano de exame.
+    var relatosDoRadar = (window.KineSysQueixasAvaliacao?.coletar?.() || [])
+      .map(function(q){ return [q?.texto, q?.historia].filter(Boolean).join('. '); })
+      .filter(Boolean);
+    var textoParaAnalise = [campo.value, ...relatosDoRadar].filter(Boolean).join('\n');
+    var r = window.analisarHMAClinicaKineSys(textoParaAnalise, {
       origemIrradiacao: document.getElementById('paciente_origem_irradiacao')?.value?.trim() || '',
       irradiacao: document.getElementById('paciente_irradiacao')?.value?.trim() || ''
     });
@@ -12845,6 +12851,12 @@ document.addEventListener('click', e => {
     box.dataset.raciocinio = JSON.stringify(r.raciocinio || null);
     box.dataset.fatos = JSON.stringify({ versao: VERSAO_MOTOR_HMA, local: r.local, eventos: r.eventos || [], eventosClinicos: r.eventosClinicos || [], clausulas: r.clausulas || [], provenienciaSinais: r.provenienciaSinais || {}, negacoesDetectadas: r.negacoesDetectadas || [], topologiaAnatomica:r.topologiaAnatomica||null, conflitosLateralidade:r.conflitosLateralidade||[], sobreposicoesEvidencia: r.sobreposicoesEvidencia || [], sinais: r.sinais || [], achados: r.achados, suspeitaPrincipal: r.suspeitaPrincipal, diferenciais: r.diferenciais, lacunas: r.lacunas, alertas: r.alertas, raciocinio:r.raciocinio||null });
   };
+  // O Motor 3 emite atualização também quando a QP é editada.
+  document.addEventListener('kinesys:motor3-plano-atualizado', function(){
+    if (document.getElementById('tela_avaliacao')?.classList.contains('ativa')) {
+      window.renderizarRadarHMAKineSys?.();
+    }
+  });
 })();
 
 /* ========================================================================== 
