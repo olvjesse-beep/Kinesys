@@ -15,6 +15,7 @@
  *  historia:[[termos], peso] achados de anamnese que sustentam a condição.
  *  ocupacoes / esportes: palavras-chave de exposição (cadastro ou QP).
  *  comorbidades: chaves do cadastro (diabetico, tabagista, hipertenso, corticoide).
+ *  pesoComorbidade: peso quando a comorbidade é fator de risco forte (padrão 0,4).
  *
  * Prioridade de investigação, não probabilidade diagnóstica.
  */
@@ -79,7 +80,7 @@
       historia: [H(['irradia', 'desce para a perna', 'abaixo do joelho', 'ate o pe', 'choque na perna'], 0.6), H(['formigamento', 'dormencia', 'parestesia'], 0.4), H(['piora ao sentar', 'tossir', 'espirrar'], 0.4)],
       ocupacoes: BRACAL.concat(['motorista']) },
     dor_sacroiliaca_provocacao: { idade: [18, 60], sexo: 'f', trauma: 'ambos',
-      termos: ['sacroileite', 'disfuncao sacroiliaca', 'dor sacroiliaca', 'sacroiliaca'],
+      termos: ['sacroileite', 'disfuncao sacroiliaca', 'dor sacroiliaca', 'sacroiliaca', 'regiao sacral'],
       historia: [H(['nadega', 'gluteo', 'abaixo da cintura', 'covinha', 'sacro'], 0.4), H(['gestacao', 'gravidez', 'pos parto', 'puerperio'], 0.5), H(['queda sentada', 'caiu sentado'], 0.4)] },
     fratura_compressao_vertebral: { idade: [65, 100], sexo: 'f', trauma: 'ambos', comorbidades: ['corticoide'],
       termos: ['fratura vertebral', 'fratura por compressao', 'achatamento vertebral', 'osteoporose'],
@@ -145,7 +146,7 @@
     tendinopatia_aquiles: { idade: [30, 65], trauma: 'sem', esportes: ['corrida', 'caminhada', 'futebol', 'tenis', 'beach tennis'],
       termos: ['tendinopatia do aquiles', 'tendinite do aquiles', 'tendinose do aquiles', 'tendinopatia aquilea', 'aquileia'],
       historia: [H(['rigidez matinal', 'rigidez ao levantar'], 0.5), H(['aumento de treino', 'subida', 'ladeira'], 0.3), H(['tendao', 'aquiles', 'atras do calcanhar'], 0.4)] },
-    instabilidade_cronica_tornozelo: { trauma: 'ambos', curso: 'cronico', termos: ['instabilidade cronica do tornozelo', 'entorses de repeticao', 'entorse de repeticao'],
+    instabilidade_cronica_tornozelo: { trauma: 'ambos', curso: 'cronico', termos: ['instabilidade cronica do tornozelo', 'entorses de repeticao', 'entorse de repeticao', 'entorses repetidas', 'torce com frequencia'],
       historia: [H(['entorses repetidas', 'vive torcendo', 'torce com frequencia', 'falseia'], 0.7)] },
     neuropatia_periferica: { idade: [45, 100], comorbidades: ['diabetico'], termos: ['neuropatia periferica', 'neuropatia diabetica', 'pe diabetico'],
       historia: [H(['queimacao nos pes', 'dormencia nos pes', 'meia', 'ambos os pes'], 0.6)] },
@@ -181,7 +182,7 @@
       historia: [H(['ombro saiu', 'deslocou', 'saiu do lugar', 'apreensao', 'braco morto'], 0.8)] },
     fratura_proximal_umero_pos_operatorio: { idade: [55, 100], trauma: 'exige', posOp: true, termos: ['fratura do umero', 'fratura proximal do umero', 'fratura do colo do umero'] },
     ruptura_peitoral_maior: { idade: [20, 50], sexo: 'm', trauma: 'exige', curso: 'agudo', esportes: ['musculacao', 'supino'], termos: ['ruptura do peitoral'] },
-    capsulite_adesiva: { idade: [40, 65], sexo: 'f', trauma: 'sem', comorbidades: ['diabetico'],
+    capsulite_adesiva: { idade: [40, 65], sexo: 'f', trauma: 'sem', curso: 'cronico', comorbidades: ['diabetico'], pesoComorbidade: 0.8,
       termos: ['capsulite adesiva', 'ombro congelado', 'capsulite'],
       historia: [H(['rigido', 'rigidez', 'travado', 'nao gira', 'perda de rotacao externa', 'nao consegue colocar a mao nas costas'], 0.6), H(['dor noturna', 'acorda a noite'], 0.3), H(['tireoide', 'hipotireoidismo'], 0.3)] },
     tendinopatia_biceps_longa: { idade: [30, 70], trauma: 'sem', esportes: ACIMA_CABECA, termos: ['tendinopatia do biceps', 'tenossinovite do biceps', 'cabeca longa do biceps'],
@@ -248,7 +249,7 @@
     mielopatia_cervical_suspeita: { idade: [50, 100], trauma: 'sem', curso: 'cronico', termos: ['mielopatia', 'mielopatia cervical'],
       historia: [H(['maos desajeitadas', 'derruba objetos', 'dificuldade para abotoar', 'desequilibrio', 'marcha'], 0.7)] },
     pos_operatorio_cervical: { posOp: true, termos: ['artrodese cervical', 'discectomia cervical', 'acdf'] },
-    lesao_muscular_cervical_aguda: { trauma: 'ambos', curso: 'agudo', termos: ['torcicolo agudo', 'distensao cervical', 'contratura cervical'], historia: [H(['acordou com', 'dormiu de mau jeito', 'movimento brusco'], 0.6)] },
+    lesao_muscular_cervical_aguda: { trauma: 'ambos', curso: 'agudo', termos: ['torcicolo', 'distensao cervical', 'contratura cervical'], historia: [H(['acordou com', 'dormiu de mau jeito', 'movimento brusco'], 0.6)] },
     cefaleia_cervicogenica: { idade: [25, 65], sexo: 'f', termos: ['cefaleia cervicogenica'], historia: [H(['comeca na nuca', 'da nuca para a cabeca', 'um lado da cabeca', 'piora com movimento do pescoco'], 0.6)] },
     dor_cervical_padrao_irradiado: { termos: [], historia: [H(['irradia', 'escapula', 'ombro'], 0.3)] },
     dor_cervical_coordenacao_movimento: { trauma: 'exige', termos: ['whiplash', 'chicote', 'efeito chicote', 'lesao em chicote'],

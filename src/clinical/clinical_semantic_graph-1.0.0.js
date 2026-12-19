@@ -12,12 +12,12 @@
  const sentence=t=>{t=String(t||'').trim().replace(/[.;,\s]+$/,'');return t?t[0].toUpperCase()+t.slice(1)+'.':'';};
  const REGIOES=Object.freeze({
   cervical:/\b(?:coluna cervical|cervical|cervicalgia|cervicobraquialgia|pescoco|nuca|torcicolo)\b/g,
-  ombro:/\b(?:ombros?|omalgia|escapulas?|escapular|romboides|manguito|glenoumeral|trapezio|acromio|acromioclavicular|claviculas?|deltoides?|supraespinh?al|infraespinh?al|subescapular|serr[aá]til)\b/g,
+  ombro:/\b(?:ombros?|omalgia|(?<!entre as )escapulas?|escapular|romboides|manguito|glenoumeral|trapezio|acromio|acromioclavicular|claviculas?|deltoides?|supraespinh?al|infraespinh?al|subescapular|serr[aá]til)\b/g,
   cotovelo:/\b(?:cotovelos?|olecrano|epitroclea|epicondilos?|epicondilo lateral|epicondilo medial)\b/g,
   punho_mao:/\b(?:punhos?|maos?|carpo|metacarpos?|polegar(?:es)?|escafoide|palma da mao|dedos? da mao|qui rodactilo|quirodactilos?)\b/g,
-  coluna_toracica:/\b(?:coluna toracica|dorsalgia|toracica|torax|interescapular|costelas?)\b/g,
+  coluna_toracica:/\b(?:coluna toracica|dorsalgia|toracica|torax|interescapular|entre as escapulas|meio das costas|costelas?)\b/g,
   lombar:/\b(?:lombar|lombossacra|lombalgia|lombociatalgia|sacroiliaca|sacro|sacral|coccix|cintura(?! escapular))\b/g,
-  quadril:/\b(?:quadris|quadril|coxalgia|virilha|pelve|bacia|trocanter|trocanterica|isquios?|isquiatica|tuberosidade isquiatica|inguinal|pubis|pubalgia|adutores|glute[oa]s?|nadegas?|coxartrose)\b/g,
+  quadril:/\b(?:quadris|quadril|coxalgia|virilha|pelve|bacia|trocanter|trocanterica|isquios?|isquiatica|tuberosidade isquiatica|inguinal|pubis|pubalgia|adutores|glute[oa]s?|nadegas?|coxartrose|lateral da coxa)\b/g,
   joelho:/\b(?:joelhos?|patelas?|rotulas?|gonartrose|gonalgia|interlinha|meniscos?|poplitea|fossa poplitea|pata de ganso|tuberosidade (?:da )?tibia|femoropatelar|patelofemoral)\b/g,
   tornozelo_pe:/\b(?:tornozelos?|pes?|talalgia|metatarsalgia|podalgia|tarsalgia|halux|maleolos?|aquiles|metatarsos?|metatarsal|sesamoides?|dedao do pe|tarso|pododactilos?|calcaneo|calcanhar|plantar|antepe|mediope)\b/g,
   cefaleia:/\b(?:cefaleia|dor de cabeca|enxaqueca|migranea)\b/g,
@@ -30,7 +30,7 @@
   cefaleia:/\bcefaleia\b/g,edema:/\b(?:edema|inchaco|inchado)\b/g,
   rigidez:/\brigidez\b/g,instabilidade:/\b(?:instabilidade|falseio)\b/g,
   limitacao:/\b(?:limitacao|incapacidade|dificuldade)\b/g,febre:/\bfebre\b/g,
-  queimacao:/\bqueimacao\b/g,hipersensibilidade:/\bhipersensibilidade\b/g,tontura:/\btontura\b/g,vertigem:/\bvertigem\b/g,
+  queimacao:/\bqueimacao\b/g,estalo:/\b(?:estalo|estalos|estala|estalou|estalando|estalido|estalidos)\b/g,hipersensibilidade:/\bhipersensibilidade\b/g,tontura:/\btontura\b/g,vertigem:/\bvertigem\b/g,
   alteracao_escapular:/\b(?:ombro caido|escapula alada)\b/g
  });
  function matches(text,rx){return Array.from(text.matchAll(new RegExp(rx.source,rx.flags.includes('g')?rx.flags:rx.flags+'g'))).map(m=>({inicio:m.index,fim:m.index+m[0].length,texto:m[0]}));}
