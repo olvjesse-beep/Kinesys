@@ -293,7 +293,7 @@
     /* ---------- Perfil do paciente: cadastro + QP (19/12/2026) ----------
        O que está no cadastro (idade, sexo, profissão, esporte, comorbidades, cirurgias)
        entra no raciocínio sem precisar ser repetido na QP. Ver database/perfil_paciente_condicoes. */
-    const TERMOS_TRAUMA=['trauma','torceu','queda','caiu','entorse','pancada','batida','acidente','pisou em falso','luxou','impacto','chute','contusao','bolada','estalo','colisao','levou um tombo','tombo'];
+    const TERMOS_TRAUMA=['trauma','torceu','queda','caiu','entorse','pancada','batida','acidente','pisou em falso','luxou','impacto','chute','contusao','bolada','estalo','colisao','levou um tombo','tombo','bateu','bati','painel'];
     const NUMEROS_EXTENSO={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,doze:12,quinze:15,vinte:20,trinta:30,alguns:3,algumas:3,poucos:2,poucas:2};
     function duracaoDiasHMA(t){
         if(/\b(?:hoje|desde ontem|ontem|anteontem)\b/.test(t))return 1;
@@ -810,7 +810,9 @@
         const exclusivas=arr(pergunta.opcoes).filter(o=>o.exclusiva||arr(o.qpNegado).length).map(o=>o.id);
         const positivas=marcadas.filter(id=>!exclusivas.includes(id));
         const final=positivas.length?positivas:marcadas;
-        return pergunta.tipo==='unica'?final.slice(0,1):final;
+        if(pergunta.tipo!=='unica'||final.length<2)return final;
+        const especificidade=id=>Math.max(0,...arr(pergunta.opcoes.find(o=>o.id===id)?.qp).filter(t=>termoNaQP(texto,t)==='pos').map(t=>String(t).length));
+        return [final.slice().sort((a,b)=>especificidade(b)-especificidade(a))[0]];
     }
     function respostasCheck(regiaoId){
         const prefixo='check:'+regiaoId+':';
@@ -953,6 +955,7 @@
 
     function gerarPlano(){
         window.KineSysEvidenceProfiles?.instalarBanco(banco());
+        window.KineSysCondicoesAmpliadas?.instalarBanco(banco());
         const pacienteId=String(document.getElementById('select_paciente_precadastro')?.value||
             (typeof pacienteAtualId!=='undefined'?pacienteAtualId:'')||document.getElementById('paciente_nome')?.value||'').trim();
         if(pacienteId&&pacienteDasHipoteses&&pacienteId!==pacienteDasHipoteses){

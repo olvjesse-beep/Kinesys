@@ -17,6 +17,7 @@ const ARQUIVOS = [
   'src/clinical/clinical_semantic_graph-1.0.0.js',
   'database/clinical_evidence_profiles-1.0.0.js',
   'src/clinical/clinical_evidence_reasoning-1.0.0.js',
+  'database/condicoes_ampliadas-1.0.0.js',
   'database/perfil_paciente_condicoes-1.0.0.js',
   'database/perguntas_check-1.0.0.js',
   'src/clinical/clinical_reasoning_hma-3.0.0.js',

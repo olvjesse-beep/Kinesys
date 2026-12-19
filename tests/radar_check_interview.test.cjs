@@ -35,7 +35,7 @@ const ler=arquivo=>fs.readFileSync(arquivo,'utf8').replace(/\r\n/g,'\n');
   assert.equal(await marcada('check:joelho:inicio|gradual').getAttribute('aria-pressed'),'true');
   assert.equal(await marcada('check:joelho:inicio|entorse').getAttribute('aria-pressed'),'false');
   assert.equal(await entrevista.locator('.ks30-check-opcao.is-qp').count()>=2,true,'opções da QP sinalizadas');
-  assert.equal(await entrevista.locator('[data-check="check:joelho:inicio"] .ks30-check-opcao').count(),6);
+  assert.equal(await entrevista.locator('[data-check="check:joelho:inicio"] .ks30-check-opcao').count(),7);
   // localização não é perguntada de novo em texto livre
   assert.equal(/onde exatamente/i.test(await entrevista.innerText()),false);
   if(process.env.RADAR_SCREENSHOT_DIR)await entrevista.screenshot({path:process.env.RADAR_SCREENSHOT_DIR+'/check-desktop.png'});

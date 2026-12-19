@@ -56,7 +56,7 @@
     dor_patelofemoral: { idade: [12, 45], sexo: 'f', trauma: 'sem', esportes: IMPACTO.concat(['ciclismo', 'musculacao', 'danca']),
       termos: ['dor patelofemoral', 'sindrome patelofemoral', 'condromalacia', 'condromalacia patelar', 'dpf'],
       historia: [H(['anterior', 'frente do joelho', 'ao redor da patela', 'atras da patela', 'retropatelar', 'peripatelar'], 0.5), H(['escadas', 'descer escada', 'agachar', 'agachamento'], 0.4), H(['sentado muito tempo', 'cinema', 'sinal do cinema', 'apos ficar sentado'], 0.6)] },
-    tendinopatia_patelar: { idade: [14, 40], sexo: 'm', trauma: 'sem', esportes: ['volei', 'basquete', 'salto', 'futebol', 'handebol', 'atletismo', 'crossfit'],
+    tendinopatia_patelar: { idade: [15, 40], sexo: 'm', trauma: 'sem', esportes: ['volei', 'basquete', 'salto', 'futebol', 'handebol', 'atletismo', 'crossfit'],
       termos: ['tendinopatia patelar', 'tendinite patelar', 'joelho de saltador', 'jumper'],
       historia: [H(['abaixo da patela', 'polo inferior', 'tendao patelar', 'embaixo da rotula'], 0.6), H(['salto', 'saltar', 'pular', 'aterrissagem'], 0.5), H(['aquecido melhora', 'melhora ao aquecer'], 0.3)] },
     instabilidade_patelar: { idade: [10, 30], sexo: 'f', trauma: 'ambos',
@@ -197,7 +197,7 @@
     neuropatia_dorsal_escapular: { termos: ['nervo dorsal da escapula'] },
     neuropatia_supraescapular: { esportes: ['volei'], termos: ['nervo supraescapular'] },
     neuropatia_toracico_longo: { termos: ['nervo toracico longo', 'escapula alada'] },
-    neuropatia_acessorio_espinal: { termos: ['nervo acessorio'] },
+    neuropatia_acessorio_espinal: { termos: ['nervo acessorio', 'acessorio espinal', 'biopsia no pescoco', 'esvaziamento cervical'], historia: [H(['ombro caido', 'biopsia', 'linfonodo', 'cirurgia no pescoco'], 0.6)] },
     amiotrofia_neuralgica: { termos: ['parsonage turner', 'amiotrofia neuralgica'] },
     sindrome_escapula_crepitante: { termos: ['escapula crepitante'] },
 
@@ -280,7 +280,35 @@
     /* ===================== CEFALEIA ===================== */
     fenotipo_tensional_triagem: { idade: [18, 65], termos: ['cefaleia tensional', 'cefaleia do tipo tensional'], historia: [H(['aperto', 'pressao', 'em faixa', 'bilateral', 'fim do dia', 'estresse'], 0.4)] },
     fenotipo_migranoso_triagem: { idade: [15, 55], sexo: 'f', termos: ['enxaqueca', 'migranea'], historia: [H(['pulsatil', 'latejante', 'nausea', 'luz incomoda', 'fotofobia', 'aura'], 0.5)] },
-    cefaleia_uso_excessivo_medicacao: { termos: ['cefaleia por uso excessivo'], historia: [H(['analgesico todo dia', 'toma remedio quase todo dia'], 0.7)] }
+    cefaleia_uso_excessivo_medicacao: { termos: ['cefaleia por uso excessivo'], historia: [H(['analgesico todo dia', 'toma remedio quase todo dia'], 0.7)] },
+
+    /* ============ CONDIÇÕES AMPLIADAS (database/condicoes_ampliadas-1.0.0.js) ============ */
+    tendinopatia_bursite_anserina: { idade: [40, 80], sexo: 'f', trauma: 'sem', termos: ['pata de ganso', 'bursite anserina', 'tendinite da pata de ganso'], historia: [H(['abaixo da interlinha', 'escada', 'levantar da cadeira'], 0.3)] },
+    sindrome_gordura_hoffa: { idade: [15, 55], trauma: 'ambos', termos: ['hoffa', 'coxim adiposo'], historia: [H(['estender o joelho', 'hiperextensao', 'em pe parado'], 0.4)] },
+    osgood_schlatter: { idade: [9, 16], trauma: 'sem', esportes: IMPACTO, termos: ['osgood', 'osgood schlatter', 'tuberosidade da tibia'], historia: [H(['tuberosidade', 'calombo abaixo do joelho', 'ajoelhar', 'crescimento'], 0.5)] },
+    plica_sinovial_medial: { idade: [12, 40], trauma: 'ambos', termos: ['plica', 'plica sinovial'], historia: [H(['estalido medial', 'ressalto na patela'], 0.4)] },
+    cisto_popliteo_baker: { idade: [40, 85], trauma: 'sem', termos: ['cisto de baker', 'cisto popliteo'], historia: [H(['atras do joelho', 'bola atras', 'caroco atras', 'empastamento'], 0.5)] },
+    lesao_lcp: { idade: [16, 50], trauma: 'exige', curso: 'agudo', termos: ['lcp', 'cruzado posterior', 'ligamento cruzado posterior'], historia: [H(['painel', 'caiu de joelho', 'queda sobre o joelho', 'pancada na canela'], 0.6)] },
+    tendinopatia_calcarea: { idade: [30, 60], sexo: 'f', trauma: 'sem', termos: ['tendinite calcarea', 'tendinopatia calcarea', 'calcificacao', 'calcarea'], historia: [H(['dor subita', 'dor intensa', 'nao consegue dormir', 'nao deixa dormir'], 0.5)] },
+    discinesia_escapular: { trauma: 'sem', esportes: ACIMA_CABECA, ocupacoes: BRACAL, termos: ['discinesia escapular', 'escapula alada'], historia: [H(['escapula saliente', 'escapula desalinhada'], 0.5)] },
+    tendinopatia_triceps_distal: { idade: [20, 60], sexo: 'm', trauma: 'sem', esportes: ['musculacao', 'crossfit', 'beisebol', 'handebol'], termos: ['tendinite do triceps', 'tendinopatia do triceps'], historia: [H(['triceps', 'supino', 'mergulho', 'paralela', 'acima do olecrano'], 0.5)] },
+    lesao_lcu_polegar: { idade: [15, 60], trauma: 'exige', esportes: ['esqui', 'goleiro', 'futebol', 'volei', 'handebol', 'basquete'], termos: ['colateral ulnar do polegar', 'polegar do esquiador', 'polegar do goleiro'], historia: [H(['polegar abriu', 'polegar para fora', 'polegar dobrou', 'bastao', 'pinca fraca'], 0.6)] },
+    cisto_sinovial_punho: { idade: [15, 50], sexo: 'f', trauma: 'sem', termos: ['cisto sinovial', 'ganglion', 'cisto no punho'], historia: [H(['caroco', 'bolinha', 'nodulo', 'calombo'], 0.6)] },
+    sindrome_interseccao: { idade: [15, 50], trauma: 'sem', esportes: ['remo', 'musculacao', 'tenis', 'canoagem'], termos: ['sindrome da interseccao'], historia: [H(['crepitacao no antebraco', 'rangido', 'remo'], 0.5)] },
+    tendinopatia_ecu: { idade: [15, 50], trauma: 'ambos', esportes: ['tenis', 'golfe', 'musculacao', 'beach tennis'], termos: ['extensor ulnar do carpo', 'tendinite do ecu'], historia: [H(['estalo no lado do mindinho', 'estala ao girar', 'lado do mindinho'], 0.4)] },
+    tendinopatia_iliopsoas: { idade: [15, 55], trauma: 'sem', esportes: ['futebol', 'danca', 'bale', 'corrida', 'artes marciais'], termos: ['iliopsoas', 'psoas'], historia: [H(['levantar a perna', 'elevar a perna', 'chute', 'virilha'], 0.4)] },
+    ressalto_quadril: { idade: [12, 45], trauma: 'sem', esportes: ['danca', 'bale', 'corrida', 'futebol'], termos: ['ressalto do quadril', 'snapping hip', 'quadril estala'], historia: [H(['ressalto', 'estalo no quadril', 'estala ao andar'], 0.6)] },
+    tendinopatia_isquiotibiais_proximal: { idade: [20, 60], trauma: 'sem', esportes: ['corrida', 'futebol', 'yoga', 'danca'], ocupacoes: SENTADO, termos: ['tendinopatia proximal dos isquiotibiais', 'tendinite dos isquiotibiais'], historia: [H(['osso de sentar', 'isquio', 'sentado', 'subida'], 0.5)] },
+    tendinopatia_fibulares: { idade: [18, 60], trauma: 'ambos', esportes: PIVO.concat(['corrida', 'trilha']), termos: ['fibulares', 'tendinite dos fibulares'], historia: [H(['atras do maleolo lateral', 'abaixo do maleolo lateral', 'terreno irregular'], 0.6)] },
+    impacto_anterior_tornozelo: { idade: [18, 50], trauma: 'ambos', esportes: ['futebol', 'basquete', 'volei', 'corrida'], termos: ['impacto anterior do tornozelo'], historia: [H(['frente do tornozelo', 'agachar', 'subir rampa', 'entorses'], 0.5)] },
+    impacto_posterior_tornozelo: { idade: [14, 45], trauma: 'ambos', esportes: ['bale', 'danca', 'futebol'], termos: ['impacto posterior do tornozelo', 'os trigonum'], historia: [H(['meia ponta', 'ponta maxima', 'descer ladeira', 'atras do tornozelo'], 0.5)] },
+    fratura_estresse_metatarso: { idade: [15, 55], trauma: 'sem', esportes: ['corrida', 'danca', 'bale', 'militar', 'basquete'], termos: ['fratura por estresse', 'fratura de estresse', 'fratura de stress'], historia: [H(['aumentou o treino', 'dor no osso', 'cada corrida', 'aumento de carga', 'marcha militar'], 0.6)] },
+    sesamoidite: { idade: [15, 45], trauma: 'sem', esportes: ['corrida', 'danca', 'bale', 'futebol', 'volei'], termos: ['sesamoide', 'sesamoides', 'sesamoidite'], historia: [H(['embaixo do dedao', 'impulsao', 'ponta dos pes'], 0.5)] },
+    sindrome_seio_tarso: { idade: [18, 60], trauma: 'ambos', termos: ['seio do tarso'], historia: [H(['terreno irregular', 'apos entorse', 'lateral do pe'], 0.4)] },
+    coccigodinia: { idade: [20, 70], sexo: 'f', trauma: 'ambos', termos: ['coccigodinia', 'dor no coccix', 'coccix'], historia: [H(['sentar', 'queda sentada', 'caiu sentada', 'caiu sentado', 'parto'], 0.6)] },
+    dor_miofascial_cervical: { idade: [18, 65], trauma: 'sem', ocupacoes: SENTADO, termos: ['dor miofascial', 'ponto gatilho', 'pontos gatilho'], historia: [H(['trapezio', 'nó', 'tensao', 'estresse', 'contratura'], 0.4)] },
+    costocondrite: { idade: [18, 60], trauma: 'ambos', termos: ['costocondrite', 'tietze'], historia: [H(['junto ao esterno', 'esterno', 'ao apertar doi', 'cartilagem'], 0.5)] },
+    disfuncao_costovertebral: { idade: [18, 65], trauma: 'ambos', termos: ['costovertebral', 'costela travada'], historia: [H(['respirar fundo', 'girar', 'ao lado da coluna', 'paravertebral'], 0.4)] }
   };
 
   root.KineSysPerfilCondicoes = Object.freeze(P);

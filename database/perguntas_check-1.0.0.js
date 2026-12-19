@@ -9,7 +9,8 @@
  *   sempre: true → aparece sempre que a região está ativa (localização, início)
  *   quando: 'trauma' | 'sem_trauma' → só quando o perfil do caso combina
  * Pesos pequenos e somados ao raciocínio já existente; não são probabilidades.
- * Opção pré-marcada pela QP não soma de novo: o texto da QP já foi pontuado.
+ * Opção pré-marcada pela QP soma metade do peso (a QP já foi lida pelo motor; a metade cobre
+ * condições cujo termo técnico não aparece no relato).
  */
 (function (root) {
   'use strict';
@@ -418,5 +419,159 @@
       ] }
     ]
   };
+  /* ---- Complementos (19/12/2026): opções para condições sem pergunta e para database/condicoes_ampliadas ----
+   * novas: opções acrescentadas ao fim da pergunta; efeitos: pesos somados a opções existentes;
+   * perguntas: perguntas novas acrescentadas ao fim da região. */
+  const COMPLEMENTOS = {
+    joelho: {
+      novas: {
+        local: [{ id: 'anserina', rotulo: 'Medial, abaixo da interlinha (pata de ganso)', qp: ['pata de ganso', 'anserina', 'abaixo da interlinha medial'], efeitos: { tendinopatia_bursite_anserina: 1.4, osteoartrite_joelho: 0.2 } }],
+        inicio: [{ id: 'painel', rotulo: 'Pancada na frente da tíbia com joelho dobrado (painel, queda de joelho)', qp: ['painel', 'bateu o joelho no painel', 'joelho no painel do carro', 'caiu de joelho', 'queda sobre o joelho dobrado'], efeitos: { lesao_lcp: 1.4 } }],
+        agravantes: [
+          { id: 'hiperextensao', rotulo: 'Estender totalmente / ficar em pé com joelho travado', qp: ['estender o joelho', 'hiperextensao', 'joelho esticado'], efeitos: { sindrome_gordura_hoffa: 1.2 } },
+          { id: 'ajoelhar', rotulo: 'Ajoelhar', qp: ['ajoelhar', 'ajoelhado'], efeitos: { osgood_schlatter: 0.6, sindrome_gordura_hoffa: 0.3, dor_patelofemoral: 0.3, tendinopatia_patelar: 0.2 } }
+        ]
+      },
+      efeitos: {
+        'local:posterior': { cisto_popliteo_baker: 0.8, lesao_lcp: 0.3 },
+        'local:infrapatelar': { sindrome_gordura_hoffa: 0.6, osgood_schlatter: 0.6 },
+        'inicio:pos_cirurgia': { fratura_planalto_tibial_pos_operatorio: 0.4 }
+      },
+      perguntas: [
+        { id: 'achados', texto: 'Outros achados', tipo: 'multipla', opcoes: [
+          { id: 'bola_posterior', rotulo: 'Volume / bola atrás do joelho', qp: ['bola atras do joelho', 'caroco atras do joelho', 'cisto de baker', 'cisto popliteo'],
+            alerta: 'Panturrilha inchada, quente e dolorosa: excluir trombose venosa profunda ou ruptura do cisto antes de tratar.', efeitos: { cisto_popliteo_baker: 1.4 } },
+          { id: 'plica', rotulo: 'Estalido doloroso medial à patela ao dobrar', qp: ['estalido medial', 'ressalto na patela', 'plica'], efeitos: { plica_sinovial_medial: 1.2, dor_patelofemoral: 0.2 } },
+          { id: 'crescimento', rotulo: 'Adolescente em crescimento, calombo doloroso na tuberosidade da tíbia', qp: ['calombo abaixo do joelho', 'osgood', 'tuberosidade da tibia'], efeitos: { osgood_schlatter: 1.4 } },
+          { id: 'nenhum', rotulo: 'Nenhum', exclusiva: true, efeitos: {} }
+        ] },
+        { id: 'neuro', texto: 'Formigamento ou fraqueza na perna', tipo: 'multipla', opcoes: [
+          { id: 'medial_perna', rotulo: 'Face medial da perna / joelho (sem dor articular)', qp: ['formigamento na parte de dentro da perna', 'dormencia medial'], efeitos: { neuropatia_safeno: 1.2 } },
+          { id: 'pe_caido', rotulo: 'Lateral da perna / dorso do pé, ou pé caído', qp: ['pe caido', 'tropeca', 'arrasta o pe', 'dormencia no dorso do pe'],
+            alerta: 'Fraqueza de dorsiflexores (pé caído): exame neurológico; se progressiva ou súbita, encaminhar.', efeitos: { neuropatia_fibular_comum: 1.4 } },
+          { id: 'nenhum', rotulo: 'Nenhum', exclusiva: true, qpNegado: ['formigamento', 'dormencia'], efeitos: { neuropatia_safeno: -0.5, neuropatia_fibular_comum: -0.5 } }
+        ] }
+      ]
+    },
+    lombar: {
+      novas: { comportamento: [{ id: 'coccix', rotulo: 'Dor no cóccix ao sentar / ao levantar da cadeira', qp: ['coccix', 'dor no coccix', 'coccigodinia'], efeitos: { coccigodinia: 1.6, lombalgia_inespecifica: -0.3 } }] },
+      efeitos: { 'inicio:queda': { coccigodinia: 0.4 }, 'inicio:gestacao': { coccigodinia: 0.2 } }
+    },
+    ombro: {
+      novas: {
+        sintomas: [
+          { id: 'calcarea', rotulo: 'Dor súbita e muito intensa, sem trauma, que impede dormir', qp: ['calcificacao', 'tendinite calcarea', 'calcarea', 'dor subita e intensa'], efeitos: { tendinopatia_calcarea: 1.4, capsulite_adesiva: 0.2 } },
+          { id: 'alada', rotulo: 'Escápula saliente (alada) ao empurrar ou elevar', qp: ['escapula alada', 'escapula saliente'], efeitos: { neuropatia_toracico_longo: 1, discinesia_escapular: 0.8 } },
+          { id: 'ombro_caido', rotulo: 'Ombro caído / fraqueza do trapézio após cirurgia ou biópsia no pescoço', qp: ['ombro caido', 'biopsia no pescoco', 'cirurgia no pescoco', 'linfonodo'], efeitos: { neuropatia_acessorio_espinal: 1.4 } },
+          { id: 'borda_medial', rotulo: 'Dor na borda medial da escápula', qp: ['borda medial da escapula', 'entre a escapula e a coluna'], efeitos: { neuropatia_dorsal_escapular: 0.8, dor_referida_cervical: 0.4, discinesia_escapular: 0.3 } }
+        ]
+      },
+      efeitos: { 'local:posterior': { neuropatia_dorsal_escapular: 0.3, discinesia_escapular: 0.4 }, 'inicio:carga': { discinesia_escapular: 0.3 } }
+    },
+    cotovelo: {
+      novas: {
+        local: [{ id: 'triceps', rotulo: 'Atrás, logo acima do olécrano (tríceps)', qp: ['triceps', 'acima do olecrano'], efeitos: { tendinopatia_triceps_distal: 1.2, bursite_olecrano: 0.2 } }],
+        agravantes: [{ id: 'extensao_carga', rotulo: 'Estender o cotovelo com carga (supino, mergulho, tríceps)', qp: ['mergulho', 'paralela', 'triceps testa', 'supino'], efeitos: { tendinopatia_triceps_distal: 1 } }]
+      }
+    },
+    punho_mao: {
+      novas: {
+        inicio: [{ id: 'polegar_aberto', rotulo: 'Polegar forçado para fora (queda com bastão, bolada)', qp: ['polegar abriu', 'polegar para fora', 'polegar dobrou', 'esquiador', 'goleiro'], efeitos: { lesao_lcu_polegar: 1.6, instabilidade_escafolunar: -0.6 } }],
+        sintomas: [
+          { id: 'caroco', rotulo: 'Nódulo / cisto no punho', qp: ['caroco no punho', 'cisto no punho', 'bolinha no punho', 'ganglion', 'cisto sinovial'], efeitos: { cisto_sinovial_punho: 1.4 } },
+          { id: 'estalo_ulnar', rotulo: 'Estalo no lado do mindinho ao girar o punho', qp: ['estalo no lado do mindinho', 'estala ao girar'], efeitos: { tendinopatia_ecu: 1, tfcc: 0.5 } }
+        ],
+        agravantes: [{ id: 'remo', rotulo: 'Remo / musculação, com rangido no antebraço', qp: ['remo', 'crepitacao no antebraco', 'rangido no antebraco'], efeitos: { sindrome_interseccao: 1.2, dequervain: 0.3 } }]
+      },
+      efeitos: {
+        'local:dorso': { cisto_sinovial_punho: 0.5, sindrome_interseccao: 0.3 },
+        'local:ulnar': { tendinopatia_ecu: 0.6 },
+        'local:base_polegar': { lesao_lcu_polegar: 0.3 },
+        'inicio:gradual': { lesao_lcu_polegar: -0.8 },
+        'inicio:puerperio': { lesao_lcu_polegar: -0.5 }
+      }
+    },
+    quadril: {
+      novas: {
+        agravantes: [{ id: 'elevar_perna', rotulo: 'Elevar a perna / flexionar o quadril contra resistência', qp: ['levantar a perna', 'elevar a perna'], efeitos: { tendinopatia_iliopsoas: 1, fai_sindrome: 0.3 } }],
+        outros: [
+          { id: 'ressalto', rotulo: 'Ressalto / estalo audível ao andar ou levantar a perna', qp: ['ressalto', 'quadril estala', 'estala ao andar', 'snapping'], efeitos: { ressalto_quadril: 1.4, tendinopatia_iliopsoas: 0.4 } },
+          { id: 'coxa_frente', rotulo: 'Formigamento na frente da coxa / joelho cede por fraqueza', qp: ['frente da coxa formig', 'joelho cede', 'fraqueza no quadriceps'],
+            alerta: 'Fraqueza do quadríceps com alteração sensitiva: exame neurológico (L3–L4 / nervo femoral).', efeitos: { neuropatia_femoral: 1.2, dor_referida_lombar_quadril: 0.3 } },
+          { id: 'coxa_medial', rotulo: 'Dor ou formigamento na face interna da coxa', qp: ['parte interna da coxa', 'face interna da coxa'], efeitos: { neuropatia_obturatoria: 1, lesao_adutores: 0.3 } }
+        ]
+      },
+      efeitos: {
+        'local:virilha': { tendinopatia_iliopsoas: 0.5 },
+        'local:isquio': { tendinopatia_isquiotibiais_proximal: 1 },
+        'agravantes:sentado': { tendinopatia_isquiotibiais_proximal: 0.6 },
+        'agravantes:chutar': { tendinopatia_iliopsoas: 0.4 }
+      }
+    },
+    tornozelo_pe: {
+      novas: {
+        local: [
+          { id: 'fibulares', rotulo: 'Atrás / abaixo do maléolo lateral', qp: ['atras do maleolo lateral', 'abaixo do maleolo lateral', 'fibulares'], efeitos: { tendinopatia_fibulares: 1.4 } },
+          { id: 'frente', rotulo: 'Frente do tornozelo', qp: ['frente do tornozelo', 'peito do pe'], efeitos: { impacto_anterior_tornozelo: 1.2, limitacao_dorsiflexao_tornozelo_equinismo: 0.3 } },
+          { id: 'seio_tarso', rotulo: 'Depressão lateral à frente do maléolo (seio do tarso)', qp: ['seio do tarso'], efeitos: { sindrome_seio_tarso: 1.4 } }
+        ],
+        comportamento: [
+          { id: 'meia_ponta', rotulo: 'Dor atrás do tornozelo na ponta máxima (balé, chute)', qp: ['meia ponta', 'ponta maxima', 'bale'], efeitos: { impacto_posterior_tornozelo: 1.2 } },
+          { id: 'agachar', rotulo: 'Dor na frente ao agachar / tornozelo não dobra', qp: ['ao agachar', 'nao dobra o tornozelo', 'subir rampa'], efeitos: { impacto_anterior_tornozelo: 0.8, limitacao_dorsiflexao_tornozelo_equinismo: 1 } },
+          { id: 'osso_focal', rotulo: 'Dor no osso do meio do pé que piora a cada corrida', qp: ['dor no osso do pe', 'fratura por estresse', 'fratura de estresse'],
+            alerta: 'Dor óssea focal em metatarso após aumento de carga: suspeita de fratura por estresse — reduzir carga e considerar imagem.', efeitos: { fratura_estresse_metatarso: 1.4, metatarsalgia_mecanica: 0.2 } },
+          { id: 'dorso_formiga', rotulo: 'Formigamento no dorso do pé', qp: ['formigamento no dorso do pe', 'dormencia no dorso do pe'], efeitos: { fibular_superficial: 1.2 } },
+          { id: 'primeiro_espaco', rotulo: 'Formigamento entre o hálux e o 2º dedo', qp: ['entre o dedao e o segundo dedo'], efeitos: { fibular_profundo: 1.2 } },
+          { id: 'borda_lateral', rotulo: 'Formigamento na borda lateral do pé', qp: ['borda lateral do pe'], efeitos: { neuropatia_sural: 1.2 } }
+        ],
+        deformidade: [{ id: 'arco_alto', rotulo: 'Arco alto (pé cavo)', qp: ['pe cavo', 'arco alto'], efeitos: { pe_cavo_funcional: 1.4, instabilidade_cronica_tornozelo: 0.3, tendinopatia_fibulares: 0.3 } }]
+      },
+      efeitos: {
+        'local:antepe': { sesamoidite: 0.5, fratura_estresse_metatarso: 0.3 },
+        'local:halux': { sesamoidite: 0.2 },
+        'local:lateral': { sindrome_seio_tarso: 0.3, tendinopatia_fibulares: 0.3 },
+        'local:aquiles': { impacto_posterior_tornozelo: 0.3 },
+        'inicio:treino': { fratura_estresse_metatarso: 0.6, sesamoidite: 0.2 },
+        'inicio:repetidas': { impacto_anterior_tornozelo: 0.4, tendinopatia_fibulares: 0.3 },
+        'comportamento:ponta_pe': { sesamoidite: 0.5 }
+      }
+    },
+    cervical: {
+      novas: {
+        comportamento: [{ id: 'miofascial', rotulo: 'Pontos dolorosos no trapézio / levantador que irradiam ao apertar', qp: ['ponto gatilho', 'pontos gatilho', 'no trapezio', 'contratura no trapezio'], efeitos: { dor_miofascial_cervical: 1.2 } }],
+        neuro: [{ id: 'craniocervical', rotulo: 'Tontura, visão dupla, dificuldade para engolir ou sintomas ao mover a cabeça', qp: ['visao dupla', 'dificuldade para engolir', 'tontura ao mexer o pescoco'],
+          alerta: 'Possível insuficiência/instabilidade craniocervical (artrite reumatoide, síndrome de Down, trauma, pós-operatório): não mobilizar nem manipular; avaliação médica.', efeitos: { instabilidade_craniocervical: 1.6 } }]
+      },
+      efeitos: { 'irradiacao:escapula': { dor_miofascial_cervical: 0.4 }, 'inicio:gradual': { dor_miofascial_cervical: 0.3 } }
+    },
+    coluna_toracica: {
+      novas: {
+        local: [{ id: 'esterno', rotulo: 'Na frente, junto ao esterno', qp: ['junto ao esterno', 'esterno', 'costocondral'],
+          alerta: 'Dor torácica anterior: confirme que a palpação reproduz a dor e exclua causa cardíaca/pulmonar antes de atribuir à costocondrite.', efeitos: { costocondrite: 1.4 } }]
+      },
+      efeitos: {
+        'local:interescapular': { disfuncao_costovertebral: 0.5 },
+        'local:costelas': { disfuncao_costovertebral: 0.4 },
+        'comportamento:respiracao': { disfuncao_costovertebral: 0.5, costocondrite: 0.4 },
+        'inicio:subita_osteoporose': { fratura_compressao_toracica_diferencial: 1 }
+      }
+    }
+  };
+  Object.entries(COMPLEMENTOS).forEach(([regiao, c]) => {
+    const lista = Q[regiao]; if (!lista) return;
+    const pergunta = id => lista.find(p => p.id === id);
+    Object.entries(c.novas || {}).forEach(([pid, opcoes]) => {
+      const p = pergunta(pid); if (!p) return;
+      // "Nenhum"/exclusiva continua no fim da lista
+      const fim = p.opcoes.findIndex(o => o.exclusiva);
+      p.opcoes.splice(fim < 0 ? p.opcoes.length : fim, 0, ...opcoes);
+    });
+    Object.entries(c.efeitos || {}).forEach(([chave, efeitos]) => {
+      const [pid, oid] = chave.split(':');
+      const o = pergunta(pid)?.opcoes.find(x => x.id === oid); if (!o) return;
+      o.efeitos = Object.assign({}, o.efeitos, efeitos);
+    });
+    (c.perguntas || []).forEach(p => { if (!pergunta(p.id)) lista.push(p); });
+  });
   root.KineSysPerguntasCheck = Object.freeze(Q);
 })(typeof window !== 'undefined' ? window : globalThis);

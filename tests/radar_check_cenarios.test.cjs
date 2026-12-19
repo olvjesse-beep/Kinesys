@@ -36,7 +36,7 @@ const CENARIOS = [
   ['cotovelo', 'Senti um estalo na frente do cotovelo ao levantar uma caixa, ficou roxo.', { idade: 45, sexo: 'masculino' }, [], 'ruptura_biceps_distal', ['inicio:estalo'], []],
   // PUNHO / MÃO
   ['punho_mao', 'Formigamento nos 3 primeiros dedos à noite, acorda e sacode a mão.', { idade: 50, sexo: 'feminino' }, [], 'tunel_carpo', ['sintomas:mediano', 'sintomas:noturno'], []],
-  ['punho_mao', 'Dor na base do polegar ao torcer pano, 3 semanas após o parto.', { idade: 29, sexo: 'feminino' }, [], 'dequervain', ['inicio:puerperio', 'agravantes:torcer'], []],
+  ['punho_mao', 'Dor na base do polegar ao torcer pano, 3 semanas após o parto.', { idade: 29, sexo: 'feminino' }, [], 'dequervain', ['inicio:puerperio', 'agravantes:torcer'], ['instabilidade_escafolunar']],
   ['punho_mao', 'Dor na base do polegar ao abrir pote, há 2 anos.', { idade: 64, sexo: 'feminino' }, [], 'rizartrose', ['local:base_polegar', 'agravantes:abrir_pote'], []],
   ['punho_mao', 'O dedo trava ao dobrar e estala pela manhã.', { idade: 55, comorbidades: { diabetico: true } }, [], 'dedo_gatilho', ['sintomas:gatilho'], []],
   ['punho_mao', 'Dor no lado do mindinho do punho ao girar a mão e apoiar.', { idade: 28 }, [], 'tfcc', ['local:ulnar', 'agravantes:apoiar'], []],
@@ -64,7 +64,27 @@ const CENARIOS = [
   ['atm', 'A mandíbula estala ao abrir a boca.', { idade: 25, sexo: 'feminino' }, [], 'dtm_disco_com_reducao', ['ruidos:estalo'], []],
   // CEFALEIA
   ['cefaleia', 'Dor de cabeça latejante com náusea e a luz incomoda.', { idade: 30, sexo: 'feminino' }, [], 'fenotipo_migranoso_triagem', ['carater:latejante', 'associados:nausea'], []],
-  ['cefaleia', 'Dor de cabeça em aperto, em faixa, no fim do dia.', { idade: 40 }, [], 'fenotipo_tensional_triagem', ['carater:aperto'], []]
+  ['cefaleia', 'Dor de cabeça em aperto, em faixa, no fim do dia.', { idade: 40 }, [], 'fenotipo_tensional_triagem', ['carater:aperto'], []],
+  // CONDIÇÕES AMPLIADAS E COBERTURA COMPLETA (19/12/2026)
+  ['joelho', 'Dor na pata de ganso ao subir escada, há 3 meses.', { idade: 62, sexo: 'feminino' }, [], 'tendinopatia_bursite_anserina', ['local:anserina'], ['lesao_lca']],
+  ['joelho', 'Dor abaixo do joelho com calombo na tuberosidade da tíbia, joga basquete.', { idade: 13, esporte: 'basquete' }, [], 'osgood_schlatter', [], ['osteoartrite_joelho']],
+  ['joelho', 'Bola atrás do joelho que incomoda ao dobrar.', { idade: 64 }, [], 'cisto_popliteo_baker', ['achados:bola_posterior'], []],
+  ['joelho', 'Bateu o joelho no painel do carro, dor atrás do joelho.', { idade: 33 }, [], 'lesao_lcp', ['inicio:painel'], []],
+  ['joelho', 'Dor na lateral do joelho há 1 mês, piora ao cruzar as pernas.', { idade: 50 }, [R('joelho:neuro', 'pe_caido')], 'neuropatia_fibular_comum', [], []],
+  ['ombro', 'Dor súbita e intensa no ombro, sem trauma, não consegue dormir, tem calcificação no tendão.', { idade: 45, sexo: 'feminino' }, [], 'tendinopatia_calcarea', ['sintomas:calcarea'], []],
+  ['ombro', 'Ombro caído e fraqueza para elevar o braço após biópsia no pescoço.', { idade: 50 }, [], 'neuropatia_acessorio_espinal', ['sintomas:ombro_caido'], []],
+  ['cotovelo', 'Dor atrás do cotovelo acima do olécrano ao fazer tríceps testa e supino.', { idade: 30, esporte: 'musculacao' }, [], 'tendinopatia_triceps_distal', ['local:triceps'], []],
+  ['punho_mao', 'Caiu esquiando com o bastão, o polegar abriu para fora e dói na base.', { idade: 34 }, [], 'lesao_lcu_polegar', ['inicio:polegar_aberto'], ['instabilidade_escafolunar']],
+  ['punho_mao', 'Bolinha no punho, cisto sinovial, dói ao apoiar.', { idade: 26, sexo: 'feminino' }, [], 'cisto_sinovial_punho', ['sintomas:caroco'], []],
+  ['quadril', 'Quadril estala ao andar, ressalto na lateral, sem dor forte.', { idade: 22, esporte: 'danca' }, [], 'ressalto_quadril', ['outros:ressalto'], []],
+  ['quadril', 'Dor no osso de sentar ao ficar sentado e ao correr na subida.', { idade: 38, esporte: 'corrida' }, [], 'tendinopatia_isquiotibiais_proximal', ['local:isquio'], []],
+  ['tornozelo_pe', 'Dor atrás do maléolo lateral ao correr em terreno irregular.', { idade: 35, esporte: 'trilha' }, [], 'tendinopatia_fibulares', ['local:fibulares'], []],
+  ['tornozelo_pe', 'Dor no osso do pé que piora a cada corrida, aumentou o treino para maratona.', { idade: 28, sexo: 'feminino', esporte: 'corrida' }, [], 'fratura_estresse_metatarso', ['comportamento:osso_focal'], []],
+  ['tornozelo_pe', 'Dor na frente do tornozelo ao agachar, já teve várias entorses.', { idade: 27, esporte: 'futebol' }, [], 'impacto_anterior_tornozelo', ['local:frente'], []],
+  ['tornozelo_pe', 'Pé cavo com arco alto, dor na lateral do pé.', { idade: 40 }, [], 'pe_cavo_funcional', ['deformidade:arco_alto'], []],
+  ['lombar', 'Dor no cóccix ao sentar desde que caiu sentada.', { idade: 41, sexo: 'feminino' }, [], 'coccigodinia', ['comportamento:coccix'], []],
+  ['cervical', 'Dor cervical com pontos gatilho no trapézio, piora com estresse.', { idade: 36, sexo: 'feminino' }, [], 'dor_miofascial_cervical', ['comportamento:miofascial'], []],
+  ['coluna_toracica', 'Dor junto ao esterno que piora ao respirar fundo e ao apertar.', { idade: 30 }, [], 'costocondrite', ['local:esterno'], []]
 ];
 
 let falhas = 0;

@@ -15,9 +15,9 @@
   ombro:/\b(?:ombros?|omalgia|(?<!entre as )escapulas?|escapular|romboides|manguito|glenoumeral|trapezio|acromio|acromioclavicular|claviculas?|deltoides?|supraespinh?al|infraespinh?al|subescapular|serr[aá]til)\b/g,
   cotovelo:/\b(?:cotovelos?|olecrano|epitroclea|epicondilos?|epicondilo lateral|epicondilo medial)\b/g,
   punho_mao:/\b(?:punhos?|maos?|carpo|metacarpos?|polegar(?:es)?|escafoide|palma da mao|dedos? da mao|qui rodactilo|quirodactilos?)\b/g,
-  coluna_toracica:/\b(?:coluna toracica|dorsalgia|toracica|torax|interescapular|entre as escapulas|meio das costas|costelas?)\b/g,
+  coluna_toracica:/\b(?:coluna toracica|dorsalgia|toracica|torax|interescapular|entre as escapulas|meio das costas|costelas?|esterno|costocondral)\b/g,
   lombar:/\b(?:lombar|lombossacra|lombalgia|lombociatalgia|sacroiliaca|sacro|sacral|coccix|cintura(?! escapular))\b/g,
-  quadril:/\b(?:quadris|quadril|coxalgia|virilha|pelve|bacia|trocanter|trocanterica|isquios?|isquiatica|tuberosidade isquiatica|inguinal|pubis|pubalgia|adutores|glute[oa]s?|nadegas?|coxartrose|lateral da coxa)\b/g,
+  quadril:/\b(?:quadris|quadril|coxalgia|virilha|pelve|bacia|trocanter|trocanterica|isquios?|isquiatica|tuberosidade isquiatica|inguinal|pubis|pubalgia|adutores|glute[oa]s?|nadegas?|coxartrose|lateral da coxa|osso de sentar)\b/g,
   joelho:/\b(?:joelhos?|patelas?|rotulas?|gonartrose|gonalgia|interlinha|meniscos?|poplitea|fossa poplitea|pata de ganso|tuberosidade (?:da )?tibia|femoropatelar|patelofemoral)\b/g,
   tornozelo_pe:/\b(?:tornozelos?|pes?|talalgia|metatarsalgia|podalgia|tarsalgia|halux|maleolos?|aquiles|metatarsos?|metatarsal|sesamoides?|dedao do pe|tarso|pododactilos?|calcaneo|calcanhar|plantar|antepe|mediope)\b/g,
   cefaleia:/\b(?:cefaleia|dor de cabeca|enxaqueca|migranea)\b/g,
@@ -126,7 +126,9 @@
    // Adjetivo plural no final de enumeração: ombro e cotovelo esquerdos.
    if(!lado.length&&sites.length>1&&/\b(?:direit[oa]s|esquerd[oa]s)\b/.test(t.slice(sites.at(-1).fim))&&lados(texto).length===1)lado=lados(texto);
    if(lado.length>1)lado=sites.length===1&&/\b(?:direit[oa]\s+e\s+esquerd[oa]|esquerd[oa]\s+e\s+direit[oa])\b/.test(norm(apos))?['bilateral']:[];
-   const ep=escopo(texto,c.inicio,c.fim),temporal=tempo(local),id=`${fatoId}:p${out.length}`;
+   const fimAncora=Math.max(c.fim,b)-inicioContexto,corte=fimAncora>0?local.slice(fimAncora).search(/[,;]/):-1;
+   const oracao=corte>=0?local.slice(0,fimAncora+corte):local;
+   const ep=escopo(texto,c.inicio,c.fim),temporal=tempo(/\b(?:atualmente|hoje|agora|persiste|continua)\b/.test(norm(local))?local:oracao),id=`${fatoId}:p${out.length}`;
    let papel='local';if(trajeto&&sites.length>1)papel=index===0?'origem_trajeto':'destino_trajeto';
    if(site&&(root.KineSysClinicalLanguage?.alvoDeMovimento(texto,site)||index>0&&/\b(?:estender|flexionar|girar|rodar|elevar|levantar|movimentar|apertar|extensao d[eo]|flexao d[eo])\s+(?:(?:o|a|os|as)\s+)?$/.test(t.slice(Math.max(0,a-35),a))))papel='movimento_modificador';
    if(site&&/\b(?:biopsia|cirurgia|procedimento|operacao|infiltracao)(?:\s+(?:na|no|da|do|de))?\s+$/.test(t.slice(Math.max(0,a-40),a)))papel='procedimento_modificador';
