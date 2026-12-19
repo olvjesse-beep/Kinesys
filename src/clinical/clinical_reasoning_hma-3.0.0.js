@@ -569,7 +569,7 @@
             const salvar=(pular)=>{
                 const resposta=pular?'Não investigado':String(secao.querySelector('#ks30_resposta_radar')?.value||'').trim();
                 if(!resposta)return;
-                if(api.registrarRadar({id:atual.id,pergunta:atual.texto,resposta,contexto,regiaoId:atual.regiaoId})){
+                if(api.registrarRadar({id:atual.id,pergunta:atual.texto,resposta,contexto,regiaoId:atual.regiaoId||((plano.regioes||[]).length===1?plano.regioes[0].id:'')})){
                     atualizar(true);
                 }
             };
@@ -593,6 +593,7 @@
         const contexto=contextoAtual(), historiaOriginal=hmaAtual();
         const queixas=vincularQueixas(queixasDaAvaliacao(),historiaOriginal);
         const relatosAdicionais=respostasEntrevista()
+            .filter(r=>r.regiaoId||queixas.length<=1)
             .map(r=>String(r.resposta||'').trim())
             .filter(t=>t.length>=8&&!/^(sim|n[aã]o|talvez|n[aã]o investigado|n[aã]o sei)$/i.test(t));
         const hma=combinarRelatos([historiaOriginal,...queixas.flatMap(q=>[q.texto,q.historia]),...relatosAdicionais]);
@@ -906,6 +907,7 @@
     }
 
     window.KineSysMotorClinico3={version:VERSION,ultimoPlano:null,gerarPlano,atualizar,auditoria,agendar:agendarAtualizacao,
+        respostasAtivas:respostasEntrevista,
         listarHipotesesDisponiveis,adicionarHipotese,descartarHipotese,chaveHipotese,hipotesesManuais};
     window.gerarPlanoClinicoHMAKineSys=gerarPlano;
     window.obterPlanoExameHMAKineSys=function(idRegiao=''){
