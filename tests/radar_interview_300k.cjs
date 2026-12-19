@@ -7,8 +7,36 @@ const arg=(nome,padrao)=>{const i=process.argv.indexOf(nome);return i<0?padrao:p
 const total=Number(arg('--cases','100'));
 const inicio=Number(arg('--start','0'));
 if(!Number.isSafeInteger(total)||total<1||total>300000||!Number.isSafeInteger(inicio)||inicio<0||inicio+total>300000){
- console.error('Uso: node tests/radar_interview_300k.cjs --cases 1000 [--start 0] [--out caminho.json]');
+ console.error('Uso: node tests/radar_interview_300k.cjs --cases 1000 [--start 0] [--full-evaluation] [--out caminho.json]');
  process.exit(2);
+}
+// Execução integral opcional: verifica anamnese, perguntas, exame, relatório,
+// edição, finalização e isolamento, usando os testes reais do repositório.
+const auditoriaIntegral=[];
+if(process.argv.includes('--full-evaluation')){
+ const {spawnSync}=require('node:child_process');
+ const suites=[
+  'radar_lifecycle.contract.js',
+  'clinical_evidence_integration.test.cjs',
+  'evaluation_three_stage_flow.contract.js',
+  'evaluation_multicomplaint.test.cjs',
+  'evaluation_report_integration.test.cjs',
+  'evaluation_report_diagnosis.test.cjs',
+  'evaluation_document_review.test.cjs',
+  'evaluation_patient_isolation.test.cjs'
+ ];
+ for(const file of suites){
+  const proc=spawnSync(process.execPath,[resolve(__dirname,file)],{
+   cwd:resolve(__dirname,'..'),encoding:'utf8',maxBuffer:8*1024*1024
+  });
+  const status=proc.status===0?'aprovado':'falhou';
+  auditoriaIntegral.push({suite:file,status,exitCode:proc.status});
+  console.log('Regressão completa '+file+': '+status);
+  if(proc.status!==0){
+   console.error((proc.stderr||proc.stdout||'').slice(-4500));
+   process.exit(3);
+  }
+ }
 }
 const regioes=[
  ['cervical','Dor cervical irradiada para o braço e a mão, com formigamento.'],
@@ -113,6 +141,7 @@ const resultado={
  status:erros.length||Object.values(desvios).some(Boolean)?'PENDENCIAS_DE_QUALIDADE':'SEM_DESVIOS_ESTRUTURAIS',
  versao:'0.2',tipo:'simulacao_sintetica_estrutural_nao_valida_diagnostico',
  solicitado:total,inicio,executados:tratados,excecoesDetectadas:total-tratados,
+ auditoriaIntegral,
  perguntasPorRegiao:catalogoPorRegiao,regioes:contagem,desvios,errosExemplo:erros,
  limites:['Não mede acurácia clínica ou validade de testes.','Segurança e perguntas exigem revisão profissional.',
          'Não grava em prontuário; persistência/relatório são aferidos nos contratos da avaliação.',
