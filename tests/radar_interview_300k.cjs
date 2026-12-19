@@ -1,0 +1,93 @@
+'use strict';
+// Auditoria sintética reprodutível do Motor 3 real. Não acessa banco, rede ou pacientes.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {resolve}=require('node:path');
+const ler=p=>fs.readFileSync(resolve(__dirname,'..',p),'utf8').replace(/\r\n/g,'\n');
+const arg=(nome,padrao)=>{const i=process.argv.indexOf(nome);return i<0?padrao:process.argv[i+1];};
+const total=Number(arg('--cases','100'));
+const inicio=Number(arg('--start','0'));
+if(!Number.isSafeInteger(total)||total<1||total>300000||!Number.isSafeInteger(inicio)||inicio<0||inicio+total>300000){
+ console.error('Uso: node tests/radar_interview_300k.cjs --cases 1000 [--start 0] [--out caminho.json]');
+ process.exit(2);
+}
+const regioes=[
+ ['cervical','Dor cervical irradiada para o braço e a mão, com formigamento.'],
+ ['cefaleia','Cefaleia recorrente com dor de cabeça e rigidez de nuca.'],
+ ['atm','Dor na mandíbula ao mastigar, com estalo na ATM.'],
+ ['ombro','Dor no ombro ao elevar o braço acima da cabeça.'],
+ ['lombar','Dor lombar irradiada para a perna, com formigamento.'],
+ ['joelho','Dor anterior no joelho ao agachar e subir escadas.'],
+ ['quadril','Dor lateral no quadril ao caminhar e deitar sobre esse lado.'],
+ ['tornozelo_pe','Dor lateral no tornozelo após entorse por inversão.'],
+ ['cotovelo','Dor lateral no cotovelo ao apertar e levantar objetos.'],
+ ['punho_mao','Dormência no polegar, indicador e médio da mão durante a noite.'],
+ ['coluna_toracica','Dor torácica musculoesquelética que piora ao girar o tronco.']
+];
+const lados=['direito','esquerdo','bilateral'],tempos=['há 2 dias','há 2 semanas','há 2 meses','há 6 meses','há 1 ano'];
+const cargas=['piora ao realizar atividade habitual','piora com movimentos repetidos','limita o trabalho','limita os exercícios','limita tarefas domésticas'];
+const evolucoes=['início gradual','início após esforço','início após mudança de rotina','piora progressiva','padrão oscilante'];
+const sono=['sono preservado','sono interrompido por sintomas','dor reduzida em repouso','sintomas aparecem ao fim do dia','sintomas matinais'];
+const duracoes=['15 minutos','30 minutos','1 hora','2 horas','uma manhã','todo o dia','alguns minutos'];
+const idade=['adulto jovem','adulto','pessoa idosa','atleta amador','pessoa sedentária','trabalhador manual','trabalhador de escritório','aposentado'];
+function caso(i){
+ const k=Math.floor(i/regioes.length),[regiao,base]=regioes[i%regioes.length];
+ const lado=lados[k%lados.length],tempo=tempos[Math.floor(k/3)%tempos.length],carga=cargas[Math.floor(k/15)%cargas.length];
+ const evolucao=evolucoes[Math.floor(k/75)%evolucoes.length],s=sono[Math.floor(k/375)%sono.length];
+ const duracao=duracoes[Math.floor(k/1875)%duracoes.length],contexto=idade[Math.floor(k/13125)%idade.length];
+ return {id:'SYN-'+String(i).padStart(6,'0'),regiao,hma:[base,'Lado '+lado+'.',tempo+'.',carga+'.',evolucao+'.',s+'.','Duração '+duracao+'.','Contexto: '+contexto+'.'].join(' ')};
+}
+let hmaAtual='';
+const ambiente={console,setTimeout:()=>0,clearTimeout(){},coletarContextoClinico:()=>({}),
+ document:{readyState:'loading',addEventListener(){},querySelectorAll:()=>[],
+ getElementById:id=>id==='paciente_hma'?{value:hmaAtual}:id==='paciente_nome'?{value:'Caso sintético'}:null}};
+ambiente.window=ambiente;
+vm.createContext(ambiente);
+const core=ler('src/core/script-1.18.0.js');
+const inicioMotor=core.lastIndexOf('(function () {',core.indexOf('var VERSAO_MOTOR_HMA'));
+const fimMotor=core.indexOf('/* ==========================================================================',inicioMotor);
+assert(inicioMotor>=0&&fimMotor>inicioMotor,'motor HMA não encontrado');
+const segmento=(a,b)=>{const i=core.indexOf(a),f=core.indexOf(b,i);assert(i>=0&&f>i,'âncora HMA alterada: '+a);vm.runInContext(core.slice(i,f),ambiente);};
+segmento('function kinesysDividirClausulasHMA','function confirmarLeituraHMAKineSys');
+const helper=ler('src/patient/patient_form_helpers_core-1.0.0.js');
+vm.runInContext(helper.slice(helper.indexOf('function removerAcentos'),helper.indexOf('function obterTextoExibicao')),ambiente);
+segmento('const TERMOS_REGIAO_ESTRITOS','function analisarPadroesIrradiacao');
+segmento('function trechoDesdeUltimaQuebraNegacao','function detectarAlertasTextuaisHMA');
+vm.runInContext(core.slice(inicioMotor,fimMotor),ambiente);
+for(const arquivo of [
+ 'database/mapeamento_clinico.js',
+ 'database/regioes/ombro-ext-1.0.0.js',
+ 'src/clinical/clinical_semantic_graph-1.0.0.js',
+ 'database/clinical_evidence_profiles-1.0.0.js',
+ 'src/clinical/clinical_evidence_reasoning-1.0.0.js',
+ 'src/clinical/clinical_reasoning_hma-3.0.0.js',
+ 'src/clinical/clinical_reasoning_shoulder-3.1.0.js',
+ 'src/clinical/clinical_reasoning_elbow-3.1.0.js',
+ 'src/clinical/clinical_reasoning_cervical-3.1.0.js'
+])vm.runInContext(ler(arquivo),ambiente,{filename:arquivo});
+const contagem=Object.fromEntries(regioes.map(([r])=>[r,{total:0,regiaoDetectada:0,hipotese:0,exame:0,testesSemVinculo:0}]));
+const erros=[];let tratados=0;
+for(let i=inicio;i<inicio+total;i++){
+ const c=caso(i),m=contagem[c.regiao];m.total++;
+ try{
+  hmaAtual=c.hma;
+  const plano=ambiente.gerarPlanoClinicoHMAKineSys();
+  if(!plano||!Array.isArray(plano.regioes)||!Array.isArray(plano.hipoteses)||!plano.exame)throw Error('plano ausente/inválido');
+  if(plano.regioes.some(x=>x.id===c.regiao))m.regiaoDetectada++;
+  if(plano.hipoteses.length)m.hipotese++;
+  if(plano.exame.testesPrioritarios?.length)m.exame++;
+  for(const teste of plano.exame.testesPrioritarios||[]){
+   if(!teste.hipoteseIds?.length){m.testesSemVinculo++;}
+  }
+  tratados++;
+ }catch(e){if(erros.length<25)erros.push({id:c.id,regiao:c.regiao,erro:String(e.message||e)});}
+ if((i-inicio+1)%5000===0)console.log('Casos processados: '+(i-inicio+1)+'/'+total);
+}
+const resultado={status:erros.length?'ERROS_EM_AMOSTRA':'EXECUCAO_SEM_EXCECOES_NA_AMOSTRA',
+ versao:'0.1',tipo:'simulacao_sintetica_nao_valida_diagnostico',
+ solicitado:total,inicio,executados:tratados,excecoesDetectadas:total-tratados,
+ regioes:contagem,errosExemplo:erros,
+ limites:['Não mede acurácia clínica.','Não valida perguntas e sinais de alerta.','Não grava no prontuário.','Resultados de testes físicos não são inventados.']};
+const saida=arg('--out','');
+if(saida){fs.writeFileSync(resolve(saida),JSON.stringify(resultado,null,2)+'\n');}
+console.log(JSON.stringify(resultado,null,2));
+if(tratados!==total)process.exitCode=1;
