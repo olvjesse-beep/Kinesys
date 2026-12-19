@@ -490,16 +490,31 @@
     window.detectarAlertasTextuaisHMA = function(contexto){
         // Preservar o escopo de cada queixa: sinais de relatos independentes
         // não devem formar um alerta composto artificialmente.
-        const relatos = [
-            ...(Array.isArray(contexto?.relatosQueixas) ? contexto.relatosQueixas : []),
-            ...(Array.isArray(contexto?.respostasEntrevista) ? contexto.respostasEntrevista : [])
-        ].map(q => typeof q === 'string' ? q : [q?.texto, q?.historia].filter(Boolean).join('. ')).filter(Boolean);
-        if (relatos.length) {
-            const geral = window.detectarAlertasTextuaisHMA({...contexto, relatosQueixas:[], respostasEntrevista:[]});
-            const porQueixa = relatos.flatMap(hma => window.detectarAlertasTextuaisHMA({
-                hma, idade:contexto?.idade, irradiacao:'', origemIrradiacao:'', relatosQueixas:[], respostasEntrevista:[]
+        const respostas=Array.isArray(contexto?.respostasEntrevista)?contexto.respostasEntrevista:[];
+        const triagensPendentes=respostas.filter(r=>{
+            if(!r||typeof r!=='object'||r.tipo!=='seguranca')return false;
+            const resposta=removerAcentos(String(r.resposta||'').trim()).toLowerCase();
+            // Não investigado, sim, dúvida ou narrativa ambígua NÃO liberam segurança.
+            return !/^(nao\\b|nega\\b|sem\\b|nenhum\\b|nenhuma\\b)/.test(resposta)||/^nao investigad/.test(resposta);
+        });
+        const relatos=[
+            ...(Array.isArray(contexto?.relatosQueixas)?contexto.relatosQueixas:[])
+                .map(q=>typeof q==='string'?q:[q?.texto,q?.historia].filter(Boolean).join('. ')),
+            ...respostas.map(r=>typeof r==='string'?r:String(r?.resposta||''))
+                .filter(t=>t.length>=8&&!/^(sim|nao|n[aã]o investigado|talvez)$/i.test(t.trim()))
+        ].filter(Boolean);
+        if(relatos.length||triagensPendentes.length){
+            const geral=window.detectarAlertasTextuaisHMA({...contexto,relatosQueixas:[],respostasEntrevista:[]});
+            const porRelato=relatos.flatMap(hma=>window.detectarAlertasTextuaisHMA({
+                hma,idade:contexto?.idade,irradiacao:'',origemIrradiacao:'',relatosQueixas:[],respostasEntrevista:[]
             }));
-            return [...new Map([...geral,...porQueixa].map(alerta => [alerta.id, alerta])).values()];
+            const revisoes=triagensPendentes.map(r=>({
+                id:'revisao_entrevista_'+hashCurto232(String(r.id||r.pergunta||'')),
+                titulo:'Resposta de segurança pendente de revisão',
+                desc:'Confira o relato da entrevista e registre a decisão clínica. Não indica diagnóstico.',
+                regioes:r.regiaoId?[r.regiaoId]:null
+            }));
+            return [...new Map([...geral,...porRelato,...revisoes].map(alerta=>[alerta.id,alerta])).values()];
         }
         const t=removerAcentos([contexto?.hma||'',contexto?.irradiacao||'',contexto?.origemIrradiacao||''].join(' '));
         const alertas=[],push=(id,titulo,desc,cond,regioes=null)=>{if(cond)alertas.push({id,titulo,desc,regioes});};
