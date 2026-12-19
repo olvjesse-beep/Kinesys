@@ -128,7 +128,14 @@
         estado.resultadosSchemaVersion=2;
     }
     function fingerprintContextoSeguranca232(contexto=coletarContextoClinico()){
-        const material=[contexto?.hma||'',contexto?.origemIrradiacao||'',contexto?.irradiacao||'',contexto?.idade||'',contexto?.mecanismo||''].map(v=>removerAcentos(String(v)).replace(/\s+/g,' ').trim()).join('|');
+        // Toda alteração em QP, respostas ou HMA invalida revisão anterior.
+        // Não misturar respostas de queixas diferentes na mesma string.
+        const material=JSON.stringify([
+            contexto?.hma||'',contexto?.origemIrradiacao||'',contexto?.irradiacao||'',
+            contexto?.idade||'',contexto?.mecanismo||'',
+            Array.isArray(contexto?.relatosQueixas)?contexto.relatosQueixas:[],
+            Array.isArray(contexto?.respostasEntrevista)?contexto.respostasEntrevista:[]
+        ].map(v=>typeof v==='string'?removerAcentos(v).replace(/\s+/g,' ').trim():v));
         return hashCurto232(material);
     }
 
