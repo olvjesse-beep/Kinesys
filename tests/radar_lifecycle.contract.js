@@ -303,3 +303,46 @@ console.log('Scientific library integration: eight patterns + negation, family a
  assert.strictEqual(ambiente.respostas().length,0,'resposta antiga não pode influenciar a nova avaliação');
  console.log('Entrevista Radar: persistência, revisão, 3 perguntas e isolamento de contexto OK');
 }
+
+
+/* Entrevista por região e decisão de segurança vinculada ao texto atual. */
+{
+ const raw=fs.readFileSync('src/clinical/clinical_reasoning_hma-3.0.0.js','utf8');
+ const inicio=raw.indexOf('    const PERGUNTAS_REGIONAIS=');
+ const fim=raw.indexOf('    function renderEntrevista(',inicio);
+ assert(inicio>=0&&fim>inicio,'catálogo regional deve permanecer no Motor 3');
+ const mock={arr:x=>Array.isArray(x)?x:[],uniq:x=>[...new Set(x)],n:x=>String(x||'').toLowerCase(),
+   window:{KineSysContextoAnamnese:{respostasRadar:()=>[]}},
+   document:{getElementById:()=>null},hmaAtual:()=>''};
+ vm.createContext(mock);
+ vm.runInContext(raw.slice(inicio,fim)+'\nthis.questionar=perguntasEntrevista;',mock);
+ const regionais=['cervical','cefaleia','atm','ombro','lombar','joelho','quadril','tornozelo_pe','cotovelo','punho_mao','coluna_toracica'];
+ for(const regiaoId of regionais){
+  const perguntas=mock.questionar({regioes:[{id:regiaoId}],perguntasEntrevista:[],exame:{},lacunas:[]});
+  assert(perguntas.length>=3,regiaoId+' deve ter questões de triagem e semiologia');
+  assert(perguntas.some(p=>p.origem==='seguranca'),regiaoId+' sem triagem');
+  assert(perguntas.some(p=>p.origem==='semiologia'),regiaoId+' sem semiologia');
+  assert(perguntas.every(p=>p.regiaoId===regiaoId&&p.texto.includes('?')),regiaoId+' sem proveniência regional');
+ }
+ const engine=fs.readFileSync('src/clinical/clinical_engine-1.17.0.js','utf8');
+ const start=engine.indexOf('    function fatoNaoNegado232('),end=engine.indexOf('    function fingerprintRotas23(',start);
+ const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const hash=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return String(h);};
+ const e={window:{},removerAcentos:normal,hashCurto232:hash};
+ vm.createContext(e);
+ vm.runInContext(engine.slice(start,end),e);
+ const pergunta={id:'seguranca-urinaria',pergunta:'Houve alteração recente para iniciar ou controlar a urina?',tipo:'seguranca',regiaoId:'lombar'};
+ const detect=arr=>e.window.detectarAlertasTextuaisHMA({hma:'Dor lombar habitual.',respostasEntrevista:arr}).map(x=>x.id);
+ assert(detect([{...pergunta,resposta:'Sim'}]).some(id=>id.startsWith('revisao_entrevista_')),'sim exige revisão');
+ assert(detect([{...pergunta,resposta:'Não investigado'}]).some(id=>id.startsWith('revisao_entrevista_')),'não investigado exige revisão');
+ assert(!detect([{...pergunta,resposta:'Nega alterações urinárias.'}]).some(id=>id.startsWith('revisao_entrevista_')),'negação explícita não vira alerta afirmativo');
+ const fpStart=engine.indexOf('    function fingerprintContextoSeguranca232(');
+ const fpEnd=engine.indexOf('\n    }',fpStart)+6;
+ assert(fpStart>=0&&fpEnd>fpStart);
+ vm.runInContext(engine.slice(fpStart,fpEnd),e);
+ const base={hma:'Dor lombar habitual.',relatosQueixas:['Dor lombar.'],respostasEntrevista:[]};
+ const fpa=e.fingerprintContextoSeguranca232(base);
+ assert.notEqual(e.fingerprintContextoSeguranca232({...base,relatosQueixas:['Dor lombar com retenção urinária.']}),fpa,'QP nova invalida segurança');
+ assert.notEqual(e.fingerprintContextoSeguranca232({...base,respostasEntrevista:[{...pergunta,resposta:'Sim'}]}),fpa,'resposta nova invalida segurança');
+ console.log('11 regiões: perguntas clínicas, triagem conservadora e fingerprint de segurança OK');
+}
