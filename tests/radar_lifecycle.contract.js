@@ -252,3 +252,54 @@ console.log('Scientific library integration: eight patterns + negation, family a
   'alterar a QP deve atualizar a mesma visualização');
  console.log('Radar QP/HMA: 7 casos de segurança, 2 leituras e evento de atualização OK');
 }
+
+
+/* Entrevista sequencial: persistência canônica, revisão, deduplicação e isolamento. */
+{
+ const contextSource=fs.readFileSync('src/clinical/evaluation_context_panels-1.18.3.js','utf8');
+ const from=contextSource.indexOf(' function respostasRadar(){');
+ const to=contextSource.indexOf(' window.KineSysContextoAnamnese=',from);
+ assert(from>=0&&to>from,'entrevista deve reutilizar o contexto estruturado existente');
+ const testContext={window:{agendarAutosaveKineSys(){}},JSON};
+ vm.createContext(testContext);
+ vm.runInContext('let preservado={};\n'+contextSource.slice(from,to)+
+   '\nthis.api={respostasRadar,registrarRadar,excluirRadar};this.serializar=()=>JSON.parse(JSON.stringify(preservado));'+
+   'this.preencher=x=>{preservado=JSON.parse(JSON.stringify(x||{}));};',testContext);
+ const dados={id:'pergunta:localizacao',pergunta:'Onde está a dor?',resposta:'Dor lateral no ombro direito.',contexto:'pacienteA/queixaA',regiaoId:'ombro'};
+ assert(testContext.api.registrarRadar(dados),'registro válido');
+ assert.strictEqual(testContext.api.respostasRadar().length,1);
+ assert(testContext.api.registrarRadar({...dados,resposta:'Dor anterior no ombro direito.'}));
+ assert.strictEqual(testContext.api.respostasRadar().length,1,'revisão da mesma pergunta não duplica resposta');
+ assert.strictEqual(testContext.api.respostasRadar()[0].resposta,'Dor anterior no ombro direito.');
+ const salvo=testContext.serializar();
+ testContext.preencher({});
+ assert.strictEqual(testContext.api.respostasRadar().length,0,'troca de paciente não conserva respostas');
+ testContext.preencher(salvo);
+ assert.strictEqual(testContext.api.respostasRadar().length,1,'resposta deve sobreviver ao JSON da avaliação');
+ assert(testContext.api.excluirRadar(dados.id,dados.contexto),'revisão remove apenas o registro escolhido');
+ assert.strictEqual(testContext.api.respostasRadar().length,0);
+ assert(!testContext.api.registrarRadar({...dados,resposta:''}),'resposta vazia não deve ser gravada');
+
+ const motorSource=fs.readFileSync('src/clinical/clinical_reasoning_hma-3.0.0.js','utf8');
+ const p=motorSource.indexOf('    function contextoEntrevista(){');
+ const q=motorSource.indexOf('    function gerarPlano(){',p);
+ assert(p>=0&&q>p,'perguntas devem pertencer ao Motor 3 existente');
+ let hma='Dor no ombro direito.',queixa=[{id:'q1',texto:'Dor no ombro direito.',historia:''}];
+ const api={respostasRadar:()=>testContext.api.respostasRadar()};
+ const ambiente={window:{KineSysQueixasAvaliacao:{coletar:()=>queixa},KineSysContextoAnamnese:api},
+  document:{getElementById:id=>id==='paciente_nome'?{value:'Paciente sintético'}:id==='paciente_hma'?{value:hma}:null},
+  hmaAtual:()=>hma,arr:x=>Array.isArray(x)?x:[],n:s=>String(s||'').toLowerCase().trim()};
+ vm.createContext(ambiente);
+ vm.runInContext(motorSource.slice(p,q)+'\nthis.chave=contextoEntrevista;this.perguntas=perguntasEntrevista;this.respostas=respostasEntrevista;',ambiente);
+ const plano={perguntasEntrevista:[{texto:'Onde está a dor?'}],exame:{perguntasDirigidasCervical:['Há alteração de força?','Onde está a dor?']},
+  lacunas:['Avaliar força no exame físico','Quando começaram os sintomas?']};
+ const perguntas=ambiente.perguntas(plano);
+ assert.strictEqual(perguntas.length,3,'perguntas idênticas não devem repetir e testes não são perguntas');
+ const chaveA=ambiente.chave();
+ assert(testContext.api.registrarRadar({...dados,id:perguntas[0].id,contexto:chaveA}));
+ assert.strictEqual(ambiente.respostas().length,1);
+ hma='Dor no joelho esquerdo.';queixa=[{id:'q2',texto:'Dor no joelho esquerdo.',historia:''}];
+ assert.notStrictEqual(ambiente.chave(),chaveA,'contexto precisa mudar ao trocar queixa/HMA');
+ assert.strictEqual(ambiente.respostas().length,0,'resposta antiga não pode influenciar a nova avaliação');
+ console.log('Entrevista Radar: persistência, revisão, 3 perguntas e isolamento de contexto OK');
+}
