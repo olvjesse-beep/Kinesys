@@ -172,8 +172,8 @@
 
     /* ===================== OMBRO ===================== */
     dor_ombro_relacionada_manguito: { idade: [35, 75], trauma: 'sem', ocupacoes: ['pintor', 'eletricista', 'pedreiro', 'cabeleireira', 'cabeleireiro', 'repositor', 'estoquista', 'professor'], esportes: ACIMA_CABECA,
-      termos: ['tendinopatia do manguito', 'tendinite do supraespinal', 'tendinopatia do supraespinal', 'sindrome do impacto', 'impacto subacromial', 'bursite subacromial', 'dor relacionada ao manguito'],
-      historia: [H(['elevar o braco', 'acima da cabeca', 'pentear', 'alcancar'], 0.4), H(['deitar sobre', 'deitar de lado', 'dormir sobre o ombro'], 0.3), H(['lateral do braco', 'deltoide'], 0.3)] },
+      termos: ['tendinopatia do manguito', 'tendinite do supraespinal', 'tendinopatia do supraespinal', 'sindrome do impacto', 'impacto subacromial', 'bursite subacromial', 'dor relacionada ao manguito', 'tendinose do supraespinal', 'tendinose do supraespinhoso', 'tendinite do supraespinhoso', 'tendinopatia do supraespinhoso', 'tendinose do manguito', 'tendinopatia do manguito rotador', 'sindrome do manguito rotador', 'sindrome do impacto do ombro'],
+      historia: [H(['elevar o braco', 'acima da cabeca', 'pentear', 'alcancar'], 0.4), H(['deitar sobre', 'deitar de lado', 'dormir sobre o ombro', 'dormir de lado', 'dormir do lado'], 0.3), H(['lateral do braco', 'deltoide'], 0.3)] },
     ruptura_manguito_maior: { idade: [55, 100], trauma: 'ambos',
       termos: ['ruptura do manguito', 'rotura do supraespinal', 'ruptura do supraespinal', 'lesao transfixante', 'ruptura completa do manguito'],
       historia: [H(['perda de forca', 'nao consegue levantar o braco', 'fraqueza para elevar'], 0.7), H(['queda', 'apos queda'], 0.3)] },

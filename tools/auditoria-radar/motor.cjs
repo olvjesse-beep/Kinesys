@@ -14,6 +14,7 @@ const ARQUIVOS = [
   'database/regioes/quadril-ext-1.0.0.js',
   'database/regioes/tornozelo_pe-ext-1.0.0.js',
   'database/regioes/coluna_toracica-ext-1.0.0.js',
+  'src/clinical/clinical_vocabulario_paciente-1.0.0.js',
   'src/clinical/clinical_semantic_graph-1.0.0.js',
   'database/clinical_evidence_profiles-1.0.0.js',
   'src/clinical/clinical_evidence_reasoning-1.0.0.js',

@@ -154,7 +154,8 @@
         try { return typeof coletarContextoClinico==='function' ? (coletarContextoClinico()||{}) : {}; }
         catch(_) { return {}; }
     }
-    function hmaAtual(){ return document.getElementById('paciente_hma')?.value?.trim()||''; }
+    // Vocabulário do paciente (19/12/2026): o raciocínio lê a QP traduzida (regionalismos, CID, siglas); a tela mantém o texto digitado.
+    function hmaAtual(){ const bruto=document.getElementById('paciente_hma')?.value?.trim()||''; const v=window.KineSysVocabularioPaciente; return v&&bruto?v.traduzir(bruto).trim():bruto; }
     function analisarHistoria(contexto,texto=hmaAtual()){
         if(typeof window.analisarHMAClinicaKineSys!=='function') return null;
         try {
@@ -267,6 +268,15 @@
             explicitas.forEach(id=>{if(B[id]&&!seen.has(id)){seen.add(id);out.push({id,nome:B[id].nome||id,origem:'problema_documentado',score:5,motivos:['queixa ou diagnóstico relatado com vínculo anatômico explícito']});}});
             return out;
         }
+        // Armadilha (19/12/2026): diagnóstico ou cirurgia sem sintoma escrito ("Epicondilite lateral", "PO de artroplastia de quadril",
+        // "Reparo do manguito") também define a região. Ignora frases negadas, de terceiros e antecedentes.
+        if(!arr(relato?.problemas).length){
+            const DIAG=/\b(?:tendinopatia|tendinite|tendinose|tenossinovite|epicondil\w*|bursite|lesao|ruptura|rotura|artrose|osteoartrite|fascite|fasciopatia|capsulite|hernia|protrusao|abaulamento|condromalacia|entorse|fratura|luxacao|sindrome|pos[- ]?operatorio|artroplastia|protese|reconstrucao|reparo|osteotomia|artroscopia|cirurgia|operou|operado|operada)\b/;
+            const ANTIGO=/\b(?:ha (?:\d+|muitos|varios|dez|vinte) anos|na infancia|na adolescencia|antigamente|nega)\b/;
+            const porDiag=uniq(String(hma||'').split(/[.;!?\n]+/).filter(fr=>{const t=n(fr);return DIAG.test(t)&&!ANTIGO.test(t)&&!/\b(?:sem|nega)\s+(?:\w+\s+){0,2}(?:lesao|fratura|cirurgia)/.test(t);})
+                .flatMap(fr=>window.KineSysSemanticGraph.entidades(fr).map(e=>e.regiaoId).filter(Boolean)));
+            if(porDiag.length){porDiag.forEach(id=>{if(B[id]&&!seen.has(id)){seen.add(id);out.push({id,nome:B[id].nome||id,origem:'diagnostico_relatado',score:4,motivos:['diagnóstico ou cirurgia relatada com vínculo anatômico']});}});if(out.length)return out.slice(0,MAX_REGIOES_FALLBACK);}
+        }
         if(arr(relato?.proposicoes).some(p=>p.regiaoId))return out;
         Object.entries(B).map(([id,reg])=>scoreRegiao(id,reg,hmaResultado,texto,contexto)).sort((a,b)=>b.score-a.score)
             // Um sintoma genérico (por exemplo, "formigamento") não pode criar
@@ -346,7 +356,14 @@
         // que já tem base na história; sozinho não cria hipótese. Penalidades valem sempre.
         let maisHistoria=0,maisContexto=0,menos=0;const contrib=[],contribContexto=[];
         const termos=evidenciasDaHistoria(historia,pc.termos);
-        if(termos.positivas.length){maisHistoria+=1.6;contrib.push(`condição citada na história (${termos.positivas[0]})`);}
+        // Armadilha (19/12/2026): achado de imagem (protrusão, hérnia, abaulamento) sem sintoma radicular não sustenta radiculopatia.
+        const soImagem=/^radiculopatia/.test(item?.id||'')&&termos.positivas.length&&termos.positivas.every(x=>/protrusao|extrusao|hernia|abaulamento|discopatia/.test(n(x)))
+            &&!/\b(?:irradia\w*|desce|abaixo do joelho|ate o pe|ate a mao|ate os dedos|formig\w*|dormen\w*|parestesia|choque|ciatic\w*|ciatalgia|perna|braco)\b/.test(n(historia).replace(/\bsem (?:\w+ ){0,2}(?:irradia\w*|formig\w*|dormen\w*|parestesia)/g,' '));
+        // Armadilha (19/12/2026): articulação já substituída por prótese não recebe hipótese de artrose dessa articulação.
+        const ARTRO={osteoartrite_joelho:'joelho',osteoartrite_quadril:'quadril',osteoartrite_glenoumeral:'ombro'}[item?.id];
+        if(ARTRO&&new RegExp('\\b(?:artroplastia|protese)\\b[^.;]{0,40}\\b'+ARTRO+'\\b|\\bat'+({joelho:'j',quadril:'q',ombro:'o'}[ARTRO])+'\\b').test(n(hmaAtual()||historia))){menos+=3;contrib.push('menos compatível: articulação com prótese (pós-artroplastia)');}
+        if(soImagem){menos+=0.8;contrib.push('menos compatível: achado de imagem sem sintoma radicular (imagem isolada não define radiculopatia)');}
+        else if(termos.positivas.length){maisHistoria+=1.6;contrib.push(`condição citada na história (${termos.positivas[0]})`);}
         else if(termos.negadas.length){menos+=2;contrib.push('menos compatível: condição negada na história');}
         let somaHistoria=0;
         arr(pc.historia).forEach(([lista,peso])=>{const e=evidenciasDaHistoria(historia,lista);if(e.positivas.length){somaHistoria+=peso;contrib.push(`história: ${e.positivas[0]}`);}});
@@ -620,6 +637,7 @@
         const grupos={}; testes.forEach(t=>{(grupos[t.tipo]||(grupos[t.tipo]=[])).push(t);});
         const analises=Object.entries(grupos).map(([tipo,itens])=>({tipo,titulo:ROTULOS_ANALISE[tipo]||tipo,itens}));
         const seguranca=arr(hmaResultado?.alertas).map(a=>({titulo:a?.nome||'Pista de segurança',descricao:a?.acao||a?.desc||''}));
+        alertasComplementares(hmaAtual()).forEach(x=>{if(!seguranca.some(y=>x.chave.test(n(y.titulo))))seguranca.push({titulo:x.titulo,descricao:x.descricao});});
         return {seguranca,modificadores,clusters,testesPrioritarios:testes,criteriosPrioritarios:criterios,analises};
     }
 
@@ -781,6 +799,34 @@
        Banco: database/perguntas_check. A QP pré-marca opções (sugestão "da QP"); a resposta marcada
        pelo profissional soma efeitos nas hipóteses. Opção já pré-marcada pela QP não soma de novo. */
     // Perguntas livres que continuam mesmo com check: sinais de alerta (o check cobre localização, início e comportamento).
+    /* Alertas complementares (19/12/2026, bateria de armadilhas): quadros graves que a análise da HMA não sinalizava.
+       Cada regra exige o achado afirmado (não precedido de 'sem/nega/não'). chave = evita duplicar alerta já emitido. */
+    const ALERTAS_COMPLEMENTARES=[
+        {titulo:'Cefaleia súbita / "a pior da vida" — excluir hemorragia subaracnoide: avaliação médica urgente',chave:/subaracnoide/,
+         descricao:'Cefaleia de início abrupto (pico em segundos/minutos), sobretudo com rigidez de nuca, vômitos, alteração de consciência ou déficit neurológico. Não tratar como cefaleia cervicogênica.',
+         teste:t=>/\b(?:dor de cabeca|cefaleia)\b/.test(t)&&presente(t,/\b(?:subit[oa]|repentin[oa]|de repente|explosiv[oa]|em trovoada|trovoada|pior (?:dor )?da (?:minha |sua )?vida|em segundos|abrupt[oa])\b/)},
+        {titulo:'Trauma cervical com sintomas em mais de um membro — imobilizar e encaminhar para avaliação médica urgente',chave:/fratura cervical|trauma cervical/,
+         descricao:'Parestesia ou fraqueza em membros após trauma é critério de alto risco (regra canadense da coluna cervical): não mobilizar nem testar ADM antes da avaliação médica/imagem.',
+         teste:t=>presente(t,/\b(?:acidente|colisao|capot\w*|queda|caiu|mergulh\w*|trauma|pancada)\b/)&&/\b(?:pescoco|cervical|nuca|cabeca)\b/.test(t)&&presente(t,/\b(?:quatro membros|bracos e (?:nas )?pernas|maos e (?:nos )?pes|(?:nos |nas )?(?:dois|duas|ambos os|ambas as) (?:bracos|maos)|tetraparesia|membros superiores e inferiores)\b/)},
+        {titulo:'Possível fratura proximal do fêmur/quadril — avaliação médica urgente',chave:/femur/,
+         descricao:'Queda com incapacidade de apoio e/ou membro encurtado e rodado externamente: encaminhar para imagem antes de qualquer conduta.',
+         teste:t=>presente(t,/\b(?:queda|caiu|tombo|escorregou)\b/)&&/\b(?:quadril|virilha|coxa|femur)\b/.test(t)&&(presente(t,/\b(?:encurtad[oa]|mais curt[oa]|rodad[oa] para fora|rotacao externa)\b/)||presente(t,/\bnao consegue (?:apoiar|andar|pisar|ficar em pe|levantar)\b/))},
+        {titulo:'Padrão inflamatório (rigidez matinal prolongada ou poliarticular) — rastrear doença reumática: avaliação médica',chave:/inflamatori|reumat/,
+         descricao:'Rigidez matinal ≥ 1 hora, acometimento simétrico de pequenas articulações (mãos/pés) ou edema articular múltiplo sugerem artrite reumatoide/espondiloartrite: solicitar avaliação reumatológica.',
+         teste:t=>presente(t,/\brigidez (?:matinal|pela manha|de manha|ao acordar)(?: (?:de|por|que dura|dura|durando))? (?:mais de |cerca de |umas? |quase )?(?:\d+ ?(?:h|horas?)|uma hora|duas horas|tres horas|horas|a manha (?:toda|inteira))\b/)||(()=>{const m=t.match(/\brigidez (?:matinal|pela manha|de manha|ao acordar)(?: (?:de|por|que dura|dura))? (\d+) ?min/);return !!m&&Number(m[1])>=60;})()||(/\b(?:duas maos|dois punhos|ambas as maos|maos e (?:os )?pes|varias articulacoes|muitas articulacoes|poliarticular)\b/.test(t)&&/\b(?:rigidez|inchad[oa]s?|inchaco|edema)\b/.test(t))},
+        {titulo:'Dor epigástrica/abdominal associada à dor nas costas — excluir origem visceral: avaliação médica',chave:/visceral/,
+         descricao:'Dor que envolve epigástrio/abdome e costas pode ser de origem pancreática, biliar, gástrica, aórtica ou cardíaca: investigar relação com alimentação, náuseas, febre, sinais vitais e encaminhar se não for mecanicamente reproduzível.',
+         teste:t=>presente(t,/\b(?:epigastri\w*|abdom\w*|barriga|estomago)\b/)&&/\b(?:costas|lombar|toracica|dorsal|escapulas)\b/.test(t)}
+,
+        {titulo:'Claudicação na panturrilha (dor ao caminhar que alivia ao parar) — rastrear doença arterial periférica: avaliação médica',chave:/arterial|claudicac/,
+         descricao:'Dor na panturrilha/perna que surge após caminhar uma distância e alivia ao parar em pé sugere claudicação vascular; diferenciar da claudicação neurogênica (alivia ao sentar/flexionar o tronco). Checar pulsos, fatores de risco (tabagismo, diabetes, idade) e encaminhar.',
+         teste:t=>/\b(?:panturrilha|perna|pernas|canela)\b/.test(t)&&presente(t,/\b(?:caminh\w*|andar|ando|anda|andando)\b/)&&/\b(?:passa|melhora|alivia|some)\w* (?:quando|ao|se) (?:eu )?(?:par[oa]r?|paro|descans\w*|fic[ao] parad[oa])\b/.test(t)&&!/\b(?:sentar|sento|senta|inclin\w*|flexion\w*)\b/.test(t)},
+        {titulo:'Articulação vermelha, quente e muito dolorosa — suspeita de artrite aguda (cristais/gota ou infecção): avaliação médica',chave:/artrite septica|artrite aguda|gota/,
+         descricao:'Monoartrite aguda com rubor/calor e dor intensa (ex.: hálux que não tolera o lençol) sugere gota ou artrite séptica: não tratar como lesão mecânica; investigar febre e encaminhar.',
+         teste:t=>presente(t,/\b(?:vermelh[oa]s?|avermelhad[oa]|rubor|quente)\b/)&&presente(t,/\b(?:inchad[oa]s?|inchaco|edema)\b/)&&/\b(?:halux|dedao|joelho|tornozelo|punho|articulacao|dedo)\b/.test(t)&&!presente(t,/\b(?:torceu|entorse|queda|caiu|pancada|bateu|trauma)\b/)}
+    ];
+    function presente(t,rx){const r=new RegExp(rx.source,'g');let m;while((m=r.exec(t))){if(!/\b(?:sem|nega|negou|nao|ausencia de)\s+(?:\w+\s+){0,3}$/.test(t.slice(Math.max(0,m.index-40),m.index)))return true;}return false;}
+    function alertasComplementares(texto){const t=n(texto);if(!t)return [];return ALERTAS_COMPLEMENTARES.filter(x=>{try{return x.teste(t);}catch(e){return false;}});}
     const ALERTA_ENTREVISTA_LIVRE=/\b(febre|calafrio|cancer|perda de peso|urin|intestin|marcha|desequilibr|caminhar|visao|fala|engolir|ataxia|ptose|subit|imunossup|drogas|desajeitad|tropec|deformidade|cirurgia)/;
     function bancoCheck(){return (typeof window!=='undefined'&&window.KineSysPerguntasCheck)||{};}
     function idCheck(regiaoId,perguntaId){return 'check:'+regiaoId+':'+perguntaId;}

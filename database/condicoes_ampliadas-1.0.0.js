@@ -180,6 +180,11 @@
     ]
   };
 
+  // Palavras-chave extras para condições que já existem no banco (bateria de armadilhas, 19/12/2026).
+  const PALAVRAS_EXTRAS = {
+    ombro: { dor_ombro_relacionada_manguito: ['dor ao dormir de lado', 'dor ao deitar sobre o ombro', 'dor ao deitar de lado', 'dor noturna ao deitar sobre o ombro'] }
+  };
+
   function instalarBanco(banco) {
     if (!banco || typeof banco !== 'object') return 0;
     let total = 0;
@@ -191,6 +196,16 @@
         if ([...(reg.clusters || []), ...reg.diferenciais].some(i => i && i.id === item.id)) return;
         reg.diferenciais.push(JSON.parse(JSON.stringify(item)));
         total++;
+      });
+    });
+    Object.entries(PALAVRAS_EXTRAS).forEach(([regiaoId, mapa]) => {
+      const reg = banco[regiaoId];
+      if (!reg) return;
+      [...(reg.clusters || []), ...(reg.diferenciais || [])].forEach(item => {
+        const extras = item && mapa[item.id];
+        if (!extras) return;
+        item.palavrasChaveHMA = Array.isArray(item.palavrasChaveHMA) ? item.palavrasChaveHMA : [];
+        extras.forEach(p => { if (!item.palavrasChaveHMA.includes(p)) item.palavrasChaveHMA.push(p); });
       });
     });
     return total;
