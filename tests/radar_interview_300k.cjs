@@ -64,7 +64,21 @@ for(const arquivo of [
  'src/clinical/clinical_reasoning_elbow-3.1.0.js',
  'src/clinical/clinical_reasoning_cervical-3.1.0.js'
 ])vm.runInContext(ler(arquivo),ambiente,{filename:arquivo});
-const contagem=Object.fromEntries(regioes.map(([r])=>[r,{total:0,regiaoDetectada:0,hipotese:0,exame:0,testesSemVinculo:0}]));
+// Pré-validação da cobertura regional e do formato das perguntas clínicas.
+const perguntasDisponiveis=ambiente.KineSysMotorClinico3?.perguntasDisponiveis;
+assert.equal(typeof perguntasDisponiveis,'function','Motor 3 precisa expor perguntas do plano');
+const catalogoPorRegiao={};
+for(const [regiao] of regioes){
+ const perguntas=perguntasDisponiveis({regioes:[{id:regiao}],perguntasEntrevista:[],exame:{},lacunas:[]});
+ assert(perguntas.length>0,regiao+': nenhuma pergunta disponível');
+ assert(perguntas.every(q=>q.id&&q.texto&&q.regiaoId===regiao),regiao+': pergunta sem ID, região ou texto');
+ assert(perguntas.some(q=>q.origem==='semiologia'),regiao+': anamnese regional ausente');
+ catalogoPorRegiao[regiao]={total:perguntas.length,seguranca:perguntas.filter(q=>q.origem==='seguranca').length};
+}
+const contagem=Object.fromEntries(regioes.map(([r])=>[r,{
+ total:0,regiaoDetectada:0,hipotese:0,exame:0,
+ perguntas:0,perguntasSeguranca:0,testesSemVinculo:0
+}]));
 const erros=[];let tratados=0;
 for(let i=inicio;i<inicio+total;i++){
  const c=caso(i),m=contagem[c.regiao];m.total++;
@@ -75,19 +89,36 @@ for(let i=inicio;i<inicio+total;i++){
   if(plano.regioes.some(x=>x.id===c.regiao))m.regiaoDetectada++;
   if(plano.hipoteses.length)m.hipotese++;
   if(plano.exame.testesPrioritarios?.length)m.exame++;
+  const perguntas=perguntasDisponiveis(plano);
+  if(perguntas.length)m.perguntas++;
+  if(perguntas.some(q=>q.origem==='seguranca'))m.perguntasSeguranca++;
+  if(perguntas.length!==new Set(perguntas.map(q=>q.id)).size)throw Error('perguntas duplicadas');
+  if(!perguntas.every(q=>q.texto.includes('?')))throw Error('pergunta não interrogativa');
   for(const teste of plano.exame.testesPrioritarios||[]){
-   if(!teste.hipoteseIds?.length){m.testesSemVinculo++;}
+   if(!teste.hipoteseIds?.length)m.testesSemVinculo++;
   }
+  if(hmaAtual!==c.hma)throw Error('HMA original foi modificada pelo motor');
   tratados++;
  }catch(e){if(erros.length<25)erros.push({id:c.id,regiao:c.regiao,erro:String(e.message||e)});}
  if((i-inicio+1)%5000===0)console.log('Casos processados: '+(i-inicio+1)+'/'+total);
 }
-const resultado={status:erros.length?'ERROS_EM_AMOSTRA':'EXECUCAO_SEM_EXCECOES_NA_AMOSTRA',
- versao:'0.1',tipo:'simulacao_sintetica_nao_valida_diagnostico',
+const desvios={
+ regiaoNaoReconhecida:Object.values(contagem).reduce((n,r)=>n+r.total-r.regiaoDetectada,0),
+ semHipotese:Object.values(contagem).reduce((n,r)=>n+r.total-r.hipotese,0),
+ semExame:Object.values(contagem).reduce((n,r)=>n+r.total-r.exame,0),
+ semPergunta:Object.values(contagem).reduce((n,r)=>n+r.total-r.perguntas,0),
+ testesSemVinculo:Object.values(contagem).reduce((n,r)=>n+r.testesSemVinculo,0)
+};
+const resultado={
+ status:erros.length||Object.values(desvios).some(Boolean)?'PENDENCIAS_DE_QUALIDADE':'SEM_DESVIOS_ESTRUTURAIS',
+ versao:'0.2',tipo:'simulacao_sintetica_estrutural_nao_valida_diagnostico',
  solicitado:total,inicio,executados:tratados,excecoesDetectadas:total-tratados,
- regioes:contagem,errosExemplo:erros,
- limites:['Não mede acurácia clínica.','Não valida perguntas e sinais de alerta.','Não grava no prontuário.','Resultados de testes físicos não são inventados.']};
+ perguntasPorRegiao:catalogoPorRegiao,regioes:contagem,desvios,errosExemplo:erros,
+ limites:['Não mede acurácia clínica ou validade de testes.','Segurança e perguntas exigem revisão profissional.',
+         'Não grava em prontuário; persistência/relatório são aferidos nos contratos da avaliação.',
+         'Resultados de exame físico não são inferidos.']
+};
 const saida=arg('--out','');
 if(saida){fs.writeFileSync(resolve(saida),JSON.stringify(resultado,null,2)+'\n');}
 console.log(JSON.stringify(resultado,null,2));
-if(tratados!==total)process.exitCode=1;
+if(tratados!==total||Object.values(desvios).some(Boolean))process.exitCode=1;
