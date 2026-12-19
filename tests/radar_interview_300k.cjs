@@ -51,6 +51,8 @@ const regioes=[
  ['punho_mao','Dormência no polegar, indicador e médio da mão durante a noite.'],
  ['coluna_toracica','Dor torácica musculoesquelética que piora ao girar o tronco.']
 ];
+// Os eixos vêm das mesmas estruturas utilizadas pelo Motor Clínico.
+let eixosPorRegiao={};
 const lados=['direito','esquerdo','bilateral'],tempos=['há 2 dias','há 2 semanas','há 2 meses','há 6 meses','há 1 ano'];
 const cargas=['piora ao realizar atividade habitual','piora com movimentos repetidos','limita o trabalho','limita os exercícios','limita tarefas domésticas'];
 const evolucoes=['início gradual','início após esforço','início após mudança de rotina','piora progressiva','padrão oscilante'];
@@ -62,7 +64,12 @@ function caso(i){
  const lado=lados[k%lados.length],tempo=tempos[Math.floor(k/3)%tempos.length],carga=cargas[Math.floor(k/15)%cargas.length];
  const evolucao=evolucoes[Math.floor(k/75)%evolucoes.length],s=sono[Math.floor(k/375)%sono.length];
  const duracao=duracoes[Math.floor(k/1875)%duracoes.length],contexto=idade[Math.floor(k/13125)%idade.length];
- return {id:'SYN-'+String(i).padStart(6,'0'),regiao,hma:[base,'Lado '+lado+'.',tempo+'.',carga+'.',evolucao+'.',s+'.','Duração '+duracao+'.','Contexto: '+contexto+'.'].join(' ')};
+ const itens=eixosPorRegiao[regiao]||[],eixo=itens.length?itens[k%itens.length]:null;
+ const pista=(eixo?.palavrasChaveHMA||[]).find(x=>typeof x==='string'&&x.trim().length>=4);
+ return {id:'SYN-'+String(i).padStart(6,'0'),regiao,eixoId:eixo?.id||'',
+  hma:[base,pista?'Complemento informado: '+pista+'.':'','Lado '+lado+'.',tempo+'.',
+   carga+'.',evolucao+'.',s+'.','Duração '+duracao+'.','Contexto: '+contexto+'.'].filter(Boolean).join(' ')};
+
 }
 let hmaAtual='';
 const ambiente={console,setTimeout:()=>0,clearTimeout(){},coletarContextoClinico:()=>({}),
@@ -103,11 +110,20 @@ for(const [regiao] of regioes){
  assert(perguntas.some(q=>q.origem==='semiologia'),regiao+': anamnese regional ausente');
  catalogoPorRegiao[regiao]={total:perguntas.length,seguranca:perguntas.filter(q=>q.origem==='seguranca').length};
 }
+const bancoClinico=vm.runInContext('BANCO_MAPEAMENTO_CLINICO',ambiente);
+eixosPorRegiao=Object.fromEntries(regioes.map(([regiao])=>[
+ regiao,[...(bancoClinico[regiao]?.clusters||[]),...(bancoClinico[regiao]?.diferenciais||[])]
+  .filter(item=>item&&typeof item.id==='string'&&item.id)
+]));
+const eixoTotal=new Set(Object.entries(eixosPorRegiao).flatMap(([regiao,itens])=>itens.map(item=>regiao+':'+item.id)));
+for(const [regiao,itens] of Object.entries(eixosPorRegiao))
+ assert(itens.length>0,regiao+': sem eixos no banco');
+
 const contagem=Object.fromEntries(regioes.map(([r])=>[r,{
  total:0,regiaoDetectada:0,hipotese:0,exame:0,
  perguntas:0,perguntasSeguranca:0,testesSemVinculo:0
 }]));
-const erros=[];let tratados=0;
+const erros=[],desviosExemplos=[],eixosExercitados=new Set(),eixosPropostos=new Set();let tratados=0;
 for(let i=inicio;i<inicio+total;i++){
  const c=caso(i),m=contagem[c.regiao];m.total++;
  try{
@@ -117,6 +133,12 @@ for(let i=inicio;i<inicio+total;i++){
   if(plano.regioes.some(x=>x.id===c.regiao))m.regiaoDetectada++;
   if(plano.hipoteses.length)m.hipotese++;
   if(plano.exame.testesPrioritarios?.length)m.exame++;
+  if(c.eixoId)eixosExercitados.add(c.regiao+':'+c.eixoId);
+  if(c.eixoId&&plano.hipoteses.some(h=>h.id===c.eixoId&&h.regiaoId===c.regiao))
+   eixosPropostos.add(c.regiao+':'+c.eixoId);
+  if(desviosExemplos.length<30&&(!plano.regioes.some(x=>x.id===c.regiao)||!plano.hipoteses.length||!plano.exame.testesPrioritarios?.length))
+   desviosExemplos.push({id:c.id,regiao:c.regiao,eixoId:c.eixoId,regioes:plano.regioes.map(r=>r.id),
+    hipoteses:plano.hipoteses.map(h=>h.id),exames:plano.exame.testesPrioritarios?.length||0});
   const perguntas=perguntasDisponiveis(plano);
   if(perguntas.length)m.perguntas++;
   if(perguntas.some(q=>q.origem==='seguranca'))m.perguntasSeguranca++;
@@ -142,7 +164,8 @@ const resultado={
  versao:'0.2',tipo:'simulacao_sintetica_estrutural_nao_valida_diagnostico',
  solicitado:total,inicio,executados:tratados,excecoesDetectadas:total-tratados,
  auditoriaIntegral,
- perguntasPorRegiao:catalogoPorRegiao,regioes:contagem,desvios,errosExemplo:erros,
+ perguntasPorRegiao:catalogoPorRegiao,regioes:contagem,desvios,desviosExemplos,errosExemplo:erros,
+ eixosNoBanco:eixoTotal.size,eixosExercitados:eixosExercitados.size,eixosPropostos:eixosPropostos.size,
  limites:['Não mede acurácia clínica ou validade de testes.','Segurança e perguntas exigem revisão profissional.',
          'Não grava em prontuário; persistência/relatório são aferidos nos contratos da avaliação.',
          'Resultados de exame físico não são inferidos.']
