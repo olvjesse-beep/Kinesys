@@ -530,7 +530,7 @@
         push('infeccao_posop','Possível complicação infecciosa','Febre, secreção, calor/rubor progressivo ou piora sistêmica no pós-operatório devem ser revistos.',febre||secrecao);
 
         const sela=tem(/anestesia[^.;!?\n]{0,25}sela|(?:perda|alteracao|reducao)[^.;!?\n]{0,38}sensibilidade[^.;!?\n]{0,38}(?:perine|genital|perianal|regiao da sela)|(?:dormencia|formigamento)[^.;!?\n]{0,30}(?:perine|genital|perianal|regiao da sela)/);
-        const urin=tem(/(?:perda|retencao)[^.;!?\n]{0,25}urina|(?:dificuldade|hesitacao)[^.;!?\n]{0,32}(?:iniciar[^.;!?\n]{0,15}(?:micc|urin)|urinar|micc)|(?:perda|diminuicao|alteracao)[^.;!?\n]{0,38}(?:sensacao|sensibilidade)[^.;!?\n]{0,35}(?:bexiga|urina|micc)|(?:incontinencia|retencao)[^.;!?\n]{0,20}urin|(?:jato|fluxo)[^.;!?\n]{0,20}urinario[^.;!?\n]{0,28}(?:fraco|fraco|enfraquec|reduzid|diminu|alter)|(?:perda|alteracao)[^.;!?\n]{0,20}controle[^.;!?\n]{0,22}(?:bexiga|urin)/);
+        const urin=tem(/(?:perda|retencao)[^.;!?\n]{0,25}urina|(?:dificuldade|hesitacao)[^.;!?\n]{0,32}(?:iniciar[^.;!?\n]{0,15}(?:micc|urin)|urinar|micc)|(?:perda|diminuicao|alteracao)[^.;!?\n]{0,38}(?:sensacao|sensibilidade)[^.;!?\n]{0,35}(?:bexiga|urina|micc)|(?:incontinencia|retencao)[^.;!?\n]{0,20}urin|(?:jato|fluxo)[^.;!?\n]{0,20}urinario[^.;!?\n]{0,28}(?:fraco|enfraquec|reduzid|diminu|alter)|(?:perda|alteracao)[^.;!?\n]{0,20}controle[^.;!?\n]{0,22}(?:bexiga|urin)/);
         const fecal=tem(/incontinencia[^.;!?\n]{0,25}fecal/),bilateral=tem(/fraqueza[^.;!?\n]{0,35}(?:duas pernas|bilateral)/);
         push('cauda_equina','Possível síndrome de cauda equina','Alteração esfincteriana, anestesia em sela ou déficit bilateral/progressivo exige triagem urgente.',sela||urin||fecal||bilateral,['lombar']);
 
