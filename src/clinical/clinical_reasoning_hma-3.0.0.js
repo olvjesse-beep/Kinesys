@@ -581,13 +581,13 @@
     });
     function perguntasEntrevista(plano){
         const exam=plano?.exame||{},vistas=new Set(),lista=[];
-        const incluir=(p,origem)=>{
+        const incluir=(p,origem,regiaoId='')=>{
             const texto=String(typeof p==='string'?p:p?.texto||'').trim();
             if(!texto||!texto.includes('?'))return;
             const id='pergunta:'+n(texto);
             if(vistas.has(id))return;
             vistas.add(id);
-            lista.push({id,texto,origem,regiaoId:String(p?.regiaoId||'')});
+            lista.push({id,texto,origem,regiaoId:String(p?.regiaoId||regiaoId||'')});
         };
         // Segurança primeiro em cada região ativa, sem concluir pela resposta.
         const regiaoIds=uniq(arr(plano?.regioes).map(r=>r?.id).filter(Boolean));
@@ -595,9 +595,9 @@
             .filter(p=>p[1]==='seguranca').forEach(p=>incluir({texto:p[0],regiaoId},'seguranca')));
         arr(plano?.perguntasEntrevista).forEach(p=>incluir(p,'raciocinio'));
         ['Cervical','Ombro','Cotovelo','Punho'].forEach(regiao=>
-            arr(exam['perguntasDirigidas'+regiao]).forEach(p=>incluir(p,'motor_regional')));
+            arr(exam['perguntasDirigidas'+regiao]).forEach(p=>incluir(p,'motor_regional',regiao==='Punho'?'punho_mao':n(regiao))));
         ['familiasCervical','familiasOmbro','familiasCotovelo','familiasPunho'].forEach(chave=>
-            arr(exam[chave]).forEach(f=>arr(f.perguntas).forEach(p=>incluir(p,'motor_regional'))));
+            arr(exam[chave]).forEach(f=>arr(f.perguntas).forEach(p=>incluir(p,'motor_regional',chave==='familiasPunho'?'punho_mao':n(chave.replace('familias',''))))));
         arr(plano?.lacunas).forEach(p=>incluir(p,'lacuna'));
         regiaoIds.forEach(regiaoId=>arr(PERGUNTAS_REGIONAIS[regiaoId])
             .filter(p=>p[1]==='semiologia').forEach(p=>incluir({texto:p[0],regiaoId},'semiologia')));
