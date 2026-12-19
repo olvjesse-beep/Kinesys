@@ -346,3 +346,58 @@ console.log('Scientific library integration: eight patterns + negation, family a
  assert.notEqual(e.fingerprintContextoSeguranca232({...base,respostasEntrevista:[{...pergunta,resposta:'Sim'}]}),fpa,'resposta nova invalida segurança');
  console.log('11 regiões: perguntas clínicas, triagem conservadora e fingerprint de segurança OK');
 }
+
+
+/* Referência clínica de triagem: casos construídos antes da execução, sem inferência de diagnóstico.
+ * VA/DoD Low Back Pain CPG (2022): https://www.healthquality.va.gov/guidelines/Pain/lbp/
+ * NHS National Suspected Cauda Equina Pathway (2025): https://gettingitrightfirsttime.co.uk/wp-content/uploads/2025/07/National-Suspected-Cauda-Equina-Pathway-September-2025.pdf
+ * IFOMPT Cervical Framework (2023): doi:10.2519/jospt.2022.11147
+ * Resultado esperado significa 'encaminhar para revisão de segurança', não doença confirmada.
+ */
+{
+ const engine=fs.readFileSync('src/clinical/clinical_engine-1.17.0.js','utf8');
+ const start=engine.indexOf('    function fatoNaoNegado232(');
+ const end=engine.indexOf('    function fingerprintRotas23(',start);
+ assert(start>=0&&end>start,'detector de alertas deve existir');
+ const normal=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const hash=x=>String(x).length+':'+x;
+ const context={window:{},removerAcentos:normal,hashCurto232:hash};
+ vm.createContext(context);
+ vm.runInContext(engine.slice(start,end),context);
+ const casos=[
+  ['CES: retenção recente','Dor lombar com retenção urinária nova.','cauda_equina',true],
+  ['CES: alteração urinária precoce','Dor lombar com nova dificuldade para iniciar micção.','cauda_equina',true],
+  ['CES: alteração sensitiva perineal','Dor lombar com perda de sensibilidade perineal recente.','cauda_equina',true],
+  ['CES: alteração sensitiva genital','Dor lombar acompanhada de alteração da sensibilidade genital.','cauda_equina',true],
+  ['CES: retenção negada','Dor lombar sem retenção urinária. Nega anestesia em sela.','cauda_equina',false],
+  ['CES: hesitação negada','Dor lombar sem dificuldade para iniciar a micção.','cauda_equina',false],
+  ['CES: perda sensitiva negada','Dor lombar, sem perda de sensibilidade perineal.','cauda_equina',false],
+  ['Vascular: dor/edema unilateral','Dor panturrilha direita com edema unilateral.','vascular_mmii',true],
+  ['Vascular: edema negado','Dor na panturrilha, mas sem edema unilateral.','vascular_mmii',false],
+  ['Infecção: febre negada','Dor lombar sem febre, sem infecção.','infeccao_posop',false],
+  ['Infecção: febre relatada','Dor após cirurgia, com febre persistente.','infeccao_posop',true],
+  ['Cefaleia: início explosivo','Cefaleia súbita, intensidade máxima em segundos.','cefaleia_subita',true],
+  ['Cefaleia: início súbito negado','Cefaleia recorrente sem início súbito.','cefaleia_subita',false],
+  ['Cefaleia: fala alterada','Cefaleia nova com fala enrolada.','cefaleia_neurologica',true],
+  ['Cefaleia: fala e fraqueza negadas','Cefaleia sem fala enrolada e sem fraqueza.','cefaleia_neurologica',false],
+  ['Cervical: perda de destreza','Dor cervical e perda progressiva de destreza manual.','mielopatia_cervical',true],
+  ['Cervical: perda de destreza negada','Dor cervical sem desequilíbrio e sem perda de destreza.','mielopatia_cervical',false],
+  ['Cardiovascular: esforço e sintomas autonômicos','Dor no ombro esquerdo ao esforço, acompanhada de pressão no peito e suor frio.','possivel_isquemia_cardiaca_referida',true],
+  ['Cardiovascular: sintomas autonômicos negados','Dor no ombro após exercício. Nega suor frio, pressão no peito e falta de ar.','possivel_isquemia_cardiaca_referida',false],
+  ['Respiratório: falta de ar','Dor torácica e falta de ar.','tep',true],
+  ['Respiratório: falta de ar negada','Dor torácica sem falta de ar.','tep',false]
+ ];
+ let TP=0,TN=0,FP=0,FN=0;
+ for(const [nome,hma,id,esperado] of casos){
+  const alerta=context.window.detectarAlertasTextuaisHMA({hma}).some(a=>a.id===id);
+  if(esperado&&alerta)TP++;
+  else if(esperado&&!alerta)FN++;
+  else if(!esperado&&alerta)FP++;
+  else TN++;
+  assert.strictEqual(alerta,esperado,nome);
+ }
+ assert.equal(TP+TN+FP+FN,casos.length);
+ assert.equal(FN,0,'nenhum cenário prioritário pode falhar silenciosamente');
+ assert.equal(FP,0,'negativas não podem disparar alerta afirmado');
+ console.log('Qualidade da triagem de referência: 21/21 casos; TP='+TP+' TN='+TN+' FP='+FP+' FN='+FN+' (amostra artificial, NÃO sensibilidade clínica)');
+}
