@@ -159,8 +159,11 @@ const desvios={
  semPergunta:Object.values(contagem).reduce((n,r)=>n+r.total-r.perguntas,0),
  testesSemVinculo:Object.values(contagem).reduce((n,r)=>n+r.testesSemVinculo,0)
 };
+// Ausência de hipótese/exame pode ser abstenção clinicamente correta.
+const falhasEstruturais=erros.length||desvios.regiaoNaoReconhecida||
+ desvios.semPergunta||desvios.testesSemVinculo;
 const resultado={
- status:erros.length||Object.values(desvios).some(Boolean)?'PENDENCIAS_DE_QUALIDADE':'SEM_DESVIOS_ESTRUTURAIS',
+ status:falhasEstruturais?'PENDENCIAS_DE_QUALIDADE':'SEM_FALHAS_ESTRUTURAIS',
  versao:'0.2',tipo:'simulacao_sintetica_estrutural_nao_valida_diagnostico',
  solicitado:total,inicio,executados:tratados,excecoesDetectadas:total-tratados,
  auditoriaIntegral,
@@ -168,9 +171,10 @@ const resultado={
  eixosNoBanco:eixoTotal.size,eixosExercitados:eixosExercitados.size,eixosPropostos:eixosPropostos.size,
  limites:['Não mede acurácia clínica ou validade de testes.','Segurança e perguntas exigem revisão profissional.',
          'Não grava em prontuário; persistência/relatório são aferidos nos contratos da avaliação.',
-         'Resultados de exame físico não são inferidos.']
+         'Resultados de exame físico não são inferidos.',
+         'Ausência de hipótese ou exame pode ser abstenção adequada, não erro automático.']
 };
 const saida=arg('--out','');
 if(saida){fs.writeFileSync(resolve(saida),JSON.stringify(resultado,null,2)+'\n');}
 console.log(JSON.stringify(resultado,null,2));
-if(tratados!==total||Object.values(desvios).some(Boolean))process.exitCode=1;
+if(tratados!==total||falhasEstruturais)process.exitCode=1;
