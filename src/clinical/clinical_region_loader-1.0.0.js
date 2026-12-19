@@ -18,7 +18,7 @@
         atm:'database/regioes/atm-base-1.0.0.js',
         ombro:'database/regioes/ombro-base-1.0.0.js',
         lombar:'database/regioes/lombar-base-1.0.0.js?v=20261011-radar-funil-r1',
-        joelho:'database/regioes/joelho-base-1.0.0.js',
+        joelho:'database/regioes/joelho-base-1.0.0.js?v=20261219-qualidade-r2',
         quadril:'database/regioes/quadril-base-1.0.0.js',
         tornozelo_pe:'database/regioes/tornozelo_pe-base-1.0.0.js',
         cotovelo:'database/regioes/cotovelo-base-1.0.0.js',

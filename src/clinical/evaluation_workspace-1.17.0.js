@@ -94,7 +94,8 @@
             versao:planoAtual.versao||'',
             insuficiente:!!planoAtual.insuficiente,
             hipoteses:(planoAtual.hipoteses||[]).filter(Boolean).map(h=>({id:h.id||'',nome:h.nome||'',regiaoId:h.regiaoId||'',aConfirmar:(h.aConfirmar||[]).filter(Boolean),criterio:criterioDaHipotese(h)})),
-            testesPrioritarios:(planoAtual.exame?.testesPrioritarios||[]).filter(Boolean).map(t=>({texto:t.texto||t.nome||'',tipo:t.tipo||'',hipoteseId:t.hipoteseId||t.condicaoId||'',hipoteseIds:t.hipoteseIds||[],regiaoIds:t.regiaoIds||[]})).filter(t=>t.texto),
+            testesPrioritarios:(planoAtual.exame?.testesPrioritarios||[]).filter(Boolean).map(t=>({texto:t.texto||t.nome||'',tipo:t.tipo||'',natureza:t.natureza||'',hipoteseId:t.hipoteseId||t.condicaoId||'',hipoteseIds:t.hipoteseIds||[],regiaoIds:t.regiaoIds||[]})).filter(t=>t.texto),
+            criteriosPrioritarios:(planoAtual.exame?.criteriosPrioritarios||[]).filter(Boolean).map(t=>({texto:t.texto||t.nome||'',tipo:t.tipo||'',natureza:t.natureza||'',hipoteseId:t.hipoteseId||t.condicaoId||'',hipoteseIds:t.hipoteseIds||[],regiaoIds:t.regiaoIds||[]})).filter(t=>t.texto),
             lacunas:(planoAtual.lacunas||[]).filter(Boolean),
             raciocinio:clone(planoAtual.raciocinio||planoAtual.hmaResultado?.raciocinio||null)
         }:null;
@@ -556,7 +557,7 @@
     }
     function comporDocumentoSemantico(plano){
         const grupos=[
-            ['História clínica',['queixa','associados','repercussoes','diagnosticos_relatados','indicacoes_relatadas','caracterizacao','continuidade','inicio']],
+            ['História clínica',['queixa','associados','repercussoes','diagnosticos_relatados','indicacoes_relatadas','caracterizacao','continuidade','inicio','entrevista']],
             ['Antecedentes e contexto',['antecedentes','cirurgias','medicamentos','trabalho','atividade','rotina','informacoes_complementares','complemento']],
             ['Exames de imagem',['imagem']],
             ['Exame físico-funcional e correlação clínica',['exame_livre','exame','sintese','limite']],
@@ -681,6 +682,15 @@
             if(id&&!queixa.fatoRelatoId)queixa.fatoRelatoId=id;
         }
         paragrafos.forEach(p=>blocos.push(p));
+        // Inclui apenas respostas da entrevista do contexto clínico atual.
+        // Não reclassifica respostas como testes ou diagnósticos.
+        const respostasAtuais=window.KineSysMotorClinico3?.respostasAtivas?.()||[];
+        (Array.isArray(respostasAtuais)?respostasAtuais:[]).forEach(r=>{
+            const pergunta=String(r?.pergunta||'').trim(),resposta=String(r?.resposta||'').trim();
+            if(!pergunta||!resposta||/^n[aã]o investigado$/i.test(resposta))return;
+            adicionar('entrevista','Entrevista: '+pergunta+' Resposta informada: '+resposta,
+                [{campo:'contextoAnamnese.entrevistaRadar',perguntaId:r.id,regiaoId:r.regiaoId||''}]);
+        });
         // Composição estruturada existente, mas sem copiar a HMA novamente.
         const semRelato={...d,relatoParaDedupe:relato.origem,campos:{...d.campos,paciente_hma:'',hma:''}};
         const grupoContexto=t=>/procedimento|cirúrg|cirurg|trauma|órtese|apoio de carga/i.test(t)?'cirurgias':/medicamento|infiltraç/i.test(t)?'medicamentos':/imagem/i.test(t)?'imagem':/atividade profissional|rotina de trabalho|ocupacional|exposição de/i.test(t)?'trabalho':/pratica |atividade física|prática envolve|carga recente/i.test(t)?'atividade':'antecedentes';
@@ -1135,14 +1145,15 @@
             const alvo=normalizar(regiao.nomeHipotese);
             const codigo=normalizar(regiao.codigoHipotese||regiao.codigoEixo),regiaoAlvo=normalizar(regiao.regiao);
             const achadosRegiao=d.achados.filter(a=>a.regiao===regiao.regiao),idsEixos=new Set(achadosRegiao.map(a=>normalizar(a.id)).filter(Boolean));
-            const idsVinculados=new Set((d.plano?.testesPrioritarios||[]).filter(t=>achadosRegiao.some(a=>(!t.regiaoIds?.length||t.regiaoIds.includes(a.regiaoId))&&(a.achados||[]).some(x=>normalizar(x.texto)===normalizar(t.texto)))).flatMap(t=>[t.hipoteseId,...(t.hipoteseIds||[])]).map(normalizar).filter(Boolean));
+            const verificacoes=[...(d.plano?.testesPrioritarios||[]),...(d.plano?.criteriosPrioritarios||[])];
+            const idsVinculados=new Set(verificacoes.filter(t=>achadosRegiao.some(a=>(!t.regiaoIds?.length||t.regiaoIds.includes(a.regiaoId))&&(a.achados||[]).some(x=>normalizar(x.texto)===normalizar(t.texto)))).flatMap(t=>[t.hipoteseId,...(t.hipoteseIds||[])]).map(normalizar).filter(Boolean));
             const hipotesesDaRegiao=hipoteses.filter(h=>achadosRegiao.some(a=>a.regiaoId===h.regiaoId)||normalizar(h.regiaoId)===regiaoAlvo||
                 (!achadosRegiao.some(a=>a.regiaoId)&&codigo&&normalizar(h.id)===codigo));
             const hip=hipotesesDaRegiao.find(h=>codigo&&normalizar(h.id)===codigo)||(alvo?hipotesesDaRegiao.find(h=>nomeLimpo(h.nome)===nomeLimpo(regiao.nomeHipotese)):null)||(!codigo&&!alvo&&hipotesesDaRegiao.length===1?hipotesesDaRegiao.find(h=>idsEixos.has(normalizar(h.id))||idsVinculados.has(normalizar(h.id))):null);
             const sugeridos=[...(hip?.aConfirmar||[])];
             const alvoId=normalizar(hip?.id)||codigo;
             const achadosVinculados=alvoId?achadosRegiao.filter(a=>normalizar(a.id)===alvoId):[];
-            const priorizados=(d.plano?.testesPrioritarios||[]).filter(t=>[t.hipoteseId,...(t.hipoteseIds||[])].some(id=>normalizar(id)===alvoId));
+            const priorizados=verificacoes.filter(t=>[t.hipoteseId,...(t.hipoteseIds||[])].some(id=>normalizar(id)===alvoId));
             const fonteResultados=achadosVinculados.length?achadosVinculados:achadosRegiao.map(a=>({...a,achados:(a.achados||[]).map(x=>({...x,resultado:priorizados.some(t=>normalizar(t.texto)===normalizar(x.texto)&&(!t.regiaoIds?.length||t.regiaoIds.includes(a.regiaoId)))?x.resultado:'nao_avaliado'}))}));
             const resultados=fonteResultados.flatMap(a=>(a.achados||[]).map((x,indice)=>({x,indice})).filter(({x})=>RESULTADO_LAUDO[x.resultado]).map(({x,indice})=>({teste:limparTextoClinico(x.texto),resultado:x.resultado,indice,eixo:a.nome,eixoId:a.id||''}))).filter((r,i,todos)=>todos.findIndex(o=>normalizar(o.teste)===normalizar(r.teste)&&o.resultado===r.resultado)===i);
             const contagem=resultados.reduce((acc,item)=>(acc[item.resultado]=(acc[item.resultado]||0)+1,acc),{});

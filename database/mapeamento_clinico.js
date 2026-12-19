@@ -860,7 +860,7 @@ const BANCO_MAPEAMENTO_CLINICO = {
                 ],
                 limiar: 2,
                 interpretacao: "Testes meniscais têm acurácia limitada isoladamente. A combinação de mecanismo, dor em interlinha e sintomas mecânicos aumenta a suspeita. 'Click' assintomático isolado não confirma lesão.",
-                palavrasChaveHMA: ["travou o joelho", "joelho bloqueia", "dor na linha articular", "torceu o joelho", "menisco"],
+                palavrasChaveHMA: ["travou o joelho", "joelho bloqueia", "dor na linha articular", "dor na interlinha", "torceu o joelho", "torção", "travamento", "bloqueio articular", "menisco"],
                 mecanismoPreferido: ["trauma_agudo", "insidioso"],
                 tipoDorPreferido: ["mecanica"],
                 pesos: { palavraChave: 2, mecanismo: 1.2, tipoDor: 1, fatorPiora: 0.3, esporte: 0.1, ocupacao: 0, comorbidade: 0, medicamento: 0, idade: 0.3, cirurgia: 0.5 }
@@ -924,7 +924,7 @@ const BANCO_MAPEAMENTO_CLINICO = {
                     "Ausência de outro diagnóstico mais provável"
                 ],
                 interpretacao: "O diagnóstico é clínico e baseado em dor ao redor/atrás da patela agravada por atividades com joelho flexionado sob carga. Testes de compressão patelar isolados não são necessários e podem ser irritativos.",
-                palavrasChaveHMA: ["dor na frente do joelho", "dor na patela", "dor descendo escada", "dor agachando", "dor sentado muito tempo"],
+                palavrasChaveHMA: ["dor na frente do joelho", "dor anterior no joelho", "dor retropatelar", "dor peripatelar", "dor na patela", "dor descendo escada", "dor ao descer escadas", "dor ao subir escadas", "dor agachando", "dor ao agachar", "dor sentado muito tempo"],
                 mecanismoPreferido: ["insidioso", "esforco_repetitivo"],
                 tipoDorPreferido: ["mecanica"],
                 fatoresPioraRisco: ["movimento", "posicao_sentada"],

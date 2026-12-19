@@ -128,7 +128,14 @@
         estado.resultadosSchemaVersion=2;
     }
     function fingerprintContextoSeguranca232(contexto=coletarContextoClinico()){
-        const material=[contexto?.hma||'',contexto?.origemIrradiacao||'',contexto?.irradiacao||'',contexto?.idade||'',contexto?.mecanismo||''].map(v=>removerAcentos(String(v)).replace(/\s+/g,' ').trim()).join('|');
+        // Toda alteração em QP, respostas ou HMA invalida revisão anterior.
+        // Não misturar respostas de queixas diferentes na mesma string.
+        const material=JSON.stringify([
+            contexto?.hma||'',contexto?.origemIrradiacao||'',contexto?.irradiacao||'',
+            contexto?.idade||'',contexto?.mecanismo||'',
+            Array.isArray(contexto?.relatosQueixas)?contexto.relatosQueixas:[],
+            Array.isArray(contexto?.respostasEntrevista)?contexto.respostasEntrevista:[]
+        ].map(v=>typeof v==='string'?removerAcentos(v).replace(/\s+/g,' ').trim():v));
         return hashCurto232(material);
     }
 
@@ -481,6 +488,34 @@
     function contextoTem232(t,regex){return fatoNaoNegado232(t,regex);}
 
     window.detectarAlertasTextuaisHMA = function(contexto){
+        // Preservar o escopo de cada queixa: sinais de relatos independentes
+        // não devem formar um alerta composto artificialmente.
+        const respostas=Array.isArray(contexto?.respostasEntrevista)?contexto.respostasEntrevista:[];
+        const triagensPendentes=respostas.filter(r=>{
+            if(!r||typeof r!=='object'||r.tipo!=='seguranca')return false;
+            const resposta=removerAcentos(String(r.resposta||'').trim()).toLowerCase();
+            // Não investigado, sim, dúvida ou narrativa ambígua NÃO liberam segurança.
+            return !/^(nao\b|nega\b|sem\b|nenhum\b|nenhuma\b)/.test(resposta)||/^nao investigad/.test(resposta);
+        });
+        const relatos=[
+            ...(Array.isArray(contexto?.relatosQueixas)?contexto.relatosQueixas:[])
+                .map(q=>typeof q==='string'?q:[q?.texto,q?.historia].filter(Boolean).join('. ')),
+            ...respostas.map(r=>typeof r==='string'?r:String(r?.resposta||''))
+                .filter(t=>t.length>=8&&!/^(sim|nao|n[aã]o investigado|talvez)$/i.test(t.trim()))
+        ].filter(Boolean);
+        if(relatos.length||triagensPendentes.length){
+            const geral=window.detectarAlertasTextuaisHMA({...contexto,relatosQueixas:[],respostasEntrevista:[]});
+            const porRelato=relatos.flatMap(hma=>window.detectarAlertasTextuaisHMA({
+                hma,idade:contexto?.idade,irradiacao:'',origemIrradiacao:'',relatosQueixas:[],respostasEntrevista:[]
+            }));
+            const revisoes=triagensPendentes.map(r=>({
+                id:'revisao_entrevista_'+hashCurto232(String(r.id||r.pergunta||'')),
+                titulo:'Resposta de segurança pendente de revisão',
+                desc:'Confira o relato da entrevista e registre a decisão clínica. Não indica diagnóstico.',
+                regioes:r.regiaoId?[r.regiaoId]:null
+            }));
+            return [...new Map([...geral,...porRelato,...revisoes].map(alerta=>[alerta.id,alerta])).values()];
+        }
         const t=removerAcentos([contexto?.hma||'',contexto?.irradiacao||'',contexto?.origemIrradiacao||''].join(' '));
         const alertas=[],push=(id,titulo,desc,cond,regioes=null)=>{if(cond)alertas.push({id,titulo,desc,regioes});};
         const tem=(re)=>contextoTem232(t,re);
@@ -494,7 +529,9 @@
         const febre=tem(/\bfebre\b/),secrecao=tem(/secrecao[^.;!?\n]{0,30}ferida|pus|ferida[^.;!?\n]{0,25}abriu|calor[^.;!?\n]{0,25}ferida|rubor[^.;!?\n]{0,25}ferida/);
         push('infeccao_posop','Possível complicação infecciosa','Febre, secreção, calor/rubor progressivo ou piora sistêmica no pós-operatório devem ser revistos.',febre||secrecao);
 
-        const sela=tem(/anestesia[^.;!?\n]{0,25}sela/),urin=tem(/perda[^.;!?\n]{0,25}urina|retencao[^.;!?\n]{0,25}urina/),fecal=tem(/incontinencia[^.;!?\n]{0,25}fecal/),bilateral=tem(/fraqueza[^.;!?\n]{0,35}(?:duas pernas|bilateral)/);
+        const sela=tem(/anestesia[^.;!?\n]{0,25}sela|(?:perda|alteracao|reducao)[^.;!?\n]{0,38}sensibilidade[^.;!?\n]{0,38}(?:perine|genital|perianal|regiao da sela)|(?:dormencia|formigamento)[^.;!?\n]{0,30}(?:perine|genital|perianal|regiao da sela)/);
+        const urin=tem(/(?:perda|retencao)[^.;!?\n]{0,25}urina|(?:dificuldade|hesitacao)[^.;!?\n]{0,32}(?:iniciar[^.;!?\n]{0,15}(?:micc|urin)|urinar|micc)|(?:perda|diminuicao|alteracao)[^.;!?\n]{0,38}(?:sensacao|sensibilidade)[^.;!?\n]{0,35}(?:bexiga|urina|micc)|(?:incontinencia|retencao)[^.;!?\n]{0,20}urin|(?:jato|fluxo)[^.;!?\n]{0,20}urinario[^.;!?\n]{0,28}(?:fraco|enfraquec|reduzid|diminu|alter)|(?:perda|alteracao)[^.;!?\n]{0,20}controle[^.;!?\n]{0,22}(?:bexiga|urin)/);
+        const fecal=tem(/incontinencia[^.;!?\n]{0,25}fecal/),bilateral=tem(/fraqueza[^.;!?\n]{0,35}(?:duas pernas|bilateral)/);
         push('cauda_equina','Possível síndrome de cauda equina','Alteração esfincteriana, anestesia em sela ou déficit bilateral/progressivo exige triagem urgente.',sela||urin||fecal||bilateral,['lombar']);
 
         const fraq=tem(/fraqueza|perda[^.;!?\n]{0,20}forca/),prog=tem(/piorando|progressiv|progressao/),paralis=tem(/paralis/);
@@ -766,22 +803,32 @@
             .filter(t=>t.discriminativo&&t.hipoteseIds?.includes(item.id)&&t.regiaoIds?.includes(idRegiao));
         const order=[];const add=i=>{if(Number.isInteger(i)&&i>=0&&i<item.testes.length&&!order.includes(i))order.push(i);};
         answered.forEach(add);(meta.essenciais||[]).forEach(add);discriminativos.forEach(t=>add(item.testes.findIndex(texto=>removerAcentos(texto)===removerAcentos(t.texto))));(suf.faltantes||[]).forEach(add);item.testes.forEach((_,i)=>add(i));
-        const visible=expanded?order:order.slice(0,4);
-        visible.forEach(i=>{
+        const motor=window.KineSysMotorClinico3;
+        const natureza=i=>motor?.naturezaVerificacao?.(item.testes[i])||'manobra';
+        const fisicos=order.filter(i=>['manobra','achado'].includes(natureza(i)));
+        const contextuais=order.filter(i=>!fisicos.includes(i));
+        const gruposContextuais=document.createElement('details');
+        const resumoContextuais=document.createElement('summary');resumoContextuais.textContent='Anamnese e critérios clínicos ('+contextuais.length+')';gruposContextuais.appendChild(resumoContextuais);
+        gruposContextuais.open=contextuais.some(i=>answered.includes(i));
+        const visible=expanded?fisicos:fisicos.slice(0,4);
+        [...visible,...contextuais].forEach(i=>{
             const teste=item.testes[i],atual=valorAchado232(estado,grupo,item,i)||'';
-            const linha=document.createElement('div');linha.className='teste-linha';const span=document.createElement('span');span.textContent=teste;
+            const tipo=natureza(i),contextual=contextuais.includes(i);
+            const linha=document.createElement('div');linha.className='teste-linha';linha.dataset.natureza=tipo;const span=document.createElement('span');span.textContent=teste;
+            const rotulo=document.createElement('small');rotulo.textContent=' · '+(motor?.rotulosNatureza?.[tipo]||'Verificação');span.appendChild(rotulo);
             const discriminativo=discriminativos.find(t=>removerAcentos(t.texto)===removerAcentos(teste));
             if(discriminativo){span.title=discriminativo.motivoPriorizacao;const motivo=document.createElement('small');motivo.textContent=' · Diferencia hipóteses';span.appendChild(motivo);}
             const select=document.createElement('select');select.className='teste-resultado-select';select.dataset.regiao=idRegiao;select.dataset.grupo=grupo;select.dataset.item=item.id;select.dataset.indice=i;
-            [['','— Registrar achado —'],['positivo','Positivo'],['negativo','Negativo'],['inconclusivo','Inconclusivo'],['nao_realizado','Não avaliado'],['nao_aplicavel','Não se aplica']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===atual)o.selected=true;select.appendChild(o);});
+            [['',contextual?'— Registrar informação —':'— Registrar achado —'],['positivo',contextual?'Presente / concordante':'Positivo'],['negativo',contextual?'Ausente / discordante':'Negativo'],['inconclusivo','Inconclusivo'],['nao_realizado','Não avaliado'],['nao_aplicavel','Não se aplica']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===atual)o.selected=true;select.appendChild(o);});
             atualizarClasseSelectResultado(select);
             select.addEventListener('change',()=>{gravarAchado232(estado,grupo,item,i,select.value);marcarFerramentaInvestigada232(estado,grupo,item);atualizarDirecaoPeloExame232(idRegiao,grupo,item);atualizarClasseSelectResultado(select);window.KineSysMotorClinico3?.atualizar?.(true);agendarAutosaveKineSys();renderizarMapeamentoRegioes();});
-            linha.append(span,select);div.appendChild(linha);
+            linha.append(span,select);(contextual?gruposContextuais:div).appendChild(linha);
         });
-        if(order.length>4){
-            const btn=document.createElement('button');btn.type='button';btn.className='cluster-info-link ks-expand-tests';btn.textContent=expanded?`Mostrar somente achados prioritários`:`Mostrar todos os ${item.testes.length} achados`;
+        if(fisicos.length>4){
+            const btn=document.createElement('button');btn.type='button';btn.className='cluster-info-link ks-expand-tests';btn.textContent=expanded?`Mostrar somente achados prioritários`:`Mostrar todos os ${fisicos.length} achados`;
             btn.addEventListener('click',()=>{estado.testesExpandidos[expandKey]=!expanded;renderizarMapeamentoRegioes();});div.appendChild(btn);
         }
+        if(contextuais.length)div.appendChild(gruposContextuais);
         const ver=document.createElement('div');ver.className='cluster-veredito '+status;
         ver.textContent=status==='positivo'?'Achados compatíveis com esta ferramenta de investigação; não estabelece diagnóstico.':status==='negativo'?'Achados não sustentam esta ferramenta de investigação.':status==='inconclusivo'?'Inconclusivo com os dados atuais.':'Sem dados suficientes para orientar este eixo.';
         div.appendChild(ver);return div;
