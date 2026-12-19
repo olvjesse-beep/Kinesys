@@ -202,3 +202,53 @@ assert.strictEqual(preencherGTPS(['positivo','positivo','','']),'positivo','palp
 assert.notStrictEqual(preencherGTPS(['negativo','negativo','positivo','positivo']),'positivo','dois itens acessórios não substituem os testes estudados');
 assert.notStrictEqual(preencherGTPS(['positivo','inconclusivo','positivo','positivo']),'positivo','abdução inconclusiva não equivale a positiva');
 console.log('Scientific library integration: eight patterns + negation, family attribution and published cluster boundaries OK');
+
+
+/* Radar: QP e HMA devem compartilhar a triagem, com segurança por queixa. */
+{
+ const clinicalEngine=fs.readFileSync('src/clinical/clinical_engine-1.17.0.js','utf8');
+ const inicio=clinicalEngine.indexOf('    function fatoNaoNegado232(');
+ const fim=clinicalEngine.indexOf('    function fingerprintRotas23(',inicio);
+ assert.ok(inicio>=0&&fim>inicio,'extrair o detector real de alertas');
+ const contextoAlertas={window:{},removerAcentos:s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};
+ vm.runInNewContext(clinicalEngine.slice(inicio,fim),contextoAlertas);
+ const detectar=contextoAlertas.window.detectarAlertasTextuaisHMA;
+ assert.strictEqual(typeof detectar,'function');
+ const cenarios=[
+  ['QP com alerta de cauda equina',{hma:'',relatosQueixas:['Dor lombar com retenção urinária e anestesia em sela.']},'cauda_equina',true],
+  ['Negação explícita da QP',{hma:'',relatosQueixas:['Dor lombar sem retenção urinária. Nega anestesia em sela.']},'cauda_equina',false],
+  ['Alerta permanece na HMA',{hma:'Dor lombar com retenção urinária nova.'},'cauda_equina',true],
+  ['Alerta em segunda queixa',{hma:'Dor lombar mecânica.',relatosQueixas:['Dor no ombro ao elevar o braço.','Dor lombar com retenção urinária.']},'cauda_equina',true],
+  ['Queixas independentes não fabricam combinação',{hma:'',relatosQueixas:['Dor na panturrilha sem edema.','Edema unilateral na mão.']},'vascular_mmii',false],
+  ['QP com cefaleia súbita',{hma:'',relatosQueixas:['Cefaleia súbita de intensidade máxima em segundos.']},'cefaleia_subita',true],
+  ['Cefaleia sem início súbito',{hma:'',relatosQueixas:['Cefaleia habitual sem início súbito.']},'cefaleia_subita',false]
+ ];
+ for(const [nome,contexto,id,esperado] of cenarios){
+  assert.strictEqual(detectar(contexto).some(a=>a.id===id),esperado,nome);
+ }
+ const inicioRadar=source.indexOf('  window.renderizarRadarHMAKineSys = function () {');
+ const fimRadar=source.indexOf('\n  };',inicioRadar);
+ assert.ok(inicioRadar>=0&&fimRadar>inicioRadar,'extrair o Radar existente');
+ const trechoRadar=source.slice(inicioRadar,fimRadar+5);
+ const capturados=[],campo={value:''},box={hidden:false,dataset:{}},lista={innerHTML:''};
+ const radarEnv={
+  KineSysQueixasAvaliacao:{coletar:()=>[{texto:'Dor lombar com retenção urinária.',historia:''}]},
+  analisarHMAClinicaKineSys:texto=>{
+   capturados.push(texto);
+   return {achados:[{titulo:'Queixa',valor:'Lombar'}],alertas:[],suspeitaPrincipal:null,diferenciais:[],mencoesCondicoes:[],lacunas:[],perguntasEntrevista:[],raciocinio:null,sinais:[]};
+  }
+ };
+ const dom={getElementById:id=>id==='paciente_hma'?campo:id==='ks20_hma_radar'?box:id==='ks20_hma_insights'?lista:null};
+ const preparar=new Function('window','document','escapeHTML','VERSAO_MOTOR_HMA',trechoRadar+'\nreturn window.renderizarRadarHMAKineSys;');
+ const render=preparar(radarEnv,dom,x=>String(x),'regressao');
+ render();
+ assert.strictEqual(capturados[0],'Dor lombar com retenção urinária.','QP isolada deve integrar o Radar');
+ assert.strictEqual(campo.value,'','QP não pode sobrescrever a HMA');
+ campo.value='Dor cervical há uma semana.';
+ radarEnv.KineSysQueixasAvaliacao.coletar=()=>[];
+ render();
+ assert.strictEqual(capturados[1],campo.value,'HMA isolada deve continuar sendo analisada');
+ assert.match(source,/document\.addEventListener\('kinesys:motor3-plano-atualizado'/,
+  'alterar a QP deve atualizar a mesma visualização');
+ console.log('Radar QP/HMA: 7 casos de segurança, 2 leituras e evento de atualização OK');
+}
