@@ -518,8 +518,11 @@
     }
 
     function contextoEntrevista(){
-        const paciente=String(document.getElementById('select_paciente_precadastro')?.value||
-            document.getElementById('paciente_nome')?.value||'').trim();
+        const identidade=window.obterContextoAvaliacaoKineSys?.()||{};
+        const paciente=identidade.pacienteId
+            ? [identidade.clinicaId,identidade.usuarioId,identidade.pacienteId,identidade.avaliacaoId,identidade.revisao]
+            : [String(document.getElementById('select_paciente_precadastro')?.value||
+                document.getElementById('paciente_nome')?.value||'').trim()];
         const queixas=arr(window.KineSysQueixasAvaliacao?.coletar?.()).map(q=>[q.id,q.texto,q.historia].join(':'));
         return JSON.stringify([paciente,hmaAtual(),queixas]);
     }
