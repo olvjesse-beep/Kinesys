@@ -481,6 +481,18 @@
     function contextoTem232(t,regex){return fatoNaoNegado232(t,regex);}
 
     window.detectarAlertasTextuaisHMA = function(contexto){
+        // Preservar o escopo de cada queixa: sinais de relatos independentes
+        // não devem formar um alerta composto artificialmente.
+        const relatos = Array.isArray(contexto?.relatosQueixas)
+            ? contexto.relatosQueixas.map(q => typeof q === 'string' ? q : [q?.texto, q?.historia].filter(Boolean).join('. ')).filter(Boolean)
+            : [];
+        if (relatos.length) {
+            const geral = window.detectarAlertasTextuaisHMA({...contexto, relatosQueixas:[]});
+            const porQueixa = relatos.flatMap(hma => window.detectarAlertasTextuaisHMA({
+                hma, idade:contexto?.idade, irradiacao:'', origemIrradiacao:'', relatosQueixas:[]
+            }));
+            return [...new Map([...geral,...porQueixa].map(alerta => [alerta.id, alerta])).values()];
+        }
         const t=removerAcentos([contexto?.hma||'',contexto?.irradiacao||'',contexto?.origemIrradiacao||''].join(' '));
         const alertas=[],push=(id,titulo,desc,cond,regioes=null)=>{if(cond)alertas.push({id,titulo,desc,regioes});};
         const tem=(re)=>contextoTem232(t,re);
