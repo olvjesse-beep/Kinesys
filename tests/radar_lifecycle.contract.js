@@ -380,6 +380,7 @@ console.log('Scientific library integration: eight patterns + negation, family a
  const detect=arr=>e.window.detectarAlertasTextuaisHMA({hma:'Dor lombar habitual.',respostasEntrevista:arr}).map(x=>x.id);
  assert(detect([{...pergunta,resposta:'Sim'}]).some(id=>id.startsWith('revisao_entrevista_')),'sim exige revisão');
  assert(detect([{...pergunta,resposta:'Não investigado'}]).some(id=>id.startsWith('revisao_entrevista_')),'não investigado exige revisão');
+ assert(detect([{...pergunta,resposta:'Não sei'}]).some(id=>id.startsWith('revisao_entrevista_')),'resposta incerta exige revisão de segurança');
  assert(!detect([{...pergunta,resposta:'Nega alterações urinárias.'}]).some(id=>id.startsWith('revisao_entrevista_')),'negação explícita não vira alerta afirmativo');
  const fpStart=engine.indexOf('    function fingerprintContextoSeguranca232(');
  const fpEnd=engine.indexOf('\n    }',fpStart)+6;

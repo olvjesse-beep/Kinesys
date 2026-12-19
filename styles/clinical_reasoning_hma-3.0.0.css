@@ -255,35 +255,79 @@
 
 
 /* Entrevista clínica: mesma hierarquia, grade e tokens oficiais da avaliação. */
+#tela_avaliacao #ks30_entrevista_inicio[hidden],
+#tela_avaliacao #ks30_radar_mobile[hidden],
+#tela_avaliacao .hma-radar-card.ks30-plano-ativo .ks-eval-radar-guide{
+  display:none!important;
+}
+#tela_avaliacao :is(#ks30_entrevista_inicio,#ks30_radar_mobile){
+  min-width:0;
+  width:100%;
+}
 #tela_avaliacao .ks30-entrevista{
   display:grid;
   grid-template-columns:minmax(0,1fr);
   gap:var(--kds-space-3);
   margin:0 0 16px;
-  padding:16px;
-  border:1px solid var(--kds-line);
-  border-radius:var(--kds-radius-md);
-  background:var(--kds-surface-soft);
+  padding:20px;
+  border:1px solid var(--kds-focus-line);
+  border-radius:var(--kds-radius-lg);
+  background:var(--kds-surface);
   min-width:0;
 }
 #tela_avaliacao .ks30-entrevista h3{
   margin:0;
   color:var(--kds-text);
   font-family:var(--kds-font-family-ui);
-  font-size:var(--kds-font-heading-sm);
+  font-size:var(--kds-font-heading-lg);
   line-height:var(--kds-leading-ui);
 }
+#tela_avaliacao .ks30-entrevista-cabecalho{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+#tela_avaliacao .ks30-entrevista-cabecalho span{
+  flex:none;color:var(--kds-muted);font-size:var(--kds-font-label);font-weight:700;
+}
+#tela_avaliacao .ks30-entrevista-progresso{
+  display:block;width:100%;height:5px;border:0;border-radius:var(--kds-radius-pill);
+  accent-color:var(--kds-accent);overflow:hidden;
+}
+#tela_avaliacao .ks30-entrevista-progresso::-webkit-progress-bar{background:var(--kds-line-soft)}
+#tela_avaliacao .ks30-entrevista-progresso::-webkit-progress-value{background:var(--kds-accent)}
 #tela_avaliacao .ks30-entrevista label{
   display:block;
   color:var(--kds-text);
-  font-size:var(--kds-font-content);
+  font-size:var(--kds-font-heading-md);
   line-height:var(--kds-leading-text);
 }
-#tela_avaliacao .ks30-entrevista textarea{
+#tela_avaliacao #ks30_entrevista label[for="ks30_resposta_radar"] strong{
+  display:block;
+  color:var(--kds-petrol-deep);
+  font-size:var(--kds-font-heading-md)!important;
+  line-height:var(--kds-leading-text);
+}
+#tela_avaliacao .ks30-entrevista-opcoes{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+}
+#tela_avaliacao .ks30-entrevista-opcoes button{
+  min-height:44px;border:1px solid var(--kds-line);border-radius:var(--kds-radius-sm);
+  color:var(--kds-petrol-deep);background:var(--kds-accent-soft);font:inherit;font-weight:700;
+  cursor:pointer;transition:background-color .18s ease,border-color .18s ease;
+}
+#tela_avaliacao .ks30-entrevista-opcoes button:hover,
+#tela_avaliacao .ks30-entrevista-opcoes button:focus-visible{
+  background:var(--kds-surface);border-color:var(--kds-accent);
+}
+#tela_avaliacao .ks30-entrevista [role="alert"]{
+  margin:0;padding:10px 12px;border:1px solid var(--kds-danger-line);border-radius:var(--kds-radius-sm);
+  background:var(--kds-danger-soft);color:var(--kds-danger);font-weight:700;
+}
+#tela_avaliacao #ks30_entrevista #ks30_resposta_radar{
   box-sizing:border-box;
   width:100%;
   max-width:100%;
-  min-height:85px;
+  min-height:85px!important;
+  height:85px;
   padding:10px 12px;
   border:1px solid var(--kds-line);
   border-radius:var(--kds-radius-sm);
@@ -309,6 +353,10 @@
 }
 #tela_avaliacao .ks30-entrevista-historico p{margin:6px 0}
 @media(max-width:620px){
-  #tela_avaliacao .ks30-entrevista{padding:12px}
+  #tela_avaliacao .ks30-entrevista{padding:16px}
   #tela_avaliacao .ks30-entrevista-acoes button{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  #tela_avaliacao .ks30-entrevista label{animation:ks30-pergunta-in .2s ease-out}
+  @keyframes ks30-pergunta-in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 }

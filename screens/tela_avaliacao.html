@@ -73,9 +73,7 @@
                         <section class="card hma-card hma-entry-card" aria-labelledby="hma_card_titulo">
                             <div class="card-header hma-card-header">
                                 <div class="hma-heading-copy">
-                                    <span class="hma-kicker">História clínica</span>
-                                    <h2 id="hma_card_titulo">História da Moléstia Atual <span class="hma-title-acronym">(HMA)</span></h2>
-                                    <p>Registre o relato livre do paciente; o Radar organiza os achados sem substituir o exame.</p>
+                                    <h2 id="hma_card_titulo">Anamnese</h2>
                                 </div>
                             </div>
                             <div class="input-group hma-principal">
@@ -101,7 +99,9 @@
                                         </div>
                                     </template>
                                 </section>
-                                <label for="paciente_hma"><span>Relato clínico (HMA)</span><small>Texto livre</small></label>
+                                <div id="ks30_entrevista_inicio" hidden></div>
+                                <div id="ks30_radar_mobile" hidden></div>
+                                <label for="paciente_hma"><span>História da Moléstia Atual (HMA)</span><small>Texto livre</small></label>
                                 <textarea id="paciente_hma" aria-describedby="paciente_hma_ajuda" placeholder="Início, localização, trajeto/irradiação, comportamento dos sintomas, limitações e fatores relevantes..."></textarea>
                                 <small id="paciente_hma_ajuda" class="helper-text" hidden>Indique a região e o lado ao descrever cada queixa.</small>
                                 <details id="ks_hma_detalhes_salvos" hidden>
@@ -117,9 +117,7 @@
                     <section class="card hma-card hma-radar-card" aria-labelledby="hma_radar_card_titulo">
                         <div class="card-header hma-card-header">
                             <div class="hma-heading-copy">
-                                <span class="hma-kicker">Apoio à decisão</span>
-                                <h2 id="hma_radar_card_titulo"><span class="hma-title-main">Radar KineSys</span> <span class="hma-title-separator">—</span> <span class="hma-title-secondary">Hipóteses e direção do exame</span></h2>
-                                <p>Leitura estruturada da HMA para destacar hipóteses, diferenciais e pontos a confirmar.</p>
+                                <h2 id="hma_radar_card_titulo"><span class="hma-title-main">Radar Clínico</span></h2>
                             </div>
                         </div>
                         <section id="ks20_hma_radar" class="hma-live-suggestions hma-radar-panel" aria-live="polite" hidden>
@@ -129,11 +127,7 @@
                         </section>
                         <div id="ks_radar_hma_host" class="ks-radar-inline-host" aria-label="Alertas da anamnese"></div>
                         <div class="ks-eval-radar-guide" aria-label="Como o Radar KineSys apoia a avaliação">
-                            <div class="ks-eval-radar-guide-item"><span aria-hidden="true">01</span><div><strong>Identificar padrões clínicos</strong><small>Analisa o relato e destaca padrões relevantes da queixa atual.</small></div></div>
-                            <div class="ks-eval-radar-guide-item"><span aria-hidden="true">02</span><div><strong>Sugerir diferenciais</strong><small>Apresenta hipóteses e diferenciais a explorar no exame físico.</small></div></div>
-                            <div class="ks-eval-radar-guide-item"><span aria-hidden="true">03</span><div><strong>Direcionar o exame</strong><small>Indica os testes que merecem confirmação na etapa clínica.</small></div></div>
-                            <div class="ks-eval-radar-guide-item"><span aria-hidden="true">04</span><div><strong>Manter o foco clínico</strong><small>As sugestões apoiam, mas não substituem o julgamento profissional.</small></div></div>
-                            <div class="ks-eval-radar-waiting" role="status"><strong>Aguardando o relato da HMA</strong><small>Preencha a História da Moléstia Atual para que o Radar apresente hipóteses e direcione o exame.</small></div>
+                            <div class="ks-eval-radar-waiting" role="status"><strong>Aguardando a queixa principal</strong><small>Informe a queixa ou o relato clínico para iniciar as perguntas do Radar.</small></div>
                         </div>
                         <p class="hma-radar-helper">As sínteses são atualizadas a partir da HMA e devem ser confirmadas durante o exame físico.</p>
                     </section>
