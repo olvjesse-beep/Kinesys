@@ -124,6 +124,8 @@ const contagem=Object.fromEntries(regioes.map(([r])=>[r,{
  perguntas:0,perguntasSeguranca:0,testesSemVinculo:0
 }]));
 const erros=[],desviosExemplos=[],eixosExercitados=new Set(),eixosPropostos=new Set();let tratados=0;
+const t0=process.hrtime.bigint(),intervalo=Math.max(10,Math.min(1000,Math.ceil(total/10)));
+console.log('Radar sintético: início, '+total+' casos, 11 regiões e '+eixoTotal.size+' eixos do banco');
 for(let i=inicio;i<inicio+total;i++){
  const c=caso(i),m=contagem[c.regiao];m.total++;
  try{
@@ -150,7 +152,10 @@ for(let i=inicio;i<inicio+total;i++){
   if(hmaAtual!==c.hma)throw Error('HMA original foi modificada pelo motor');
   tratados++;
  }catch(e){if(erros.length<25)erros.push({id:c.id,regiao:c.regiao,erro:String(e.message||e)});}
- if((i-inicio+1)%5000===0)console.log('Casos processados: '+(i-inicio+1)+'/'+total);
+ if((i-inicio+1)%intervalo===0||i===inicio+total-1){
+  const ms=Number(process.hrtime.bigint()-t0)/1e6;
+  console.log('Progresso '+(i-inicio+1)+'/'+total+'; elapsed_ms='+ms.toFixed(0)+'; cases_per_s='+((i-inicio+1)/(ms/1000)).toFixed(2));
+ }
 }
 const desvios={
  regiaoNaoReconhecida:Object.values(contagem).reduce((n,r)=>n+r.total-r.regiaoDetectada,0),
@@ -166,6 +171,7 @@ const resultado={
  status:falhasEstruturais?'PENDENCIAS_DE_QUALIDADE':'SEM_FALHAS_ESTRUTURAIS',
  versao:'0.2',tipo:'simulacao_sintetica_estrutural_nao_valida_diagnostico',
  solicitado:total,inicio,executados:tratados,excecoesDetectadas:total-tratados,
+ duracaoMs:Number(process.hrtime.bigint()-t0)/1e6,
  auditoriaIntegral,
  perguntasPorRegiao:catalogoPorRegiao,regioes:contagem,desvios,desviosExemplos,errosExemplo:erros,
  eixosNoBanco:eixoTotal.size,eixosExercitados:eixosExercitados.size,eixosPropostos:eixosPropostos.size,
