@@ -530,6 +530,55 @@
         const contexto=contextoEntrevista();
         return arr(window.KineSysContextoAnamnese?.respostasRadar?.()).filter(r=>r.contexto===contexto);
     }
+    // Perguntas de triagem e semiologia propostas para revisão clínica.
+    // Não são instrumentos validados nem substituem os protocolos do banco.
+    const PERGUNTAS_REGIONAIS=Object.freeze({
+        cervical:[
+            ['Houve perda progressiva de destreza ou força nas mãos?','seguranca'],
+            ['Percebeu piora do equilíbrio ou da marcha?','seguranca'],
+            ['Os sintomas do braço mudam quando movimenta o pescoço?','semiologia']],
+        cefaleia:[
+            ['A dor de cabeça começou abruptamente e atingiu intensidade máxima em segundos?','seguranca'],
+            ['Houve alteração recente da fala ou perda de força junto com a cefaleia?','seguranca'],
+            ['Quanto dura cada episódio de cefaleia?','semiologia']],
+        atm:[
+            ['A dor familiar é provocada pela mastigação ou abertura da boca?','semiologia'],
+            ['A mandíbula trava ou impede a abertura habitual?','semiologia'],
+            ['Houve mudança recente da mordida após trauma?','seguranca']],
+        ombro:[
+            ['Houve trauma com perda súbita da capacidade de mover o ombro?','seguranca'],
+            ['A dor aparece ao elevar o braço ou também quando outra pessoa o movimenta?','semiologia'],
+            ['A dor é localizada no ombro ou começa no pescoço?','semiologia']],
+        lombar:[
+            ['Houve alteração recente para iniciar ou controlar a urina?','seguranca'],
+            ['Percebeu perda nova de sensibilidade na região genital ou perineal?','seguranca'],
+            ['Está ocorrendo perda progressiva de força em alguma perna?','seguranca'],
+            ['Até onde os sintomas se irradiam na perna?','semiologia']],
+        joelho:[
+            ['Houve trauma recente com incapacidade para sustentar o peso na perna?','seguranca'],
+            ['O joelho apresentou inchaço nas primeiras horas após o trauma?','semiologia'],
+            ['O joelho fica realmente bloqueado ou apenas dói ao movimentar?','semiologia']],
+        quadril:[
+            ['Houve queda ou trauma com dificuldade importante para apoiar o membro?','seguranca'],
+            ['A dor familiar se localiza na virilha, na lateral do quadril ou na região glútea?','semiologia'],
+            ['A dor piora ao deitar sobre o lado afetado?','semiologia']],
+        tornozelo_pe:[
+            ['Após o trauma, conseguiu apoiar e dar quatro passos?','seguranca'],
+            ['A dor fica no osso, nos ligamentos ou no tendão?','semiologia'],
+            ['O tornozelo falseia ou houve entorses repetidas?','semiologia']],
+        cotovelo:[
+            ['Houve trauma importante com perda de movimento do cotovelo?','seguranca'],
+            ['Onde está a dor: lado medial, lateral, anterior ou posterior?','semiologia'],
+            ['Há dormência ou formigamento no anelar e no dedo mínimo?','semiologia']],
+        punho_mao:[
+            ['Houve trauma recente com deformidade ou dor óssea focal?','seguranca'],
+            ['Há perda progressiva de força ou de destreza na mão?','seguranca'],
+            ['Quais dedos apresentam alteração de sensibilidade?','semiologia']],
+        coluna_toracica:[
+            ['A dor vem acompanhada de falta de ar?','seguranca'],
+            ['A dor ocorre junto com pressão ou aperto no peito?','seguranca'],
+            ['O sintoma familiar se modifica ao girar o tronco?','semiologia']]
+    });
     function perguntasEntrevista(plano){
         const exam=plano?.exame||{},vistas=new Set(),lista=[];
         const incluir=(p,origem)=>{
@@ -540,12 +589,18 @@
             vistas.add(id);
             lista.push({id,texto,origem,regiaoId:String(p?.regiaoId||'')});
         };
+        // Segurança primeiro em cada região ativa, sem concluir pela resposta.
+        const regiaoIds=uniq(arr(plano?.regioes).map(r=>r?.id).filter(Boolean));
+        regiaoIds.forEach(regiaoId=>arr(PERGUNTAS_REGIONAIS[regiaoId])
+            .filter(p=>p[1]==='seguranca').forEach(p=>incluir({texto:p[0],regiaoId},'seguranca')));
         arr(plano?.perguntasEntrevista).forEach(p=>incluir(p,'raciocinio'));
         ['Cervical','Ombro','Cotovelo','Punho'].forEach(regiao=>
             arr(exam['perguntasDirigidas'+regiao]).forEach(p=>incluir(p,'motor_regional')));
         ['familiasCervical','familiasOmbro','familiasCotovelo','familiasPunho'].forEach(chave=>
             arr(exam[chave]).forEach(f=>arr(f.perguntas).forEach(p=>incluir(p,'motor_regional'))));
         arr(plano?.lacunas).forEach(p=>incluir(p,'lacuna'));
+        regiaoIds.forEach(regiaoId=>arr(PERGUNTAS_REGIONAIS[regiaoId])
+            .filter(p=>p[1]==='semiologia').forEach(p=>incluir({texto:p[0],regiaoId},'semiologia')));
         return lista;
     }
     function renderEntrevista(plano,host){
