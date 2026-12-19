@@ -580,14 +580,17 @@
             ['O sintoma familiar se modifica ao girar o tronco?','semiologia']]
     });
     function perguntasEntrevista(plano){
-        const exam=plano?.exame||{},vistas=new Set(),lista=[];
+        const exam=plano?.exame||{},lista=[];
         const incluir=(p,origem,regiaoId='')=>{
             const texto=String(typeof p==='string'?p:p?.texto||'').trim();
             if(!texto||!texto.includes('?'))return;
-            const id='pergunta:'+n(texto);
-            if(vistas.has(id))return;
-            vistas.add(id);
-            lista.push({id,texto,origem,regiaoId:String(p?.regiaoId||regiaoId||'')});
+            const regiao=String(p?.regiaoId||regiaoId||''),normalizado=n(texto);
+            // A mesma pergunta genérica não é repetida; queixas de regiões
+            // diferentes conservam IDs e respostas independentes.
+            if(lista.some(q=>n(q.texto)===normalizado&&
+                (!q.regiaoId||!regiao||q.regiaoId===regiao)))return;
+            const id='pergunta:'+(regiao||'geral')+':'+normalizado;
+            lista.push({id,texto,origem,regiaoId:regiao});
         };
         // Segurança primeiro em cada região ativa, sem concluir pela resposta.
         const regiaoIds=uniq(arr(plano?.regioes).map(r=>r?.id).filter(Boolean));
