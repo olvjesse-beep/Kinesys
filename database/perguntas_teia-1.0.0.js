@@ -437,9 +437,9 @@
     },
     punho_mao: {
       ramo_radial: [],
-      ramo_ulnar: [O('guyon_palma', 'Formiga anelar/mínimo com apoio na palma (ciclista), dorso da mão normal', { sindrome_canal_guyon: 1.6 })],
+      ramo_ulnar: [O('guyon_palma', 'Formiga anelar/mínimo com apoio na palma (ciclista), dorso da mão normal', { punho_ulnar_guyon: 1.6 })],
       ramo_dedos: [],
-      ramo_pos_imob: [O('tabaqueira', 'Dor na tabaqueira após queda com a mão espalmada', { fratura_escafoide_suspeita: 1.8 }, { alerta: 'Dor na tabaqueira após queda: suspeita de fratura do escafoide — imobilizar e encaminhar para imagem.' })]
+      ramo_pos_imob: [O('tabaqueira', 'Dor na tabaqueira após queda com a mão espalmada', { punho_escafoide: 1.8 }, { alerta: 'Dor na tabaqueira após queda: suspeita de fratura do escafoide — imobilizar e encaminhar para imagem.' })]
     },
     quadril: {
       local: [O('coxa_frente', 'Frente da coxa', { neuropatia_femoral: .4, contusao_muscular_coxa: .4, gtps: -.6 })],
@@ -487,6 +487,7 @@
       ramo_anterior: { bolsa_frente: { bursite_prepatelar: 2, dor_patelofemoral: -.6, tendinopatia_patelar: -.4 }, polo_inferior_crianca: { sinding_larsen_johansson: 2.4, tendinopatia_patelar: -.4, dor_patelofemoral: -.8 } },
       ramo_mecanico: { adolescente_corpo_livre: { osteocondrite_dissecante_joelho: 2, meniscal_traumatica: -.5 } }
     },
+    punho_mao: { ramo_ulnar: { guyon_palma: { punho_ulnar_guyon: 2, tfcc: -.6 }, formiga_4_5_ciclista: { punho_ulnar_guyon: .8 } } },
     lombar: { ramo_mecanico_lombar: { jovem_extensao_esporte: { espondilolise_espondilolistese: 1.9, lombalgia_inespecifica: -.5 } } }
   };
 

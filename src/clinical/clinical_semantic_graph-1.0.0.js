@@ -14,7 +14,7 @@
   cervical:/\b(?:coluna cervical|cervical|cervicalgia|cervicobraquialgia|pescoco|nuca|torcicolo)\b/g,
   ombro:/\b(?:ombros?|omalgia|(?<!entre as )escapulas?|escapular|romboides|manguito|glenoumeral|trapezio|acromio|acromioclavicular|claviculas?|deltoides?|supraespinh?al|infraespinh?al|subescapular|serr[aá]til)\b/g,
   cotovelo:/\b(?:cotovelos?|olecrano|epitroclea|epitrocleite|epicondil(?:os?|ite|algia)|epicondilo lateral|epicondilo medial)\b/g,
-  punho_mao:/\b(?:punhos?|maos?|carpo|metacarpos?|polegar(?:es)?|escafoide|palma da mao|dedos? da mao|qui rodactilo|quirodactilos?)\b/g,
+  punho_mao:/\b(?:punhos?|maos?|carpo|metacarpos?|polegar(?:es)?|escafoide|palma da mao|dedos? da mao|(?:mindinho|dedo minimo|anelar)(?![^.;]*cotovelo)|qui rodactilo|quirodactilos?)\b/g,
   coluna_toracica:/\b(?:coluna toracica|dorsalgia|toracica|torax|interescapular|entre as escapulas|meio das costas|costelas?|esterno|costocondral)\b/g,
   lombar:/\b(?:lombar|lombares|ciatica|ciatalgia|lombossacra|lombalgia|lombociatalgia|sacroiliaca|sacro|sacral|coccix|cintura(?! escapular))\b/g,
   quadril:/\b(?:quadris|quadril|coxalgia|virilha|pelve|bacia|trocanter|trocanterica|isquios?|isquiatica|tuberosidade isquiatica|inguinal|pubis|pubalgia|adutores|glute[oa]s?|nadegas?|coxartrose|lateral da coxa|osso de sentar)\b/g,

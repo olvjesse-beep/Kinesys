@@ -80,6 +80,7 @@
         'Comum em musculação (supino, mergulho, tríceps testa) e arremesso. Dor súbita com perda de extensão ativa sugere ruptura.')
     ],
     punho_mao: [
+      // Escafoide e canal de Guyon já existem no módulo de punho (punho_escafoide, punho_ulnar_guyon): não duplicar.
       C('lesao_lcu_polegar', 'Lesão do Ligamento Colateral Ulnar do Polegar (polegar do esquiador)',
         ['colateral ulnar do polegar', 'polegar do esquiador', 'polegar do goleiro', 'polegar abriu', 'polegar para fora'],
         ['Estresse em valgo da MCF do polegar em extensão e a 30° de flexão (comparar com o lado oposto)',
@@ -266,14 +267,6 @@
         'Mobilidade precoce protegida; carga progressiva após consolidação.', 'pos_operatorio')
     ],
     punho_mao: [
-      C('fratura_escafoide_suspeita', 'Fratura do Escafoide — suspeita',
-        ['escafoide', 'tabaqueira anatomica', 'fratura do escafoide'],
-        ['Dor à palpação da tabaqueira anatômica', 'Compressão axial do polegar', 'Dor no tubérculo do escafoide', 'RX pode ser normal no início: imobilizar e repetir imagem/ressonância'],
-        'Queda sobre a mão espalmada com dor na tabaqueira = fratura até prova em contrário (risco de necrose/pseudoartrose).', 'seguranca'),
-      C('sindrome_canal_guyon', 'Compressão do Nervo Ulnar no Canal de Guyon',
-        ['guyon', 'canal de guyon', 'paralisia do ciclista', 'ulnar no punho'],
-        ['Parestesia em 4º e 5º dedos sem alteração do dorso ulnar da mão (diferencia do túnel cubital)', 'Tinel no canal de Guyon', 'Fraqueza de interósseos (Froment)'],
-        'Ciclistas e uso de ferramentas na eminência hipotenar. Dorso da mão preservado sugere lesão distal ao ramo dorsal.'),
       C('artrite_reumatoide_mao_rastreamento', 'Sinovite Inflamatória das Mãos — rastreamento',
         ['artrite reumatoide', 'maos inchadas', 'sinovite', 'rigidez matinal nas maos'],
         ['Edema simétrico de MCF/IFP e punhos', 'Rigidez matinal > 1 hora', 'Squeeze test das MCF', 'Encaminhar para reumatologia (janela de oportunidade)'],

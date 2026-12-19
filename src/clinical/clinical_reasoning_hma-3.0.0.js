@@ -28,7 +28,14 @@
     let catalogoHipoteses=[];
     let pacienteDasHipoteses='';
 
+    // Normalização é chamada milhares de vezes sobre os mesmos trechos: cache limitado (resultado é puro).
+    const cacheN=new Map();
     function n(v=''){
+        const k=String(v||'');const c=cacheN.get(k);if(c!==undefined)return c;
+        if(cacheN.size>4000)cacheN.clear();
+        const r=nSemCache(k);cacheN.set(k,r);return r;
+    }
+    function nSemCache(v=''){
         return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()
             // Tempos verbais da fala do paciente (19/12/2026), iguais ao normalizador do motor HMA.
             .replace(/\b(?:torci|torceu|torcer|torcendo|torcia|torco|torcido|torcida)\b/g,'torceu')
@@ -157,14 +164,18 @@
     }
     // Vocabulário do paciente (19/12/2026): o raciocínio lê a QP traduzida (regionalismos, CID, siglas); a tela mantém o texto digitado.
     function hmaAtual(){ const bruto=document.getElementById('paciente_hma')?.value?.trim()||''; const v=window.KineSysVocabularioPaciente; return v&&bruto?v.traduzir(bruto).trim():bruto; }
+    // O plano analisa o relato inteiro e o trecho de cada região, alternando; o memo do analisador guarda só a última
+    // entrada. Cache curto aqui (mesma entrada → mesmo objeto, como o memo original) evita reanalisar a cada consulta.
+    const cacheHistoria=new Map();
     function analisarHistoria(contexto,texto=hmaAtual()){
         if(typeof window.analisarHMAClinicaKineSys!=='function') return null;
-        try {
-            return window.analisarHMAClinicaKineSys(texto,{
-                origemIrradiacao:contexto?.origemIrradiacao||'',
-                irradiacao:contexto?.irradiacao||''
-            })||null;
-        } catch(_) { return null; }
+        const ctx={origemIrradiacao:contexto?.origemIrradiacao||'',irradiacao:contexto?.irradiacao||''};
+        const chave=String(texto||'')+'|'+ctx.origemIrradiacao+'|'+ctx.irradiacao+'|'+(window.KineSysEvidenceReasoning?.version||'legado');
+        if(cacheHistoria.has(chave))return cacheHistoria.get(chave);
+        let r=null;
+        try { r=window.analisarHMAClinicaKineSys(texto,ctx)||null; } catch(_) { return null; }
+        if(cacheHistoria.size>=24)cacheHistoria.delete(cacheHistoria.keys().next().value);
+        cacheHistoria.set(chave,r);return r;
     }
     function banco(){
         try { return typeof BANCO_MAPEAMENTO_CLINICO!=='undefined' ? BANCO_MAPEAMENTO_CLINICO : {}; }
@@ -833,7 +844,7 @@
          teste:t=>presente(t,/\b(?:queda|caiu|tombo|escorregou)\b/)&&/\b(?:quadril|virilha|coxa|femur)\b/.test(t)&&(presente(t,/\b(?:encurtad[oa]|mais curt[oa]|rodad[oa] para fora|rotacao externa)\b/)||presente(t,/\bnao consegue (?:apoiar|andar|pisar|ficar em pe|levantar)\b/))},
         {titulo:'Padrão inflamatório (rigidez matinal prolongada ou poliarticular) — rastrear doença reumática: avaliação médica',chave:/inflamatori|reumat/,
          descricao:'Rigidez matinal ≥ 1 hora, acometimento simétrico de pequenas articulações (mãos/pés) ou edema articular múltiplo sugerem artrite reumatoide/espondiloartrite: solicitar avaliação reumatológica.',
-         teste:t=>presente(t,/\brigidez (?:matinal|pela manha|de manha|ao acordar)(?: (?:de|por|que dura|dura|durando))? (?:mais de |cerca de |umas? |quase )?(?:\d+ ?(?:h|horas?)|uma hora|duas horas|tres horas|horas|a manha (?:toda|inteira))\b/)||(()=>{const m=t.match(/\brigidez (?:matinal|pela manha|de manha|ao acordar)(?: (?:de|por|que dura|dura))? (\d+) ?min/);return !!m&&Number(m[1])>=60;})()||(/\b(?:duas maos|dois punhos|ambas as maos|maos e (?:os )?pes|varias articulacoes|muitas articulacoes|poliarticular)\b/.test(t)&&/\b(?:rigidez|inchad[oa]s?|inchaco|edema)\b/.test(t))},
+         teste:t=>presente(t,/\brigidez (?:matinal|pela manha|de manha|ao acordar)(?: n[ao]s? (?:maos|punhos|dedos|articulacoes|joelhos|pes))?(?: (?:de|por|que dura|dura|durando))? (?:mais de |cerca de |umas? |quase )?(?:\d+ ?(?:h|horas?)|uma hora|duas horas|tres horas|horas|a manha (?:toda|inteira))\b/)||(()=>{const m=t.match(/\brigidez (?:matinal|pela manha|de manha|ao acordar)(?: (?:de|por|que dura|dura))? (\d+) ?min/);return !!m&&Number(m[1])>=60;})()||(/\b(?:duas maos|dois punhos|ambas as maos|maos e (?:os )?pes|varias articulacoes|muitas articulacoes|poliarticular)\b/.test(t)&&/\b(?:rigidez|inchad[oa]s?|inchaco|edema)\b/.test(t))},
         {titulo:'Dor epigástrica/abdominal associada à dor nas costas — excluir origem visceral: avaliação médica',chave:/visceral/,
          descricao:'Dor que envolve epigástrio/abdome e costas pode ser de origem pancreática, biliar, gástrica, aórtica ou cardíaca: investigar relação com alimentação, náuseas, febre, sinais vitais e encaminhar se não for mecanicamente reproduzível.',
          teste:t=>presente(t,/\b(?:epigastri\w*|abdom\w*|barriga|estomago)\b/)&&/\b(?:costas|lombar|toracica|dorsal|escapulas)\b/.test(t)}
@@ -868,11 +879,21 @@
     function bancoCheck(){return (typeof window!=='undefined'&&window.KineSysPerguntasCheck)||{};}
     function idCheck(regiaoId,perguntaId){return 'check:'+regiaoId+':'+perguntaId;}
     // 'pos' | 'neg' | '' para um termo (frase contígua) no texto, com escopo de negação.
+    // Orações já normalizadas por texto (o mesmo relato é consultado por centenas de termos a cada análise).
+    const cacheOracoes=new Map(),cacheTermo=new Map();
+    function oracoesQP(texto){
+        const k=String(texto||'');let v=cacheOracoes.get(k);if(v)return v;
+        if(cacheOracoes.size>200){cacheOracoes.clear();cacheTermo.clear();}
+        v=k.split(/[.;!?\n]|\b(?:mas|porém|porem|entretanto)\b/i).map(c=>n(c).split(' '));cacheOracoes.set(k,v);return v;
+    }
     function termoNaQP(texto,termo){
+        const chave=String(texto||'')+'\u0001'+termo;const memo=cacheTermo.get(chave);if(memo!==undefined)return memo;
+        const r=termoNaQPSemCache(texto,termo);if(cacheTermo.size>20000)cacheTermo.clear();cacheTermo.set(chave,r);return r;
+    }
+    function termoNaQPSemCache(texto,termo){
         const alvo=n(termo).split(' ').filter(Boolean);if(!alvo.length)return '';
         let achou='';
-        String(texto||'').split(/[.;!?\n]|\b(?:mas|porém|porem|entretanto)\b/i).forEach(c=>{
-            const partes=n(c).split(' ');
+        oracoesQP(texto).forEach(partes=>{
             for(let i=0;i+alvo.length<=partes.length;i++){
                 if(alvo.every((w,k)=>partes[i+k]===w)){
                     if(palavraNegadaEvidencia(partes,i)){if(!achou)achou='neg';}else achou='pos';
@@ -1056,8 +1077,11 @@
     function scoreRespostasCheck(itemId,regiaoId,historia){
         const lista=arr(bancoCheck()[regiaoId]);if(!lista.length)return {score:0,contrib:[]};
         let score=0;const contrib=[];
+        // Resposta de um ramo que se fechou (o profissional trocou a resposta que o abria) não pontua mais.
+        const marcadasPorPergunta=new Map(),salvas=new Map(respostasCheck(regiaoId).map(x=>[x.id,x]));
+        lista.forEach(q=>{const sv=salvas.get(idCheck(regiaoId,q.id));marcadasPorPergunta.set(q.id,sv?arr(sv.opcoes):opcoesDaQP(q,historia));});
         respostasCheck(regiaoId).forEach(r=>{
-            const q=lista.find(x=>idCheck(regiaoId,x.id)===r.id);if(!q)return;
+            const q=lista.find(x=>idCheck(regiaoId,x.id)===r.id);if(!q||!ramoAberto(q,marcadasPorPergunta))return;
             const daQP=opcoesDaQP(q,historia);
             arr(r.opcoes).forEach(oid=>{
                 const o=q.opcoes.find(x=>x.id===oid);const w=Number(o?.efeitos?.[itemId]||0);
