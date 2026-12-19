@@ -964,7 +964,7 @@
        Cada resposta reordena as hipóteses, pode abrir um ramo ('requer') e descartar outras. O caminho FECHA quando uma
        hipótese se destaca, quando nenhuma pergunta restante separa as candidatas ou após o limite de passos; ao fechar,
        entrega o direcionamento: hipótese principal, diferenciais que restaram, testes ortopédicos e conduta. */
-    const TEIA_MARGEM=1.2,TEIA_MAX_PASSOS=10,TEIA_MIN_SEPARACAO=.35;
+    const TEIA_MARGEM=1.2,TEIA_MAX_PASSOS=10,TEIA_MIN_SEPARACAO=.35,TEIA_MIN_EVIDENCIA=1.5;
     // Antecipação: uma opção que abre um ramo decisivo vale pelo que o ramo pode separar (um passo à frente).
     function efeitosComRamo(regiaoId,perguntaId,o){
         const lista=arr(bancoCheck()[regiaoId]),chave=perguntaId+':'+o.id,ef={...(o.efeitos||{})};
@@ -1014,11 +1014,13 @@
         const viraDisputa=!!lider&&ranking.slice(1,10).some(h=>{
             const ganhos=abertas.map(q=>Math.max(0,...q.opcoes.map(o=>{const ef=efeitosComRamo(r.id,q.perguntaId,o);return Number(ef[h.id]||0)-Number(ef[lider.id]||0);}))).sort((x,y)=>y-x);
             return h.score+(ganhos[0]||0)+(ganhos[1]||0)>=lider.score;});
-        const fechada=passos>=1&&((destacada&&!viraDisputa)||semSeparacao||passos>=TEIA_MAX_PASSOS);
+        // Cada escolha abre um caminho: um ramo aberto por resposta precisa ser percorrido antes de fechar (exceto no limite de passos).
+        const ramoPendente=abertas.some(q=>q.ramo&&separacaoPergunta(q,emDisputa)>=TEIA_MIN_SEPARACAO*.5);
+        const fechada=passos>=1&&((!ramoPendente&&((destacada&&!viraDisputa)||semSeparacao))||passos>=TEIA_MAX_PASSOS);
         const proxima=fechada?null:(pontuadas[0]?.q||null);
         const descartadas=uniq(caminho.flatMap(p=>p.enfraqueceu)).filter(id=>!ranking.slice(0,2).some(h=>h.id===id)).map(id=>({id,nome:nomeCondicao(r.id,id)}));
         let direcionamento=null;
-        if(fechada&&lider&&lider.score>0){
+        if(fechada&&lider&&lider.score>=TEIA_MIN_EVIDENCIA){
             const finais=ranking.filter((h,i)=>i===0||lider.score-h.score<TEIA_MARGEM).slice(0,3);
             const seg=arr(plano?.exame?.seguranca);
             const alertasCaminho=uniq(caminho.flatMap(p=>arr(p.alertas)));
@@ -1033,8 +1035,10 @@
                 conduta:urgente?'Prioridade: encaminhamento/avaliação médica antes dos testes provocativos.':
                     finais.length>1?'Realizar os testes que diferenciam '+finais.map(h=>h.nome).join(' × ')+'; o resultado define o direcionamento.':
                     'Confirmar '+lider.nome+' com os testes do cluster; negativos reabrem os diferenciais.'};
-        }else if(fechada&&(!lider||lider.score<=0)){
-            direcionamento={motivo:'sem hipótese suficiente',principal:null,diferenciais:[],testes:[],alertas:arr(plano?.exame?.seguranca).map(x=>x.titulo),conduta:'História insuficiente para direcionar: complementar a HMA (local exato, início, fatores de piora).'};
+        }else if(fechada){
+            // Respostas vagas ("não sei") não autorizam apontar uma condição: triagem geral com as hipóteses que ainda pontuam.
+            const triagem=ranking.filter(h=>h.score>0).slice(0,3);
+            direcionamento={motivo:'sem hipótese suficiente',principal:null,diferenciais:triagem.map(h=>({id:h.id,nome:h.nome})),testes:uniq(triagem.flatMap(h=>arr(h.testes).slice(0,2))).slice(0,6),alertas:arr(plano?.exame?.seguranca).map(x=>x.titulo),conduta:'História insuficiente para direcionar: complementar a HMA (local exato, início, fatores de piora) e fazer a triagem geral da região'+(triagem.length?' (considerar '+triagem.map(h=>h.nome).join(', ')+')':'')+'.'};
         }
         return {regiaoId:r.id,regiaoNome:r.nome||r.id,estado:fechada?'fechada':'aberta',caminho,atual:proxima,
             restantes:pontuadas.filter(x=>x.sep>=TEIA_MIN_SEPARACAO).length,
@@ -1111,9 +1115,9 @@
                 (t.estado==='fechada'&&t.direcionamento&&!editar?(()=>{const d=t.direcionamento;return '<div class="ks30-teia-direcao" role="status">'+
                     '<h4>Direcionamento</h4>'+
                     (d.principal?'<p class="ks30-teia-principal">'+esc(d.principal.nome)+'</p>':'')+
-                    (d.diferenciais.length?'<p class="ks30-teia-dif">Diferenciar de: '+d.diferenciais.map(x=>esc(x.nome)).join(' · ')+'</p>':'')+
+                    (!d.principal?'<p class="ks30-teia-principal">História insuficiente</p>':'')+(d.diferenciais.length?'<p class="ks30-teia-dif">'+(d.principal?'Diferenciar de: ':'Considerar na triagem: ')+d.diferenciais.map(x=>esc(x.nome)).join(' · ')+'</p>':'')+
                     (d.alertas.length?d.alertas.map(a=>'<p class="ks30-check-alerta" role="alert">'+esc(a)+'</p>').join(''):'')+
-                    (d.testes.length?'<p class="ks30-teia-sub">Testes ortopédicos</p><ol class="ks30-teia-testes">'+d.testes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+
+                    (d.testes.length?'<p class="ks30-teia-sub">'+(d.principal?'Testes ortopédicos':'Triagem geral da região')+'</p><ol class="ks30-teia-testes">'+d.testes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+
                     '<p class="ks30-teia-conduta">'+esc(d.conduta)+'</p><small>'+esc('Fechado por: '+d.motivo)+'. Direcionamento orienta o exame; não é diagnóstico.</small></div>';})():'')+
                 (t.outras.length?'<details class="ks30-teia-outras"><summary>Responder fora de ordem ('+t.outras.length+')</summary>'+t.outras.map(q=>fieldset(q)).join('')+'</details>':'')+
             '</section>';}).join('')+'</div>':'';

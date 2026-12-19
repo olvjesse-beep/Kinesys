@@ -406,29 +406,33 @@
 
   // Opções novas em perguntas existentes (base ou ramo), inseridas antes da opção exclusiva — condições da 3ª rodada.
   const OPCOES_EXTRAS = {
+    cefaleia: { ramo_cefaleia_padrao: [O('analgesico_frequente', 'Toma analgésico 10 ou mais dias por mês e a dor ficou mais frequente', { cefaleia_uso_excessivo_medicacao: 2, fenotipo_tensional_triagem: -.4, fenotipo_migranoso_triagem: -.4 })] },
+    atm: { ramo_atm_dor: [O('cefaleia_temporal', 'Dor de cabeça nas têmporas que piora ao mastigar ou apertar os dentes', { cefaleia_atribuida_dtm: 2, dtm_dolorosa_muscular: .2 })] },
     joelho: {
+      ramo_entorse: [O('fisgada_coxa', 'Fisgada na frente da coxa ao chutar ou arrancar (não no joelho em si)', { lesao_muscular_quadriceps: 2, lesao_lca: -.8, lesao_colateral: -.6 })],
       ramo_pos_op: [O('fratura_patela', 'Fratura da patela', { fratura_patela_pos_operatorio: 1.8 })],
       ramo_anterior: [O('polo_inferior_crianca', 'Polo inferior da patela, criança 9–14 anos que salta', { sinding_larsen_johansson: 1.6, tendinopatia_patelar: -.3 }),
         O('bolsa_frente', 'Bolsa mole na frente da patela, ajoelha muito', { bursite_prepatelar: 1.6 })],
       ramo_mecanico: [O('adolescente_corpo_livre', 'Adolescente com dor difusa e travamento/corpo livre', { osteocondrite_dissecante_joelho: 1.5 })]
     },
     lombar: {
-      ramo_mecanico_lombar: [O('extensao_unilateral_idoso', 'Dor de um lado ao inclinar para trás e girar, acima de 40 anos, sem irradiar', { sindrome_facetaria_lombar: 1.4, lombalgia_inespecifica: .2 }),
-        O('sentar_flexao_central', 'Dor central que piora sentado e ao inclinar para a frente', { dor_discogenica_lombar: 1.3 }),
-        O('esforco_agudo', 'Começou de repente num esforço (abaixar/levantar peso)', { lesao_muscular_lombar_aguda: 1.4 })],
-      ramo_pelve: [O('gestante_pelve', 'Gestante/pós-parto: dor na pelve/púbis ao virar na cama, subir escada', { dor_cintura_pelvica_gestacional: 1.8, dor_sacroiliaca_provocacao: .4 })]
+      ramo_mecanico_lombar: [O('extensao_unilateral_idoso', 'Dor de um lado ao inclinar para trás e girar, acima de 40 anos, sem irradiar', { sindrome_facetaria_lombar: 1.6, lombalgia_inespecifica: -.6 }),
+        O('sentar_flexao_central', 'Dor central que piora sentado e ao inclinar para a frente', { dor_discogenica_lombar: 1.6, lombalgia_inespecifica: -.6 }),
+        O('esforco_agudo', 'Começou de repente num esforço (abaixar/levantar peso)', { lesao_muscular_lombar_aguda: 1.6, lombalgia_inespecifica: -.6 })],
+      ramo_pelve: [O('gestante_pelve', 'Gestante/pós-parto: dor na pelve/púbis ao virar na cama, subir escada', { dor_cintura_pelvica_gestacional: 2, dor_sacroiliaca_provocacao: -.3, lombalgia_inespecifica: -.6 })]
     },
     coluna_toracica: {
-      ramo_toracica_local: [O('desvio_assimetria', 'Desvio/assimetria da coluna (escoliose)', { escoliose_idiopatica: 1.6 }),
-        O('curvado_cifose', 'Postura curvada/cifose, cansaço no meio das costas', { hipercifose_postural_scheuermann: 1.4 })]
+      ramo_toracica_local: [O('desvio_assimetria', 'Desvio/assimetria da coluna (escoliose)', { escoliose_idiopatica: 1.8, dor_toracica_musculoesqueletica: -.6 }),
+        O('curvado_cifose', 'Postura curvada/cifose, cansaço no meio das costas', { hipercifose_postural_scheuermann: 1.8, dor_toracica_musculoesqueletica: -.6 })]
     },
     cervical: {
-      ramo_mecanica_cerv: [O('chicote_carro', 'Acidente de carro (batida por trás / chicote)', { whiplash_wad: 1.6, dor_cervical_coordenacao_movimento: .5 }),
-        O('tontura_girar', 'Tontura/desequilíbrio ao girar o pescoço, junto com dor cervical', { tontura_cervicogenica: 1.5 })]
+      ramo_mecanica_cerv: [O('chicote_carro', 'Acidente de carro (batida por trás / chicote)', { whiplash_wad: 1.9, dor_cervical_coordenacao_movimento: .4, dor_cervical_mecanica: -.6 }),
+        O('tontura_girar', 'Tontura/desequilíbrio ao girar o pescoço, junto com dor cervical', { tontura_cervicogenica: 1.9, dor_cervical_mecanica: -.6 })]
     },
     ombro: {
-      ramo_trauma_ombro: [O('reparo_manguito', 'Operou o manguito (reparo/sutura)', { pos_operatorio_reparo_manguito: 1.8 }),
-        O('protese_ombro', 'Prótese de ombro', { pos_operatorio_artroplastia_ombro: 1.8 }),
+      inicio: [O('cirurgia', 'Após cirurgia / fratura no ombro', { fratura_proximal_umero_pos_operatorio: .6, pos_operatorio_reparo_manguito: .6, pos_operatorio_artroplastia_ombro: .6, dor_acromioclavicular: -.6 })],
+      ramo_trauma_ombro: [O('reparo_manguito', 'Operou o manguito (reparo/sutura)', { pos_operatorio_reparo_manguito: 2, dor_acromioclavicular: -.6, fratura_proximal_umero_pos_operatorio: -.6 }),
+        O('protese_ombro', 'Prótese de ombro', { pos_operatorio_artroplastia_ombro: 2, dor_acromioclavicular: -.6, fratura_proximal_umero_pos_operatorio: -.6 }),
         O('clavicula', 'Fratura da clavícula', { fratura_clavicula: 1.8, fratura_proximal_umero_pos_operatorio: -.6 })]
     },
     punho_mao: {
@@ -438,8 +442,11 @@
       ramo_pos_imob: [O('tabaqueira', 'Dor na tabaqueira após queda com a mão espalmada', { fratura_escafoide_suspeita: 1.8 }, { alerta: 'Dor na tabaqueira após queda: suspeita de fratura do escafoide — imobilizar e encaminhar para imagem.' })]
     },
     quadril: {
-      ramo_quadril_trauma: [O('protese_quadril', 'Prótese de quadril', { pos_operatorio_artroplastia_quadril: 1.8, osteoartrite_quadril: -2 })],
-      ramo_virilha: [O('gestante_pelve_q', 'Gestante/pós-parto: dor na pelve/púbis ao virar na cama, subir escada', { dor_cintura_pelvica_gestacional: 1.8 }),
+      local: [O('coxa_frente', 'Frente da coxa', { neuropatia_femoral: .4, contusao_muscular_coxa: .4, gtps: -.6 })],
+      inicio: [O('cirurgia', 'Após cirurgia / fratura no quadril', { fratura_quadril_pos_operatorio: .6, pos_operatorio_artroplastia_quadril: .6, gtps: -.6, osteoartrite_quadril: -.4 })],
+      ramo_quadril_trauma: [O('protese_quadril', 'Prótese de quadril', { pos_operatorio_artroplastia_quadril: 2, osteoartrite_quadril: -2, gtps: -.6, fratura_quadril_pos_operatorio: -.6 })],
+      ramo_virilha: [O('apos_imobilizacao', 'Ficou rígido após imobilização, cirurgia ou período acamado, sem desgaste conhecido', { rigidez_capsular_quadril: 2, osteoartrite_quadril: -.8 }),
+        O('gestante_pelve_q', 'Gestante/pós-parto: dor na pelve/púbis ao virar na cama, subir escada', { dor_cintura_pelvica_gestacional: 1.8 }),
         O('fatores_necrose', 'Dor profunda em repouso/noite com corticoide, álcool ou anemia falciforme', { osteonecrose_cabeca_femoral: 1.6 }, { alerta: 'Dor inguinal com fatores de risco para osteonecrose: encaminhar para ressonância.' }),
         O('crianca_mancando', 'Criança/adolescente mancando (dor na virilha, coxa ou joelho)', { epifisiolise_perthes_alerta: 1.8 }, { alerta: 'Criança/adolescente mancando: examinar o quadril (epifisiólise/Perthes) e encaminhar para imagem antes de carga.' })],
       ramo_coxa_frente: [O('joelhada', 'Joelhada/pancada (paulistinha), roxo e endurecido', { contusao_muscular_coxa: 1.8 })]
@@ -462,6 +469,27 @@
     ]
   };
 
+  // Ramos que passam a abrir também por outras respostas
+  const REQUER_EXTRAS = { ombro: { ramo_trauma_ombro: ['inicio:cirurgia'] }, quadril: { ramo_quadril_trauma: ['inicio:cirurgia'], ramo_coxa_frente: ['local:coxa_frente'] } };
+  // Ajuste de pesos (valor final do efeito): a resposta decisiva precisa superar o rótulo genérico e enfraquecer o concorrente direto.
+  const EFEITOS_EXTRAS = {
+    ombro: { ramo_trauma_ombro: { fratura: { fratura_proximal_umero_pos_operatorio: 2, dor_acromioclavicular: -.6 } } },
+    quadril: {
+      ramo_quadril_trauma: { operado: { fratura_quadril_pos_operatorio: 2, gtps: -.6 } },
+      ramo_coxa_frente: { pancada_coxa: { contusao_muscular_coxa: 1, lesao_adutores: -.2 }, fraqueza_joelho_cede: { neuropatia_femoral: 2 }, joelhada: { contusao_muscular_coxa: 2 } },
+      ramo_virilha: { crianca_mancando: { epifisiolise_perthes_alerta: 2.2, fai_sindrome: -.6, osteoartrite_quadril: -1 } }
+    },
+    cervical: {
+      ramo_irradiada_cerv: { referida_sem_formiga: { dor_cervical_padrao_irradiado: 1.9, radiculopatia_cervical: -.8 } },
+      ramo_mecanica_cerv: { chicote_carro: { whiplash_wad: 2.2, dor_cervical_mecanica: -.8, dor_miofascial_cervical: -.3 } }
+    },
+    joelho: {
+      ramo_anterior: { bolsa_frente: { bursite_prepatelar: 2, dor_patelofemoral: -.6, tendinopatia_patelar: -.4 }, polo_inferior_crianca: { sinding_larsen_johansson: 2.4, tendinopatia_patelar: -.4, dor_patelofemoral: -.8 } },
+      ramo_mecanico: { adolescente_corpo_livre: { osteocondrite_dissecante_joelho: 2, meniscal_traumatica: -.5 } }
+    },
+    lombar: { ramo_mecanico_lombar: { jovem_extensao_esporte: { espondilolise_espondilolistese: 1.9, lombalgia_inespecifica: -.5 } } }
+  };
+
   function instalar(Q) {
     if (!Q || typeof Q !== 'object') return 0;
     let n = 0;
@@ -474,6 +502,11 @@
       const alvo = Q[regiaoId]; if (!Array.isArray(alvo)) return;
       lista.forEach((p) => { if (!alvo.some((x) => x && x.id === p.id)) { alvo.push(JSON.parse(JSON.stringify(p))); n++; } });
     });
+    // (EFEITOS_EXTRAS é aplicado no fim, depois das opções extras)
+    Object.entries(REQUER_EXTRAS).forEach(([regiaoId, mapa]) => Object.entries(mapa).forEach(([pid, req]) => {
+      const q = (Q[regiaoId] || []).find((x) => x && x.id === pid); if (!q) return;
+      req.forEach((k) => { if (!(q.requer || []).includes(k)) { q.requer = (q.requer || []).concat([k]); n++; } });
+    }));
     Object.entries(OPCOES_EXTRAS).forEach(([regiaoId, mapa]) => {
       const alvo = Q[regiaoId]; if (!Array.isArray(alvo)) return;
       Object.entries(mapa).forEach(([pid, ops]) => {
@@ -481,6 +514,10 @@
         ops.forEach((o) => { if (q.opcoes.some((x) => x.id === o.id)) return; const i = q.opcoes.findIndex((x) => x.exclusiva); q.opcoes.splice(i < 0 ? q.opcoes.length : i, 0, JSON.parse(JSON.stringify(o))); n++; });
       });
     });
+    Object.entries(EFEITOS_EXTRAS).forEach(([regiaoId, mapa]) => Object.entries(mapa).forEach(([pid, ops]) => {
+      const q = (Q[regiaoId] || []).find((x) => x && x.id === pid); if (!q) return;
+      Object.entries(ops).forEach(([oid, ef]) => { const o = q.opcoes.find((x) => x.id === oid); if (!o) return; o.efeitos = Object.assign({}, o.efeitos || {}, ef); n++; });
+    }));
     return n;
   }
   root.KineSysPerguntasTeia = Object.freeze({ versao: '1.0.0', ramos: RAMOS, instalar });
