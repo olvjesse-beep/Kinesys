@@ -483,13 +483,14 @@
     window.detectarAlertasTextuaisHMA = function(contexto){
         // Preservar o escopo de cada queixa: sinais de relatos independentes
         // não devem formar um alerta composto artificialmente.
-        const relatos = Array.isArray(contexto?.relatosQueixas)
-            ? contexto.relatosQueixas.map(q => typeof q === 'string' ? q : [q?.texto, q?.historia].filter(Boolean).join('. ')).filter(Boolean)
-            : [];
+        const relatos = [
+            ...(Array.isArray(contexto?.relatosQueixas) ? contexto.relatosQueixas : []),
+            ...(Array.isArray(contexto?.respostasEntrevista) ? contexto.respostasEntrevista : [])
+        ].map(q => typeof q === 'string' ? q : [q?.texto, q?.historia].filter(Boolean).join('. ')).filter(Boolean);
         if (relatos.length) {
-            const geral = window.detectarAlertasTextuaisHMA({...contexto, relatosQueixas:[]});
+            const geral = window.detectarAlertasTextuaisHMA({...contexto, relatosQueixas:[], respostasEntrevista:[]});
             const porQueixa = relatos.flatMap(hma => window.detectarAlertasTextuaisHMA({
-                hma, idade:contexto?.idade, irradiacao:'', origemIrradiacao:'', relatosQueixas:[]
+                hma, idade:contexto?.idade, irradiacao:'', origemIrradiacao:'', relatosQueixas:[], respostasEntrevista:[]
             }));
             return [...new Map([...geral,...porQueixa].map(alerta => [alerta.id, alerta])).values()];
         }
