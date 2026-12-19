@@ -2619,7 +2619,11 @@ function coletarContextoClinico() {
     const textoCombinado = [hma, origemIrradiacao, irradiacao, mecanismo].filter(Boolean).join(' ');
     const topologia = analisarTopologiaSintomasKineSys(hma, origemIrradiacao, irradiacao);
     return {
-        hma: removerAcentos(hma), relatosQueixas, origemIrradiacao: removerAcentos(origemIrradiacao), irradiacao: removerAcentos(irradiacao), tipoDor, mecanismo,
+        hma: removerAcentos(hma), relatosQueixas,
+        respostasEntrevista:(window.KineSysMotorClinico3?.respostasAtivas?.()||[])
+            .map(r=>String(r.resposta||'').trim())
+            .filter(t=>t.length>=8&&!/^(sim|n[aã]o|talvez|n[aã]o investigado|n[aã]o sei)$/i.test(t)),
+        origemIrradiacao: removerAcentos(origemIrradiacao), irradiacao: removerAcentos(irradiacao), tipoDor, mecanismo,
         esporte: removerAcentos(esporte), ocupacao: removerAcentos(ocupacao), eva, idade, fatoresPiora,
         exposicoesOcupacionais, exposicoesEsportivas, yellowFlags, textoMedicamentos: removerAcentos(textoMedicamentos),
         textoCirurgias: removerAcentos(cirurgias.map(c=>`${c.chave} ${c.texto}`).join(' ')), cirurgias,
