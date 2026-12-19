@@ -88,6 +88,14 @@ vm.runInContext(helper.slice(helper.indexOf('function removerAcentos'),helper.in
 segmento('const TERMOS_REGIAO_ESTRITOS','function analisarPadroesIrradiacao');
 segmento('function trechoDesdeUltimaQuebraNegacao','function detectarAlertasTextuaisHMA');
 vm.runInContext(core.slice(inicioMotor,fimMotor),ambiente);
+// Instrumentação somente do runner: observa os cadastros das famílias 3.1,
+ // sem adicionar exports ou alterar arquivos do Motor Clínico em produção.
+const especialistasArquivo={
+ 'src/clinical/clinical_reasoning_shoulder-3.1.0.js':'ombro',
+ 'src/clinical/clinical_reasoning_elbow-3.1.0.js':'cotovelo',
+ 'src/clinical/clinical_reasoning_cervical-3.1.0.js':'cervical',
+ 'src/clinical/clinical_reasoning_wrist-3.1.0.js':'punho_mao'
+};
 for(const arquivo of [
  'database/mapeamento_clinico.js',
  'database/regioes/ombro-ext-1.0.0.js',
@@ -105,7 +113,16 @@ for(const arquivo of [
  'src/clinical/clinical_reasoning_elbow-3.1.0.js',
  'src/clinical/clinical_reasoning_cervical-3.1.0.js',
  'src/clinical/clinical_reasoning_wrist-3.1.0.js'
-])vm.runInContext(ler(arquivo),ambiente,{filename:arquivo});
+]){
+ let codigo=ler(arquivo);
+ const regiao=especialistasArquivo[arquivo];
+ if(regiao){
+  const anchor=/window\.enriquecerPlano[A-Za-z]*KineSys\s*=/;
+  assert(anchor.test(codigo),arquivo+': catalogo especialista nao acessivel para auditoria');
+  codigo=codigo.replace(anchor,trecho=>'window.__auditoria_'+regiao+'=CONDICOES;\n  '+trecho);
+ }
+ vm.runInContext(codigo,ambiente,{filename:arquivo});
+}
 // Pré-validação da cobertura regional e do formato das perguntas clínicas.
 const perguntasDisponiveis=ambiente.KineSysMotorClinico3?.perguntasDisponiveis;
 assert.equal(typeof perguntasDisponiveis,'function','Motor 3 precisa expor perguntas do plano');
@@ -122,7 +139,25 @@ eixosPorRegiao=Object.fromEntries(regioes.map(([regiao])=>[
  regiao,[...(bancoClinico[regiao]?.clusters||[]),...(bancoClinico[regiao]?.diferenciais||[])]
   .filter(item=>item&&typeof item.id==='string'&&item.id)
 ]));
+const eixosBanco=new Set(Object.entries(eixosPorRegiao).flatMap(([regiao,itens])=>itens.map(item=>regiao+':'+item.id)));
+const eixosEspecialistas=[];
+for(const regiao of Object.values(especialistasArquivo)){
+ const condicoes=ambiente['__auditoria_'+regiao];
+ assert(Array.isArray(condicoes)&&condicoes.length,regiao+': catalogo especializado nao carregado');
+ for(const condicao of condicoes){
+  if(!condicao?.id)continue;
+  const chave=regiao+':'+condicao.id;
+  if(eixosBanco.has(chave))continue;
+  assert(!eixosEspecialistas.includes(chave),'ID especializado duplicado: '+chave);
+  eixosEspecialistas.push(chave);
+  eixosPorRegiao[regiao].push({
+   id:condicao.id,palavrasChaveHMA:Array.isArray(condicao.termos)?condicao.termos:[],
+   urgente:!!condicao.urgente,origem:'motor3.1'
+  });
+ }
+}
 const eixoTotal=new Set(Object.entries(eixosPorRegiao).flatMap(([regiao,itens])=>itens.map(item=>regiao+':'+item.id)));
+assert.equal(eixoTotal.size,eixosBanco.size+eixosEspecialistas.length,'cobertura integral dos IDs dos motores');
 for(const [regiao,itens] of Object.entries(eixosPorRegiao))
  assert(itens.length>0,regiao+': sem eixos no banco');
 
@@ -132,7 +167,7 @@ const contagem=Object.fromEntries(regioes.map(([r])=>[r,{
 }]));
 const erros=[],desviosExemplos=[],eixosExercitados=new Set(),eixosPropostos=new Set();let tratados=0;
 const t0=process.hrtime.bigint(),intervalo=Math.max(10,Math.min(1000,Math.ceil(total/10)));
-console.log('Radar sintético: início, '+total+' casos, 11 regiões e '+eixoTotal.size+' eixos do banco');
+console.log('Radar sintético: início, '+total+' casos, 11 regiões e '+eixoTotal.size+' IDs clínicos ('+eixosBanco.size+' do banco + '+eixosEspecialistas.length+' especializados)');
 for(let i=inicio;i<inicio+total;i++){
  const c=caso(i),m=contagem[c.regiao];m.total++;
  try{
@@ -181,7 +216,8 @@ const resultado={
  duracaoMs:Number(process.hrtime.bigint()-t0)/1e6,
  auditoriaIntegral,
  perguntasPorRegiao:catalogoPorRegiao,regioes:contagem,desvios,desviosExemplos,errosExemplo:erros,
- eixosNoBanco:eixoTotal.size,eixosExercitados:eixosExercitados.size,eixosPropostos:eixosPropostos.size,
+ eixosNoBanco:eixosBanco.size,eixosEspecialistasNovos:eixosEspecialistas.length,eixosCatalogados:eixoTotal.size,
+ eixosExercitados:eixosExercitados.size,eixosPropostos:eixosPropostos.size,
  limites:['Não mede acurácia clínica ou validade de testes.','Segurança e perguntas exigem revisão profissional.',
          'Não grava em prontuário; persistência/relatório são aferidos nos contratos da avaliação.',
          'Resultados de exame físico não são inferidos.',
