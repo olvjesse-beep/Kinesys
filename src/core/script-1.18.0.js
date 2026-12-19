@@ -823,7 +823,15 @@ async function carregarPacienteParaEdicao(id, avaliacaoIdEditar = null) {
             if (document.getElementById('chk_aine_recente')) document.getElementById('chk_aine_recente').checked = !!med.aineRecente;
         }
 
-        if (avaliacaoRecente.mapeamento?.clinicaEstruturada) preencherClinicaEstruturada({...avaliacaoRecente.mapeamento.clinicaEstruturada,laudo:avaliacaoIdEditar?avaliacaoRecente.mapeamento.clinicaEstruturada.laudo:null});
+        if (avaliacaoRecente.mapeamento?.clinicaEstruturada) {
+            const anterior=avaliacaoRecente.mapeamento.clinicaEstruturada;
+            // Na reavaliação, entrevista e laudo anteriores são histórico,
+            // não respostas atuais. Edição do mesmo registro preserva ambos.
+            const contextoAnamnese=avaliacaoIdEditar?anterior.contextoAnamnese:
+                {...(anterior.contextoAnamnese||{}),entrevistaRadar:[]};
+            preencherClinicaEstruturada({...anterior,contextoAnamnese,
+                laudo:avaliacaoIdEditar?anterior.laudo:null});
+        }
         else preencherClinicaEstruturada({});
         window.preencherCirurgiasAvaliacaoKineSys?.(avaliacaoRecente.mapeamento?.clinicaEstruturada?.cirurgias||avaliacaoRecente.cirurgias||[]);
         window.preencherMedicamentosAvaliacaoKineSys?.(avaliacaoRecente.mapeamento?.clinicaEstruturada?.medicamentos||avaliacaoRecente.medicamentos||[]);
