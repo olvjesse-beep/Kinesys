@@ -968,6 +968,7 @@
 
     window.KineSysMotorClinico3={version:VERSION,ultimoPlano:null,gerarPlano,atualizar,auditoria,agendar:agendarAtualizacao,
         respostasAtivas:respostasEntrevista,
+        perguntasDisponiveis:perguntasEntrevista,
         listarHipotesesDisponiveis,adicionarHipotese,descartarHipotese,chaveHipotese,hipotesesManuais};
     window.gerarPlanoClinicoHMAKineSys=gerarPlano;
     window.obterPlanoExameHMAKineSys=function(idRegiao=''){
