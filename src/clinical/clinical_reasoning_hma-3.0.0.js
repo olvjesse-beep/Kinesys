@@ -653,8 +653,11 @@
         secao.setAttribute('aria-label','Entrevista clínica');
         secao.dataset.perguntaId=atual?.id||'';
         secao.contextoEntrevista=contexto;
-        const pendentesSeguranca=registros.filter(r=>r.tipo==='seguranca'&&
-            !/^(n[aã]o[.! ]|nega\b|nenhum\b|sem\b)/i.test(String(r.resposta||'').trim()));
+        const pendentesSeguranca=registros.filter(r=>{
+            if(r.tipo!=='seguranca')return false;
+            const resposta=n(r.resposta);
+            return !/^(nao\b|nega\b|sem\b|nenhum\b|nenhuma\b)/.test(resposta)||/^nao (investigad|sei\b|lembro\b|tenho certeza\b)/.test(resposta);
+        });
         const historico=registros.length?'<details><summary>Respostas registradas ('+registros.length+')</summary><div class="ks30-entrevista-historico">'+registros.map((r,i)=>
             '<div><strong>'+esc(r.pergunta)+'</strong><p>'+esc(r.resposta)+'</p><button type="button" data-radar-excluir="'+i+'" class="btn-link-compacto">Revisar</button></div>').join('')+'</div></details>':'';
         secao.innerHTML='<div class="ks30-entrevista-cabecalho"><h3>Entrevista clínica</h3><span>'+concluidas+' de '+perguntas.length+'</span></div>'+
