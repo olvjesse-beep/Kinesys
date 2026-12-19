@@ -189,7 +189,12 @@ for(let i=inicio;i<inicio+total;i++){
   if(perguntas.length!==new Set(perguntas.map(q=>q.id)).size)throw Error('perguntas duplicadas');
   if(!perguntas.every(q=>q.texto.includes('?')))throw Error('pergunta não interrogativa');
   for(const teste of plano.exame.testesPrioritarios||[]){
+   if(!['manobra','achado'].includes(teste.natureza))throw Error('critério contextual na lista de exame físico: '+teste.texto);
    if(!teste.hipoteseIds?.length)m.testesSemVinculo++;
+  }
+  for(const criterio of plano.exame.criteriosPrioritarios||[]){
+   if(!['anamnese','criterio'].includes(criterio.natureza))throw Error('exame físico na lista contextual: '+criterio.texto);
+   if(!criterio.hipoteseIds?.length)m.testesSemVinculo++;
   }
   if(hmaAtual!==c.hma)throw Error('HMA original foi modificada pelo motor');
   tratados++;

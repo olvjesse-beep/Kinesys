@@ -406,6 +406,19 @@
         if(/palpac|sensibilidade|inspec|edema|circunferencia/.test(t)) return 'inspecao';
         return 'ortopedico';
     }
+    // O banco histórico contém critérios em texto livre junto das manobras.
+    // Só descrições com evidência de execução ou observação entram no exame prioritário.
+    function naturezaVerificacao(texto=''){
+        const t=n(texto);
+        if(/^\s*(historia|historico|mecanismo|relato|inicio|cronologia|antecedente|duracao|evolucao|contexto|sintomas? (relatados?|noturnos?)|dor (noturna|em repouso|relacionada)|relacao carga|piora|melhora)\b/.test(t)||/\b(relatad[oa]s?|historia de|referid[oa] pelo paciente)\b/.test(t))return 'anamnese';
+        if(/^dor\b/.test(t)&&!/\b(palpac\w*|resistid[oa]|resistencia|reproduz\w*|provoc\w*|contracao|elongacao|percussao|teste|manobra)\b/.test(t))return 'anamnese';
+        if(/\b(ausencia de outro|diagnostico diferencial|excluir|exclusao|diagnostico mais provavel|classificacao|documentad[oa]s?|registrad[oa]s?|protocolo|restricao|encaminhamento|imagem|ressonancia|radiografia|eletroneuromiografia|criterio|triagem)\b/.test(t))return 'criterio';
+        if(/\b(lachman|mcmurray|thessaly|spurling|slr|lasegue|slump|ultt\w*|hoffmann|babinski|tinel|phalen|finkelstein|cozen|mills|maudsley|gaveta|apley|neer|hawkins|jobe|speed|yergason|faber|fadir|thompson|teste|testes|manobra|agach\w*|degrau|escadas?|salto|hop|straight leg raise|palpac\w*|resistid[oa]|resistencia|goniometr\w*|dinamometr\w*|contracao|alongamento|reproduz\w*|provoc\w*)\b/.test(t))return 'manobra';
+        if(/\b(reflex\w*|dermatom\w*|miotom\w*|clonus|sensibilidade|hipersensibilidade|alodinia|rash|vesicul\w*|edema|derrame|equimose|deformidade|assimetria|laxidade|atrofia|forca|adm|amplitude|mobilidade|marcha|inspec\w*|observad[oa]s?|defeito palpavel|deficit|fraqueza|percussao|no exame)\b/.test(t))return 'achado';
+        return 'criterio';
+    }
+    const ROTULOS_NATUREZA={manobra:'Teste ou manobra',achado:'Achado observável',anamnese:'Informação da anamnese',criterio:'Critério clínico / contextual'};
+    function eVerificacaoFisica(t){return t.natureza==='manobra'||t.natureza==='achado';}
     const ROTULOS_ANALISE={
         neurologica:'Exame neurológico / neurodinâmico',mobilidade:'Mobilidade e ADM',forca_carga:'Força e tolerância à carga',funcional:'Capacidade funcional',inspecao:'Inspeção / palpação',ortopedico:'Testes ortopédicos e provocativos'
     };
@@ -444,7 +457,9 @@
             t.regiaoIds=uniq([...t.regiaoIds,...vinculadas.map(h=>h.regiaoId)]);
             const concorrentes=hipoteses.filter(h=>t.regiaoIds.includes(h.regiaoId)&&!vinculadas.includes(h));
             const discriminativo=vinculadas.length>0&&concorrentes.length>0;
-            return {...t,hipoteseId:t.hipoteseIds.length===1?t.hipoteseIds[0]:'',discriminativo,
+            const natureza=naturezaVerificacao(t.texto);
+            const tipo=['anamnese','criterio'].includes(natureza)?natureza:t.tipo;
+            return {...t,tipo,natureza,hipoteseId:t.hipoteseIds.length===1?t.hipoteseIds[0]:'',discriminativo,
                 motivoPriorizacao:discriminativo?'Diferencia hipóteses concorrentes da mesma região':'Avalia achados pertinentes às hipóteses em investigação'};
         });
         const selecionados=[],cobertas=new Set();
@@ -469,11 +484,13 @@
             if(!mapa.has(key)) mapa.set(key,{texto:t,tipo:classificarTeste(t),hipoteses:[],hipoteseIds:[],regiaoIds:[],prioridade:h.prioridadeOrdenacao});
             const x=mapa.get(key); x.hipoteses.push(h.nome);x.hipoteseIds.push(h.id);x.regiaoIds.push(h.regiaoId);x.prioridade=Math.max(x.prioridade,h.prioridadeOrdenacao);
         }));
-        const testes=priorizarTestes([...mapa.values()],hipoteses,limite);
+        const itens=[...mapa.values()].map(t=>({...t,natureza:naturezaVerificacao(t.texto)}));
+        const testes=priorizarTestes(itens.filter(eVerificacaoFisica),hipoteses,limite);
+        const criterios=priorizarTestes(itens.filter(t=>!eVerificacaoFisica(t)),hipoteses,itens.length);
         const grupos={}; testes.forEach(t=>{(grupos[t.tipo]||(grupos[t.tipo]=[])).push(t);});
         const analises=Object.entries(grupos).map(([tipo,itens])=>({tipo,titulo:ROTULOS_ANALISE[tipo]||tipo,itens}));
         const seguranca=arr(hmaResultado?.alertas).map(a=>({titulo:a?.nome||'Pista de segurança',descricao:a?.acao||a?.desc||''}));
-        return {seguranca,modificadores,clusters,testesPrioritarios:testes,analises};
+        return {seguranca,modificadores,clusters,testesPrioritarios:testes,criteriosPrioritarios:criterios,analises};
     }
 
     function queixasDaAvaliacao(){
@@ -664,7 +681,7 @@
             : historiaOriginal;
         const hmaResultado=analisarHistoria(contexto,hma);
         if(!hmaResultado||hma.length<5){
-            ultimoPlano={versao:VERSION,geradoEm:new Date().toISOString(),insuficiente:true,hmaResultado,contexto,regioes:[],hipoteses:[],exame:{seguranca:[],modificadores:[],clusters:[],testesPrioritarios:[],analises:[]}};
+            ultimoPlano={versao:VERSION,geradoEm:new Date().toISOString(),insuficiente:true,hmaResultado,contexto,regioes:[],hipoteses:[],exame:{seguranca:[],modificadores:[],clusters:[],testesPrioritarios:[],criteriosPrioritarios:[],analises:[]}};
             return ultimoPlano;
         }
         const semantica=window.KineSysSemanticGraph?.analisar(hma),hmaPorRegiao={},leiturasPorRegiao={},contextoIrradiacaoPorRegiao={};
@@ -782,7 +799,9 @@
                 (arr(t.hipoteses).includes(h.nome)||familias.some(f=>f.id===h.motor31?.condicaoId)));
             return {...t,hipoteseIds:uniq([...arr(t.hipoteseIds),...vinculadas.map(h=>h.id)]),regiaoIds:uniq([...arr(t.regiaoIds),...vinculadas.map(h=>h.regiaoId)])};
         });
-        planoGerado.exame.testesPrioritarios=priorizarTestes([...testesEspecialistas,...reconstruido.testesPrioritarios],planoGerado.hipoteses,Math.max(MAX_TESTES,regioesAtivas.size*2));
+        const itensExame=[...testesEspecialistas,...reconstruido.testesPrioritarios,...reconstruido.criteriosPrioritarios].map(t=>({...t,natureza:naturezaVerificacao(t.texto)}));
+        planoGerado.exame.testesPrioritarios=priorizarTestes(itensExame.filter(eVerificacaoFisica),planoGerado.hipoteses,Math.max(MAX_TESTES,regioesAtivas.size*2));
+        planoGerado.exame.criteriosPrioritarios=priorizarTestes(itensExame.filter(t=>!eVerificacaoFisica(t)),planoGerado.hipoteses,itensExame.length);
         planoGerado.exame.coberturaPorRegiao=planoGerado.regioes.map(r=>({regiaoId:r.id,hipoteses:planoGerado.hipoteses.filter(h=>h.regiaoId===r.id).length,testesPriorizados:planoGerado.exame.testesPrioritarios.filter(t=>t.regiaoIds.includes(r.id)).length}));
         planoGerado.exame.coberturaPorRegiao.filter(r=>!r.hipoteses).forEach(r=>planoGerado.lacunas.push(`${banco()[r.regiaoId]?.nome||r.regiaoId}: queixa registrada, sem hipótese específica suficientemente caracterizada; complementar história e exame.`));
         const grupos={};planoGerado.exame.testesPrioritarios.forEach(t=>{(grupos[t.tipo]||(grupos[t.tipo]=[])).push(t);});
@@ -793,8 +812,10 @@
                 const unicas=queixas.filter(x=>x.regiaoId===q.regiaoId).length===1;
                 const chaves=new Set((individuais.get(q.id)||[]).map(chaveHipotese));
                 const hipoteses=planoGerado.hipoteses.filter(h=>h.regiaoId===q.regiaoId&&(unicas||chaves.has(chaveHipotese(h))));
+                const itens=uniq(hipoteses.flatMap(h=>h.testes));
                 return {...q,regiaoNome:indiceRegioes()[q.regiaoId]?.nome||'',hipoteses,
-                    testes:uniq(hipoteses.flatMap(h=>h.testes)),
+                    testes:itens.filter(texto=>eVerificacaoFisica({natureza:naturezaVerificacao(texto)})),
+                    criterios:itens.filter(texto=>!eVerificacaoFisica({natureza:naturezaVerificacao(texto)})),
                     pendencia:!q.regiaoId?'Esclareça a localização da queixa.':!temHistoriaDaQueixa(q)?'Descreva na HMA o início, o comportamento dos sintomas e as limitações desta queixa.':''};
             });
             planoGerado.hmaOriginal=historiaOriginal;
@@ -852,6 +873,7 @@
             <div class="ks30-bridge-hypotheses">${top.map(h=>chip(`${h.regiaoNome||h.regiaoId} · ${h.nome}${h.exameAtual?.respondidos?' · '+h.exameAtual.rotulo:''}`,'is-primary')).join('')}</div>
             ${outras.length?`<details><summary>Outras hipóteses em investigação (${outras.length})</summary><div class="ks30-bridge-hypotheses">${outras.map(h=>chip(`${h.regiaoNome||h.regiaoId} · ${h.nome}`)).join('')}</div></details>`:''}
             ${mod.length?`<div class="ks30-bridge-modifiers"><strong>Modificadores</strong><span>${mod.map(x=>esc(x.titulo)).join(' · ')}</span></div>`:''}
+            ${['anamnese','criterio'].map(natureza=>{const itens=arr(plano.exame.criteriosPrioritarios).filter(t=>t.natureza===natureza);return itens.length?`<details><summary>${esc(ROTULOS_NATUREZA[natureza])} (${itens.length})</summary><ul>${itens.map(t=>`<li>${esc(t.texto)}</li>`).join('')}</ul></details>`:'';}).join('')}
             <small>O exame deve confirmar, enfraquecer ou manter abertas essas hipóteses. Nenhuma hipótese é fechada apenas pela HMA.</small>`;
         renderEntrevista(plano,host);
     }
@@ -972,6 +994,7 @@
     }
 
     window.KineSysMotorClinico3={version:VERSION,ultimoPlano:null,gerarPlano,atualizar,auditoria,agendar:agendarAtualizacao,
+        naturezaVerificacao,rotulosNatureza:ROTULOS_NATUREZA,
         respostasAtivas:respostasEntrevista,
         perguntasDisponiveis:perguntasEntrevista,
         listarHipotesesDisponiveis,adicionarHipotese,descartarHipotese,chaveHipotese,hipotesesManuais};

@@ -803,22 +803,32 @@
             .filter(t=>t.discriminativo&&t.hipoteseIds?.includes(item.id)&&t.regiaoIds?.includes(idRegiao));
         const order=[];const add=i=>{if(Number.isInteger(i)&&i>=0&&i<item.testes.length&&!order.includes(i))order.push(i);};
         answered.forEach(add);(meta.essenciais||[]).forEach(add);discriminativos.forEach(t=>add(item.testes.findIndex(texto=>removerAcentos(texto)===removerAcentos(t.texto))));(suf.faltantes||[]).forEach(add);item.testes.forEach((_,i)=>add(i));
-        const visible=expanded?order:order.slice(0,4);
-        visible.forEach(i=>{
+        const motor=window.KineSysMotorClinico3;
+        const natureza=i=>motor?.naturezaVerificacao?.(item.testes[i])||'manobra';
+        const fisicos=order.filter(i=>['manobra','achado'].includes(natureza(i)));
+        const contextuais=order.filter(i=>!fisicos.includes(i));
+        const gruposContextuais=document.createElement('details');
+        const resumoContextuais=document.createElement('summary');resumoContextuais.textContent='Anamnese e critérios clínicos ('+contextuais.length+')';gruposContextuais.appendChild(resumoContextuais);
+        gruposContextuais.open=contextuais.some(i=>answered.includes(i));
+        const visible=expanded?fisicos:fisicos.slice(0,4);
+        [...visible,...contextuais].forEach(i=>{
             const teste=item.testes[i],atual=valorAchado232(estado,grupo,item,i)||'';
-            const linha=document.createElement('div');linha.className='teste-linha';const span=document.createElement('span');span.textContent=teste;
+            const tipo=natureza(i),contextual=contextuais.includes(i);
+            const linha=document.createElement('div');linha.className='teste-linha';linha.dataset.natureza=tipo;const span=document.createElement('span');span.textContent=teste;
+            const rotulo=document.createElement('small');rotulo.textContent=' · '+(motor?.rotulosNatureza?.[tipo]||'Verificação');span.appendChild(rotulo);
             const discriminativo=discriminativos.find(t=>removerAcentos(t.texto)===removerAcentos(teste));
             if(discriminativo){span.title=discriminativo.motivoPriorizacao;const motivo=document.createElement('small');motivo.textContent=' · Diferencia hipóteses';span.appendChild(motivo);}
             const select=document.createElement('select');select.className='teste-resultado-select';select.dataset.regiao=idRegiao;select.dataset.grupo=grupo;select.dataset.item=item.id;select.dataset.indice=i;
-            [['','— Registrar achado —'],['positivo','Positivo'],['negativo','Negativo'],['inconclusivo','Inconclusivo'],['nao_realizado','Não avaliado'],['nao_aplicavel','Não se aplica']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===atual)o.selected=true;select.appendChild(o);});
+            [['',contextual?'— Registrar informação —':'— Registrar achado —'],['positivo',contextual?'Presente / concordante':'Positivo'],['negativo',contextual?'Ausente / discordante':'Negativo'],['inconclusivo','Inconclusivo'],['nao_realizado','Não avaliado'],['nao_aplicavel','Não se aplica']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===atual)o.selected=true;select.appendChild(o);});
             atualizarClasseSelectResultado(select);
             select.addEventListener('change',()=>{gravarAchado232(estado,grupo,item,i,select.value);marcarFerramentaInvestigada232(estado,grupo,item);atualizarDirecaoPeloExame232(idRegiao,grupo,item);atualizarClasseSelectResultado(select);window.KineSysMotorClinico3?.atualizar?.(true);agendarAutosaveKineSys();renderizarMapeamentoRegioes();});
-            linha.append(span,select);div.appendChild(linha);
+            linha.append(span,select);(contextual?gruposContextuais:div).appendChild(linha);
         });
-        if(order.length>4){
-            const btn=document.createElement('button');btn.type='button';btn.className='cluster-info-link ks-expand-tests';btn.textContent=expanded?`Mostrar somente achados prioritários`:`Mostrar todos os ${item.testes.length} achados`;
+        if(fisicos.length>4){
+            const btn=document.createElement('button');btn.type='button';btn.className='cluster-info-link ks-expand-tests';btn.textContent=expanded?`Mostrar somente achados prioritários`:`Mostrar todos os ${fisicos.length} achados`;
             btn.addEventListener('click',()=>{estado.testesExpandidos[expandKey]=!expanded;renderizarMapeamentoRegioes();});div.appendChild(btn);
         }
+        if(contextuais.length)div.appendChild(gruposContextuais);
         const ver=document.createElement('div');ver.className='cluster-veredito '+status;
         ver.textContent=status==='positivo'?'Achados compatíveis com esta ferramenta de investigação; não estabelece diagnóstico.':status==='negativo'?'Achados não sustentam esta ferramenta de investigação.':status==='inconclusivo'?'Inconclusivo com os dados atuais.':'Sem dados suficientes para orientar este eixo.';
         div.appendChild(ver);return div;

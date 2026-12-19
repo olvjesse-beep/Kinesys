@@ -143,6 +143,51 @@ for(const [hma,regiao] of casosReais){
  assert.ok(p.exame.testesPrioritarios.every(t=>t.hipoteseIds?.length),`${hma}: testes sem vínculo ${p.exame.testesPrioritarios.filter(t=>!t.hipoteseIds?.length).map(t=>t.texto)}`);
 }
 console.log('Full real HMA → regional banks → adaptive radar integration: 10/10 conditions OK');
+for(const [historiaCaso,primeira] of [
+ ['Dor anterior no joelho ao agachar e subir escadas, sem torção ou travamento.','dor_patelofemoral'],
+ ['Dor na frente do joelho ao descer escadas, nega torção e travamento.','dor_patelofemoral'],
+ ['Dor no joelho após torção, com travamento e dor na interlinha.','meniscal_traumatica'],
+ ['Dor na interlinha do joelho após torção. Nega dor anterior e dor ao agachar.','meniscal_traumatica']
+]){
+ hmaReal=historiaCaso;
+ const p=real.gerarPlanoClinicoHMAKineSys();
+ const joelho=p.hipoteses.filter(h=>h.regiaoId==='joelho');
+ assert.strictEqual(joelho[0]?.id,primeira,`${historiaCaso}: ${joelho.map(h=>h.id+':'+h.prioridadeOrdenacao).join(', ')}`);
+}
+console.log('Real knee prioritization: 4/4 cases OK');
+const natureza=real.KineSysMotorClinico3.naturezaVerificacao;
+for(const [texto,tipo] of [
+ ['Dor na interlinha articular','anamnese'],['Dor relacionada à carga','anamnese'],
+ ['História de torção, travamento verdadeiro ou bloqueio articular','anamnese'],
+ ['Ausência de outro diagnóstico mais provável','criterio'],['Status de carga permitido pelo cirurgião documentado','criterio'],
+ ['Lachman','manobra'],['SLR','manobra'],['Thessaly reproduz sintomas mecânicos familiares quando seguro','manobra'],
+ ['Alteração de reflexos','achado'],['Alodinia/hipersensibilidade cutânea segmentar','achado']
+])assert.strictEqual(natureza(texto),tipo,texto);
+hmaReal='Dor no joelho após torção, com travamento e dor na interlinha.';
+const planoMenisco=real.gerarPlanoClinicoHMAKineSys();
+assert.ok(planoMenisco.exame.testesPrioritarios.some(t=>t.texto.includes('McMurray')&&t.natureza==='manobra'));
+assert.ok(planoMenisco.exame.criteriosPrioritarios.some(t=>t.texto.includes('História de torção')&&t.natureza==='anamnese'&&t.hipoteseIds.includes('meniscal_traumatica')));
+assert.ok(planoMenisco.exame.testesPrioritarios.every(t=>['manobra','achado'].includes(t.natureza)));
+assert.ok(planoMenisco.exame.criteriosPrioritarios.every(t=>['anamnese','criterio'].includes(t.natureza)));
+console.log('Exam classification: history, criteria, findings and physical maneuvers separated with hypothesis links');
+// Exercise the actual card renderer while keeping original catalog indices and result values.
+const engineSource=fs.readFileSync('src/clinical/clinical_engine-1.17.0.js','utf8');
+const cardStart=engineSource.indexOf('window.construirCardTestes = function');
+const cardEnd=engineSource.indexOf('window.construirCabecalhoHipotese = function',cardStart);
+assert.ok(cardStart>=0&&cardEnd>cardStart);
+function elemento(tag){return {tag,dataset:{},children:[],appendChild(c){this.children.push(c);},append(...c){this.children.push(...c);},addEventListener(){}};}
+const cardEnv={window:{KineSysMotorClinico3:real.KineSysMotorClinico3,obterEstadoRegiao:()=>({testesExpandidos:{}})},document:{createElement:elemento},obterMetaCriteriosKineSys:()=>({essenciais:[0]}),calcularSuficienciaInvestigacaoKineSys:()=>({faltantes:[]}),valorAchado232:(_estado,_grupo,_item,i)=>i===0?'positivo':'',removerAcentos:s=>s,atualizarClasseSelectResultado(){}};
+vm.runInNewContext(engineSource.slice(cardStart,cardEnd),cardEnv);
+const card=cardEnv.window.construirCardTestes('joelho',{id:'meniscal_traumatica',nome:'Menisco',testes:['História de torção','McMurray','Alteração de reflexos','Ausência de outro diagnóstico mais provável']},'inconclusivo','cluster');
+const examRows=card.children.filter(c=>c.className==='teste-linha');
+const contextPanel=card.children.find(c=>c.tag==='details');
+const contextRows=contextPanel.children.filter(c=>c.className==='teste-linha');
+assert.deepStrictEqual(examRows.map(r=>r.children[1].dataset.indice),[1,2]);
+assert.deepStrictEqual(contextRows.map(r=>r.children[1].dataset.indice),[0,3]);
+assert.ok(contextPanel.open,'anamnese registrada permanece acessível');
+assert.ok(contextRows[0].children[1].children.some(o=>o.value==='positivo'&&o.selected));
+assert.equal(contextRows[0].children[1].children.find(o=>o.value==='positivo').textContent,'Presente / concordante');
+console.log('Exam card: distinct controls and existing saved result/index preserved');
 let examesReais=[];
 real.coletarAchadosLaudoKineSys=()=>examesReais;
 for(const [hma] of casosReais){

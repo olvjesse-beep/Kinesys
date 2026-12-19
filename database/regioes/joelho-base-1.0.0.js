@@ -109,7 +109,11 @@
         "travou o joelho",
         "joelho bloqueia",
         "dor na linha articular",
+        "dor na interlinha",
         "torceu o joelho",
+        "torção",
+        "travamento",
+        "bloqueio articular",
         "menisco"
       ],
       "mecanismoPreferido": [
@@ -254,9 +258,15 @@
       "interpretacao": "O diagnóstico é clínico e baseado em dor ao redor/atrás da patela agravada por atividades com joelho flexionado sob carga. Testes de compressão patelar isolados não são necessários e podem ser irritativos.",
       "palavrasChaveHMA": [
         "dor na frente do joelho",
+        "dor anterior no joelho",
+        "dor retropatelar",
+        "dor peripatelar",
         "dor na patela",
         "dor descendo escada",
+        "dor ao descer escadas",
+        "dor ao subir escadas",
         "dor agachando",
+        "dor ao agachar",
         "dor sentado muito tempo"
       ],
       "mecanismoPreferido": [
