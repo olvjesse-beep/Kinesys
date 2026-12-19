@@ -495,7 +495,7 @@
             if(!r||typeof r!=='object'||r.tipo!=='seguranca')return false;
             const resposta=removerAcentos(String(r.resposta||'').trim()).toLowerCase();
             // Não investigado, sim, dúvida ou narrativa ambígua NÃO liberam segurança.
-            return !/^(nao\b|nega\b|sem\b|nenhum\b|nenhuma\b)/.test(resposta)||/^nao investigad/.test(resposta);
+            return !/^(nao\b|nega\b|sem\b|nenhum\b|nenhuma\b)/.test(resposta)||/^nao (investigad|sei\b|lembro\b|tenho certeza\b)/.test(resposta);
         });
         const relatos=[
             ...(Array.isArray(contexto?.relatosQueixas)?contexto.relatosQueixas:[])
