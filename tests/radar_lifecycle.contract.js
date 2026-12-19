@@ -385,7 +385,23 @@ console.log('Scientific library integration: eight patterns + negation, family a
   ['Cardiovascular: esforço e sintomas autonômicos','Dor no ombro esquerdo ao esforço, acompanhada de pressão no peito e suor frio.','possivel_isquemia_cardiaca_referida',true],
   ['Cardiovascular: sintomas autonômicos negados','Dor no ombro após exercício. Nega suor frio, pressão no peito e falta de ar.','possivel_isquemia_cardiaca_referida',false],
   ['Respiratório: falta de ar','Dor torácica e falta de ar.','tep',true],
-  ['Respiratório: falta de ar negada','Dor torácica sem falta de ar.','tep',false]
+  ['Respiratório: falta de ar negada','Dor torácica sem falta de ar.','tep',false],
+  ['CES: nova dificuldade para urinar','Dor lombar e dificuldade nova para urinar.','cauda_equina',true],
+  ['CES: jato urinário enfraquecido','Dor lombar e jato urinário enfraqueceu recentemente.','cauda_equina',true],
+  ['CES: perda sensação vesical','Dor lombar e perda recente da sensação de bexiga cheia.','cauda_equina',true],
+  ['CES: dormência genital','Dor lombar e dormência genital recente.','cauda_equina',true],
+  ['CES: dormência no períneo','Dor lombar e dormência no períneo desde ontem.','cauda_equina',true],
+  ['CES: incontinência nova','Dor lombar e incontinência urinária nova.','cauda_equina',true],
+  ['CES: perda de controle vesical','Dor lombar e perda do controle da bexiga.','cauda_equina',true],
+  ['CES: dificuldade urinária negada','Dor lombar. Nega dificuldade para urinar.','cauda_equina',false],
+  ['CES: dormência genital negada','Dor lombar sem dormência na região genital.','cauda_equina',false],
+  ['Cefaleia: diplopia e disartria','Cefaleia nova com visão dupla e disartria.','cefaleia_neurologica',true],
+  ['Cefaleia: alteração neurológica negada','Cefaleia recorrente sem visão dupla ou alteração da fala.','cefaleia_neurologica',false],
+  ['Quadril: febre negada','Dor no quadril. Nega febre e mal-estar.','infeccao_posop',false],
+  ['Quadril: febre presente','Dor no quadril. Febre e calafrios.','infeccao_posop',true],
+  ['Cefaleia cervical: ptose','Cefaleia nova com ptose palpebral e pupila menor.','vascular_cervical_rastreamento',true],
+  ['Cefaleia cervical: ptose negada','Cefaleia nova sem ptose ou alteração pupilar.','vascular_cervical_rastreamento',false],
+  ['Respiratório: dispneia negada','Dor na região torácica com respiração profunda, nega falta de ar.','tep',false]
  ];
  let TP=0,TN=0,FP=0,FN=0;
  for(const [nome,hma,id,esperado] of casos){
@@ -399,5 +415,5 @@ console.log('Scientific library integration: eight patterns + negation, family a
  assert.equal(TP+TN+FP+FN,casos.length);
  assert.equal(FN,0,'nenhum cenário prioritário pode falhar silenciosamente');
  assert.equal(FP,0,'negativas não podem disparar alerta afirmado');
- console.log('Qualidade da triagem de referência: 21/21 casos; TP='+TP+' TN='+TN+' FP='+FP+' FN='+FN+' (amostra artificial, NÃO sensibilidade clínica)');
+ console.log('Qualidade da triagem de referência: 37/37 casos; TP='+TP+' TN='+TN+' FP='+FP+' FN='+FN+' (amostra artificial, NÃO sensibilidade clínica)');
 }
