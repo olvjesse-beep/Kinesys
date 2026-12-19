@@ -46,4 +46,24 @@ t.fields[2].value='Nega que a mesma relata dor durante o movimento.';const neg=t
 t.tests=[];assert.equal(t.render().modo,'incompleto');assert.equal(t.nodes['ks-laudo-texto'].value,'');
 console.log('Avaliação→relatório: contexto completo, listas, prosa cervical, regiões pendentes, JSON, texto manual, negativa/ausência/ambiguidade e original preservado OK.');
 if(process.env.KINESYS_REPORT_EXAMPLE==='1')console.log(text);
+
+/* Entrevista clínica: o laudo usa apenas respostas do contexto atual. */
+{
+ const caso=fixture(),hma=caso.fields[2].value;
+ const registro={id:'pergunta:atividade',pergunta:'O que piora o sintoma?',
+  resposta:'A elevação do braço reproduz a dor habitual.',regiaoId:'ombro',tipo:'anamnese'};
+ caso.context.entrevistaRadar=[registro];
+ caso.c.window.KineSysMotorClinico3.respostasAtivas=()=>[registro];
+ const com=caso.render();
+ assert(com.texto.includes('Entrevista: O que piora o sintoma? Resposta informada: A elevação do braço reproduz a dor habitual.'));
+ assert(com.semantica.fatos.some(f=>f.tipo==='entrevista'&&f.origens.some(o=>
+  o.campo==='contextoAnamnese.entrevistaRadar'&&o.perguntaId===registro.id)),'origem deve acompanhar a resposta');
+ assert.equal(caso.fields[2].value,hma,'documentação não altera a HMA');
+ caso.c.window.KineSysMotorClinico3.respostasAtivas=()=>[];
+ const sem=caso.render();
+ assert(!sem.texto.includes('Resposta informada: A elevação do braço'),'registro antigo não pode vazar a outro contexto');
+ caso.c.window.KineSysMotorClinico3.respostasAtivas=()=>[{...registro,resposta:'Não investigado'}];
+ assert(!caso.render().texto.includes('Resposta informada: Não investigado'),'não investigado não equivale à negativa');
+ console.log('Entrevista → História clínica → Laudo: origem, isolamento e ausência não presumida OK');
+}
 module.exports={fixture};
