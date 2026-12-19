@@ -311,5 +311,47 @@
     disfuncao_costovertebral: { idade: [18, 65], trauma: 'ambos', termos: ['costovertebral', 'costela travada'], historia: [H(['respirar fundo', 'girar', 'ao lado da coluna', 'paravertebral'], 0.4)] }
   };
 
+
+  /* ===== 3ª rodada de armadilhas (19/12/2026) ===== */
+  // História que faltava em condições já existentes (acrescenta, não substitui).
+  [['tunel_carpo', H(['gestante', 'gravida'], 0.6)], ['tunel_carpo', H(['formigamento nas maos a noite', 'acorda com a mao dormente', 'sacode a mao'], 0.6)],
+    ['dedo_martelo_mao', H(['nao estica a ponta do dedo', 'ponta do dedo nao estica', 'bolada no dedo', 'bolada'], 0.7)],
+    ['neuropatia_periferica', H(['formigamento no pe', 'formigamento nos pes', 'dormencia nos pes', 'queimacao nos pes'], 0.5)],
+    ['dor_sacroiliaca_provocacao', H(['virar na cama', 'gestante', 'gravida'], 0.4)],
+    ['lesao_isquiotibiais', H(['coxa posterior', 'posterior da coxa', 'fisgada'], 0.6)]
+  ].forEach(function (x) { if (P[x[0]]) { P[x[0]].historia = (P[x[0]].historia || []).concat([x[1]]); } });
+
+  Object.assign(P, {
+    pos_operatorio_lca: { idade: [15, 45], trauma: 'ambos', posOp: true, esportes: PIVO, termos: ['reconstrucao do lca', 'plastia do lca', 'ligamentoplastia', 'enxerto'], historia: [H(['reconstrucao', 'cirurgia do lca', 'operou o joelho'], 0.6)] },
+    pos_operatorio_artroplastia_joelho: { idade: [55, 95], trauma: 'sem', posOp: true, termos: ['protese de joelho', 'artroplastia de joelho', 'artroplastia total de joelho', 'atj'], historia: [H(['protese', 'artroplastia'], 0.8)] },
+    fratura_patela_pos_operatorio: { trauma: 'exige', termos: ['fratura de patela', 'fratura da rotula'], historia: [H(['patela operada', 'fio na patela', 'cerclagem'], 0.6)] },
+    bursite_prepatelar: { trauma: 'ambos', ocupacoes: ['pedreiro', 'azulejista', 'faxineira', 'diarista', 'jardineiro', 'encanador', 'carpinteiro', 'mecanico'], termos: ['bursite pre patelar', 'bursite prepatelar'], historia: [H(['ajoelhar', 'ajoelha', 'em cima da patela', 'bolsa na frente do joelho'], 0.5)] },
+    osteocondrite_dissecante_joelho: { idade: [10, 25], trauma: 'sem', esportes: IMPACTO, termos: ['osteocondrite', 'osteocondrite dissecante'], historia: [H(['adolescente', 'trava', 'corpo livre'], 0.4)] },
+    sinding_larsen_johansson: { idade: [9, 15], trauma: 'sem', esportes: IMPACTO, termos: ['sinding larsen', 'polo inferior da patela'], historia: [H(['abaixo da patela', 'salto', 'crescimento'], 0.4)] },
+    sindrome_facetaria_lombar: { idade: [40, 85], trauma: 'sem', termos: ['facetaria', 'artrose facetaria', 'sindrome facetaria'], historia: [H(['extensao', 'inclinar para tras', 'ficar em pe', 'girar o tronco'], 0.5)] },
+    dor_discogenica_lombar: { idade: [20, 55], trauma: 'ambos', termos: ['discogenica', 'discopatia', 'dor discal'], historia: [H(['sentado', 'sentar', 'inclinar para frente', 'flexao'], 0.4)] },
+    espondiloartrite_rastreamento: { idade: [15, 45], trauma: 'sem', curso: 'cronico', termos: ['espondilite', 'espondilite anquilosante', 'espondiloartrite', 'sacroileite', 'dor lombar inflamatoria'], historia: [H(['rigidez matinal', 'melhora com exercicio', 'melhora com movimento', 'acorda a noite', 'segunda metade da noite', 'nadegas alternadas'], 0.6)], comorbidades: [] },
+    lesao_muscular_lombar_aguda: { idade: [18, 60], trauma: 'ambos', curso: 'agudo', ocupacoes: BRACAL, termos: ['mau jeito', 'distensao lombar', 'travou a coluna'], historia: [H(['levantar peso', 'abaixar', 'carregar', 'travou'], 0.5)] },
+    dor_cintura_pelvica_gestacional: { idade: [18, 45], sexo: 'f', trauma: 'sem', termos: ['dor pelvica na gestacao', 'cintura pelvica', 'sinfise pubica'], historia: [H(['gestante', 'gravida', 'gestacao', 'pos parto', 'semanas de gestacao'], 0.8), H(['virar na cama', 'subir escada', 'pubis', 'pelve'], 0.4)] },
+    escoliose_idiopatica: { idade: [9, 85], trauma: 'sem', termos: ['escoliose', 'gibosidade', 'coluna torta', 'desvio da coluna'], historia: [H(['assimetria', 'ombro mais alto'], 0.4)] },
+    hipercifose_postural_scheuermann: { idade: [10, 85], trauma: 'sem', ocupacoes: SENTADO, termos: ['hipercifose', 'cifose', 'scheuermann', 'corcunda'], historia: [H(['curvado', 'postura', 'meio das costas'], 0.4)] },
+    whiplash_wad: { trauma: 'exige', termos: ['chicote', 'whiplash', 'efeito chicote'], historia: [H(['acidente de carro', 'batida de carro', 'colisao', 'batida por tras'], 0.8)] },
+    tontura_cervicogenica: { idade: [30, 85], trauma: 'ambos', termos: ['tontura cervicogenica', 'tontura cervical'], historia: [H(['tontura', 'desequilibrio', 'girar o pescoco'], 0.6)] },
+    pos_operatorio_reparo_manguito: { idade: [40, 80], trauma: 'ambos', posOp: true, termos: ['reparo do manguito', 'sutura do manguito', 'cirurgia do manguito'], historia: [H(['tipoia', 'operou o ombro', 'reparo'], 0.6)] },
+    pos_operatorio_artroplastia_ombro: { idade: [55, 95], trauma: 'ambos', posOp: true, termos: ['protese de ombro', 'artroplastia de ombro', 'protese reversa'], historia: [H(['protese', 'artroplastia'], 0.8)] },
+    fratura_clavicula: { trauma: 'exige', termos: ['fratura de clavicula', 'fratura da clavicula'], historia: [H(['clavicula', 'queda de bicicleta', 'queda sobre o ombro'], 0.6)] },
+    fratura_escafoide_suspeita: { idade: [12, 45], trauma: 'exige', termos: ['escafoide', 'fratura do escafoide', 'tabaqueira'], historia: [H(['mao espalmada', 'caiu com a mao', 'tabaqueira'], 0.8)] },
+    sindrome_canal_guyon: { trauma: 'sem', esportes: ['ciclismo', 'mountain bike'], termos: ['guyon', 'canal de guyon'], historia: [H(['anelar e minimo', 'mindinho', 'guidao', 'ciclista', 'palma da mao'], 0.5)] },
+    artrite_reumatoide_mao_rastreamento: { idade: [25, 75], sexo: 'f', trauma: 'sem', termos: ['artrite reumatoide', 'sinovite'], historia: [H(['rigidez matinal', 'duas maos', 'maos inchadas', 'punhos inchados', 'simetric'], 0.6)] },
+    pos_operatorio_artroplastia_quadril: { idade: [50, 95], trauma: 'ambos', posOp: true, termos: ['protese de quadril', 'artroplastia de quadril', 'artroplastia total de quadril', 'atq'], historia: [H(['protese', 'artroplastia'], 0.8)] },
+    osteonecrose_cabeca_femoral: { idade: [25, 60], trauma: 'ambos', comorbidades: ['corticoide'], pesoComorbidade: 0.8, termos: ['osteonecrose', 'necrose avascular'], historia: [H(['corticoide', 'alcool', 'anemia falciforme', 'dor em repouso', 'noturna'], 0.5)] },
+    contusao_muscular_coxa: { idade: [12, 45], trauma: 'exige', curso: 'agudo', esportes: ['futebol', 'futsal', 'rugby', 'lutas', 'handebol', 'basquete'], termos: ['paulistinha', 'joelhada', 'contusao na coxa'], historia: [H(['pancada na coxa', 'roxo na coxa', 'joelhada'], 0.7)] },
+    epifisiolise_perthes_alerta: { idade: [4, 16], trauma: 'sem', termos: ['epifisiolise', 'perthes'], historia: [H(['mancando', 'mancar', 'claudicando', 'manca'], 0.8)] },
+    sindrome_estresse_tibial_medial: { idade: [14, 45], trauma: 'sem', esportes: ['corrida', 'correr', 'atletismo', 'futebol', 'danca', 'militar'], termos: ['canelite', 'shin splints', 'estresse tibial', 'periostite'], historia: [H(['canela', 'borda interna da tibia', 'correr'], 0.6)] },
+    sindrome_compartimental_esforco: { idade: [15, 40], trauma: 'sem', esportes: ['corrida', 'correr', 'atletismo', 'militar', 'futebol'], termos: ['sindrome compartimental'], historia: [H(['pressao', 'endurece', 'queimacao durante a corrida', 'some ao parar', 'passa ao parar'], 0.6)] },
+    fratura_quinto_metatarso: { trauma: 'exige', curso: 'agudo', termos: ['quinto metatarso', 'fratura de jones', 'base do quinto'], historia: [H(['quinto metatarso', 'lateral do pe', 'torceu o pe', 'base do quinto'], 0.7)] },
+    apofisite_calcaneo_sever: { idade: [7, 15], trauma: 'sem', esportes: IMPACTO, termos: ['sever', 'apofisite do calcaneo'], historia: [H(['calcanhar', 'crianca', 'crescimento'], 0.6)] },
+    haglund_bursite_retrocalcanea: { idade: [15, 60], trauma: 'sem', termos: ['haglund', 'bursite retrocalcanea'], historia: [H(['caroco atras do calcanhar', 'sapato aperta', 'atras do calcanhar', 'calcanhar com caroco'], 0.7)] }
+  });
   root.KineSysPerfilCondicoes = Object.freeze(P);
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -19,7 +19,7 @@
   lombar:/\b(?:lombar|lombares|ciatica|ciatalgia|lombossacra|lombalgia|lombociatalgia|sacroiliaca|sacro|sacral|coccix|cintura(?! escapular))\b/g,
   quadril:/\b(?:quadris|quadril|coxalgia|virilha|pelve|bacia|trocanter|trocanterica|isquios?|isquiatica|tuberosidade isquiatica|inguinal|pubis|pubalgia|adutores|glute[oa]s?|nadegas?|coxartrose|lateral da coxa|osso de sentar)\b/g,
   joelho:/\b(?:joelhos?|patelas?|rotulas?|gonartrose|gonalgia|interlinha|meniscos?|poplitea|fossa poplitea|pata de ganso|tuberosidade (?:da )?tibia|femoropatelar|patelofemoral)\b/g,
-  tornozelo_pe:/\b(?:tornozelos?|(?<!\b(?:em|de|ficar em|ficar de) )pes?(?! (?:de (?:pessoa|gente)))|panturrilhas?|talalgia|metatarsalgia|podalgia|tarsalgia|halux|maleolos?|aquiles|metatarsos?|metatarsal|sesamoides?|dedao do pe|tarso|pododactilos?|calcaneo|calcanhar|plantar|antepe|mediope)\b/g,
+  tornozelo_pe:/\b(?:tornozelos?|(?<!\b(?:em|de|ficar em|ficar de) )pes?(?! (?:de (?:pessoa|gente)))|panturrilhas?|canelite|estresse tibial|talalgia|metatarsalgia|podalgia|tarsalgia|halux|maleolos?|aquiles|metatarsos?|metatarsal|sesamoides?|dedao do pe|tarso|pododactilos?|calcaneo|calcanhar|plantar|antepe|mediope)\b/g,
   cefaleia:/\b(?:cefaleia|dor de cabeca|enxaqueca|migranea)\b/g,
   atm:/\b(?:mandibula|temporomandibular|atm|orofacial)\b/g
  });

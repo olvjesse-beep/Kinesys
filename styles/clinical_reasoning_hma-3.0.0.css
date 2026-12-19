@@ -388,3 +388,35 @@
   #tela_avaliacao .ks30-check-opcao{flex:1 1 auto;justify-content:center;min-height:44px;border-radius:12px;padding:8px 12px}
   #tela_avaliacao .ks30-check-legenda{align-items:flex-start}
 }
+
+/* Teia de decisão do Radar (19/12/2026): mapa do caminho, pergunta atual e direcionamento */
+#tela_avaliacao .ks30-teia-regiao{display:grid;gap:10px;padding:12px;border:1px solid var(--kds-line-soft);border-radius:var(--kds-radius-sm);background:var(--kds-surface-2, #f6f9fa)}
+#tela_avaliacao .ks30-teia-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-estado{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--kds-accent-soft);color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-estado.is-fechada{background:var(--kds-petrol-deep);color:#fff}
+#tela_avaliacao .ks30-teia-caminho{list-style:none;margin:0;padding:0 0 0 14px;display:grid;gap:4px;border-left:2px solid var(--kds-accent)}
+#tela_avaliacao .ks30-teia-caminho li{position:relative}
+#tela_avaliacao .ks30-teia-caminho li::before{content:"";position:absolute;left:-20px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--kds-accent);border:2px solid var(--kds-surface)}
+#tela_avaliacao .ks30-teia-caminho li.is-editando::before{background:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-caminho button{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 8px;padding:4px 8px;border-radius:8px;width:100%;box-sizing:border-box}
+#tela_avaliacao .ks30-teia-caminho button:hover,#tela_avaliacao .ks30-teia-caminho button:focus-visible{background:var(--kds-accent-soft);outline:2px solid var(--kds-accent)}
+#tela_avaliacao .ks30-teia-q{font-size:.8rem;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-teia-r{font-weight:700;color:var(--kds-petrol-deep);font-size:.88rem;display:inline-flex;gap:6px;align-items:center}
+#tela_avaliacao .ks30-teia-ranking{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#tela_avaliacao .ks30-teia-ranking li{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;font-size:.8rem;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-teia-ranking li.is-lider{color:var(--kds-petrol-deep);font-weight:700}
+#tela_avaliacao .ks30-teia-ranking meter{width:90px;height:8px}
+#tela_avaliacao .ks30-teia-descartadas{margin:0;font-size:.78rem;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-check-pergunta.is-atual{border:2px solid var(--kds-accent);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+#tela_avaliacao .ks30-teia-direcao{padding:12px;border-radius:var(--kds-radius-sm);background:var(--kds-surface);border:2px solid var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-direcao h4{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-teia-principal{margin:0;font-size:1.05rem;font-weight:800;color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-dif,#tela_avaliacao .ks30-teia-conduta{margin:6px 0 0;font-size:.85rem}
+#tela_avaliacao .ks30-teia-sub{margin:10px 0 2px;font-weight:700;font-size:.8rem;color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-testes{margin:0;padding-left:20px;font-size:.88rem}
+#tela_avaliacao .ks30-teia-outras summary{cursor:pointer;font-size:.82rem;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-teia-outras[open]{display:grid;gap:8px}
+@media (max-width:760px){
+  #tela_avaliacao .ks30-teia-ranking li{grid-template-columns:minmax(0,1fr) 64px}
+  #tela_avaliacao .ks30-teia-ranking meter{width:64px}
+}

@@ -21,6 +21,7 @@ const ARQUIVOS = [
   'database/condicoes_ampliadas-1.0.0.js',
   'database/perfil_paciente_condicoes-1.0.0.js',
   'database/perguntas_check-1.0.0.js',
+  'database/perguntas_teia-1.0.0.js',
   'src/clinical/clinical_reasoning_hma-3.0.0.js',
   'src/clinical/clinical_reasoning_shoulder-3.1.0.js',
   'src/clinical/clinical_reasoning_elbow-3.1.0.js',
@@ -57,6 +58,7 @@ function carregarMotor({ raiz = resolve(__dirname, '..', '..'), core = 'src/core
     plano(hma, cadastro = {}, respostas = []) { hmaAtual = String(hma); cadastroAtual = cadastro || {}; respostasAtuais = respostas || []; const p = ambiente.gerarPlanoClinicoHMAKineSys(); if (hmaAtual !== String(hma)) throw new Error('HMA alterada pelo motor'); return p; },
     perguntas: (plano) => perguntasDisponiveis(plano),
     perguntasCheck: (plano) => ambiente.KineSysMotorClinico3.perguntasCheck(plano),
+    teia: (plano) => ambiente.KineSysMotorClinico3.teia(plano),
     banco: () => vm.runInContext('BANCO_MAPEAMENTO_CLINICO', ambiente),
     ambiente,
   };
