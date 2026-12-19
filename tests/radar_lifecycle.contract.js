@@ -288,7 +288,7 @@ console.log('Scientific library integration: eight patterns + negation, family a
  const api={respostasRadar:()=>testContext.api.respostasRadar()};
  const ambiente={window:{KineSysQueixasAvaliacao:{coletar:()=>queixa},KineSysContextoAnamnese:api},
   document:{getElementById:id=>id==='paciente_nome'?{value:'Paciente sintético'}:id==='paciente_hma'?{value:hma}:null},
-  hmaAtual:()=>hma,arr:x=>Array.isArray(x)?x:[],n:s=>String(s||'').toLowerCase().trim()};
+  hmaAtual:()=>hma,arr:x=>Array.isArray(x)?x:[],uniq:x=>[...new Set(x)],n:s=>String(s||'').toLowerCase().trim()};
  vm.createContext(ambiente);
  vm.runInContext(motorSource.slice(p,q)+'\nthis.chave=contextoEntrevista;this.perguntas=perguntasEntrevista;this.respostas=respostasEntrevista;',ambiente);
  const plano={perguntasEntrevista:[{texto:'Onde está a dor?'}],exame:{perguntasDirigidasCervical:['Há alteração de força?','Onde está a dor?']},
