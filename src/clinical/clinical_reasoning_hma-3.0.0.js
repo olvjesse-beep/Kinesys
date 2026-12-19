@@ -596,7 +596,9 @@
             .filter(r=>r.regiaoId||queixas.length<=1)
             .map(r=>String(r.resposta||'').trim())
             .filter(t=>t.length>=8&&!/^(sim|n[aã]o|talvez|n[aã]o investigado|n[aã]o sei)$/i.test(t));
-        const hma=combinarRelatos([historiaOriginal,...queixas.flatMap(q=>[q.texto,q.historia]),...relatosAdicionais]);
+        const hma=relatosAdicionais.length||queixas.length
+            ? combinarRelatos([historiaOriginal,...queixas.flatMap(q=>[q.texto,q.historia]),...relatosAdicionais])
+            : historiaOriginal;
         const hmaResultado=analisarHistoria(contexto,hma);
         if(!hmaResultado||hma.length<5){
             ultimoPlano={versao:VERSION,geradoEm:new Date().toISOString(),insuficiente:true,hmaResultado,contexto,regioes:[],hipoteses:[],exame:{seguranca:[],modificadores:[],clusters:[],testesPrioritarios:[],analises:[]}};
