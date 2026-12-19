@@ -517,6 +517,71 @@
         return Boolean(q.historia||q.trechos.some(t=>n(t).replace(/[^\p{L}\p{N}]/gu,'')!==n(q.texto).replace(/[^\p{L}\p{N}]/gu,'')));
     }
 
+    function contextoEntrevista(){
+        const paciente=String(document.getElementById('select_paciente_precadastro')?.value||
+            document.getElementById('paciente_nome')?.value||'').trim();
+        const queixas=arr(window.KineSysQueixasAvaliacao?.coletar?.()).map(q=>[q.id,q.texto,q.historia].join(':'));
+        return JSON.stringify([paciente,hmaAtual(),queixas]);
+    }
+    function respostasEntrevista(){
+        const contexto=contextoEntrevista();
+        return arr(window.KineSysContextoAnamnese?.respostasRadar?.()).filter(r=>r.contexto===contexto);
+    }
+    function perguntasEntrevista(plano){
+        const exam=plano?.exame||{},vistas=new Set(),lista=[];
+        const incluir=(p,origem)=>{
+            const texto=String(typeof p==='string'?p:p?.texto||'').trim();
+            if(!texto||!texto.includes('?'))return;
+            const id='pergunta:'+n(texto);
+            if(vistas.has(id))return;
+            vistas.add(id);
+            lista.push({id,texto,origem,regiaoId:String(p?.regiaoId||'')});
+        };
+        arr(plano?.perguntasEntrevista).forEach(p=>incluir(p,'raciocinio'));
+        ['Cervical','Ombro','Cotovelo','Punho'].forEach(regiao=>
+            arr(exam['perguntasDirigidas'+regiao]).forEach(p=>incluir(p,'motor_regional')));
+        ['familiasCervical','familiasOmbro','familiasCotovelo','familiasPunho'].forEach(chave=>
+            arr(exam[chave]).forEach(f=>arr(f.perguntas).forEach(p=>incluir(p,'motor_regional'))));
+        arr(plano?.lacunas).forEach(p=>incluir(p,'lacuna'));
+        return lista;
+    }
+    function renderEntrevista(plano,host){
+        const api=window.KineSysContextoAnamnese;
+        if(!api?.registrarRadar||!host)return;
+        const contexto=contextoEntrevista(),registros=respostasEntrevista();
+        const respondidas=new Set(registros.map(r=>r.id));
+        const perguntas=perguntasEntrevista(plano);
+        const atual=perguntas.find(p=>!respondidas.has(p.id));
+        const secao=document.createElement('section');
+        secao.className='ks30-entrevista';
+        secao.setAttribute('aria-label','Entrevista clínica');
+        const historico=registros.length?'<details><summary>Respostas registradas ('+registros.length+')</summary><div class="ks30-entrevista-historico">'+registros.map((r,i)=>
+            '<div><strong>'+esc(r.pergunta)+'</strong><p>'+esc(r.resposta)+'</p><button type="button" data-radar-excluir="'+i+'" class="btn-link-compacto">Revisar</button></div>').join('')+'</div></details>':'';
+        secao.innerHTML='<h3>Entrevista clínica</h3>'+
+            (atual?'<label for="ks30_resposta_radar"><strong>'+esc(atual.texto)+'</strong></label>'+
+            '<textarea id="ks30_resposta_radar" rows="2" placeholder="Registre o relato específico do paciente"></textarea>'+
+            '<div class="ks30-entrevista-acoes"><button type="button" class="btn-primary" data-radar-registrar>Registrar resposta</button>'+
+            '<button type="button" class="btn-secondary" data-radar-pular>Não investigado</button></div>'+
+            '<small>Relatos orientam a investigação; respostas isoladas não confirmam diagnóstico.</small>':
+            '<p>Sem novas perguntas prioritárias nesta avaliação.</p>')+historico;
+        host.prepend(secao);
+        if(atual){
+            const salvar=(pular)=>{
+                const resposta=pular?'Não investigado':String(secao.querySelector('#ks30_resposta_radar')?.value||'').trim();
+                if(!resposta)return;
+                if(api.registrarRadar({id:atual.id,pergunta:atual.texto,resposta,contexto,regiaoId:atual.regiaoId})){
+                    atualizar(true);
+                }
+            };
+            secao.querySelector('[data-radar-registrar]').addEventListener('click',()=>salvar(false));
+            secao.querySelector('[data-radar-pular]').addEventListener('click',()=>salvar(true));
+        }
+        secao.querySelectorAll('[data-radar-excluir]').forEach(b=>b.addEventListener('click',()=>{
+            const r=registros[Number(b.dataset.radarExcluir)];
+            if(r&&api.excluirRadar?.(r.id,contexto))atualizar(true);
+        }));
+    }
+
     function gerarPlano(){
         window.KineSysEvidenceProfiles?.instalarBanco(banco());
         const pacienteId=String(document.getElementById('select_paciente_precadastro')?.value||
@@ -527,7 +592,10 @@
         if(pacienteId)pacienteDasHipoteses=pacienteId;
         const contexto=contextoAtual(), historiaOriginal=hmaAtual();
         const queixas=vincularQueixas(queixasDaAvaliacao(),historiaOriginal);
-        const hma=queixas.length?combinarRelatos([historiaOriginal,...queixas.flatMap(q=>[q.texto,q.historia])]):historiaOriginal;
+        const relatosAdicionais=respostasEntrevista()
+            .map(r=>String(r.resposta||'').trim())
+            .filter(t=>t.length>=8&&!/^(sim|n[aã]o|talvez|n[aã]o investigado|n[aã]o sei)$/i.test(t));
+        const hma=combinarRelatos([historiaOriginal,...queixas.flatMap(q=>[q.texto,q.historia]),...relatosAdicionais]);
         const hmaResultado=analisarHistoria(contexto,hma);
         if(!hmaResultado||hma.length<5){
             ultimoPlano={versao:VERSION,geradoEm:new Date().toISOString(),insuficiente:true,hmaResultado,contexto,regioes:[],hipoteses:[],exame:{seguranca:[],modificadores:[],clusters:[],testesPrioritarios:[],analises:[]}};
@@ -579,7 +647,7 @@
             fonteHMA:String(hmaResultado?.versaoMotor||window.KINESYS_HMA_ENGINE_VERSION||''),
             contextoResumo:{idade:contexto?.idade||null,mecanismo:contexto?.mecanismo||'',medicamentos:contexto?.textoMedicamentos||'',cirurgias:contexto?.textoCirurgias||''},
             hmaResultado,regioes,hipoteses,exame,hmaPorRegiao,contextoIrradiacaoPorRegiao,problemas:semantica?.problemas||[],
-            lacunas:uniq(arr(hmaResultado?.lacunas)),
+            lacunas:uniq(arr(hmaResultado?.lacunas)),respostasEntrevista:respostasEntrevista(),
             aviso:'Prioridade de investigação; não representa probabilidade diagnóstica nem substitui decisão profissional.'
         };
         if(typeof window.enriquecerPlanoOmbroKineSys==='function'){
@@ -719,6 +787,7 @@
             ${outras.length?`<details><summary>Outras hipóteses em investigação (${outras.length})</summary><div class="ks30-bridge-hypotheses">${outras.map(h=>chip(`${h.regiaoNome||h.regiaoId} · ${h.nome}`)).join('')}</div></details>`:''}
             ${mod.length?`<div class="ks30-bridge-modifiers"><strong>Modificadores</strong><span>${mod.map(x=>esc(x.titulo)).join(' · ')}</span></div>`:''}
             <small>O exame deve confirmar, enfraquecer ou manter abertas essas hipóteses. Nenhuma hipótese é fechada apenas pela HMA.</small>`;
+        renderEntrevista(plano,host);
     }
 
     function garantirUI(){
@@ -735,7 +804,7 @@
         const c=contextoAtual();
         const cirurgias=arr(c?.cirurgias).map(x=>typeof x==='string'?x:(x?.texto||x?.nome||''));
         return JSON.stringify({
-            hma:n(hmaAtual()), queixas:queixasDaAvaliacao(), origem:n(c?.origemIrradiacao||''), irradiacao:n(c?.irradiacao||''),
+            hma:n(hmaAtual()), queixas:queixasDaAvaliacao(), respostas:respostasEntrevista(), origem:n(c?.origemIrradiacao||''), irradiacao:n(c?.irradiacao||''),
             mecanismo:n(c?.mecanismo||''), idade:Number(c?.idade)||0,
             fatores:arr(c?.fatoresPiora).map(n).sort(),
             medicamentos:n(c?.textoMedicamentos||arr(c?.medicamentos).join(' ')),
