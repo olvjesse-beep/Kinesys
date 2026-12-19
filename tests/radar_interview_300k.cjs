@@ -91,13 +91,20 @@ vm.runInContext(core.slice(inicioMotor,fimMotor),ambiente);
 for(const arquivo of [
  'database/mapeamento_clinico.js',
  'database/regioes/ombro-ext-1.0.0.js',
+ 'database/regioes/cotovelo-ext-1.0.0.js',
+ 'database/regioes/punho_mao-ext-1.0.0.js',
+ 'database/regioes/joelho-ext-1.0.0.js',
+ 'database/regioes/quadril-ext-1.0.0.js',
+ 'database/regioes/tornozelo_pe-ext-1.0.0.js',
+ 'database/regioes/coluna_toracica-ext-1.0.0.js',
  'src/clinical/clinical_semantic_graph-1.0.0.js',
  'database/clinical_evidence_profiles-1.0.0.js',
  'src/clinical/clinical_evidence_reasoning-1.0.0.js',
  'src/clinical/clinical_reasoning_hma-3.0.0.js',
  'src/clinical/clinical_reasoning_shoulder-3.1.0.js',
  'src/clinical/clinical_reasoning_elbow-3.1.0.js',
- 'src/clinical/clinical_reasoning_cervical-3.1.0.js'
+ 'src/clinical/clinical_reasoning_cervical-3.1.0.js',
+ 'src/clinical/clinical_reasoning_wrist-3.1.0.js'
 ])vm.runInContext(ler(arquivo),ambiente,{filename:arquivo});
 // Pré-validação da cobertura regional e do formato das perguntas clínicas.
 const perguntasDisponiveis=ambiente.KineSysMotorClinico3?.perguntasDisponiveis;
