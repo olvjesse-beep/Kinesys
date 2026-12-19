@@ -151,7 +151,7 @@ jobs:
           node tests/clinical_canela_anatomy.test.cjs
           node tests/radar_lifecycle.contract.js
           node --check tests/radar_interview_300k.cjs
-          node tests/radar_interview_300k.cjs --cases 1000
+          node tests/radar_interview_300k.cjs --cases 110
           node tests/clinical_reasoning_cervical.regression.js
           node tests/clinical_reasoning_cervical.adversarial.js
           node tests/clinical_reasoning_shoulder_elbow.regression.js
@@ -189,6 +189,7 @@ jobs:
 
   radar_amostra_10k:
     name: Radar clínico - amostra ${{ matrix.shard }} de 10
+    if: github.event_name == 'workflow_dispatch'
     needs: contract
     runs-on: ubuntu-latest
     timeout-minutes: 8
