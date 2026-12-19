@@ -146,6 +146,8 @@ jobs:
           node tests/clinical_evidence_integration.test.cjs
           node tests/clinical_canela_anatomy.test.cjs
           node tests/radar_lifecycle.contract.js
+          node --check tests/radar_interview_300k.cjs
+          node tests/radar_interview_300k.cjs --cases 110
           node tests/clinical_reasoning_cervical.regression.js
           node tests/clinical_reasoning_cervical.adversarial.js
           node tests/clinical_reasoning_shoulder_elbow.regression.js
