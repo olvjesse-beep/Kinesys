@@ -2621,8 +2621,10 @@ function coletarContextoClinico() {
     return {
         hma: removerAcentos(hma), relatosQueixas,
         respostasEntrevista:(window.KineSysMotorClinico3?.respostasAtivas?.()||[])
-            .map(r=>String(r.resposta||'').trim())
-            .filter(t=>t.length>=8&&!/^(sim|n[aã]o|talvez|n[aã]o investigado|n[aã]o sei)$/i.test(t)),
+            .map(r=>({id:String(r.id||''),pergunta:String(r.pergunta||''),
+                resposta:String(r.resposta||'').trim(),tipo:r.tipo==='seguranca'?'seguranca':'anamnese',
+                regiaoId:String(r.regiaoId||'')}))
+            .filter(r=>r.id&&r.resposta),
         origemIrradiacao: removerAcentos(origemIrradiacao), irradiacao: removerAcentos(irradiacao), tipoDor, mecanismo,
         esporte: removerAcentos(esporte), ocupacao: removerAcentos(ocupacao), eva, idade, fatoresPiora,
         exposicoesOcupacionais, exposicoesEsportivas, yellowFlags, textoMedicamentos: removerAcentos(textoMedicamentos),
