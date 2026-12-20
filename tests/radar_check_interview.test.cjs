@@ -1,5 +1,5 @@
 'use strict';
-// Perguntas dirigidas com check: pré-marcação pela QP, clique registra opções, hipóteses mudam (19/12/2026).
+// Teia de decisão do Radar: perguntas com check uma por vez, caminho clicável e direcionamento com testes (19/12/2026).
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
@@ -27,36 +27,64 @@ const ler=arquivo=>fs.readFileSync(arquivo,'utf8').replace(/\r\n/g,'\n');
   const qp=page.locator('#ks_queixa_principal_linha [data-queixa-texto]');
   const entrevista=page.locator('#ks30_entrevista');
 
-  // 1) QP pré-marca as opções correspondentes
+  // Teia de decisão (19/12/2026): uma pergunta por vez; o que a QP já respondeu vira passo do caminho (clicável para corrigir).
+  const opcao=id=>entrevista.locator(`[data-check="${id.split('|')[0]}"] [data-opcao="${id.split('|')[1]}"]`);
+  const abrirPergunta=async id=>{ // pergunta atual, reaberta pelo caminho ou em "Responder fora de ordem"
+    if(await entrevista.locator(`[data-check="${id}"]`).first().isVisible().catch(()=>false))return;
+    const passo=entrevista.locator(`[data-teia-voltar="${id}"]`);
+    if(await passo.count()){await passo.click();await page.waitForFunction(i=>document.querySelector(`#ks30_entrevista [data-check="${i}"]`),id);return;}
+    await entrevista.locator('.ks30-teia-outras summary').first().click();
+  };
+
+  // 1) QP pré-marca: local medial e início gradual aparecem como passos do caminho, com etiqueta QP
   await qp.fill('Dor na parte medial do joelho há 6 meses, sem trauma, piora ao agachar');
-  await page.waitForFunction(()=>document.querySelector('#ks30_entrevista .ks30-check-pergunta'));
-  const marcada=id=>entrevista.locator(`[data-check="${id.split('|')[0]}"] [data-opcao="${id.split('|')[1]}"]`);
-  assert.equal(await marcada('check:joelho:local|medial').getAttribute('aria-pressed'),'true');
-  assert.equal(await marcada('check:joelho:inicio|gradual').getAttribute('aria-pressed'),'true');
-  assert.equal(await marcada('check:joelho:inicio|entorse').getAttribute('aria-pressed'),'false');
-  assert.equal(await entrevista.locator('.ks30-check-opcao.is-qp').count()>=2,true,'opções da QP sinalizadas');
-  assert.equal(await entrevista.locator('[data-check="check:joelho:inicio"] .ks30-check-opcao').count(),7);
-  // localização não é perguntada de novo em texto livre
+  await page.waitForFunction(()=>document.querySelector('#ks30_entrevista .ks30-teia-caminho'));
+  assert.match(await entrevista.locator('[data-teia-voltar="check:joelho:local"]').innerText(),/Medial/i);
+  assert.match(await entrevista.locator('[data-teia-voltar="check:joelho:inicio"]').innerText(),/Gradual/i);
+  assert.equal(await entrevista.locator('.ks30-teia-caminho .ks30-check-tag').count()>=2,true,'passos vindos da QP sinalizados');
+  assert.equal(await entrevista.locator('.ks30-check-pergunta.is-atual').count(),1,'uma pergunta atual por vez');
   assert.equal(/onde exatamente/i.test(await entrevista.innerText()),false);
   if(process.env.RADAR_SCREENSHOT_DIR)await entrevista.screenshot({path:process.env.RADAR_SCREENSHOT_DIR+'/check-desktop.png'});
+  // reabrir um passo pelo mapa mostra a pergunta com a marcação da QP
+  await abrirPergunta('check:joelho:inicio');
+  assert.equal(await opcao('check:joelho:inicio|gradual').getAttribute('aria-pressed'),'true');
+  assert.equal(await opcao('check:joelho:inicio|entorse').getAttribute('aria-pressed'),'false');
+  assert.equal(await entrevista.locator('[data-check="check:joelho:inicio"] .ks30-check-opcao').count(),7);
+  await entrevista.locator('[data-teia-voltar="check:joelho:inicio"]').click(); // fecha a edição
 
   // 2) marcar "Agarra / prende" registra opções e a hipótese meniscal passa a citar a entrevista
-  await marcada('check:joelho:mecanicos|agarramento').click();
+  await abrirPergunta('check:joelho:mecanicos');
+  await opcao('check:joelho:mecanicos|agarramento').first().click();
   await page.waitForFunction(()=>window.KineSysContextoAnamnese.respostasRadar().some(r=>r.id==='check:joelho:mecanicos'));
   const resposta=await page.evaluate(()=>window.KineSysContextoAnamnese.respostasRadar().find(r=>r.id==='check:joelho:mecanicos'));
   assert.deepEqual(resposta.opcoes,['agarramento']);
   assert.match(resposta.resposta,/Agarra/);
-  await page.waitForFunction(()=>document.querySelector('[data-check="check:joelho:mecanicos"] [data-opcao="agarramento"]')?.getAttribute('aria-pressed')==='true');
+  await page.waitForFunction(()=>/Agarra/.test(document.querySelector('#ks30_entrevista [data-teia-voltar="check:joelho:mecanicos"]')?.innerText||''));
   const plano=await page.evaluate(()=>window.KineSysMotorClinico3.ultimoPlano);
   const menisco=plano.hipoteses.find(h=>h.id==='meniscal_traumatica');
   assert(menisco&&menisco.aFavor.some(t=>/entrevista: agarra/.test(t)),'resposta do check entra como evidência');
   assert.equal(await page.locator('#paciente_hma').inputValue(),'','check não escreve na HMA');
 
   // 3) opção exclusiva "Nenhum" limpa as demais; tocar de novo desmarca
-  await marcada('check:joelho:mecanicos|nenhum').click();
+  await abrirPergunta('check:joelho:mecanicos');
+  await opcao('check:joelho:mecanicos|nenhum').first().click();
   await page.waitForFunction(()=>JSON.stringify(window.KineSysContextoAnamnese.respostasRadar().find(r=>r.id==='check:joelho:mecanicos')?.opcoes)==='["nenhum"]');
-  await marcada('check:joelho:mecanicos|nenhum').click();
+  await abrirPergunta('check:joelho:mecanicos');
+  await opcao('check:joelho:mecanicos|nenhum').first().click();
   await page.waitForFunction(()=>!window.KineSysContextoAnamnese.respostasRadar().some(r=>r.id==='check:joelho:mecanicos'));
+
+  // 3b) seguir o caminho até fechar: cartão de direcionamento com testes ortopédicos
+  for(let i=0;i<14&&!(await entrevista.locator('.ks30-teia-direcao').count());i++){
+    const atual=entrevista.locator('.ks30-check-pergunta.is-atual');
+    if(!(await atual.count()))break;
+    const antes=await page.evaluate(()=>window.KineSysContextoAnamnese.respostasRadar().length);
+    await atual.locator('.ks30-check-opcao').first().click();
+    await page.waitForFunction(n=>window.KineSysContextoAnamnese.respostasRadar().length!==n,antes);
+  }
+  await page.waitForFunction(()=>document.querySelector('#ks30_entrevista .ks30-teia-direcao'));
+  assert.equal(await entrevista.locator('.ks30-teia-direcao .ks30-teia-principal').count(),1,'hipótese principal no direcionamento');
+  assert(await entrevista.locator('.ks30-teia-direcao .ks30-teia-testes li').count()>=1,'testes ortopédicos no direcionamento');
+  if(process.env.RADAR_SCREENSHOT_DIR)await entrevista.screenshot({path:process.env.RADAR_SCREENSHOT_DIR+'/teia-fechada.png'});
 
   // 4) celular: opções visíveis, sem rolagem horizontal
   await page.setViewportSize({width:390,height:844});
@@ -65,6 +93,6 @@ const ler=arquivo=>fs.readFileSync(arquivo,'utf8').replace(/\r\n/g,'\n');
   assert(largura.w>0&&largura.s<=largura.w+1,'sem estouro horizontal no celular');
   if(process.env.RADAR_SCREENSHOT_DIR)await entrevista.screenshot({path:process.env.RADAR_SCREENSHOT_DIR+'/check-mobile.png'});
   assert.deepEqual(errors,[]);
-  console.log('Check: QP pré-marca, clique registra opções sem tocar na HMA, hipótese cita a entrevista, exclusiva e desmarcar, celular sem estouro OK.');
+  console.log('Teia: QP vira passos do caminho, reabrir/corrigir, clique registra sem tocar na HMA, hipótese cita a entrevista, exclusiva, caminho fecha com testes, celular sem estouro OK.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
