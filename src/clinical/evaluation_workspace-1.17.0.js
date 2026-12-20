@@ -810,7 +810,7 @@
             if(conflitos.length||historiaDivergente)return'';
             const validas=correlacoes.filter(c=>!c.semVinculo&&c.nivel!=='alerta'&&c.hipoteseAnamnese&&!['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado));
             const suspeitas=[...new Set(validas.filter(c=>estadoDoCriterio(c)===true).map(c=>nomeEmFrase(c.hipoteseAnamnese)))];
-            if(suspeitas.length)return `Diante dos achados da anamnese e do exame físico, há suspeita de ${unirNatural(suspeitas)}.`;
+            if(suspeitas.length)return `Diante dos achados da anamnese e do exame físico, há suspeita de ${unirNatural(suspeitas)}, sem que isso estabeleça diagnóstico definitivo.`;
             const possiveis=[...new Set(validas.filter(c=>(c.contagem.positivo||0)>0).map(c=>nomeEmFrase(c.hipoteseAnamnese)))];
             if(possiveis.length)return `Diante dos achados, ${unirNatural(possiveis)} ${possiveis.length>1?'permanecem':'permanece'} como possibilidade clínica, ainda sem achados suficientes para sustentar a suspeita.`;
             return'';
@@ -1237,7 +1237,8 @@
             if(c.nivel==='alerta')return'A interpretação clínico-funcional permanece condicionada à análise dos sinais de alerta identificados na avaliação.';
             const criterio=estadoDoCriterio(c);
             if(positivos&&['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado))return `Há resultados positivos relacionados ${alvoIndireto}, mas a localização ou a história relatada ainda não é concordante. É necessário esclarecer esses dados antes de integrá-los a uma conclusão clínica.`;
-            if(criterio===true)return `Os achados do exame físico dão suporte ${alvoIndireto}. Isoladamente, não estabelecem diagnóstico definitivo.`;
+            // A ressalva de diagnóstico fica na conclusão final, sem repetir aqui (20/12/2026).
+            if(criterio===true)return `Os achados do exame físico dão suporte ${alvoIndireto}.`;
             if(positivos&&criterio===false)return `Há achados favoráveis ${alvoIndireto}, mas a combinação de resultados ainda é insuficiente para sustentá-la com maior segurança.`;
             if(positivos)return`Esses achados mantêm ${alvo} como possibilidade de investigação, sem estabelecer diagnóstico definitivo.`;
             if(negativos&&!inconclusivos)return fraseVariada(c.hipoteseAnamnese,[
@@ -1434,6 +1435,9 @@
         const editor=document.getElementById('ks-laudo-texto'),review=document.getElementById('ks-laudo-revisado');
         if(!editor&&!review)return;
         workspaceInicializado=true;
+        // Nova avaliação abre com data e hora atuais; edição mantém a data registrada (campo desabilitado).
+        const realizadoEm=document.getElementById('avaliacao_realizado_em');
+        if(realizadoEm&&!realizadoEm.value&&!realizadoEm.disabled&&typeof valorDatetimeLocalAgora==='function')realizadoEm.value=valorDatetimeLocalAgora();
         document.getElementById('avaliacao_diagnostico_profissional')?.addEventListener('change',()=>{
             if(!conferirContextoLaudo())return;
             window.renderizarLaudoAvaliacaoKineSys();

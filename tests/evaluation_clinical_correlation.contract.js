@@ -127,7 +127,7 @@ const predominioPositivo=renderizarCaso(
   [{regiao:'Coluna lombar',codigoHipotese:'radiculopatia',nomeHipotese:'Radiculopatia lombar',nivel:'positivo',redFlags:[]}]
 );
 assert.match(predominioPositivo,/achados do exame físico dão suporte/,'três de quatro testes positivos devem preencher o limiar configurado');
-assert.match(predominioPositivo,/\n\nDiante dos achados da anamnese e do exame físico, há suspeita de [^\n]+\./,'conclusão final sem título quando o limiar é atingido (20/12/2026)');assert.doesNotMatch(predominioPositivo,/\n(?:Conclusão|CONCLUSÃO)\b/,'conclusão sem título');
+assert.match(predominioPositivo,/\n\nDiante dos achados da anamnese e do exame físico, há suspeita de [^\n]+, sem que isso estabeleça diagnóstico definitivo\./,'conclusão final sem título quando o limiar é atingido (20/12/2026)');assert.doesNotMatch(predominioPositivo,/\n(?:Conclusão|CONCLUSÃO)\b/,'conclusão sem título');
 assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,true);
 
 const semExame=renderizarCaso([],[]);
