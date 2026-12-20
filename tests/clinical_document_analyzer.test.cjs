@@ -44,7 +44,7 @@ assert(analysis.entrada.entradas.some(x=>x.campo==='mapeamento.radiculopatia_cer
 assert(analysis.entrada.entradas.some(x=>x.campo==='contextoAnamnese.estados.atividade'&&x.valor==='nega'));
 assert(analysis.unidades.every(x=>x.id&&x.origens.length));assert.equal(analysis.fatosSemRoteiro.length,0);
 assert.match(r.texto,/Relata dor no ombro direito há 3 meses\.\s+Há também dormência na mão direita\.\s+Nega febre\./);
-assert(!r.texto.includes('Sobre os antecedentes de saúde, foi informado:'));assert(r.texto.includes('Antecedentes referidos: Hipertensão informada'));
+assert(!r.texto.includes('Sobre os antecedentes de saúde, foi informado:'));assert(r.texto.includes('Hipertensão informada')&&!r.texto.includes('Antecedentes referidos:'));
 assert.equal(r.validacao.relatoAusente.length,0);assert.equal(r.validacao.contextoAusente.length,0);
 assert.equal(r.semantica.validacao.significado.ausentes.length,0,JSON.stringify(r.semantica.validacao.significado));
 assert(analysis.roteiro.every(x=>x.fatos.length));
