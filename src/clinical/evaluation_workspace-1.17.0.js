@@ -513,17 +513,26 @@
             t.regiaoId===queixa.regiaoId&&(!queixa.lado||t.lado===queixa.lado)&&
             (t.territorioTeste||!t.localExplicito||t.localExplicito===queixa.regiaoId));
     }
+    function fragmentoDoProcedimento(texto){
+        const m=/^Procedimento realizado (em .+|aproximadamente em .+)\.$/.exec(String(texto||'').trim());
+        return m?(m[1].startsWith('aproximadamente')?m[1]:'realizado '+m[1]):'';
+    }
     function organizarParagrafosDoContexto(blocos){
         // Unir a redação por assunto não cria relação causal entre os fatos.
         // Fronteiras de exame/região e textos estruturados permanecem intactos.
         const paragrafos=[];
         blocos.forEach(b=>{
             const texto=String(b.texto||'').trim();if(!texto)return;
+            // Local/data do procedimento completam a frase do histórico cirúrgico (20/12/2026).
+            const complemento=fragmentoDoProcedimento(texto),ultimo=paragrafos.at(-1);
+            if(complemento&&ultimo&&/Refere histórico cirúrgico de [^.]+(?:, [^.]+)?\.$/.test(ultimo)){paragrafos[paragrafos.length-1]=ultimo.replace(/\.$/,', '+complemento+'.');return;}
             const anterior=paragrafos.at(-1),simples=!texto.includes('\n');
             if(anterior&&simples&&!anterior.includes('\n')&&(anterior.length<210||texto.length<160)&&anterior.length+texto.length+1<=620)paragrafos[paragrafos.length-1]=anterior+' '+texto;
             else paragrafos.push(texto);
         });
-        return paragrafos.join('\n\n');
+        // Só um procedimento: local/data nunca são distribuídos entre várias cirurgias.
+        const unico=p=>!/,| e /.test(p);
+        return paragrafos.join('\n\n').replace(/Refere histórico cirúrgico de ([^.]+)\. Procedimento realizado em ([^.]+)\./g,(m,p,l)=>unico(p)?`Refere histórico cirúrgico de ${p}, realizado em ${l}.`:m).replace(/Refere histórico cirúrgico de ([^.]+)\. Procedimento realizado aproximadamente em ([^.]+)\./g,(m,p,d)=>unico(p.replace(/, realizado em [^.]+$/,''))?`Refere histórico cirúrgico de ${p}, aproximadamente em ${d}.`:m);
     }
     function organizarParagrafosDaHistoria(blocos,plano){
         const unidades=[],extras=[];
@@ -708,7 +717,7 @@
             const incluir=[];
             itens.forEach(item=>{
                 const id=`documento:${fatos.length}`,anterior=fatos.find(f=>['relato','contexto'].includes(f.tipo)&&normalizar(f.redacao).trim()===normalizar(item.texto).trim());
-                const fato={id,tipo:'contexto',categoria:tipo,redacao:item.texto,origens:item.origens};
+                const fato={id,tipo:'contexto',categoria:tipo,redacao:item.texto,origens:item.origens},fragmento=fragmentoDoProcedimento(item.texto);if(fragmento)fato.equivalentes=[fragmento];else if(/^Refere histórico cirúrgico de [^.]+\.$/.test(item.texto))fato.equivalentes=[item.texto.slice(0,-1)];
                 if(anterior){fato.realizacoes=anterior.realizacoes?.slice()||[anterior.redacao];relacoes.push({tipo:'mesmo_conteudo_documentado',de:id,para:anterior.id});}
                 else incluir.push({id,texto:item.texto});
                 fatos.push(fato);
@@ -1261,7 +1270,7 @@
         const conflitos=conflitosDoExame(d);
         const relato=extrairFatosDoRelato(primeiroCampo(d,['paciente_hma','hma']));planejarRelato(relato);
         const relatoAusente=relato.fatos.filter(f=>![f.redacao,...(f.realizacoes||[])].some(t=>normalizar(texto).includes(normalizar(t)))).map(f=>f.redacao);
-        const contexto=fatosComplementaresDoContexto(d),contextoAusente=[...contexto.itens.filter(item=>!normalizar(texto).includes(normalizar(item.texto))).map(item=>item.rotulo),...contexto.extrasSemRegra];
+        const contexto=fatosComplementaresDoContexto(d),contextoAusente=[...contexto.itens.filter(item=>!normalizar(texto).includes(normalizar(item.texto))&&!(fragmentoDoProcedimento(item.texto)&&normalizar(texto).includes(normalizar(fragmentoDoProcedimento(item.texto))))).map(item=>item.rotulo),...contexto.extrasSemRegra];
         const itensSeparados=[...(d.complementos.cirurgiasItens||[]),...(d.complementos.medicamentosItens||[])];
         const listasAusentes=itensSeparados.filter(item=>!normalizar(texto).includes(normalizar(item)));
         const contextoPendente=Object.entries(d.contextoAnamnese?.estados||{}).filter(([key,estado])=>estado==='relata'&&!contexto.positivos[key]||estado==='nega'&&contexto.positivos[key]).map(([key,estado])=>`${ROTULOS_CONTEXTO_LAUDO[key]||key}: ${estado==='nega'?'negativa conflita com dados preenchidos':'marcado como Relata sem detalhes'}`);
