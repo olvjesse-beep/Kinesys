@@ -5,11 +5,11 @@
 const assert=require('node:assert/strict');
 const {fixture}=require('./evaluation_report_integration.test.cjs');
 // Texto corrido (20/12/2026): o diagnóstico é uma frase própria, sem título de seção.
-const TITULO='\n\nDiagnóstico fisioterapêutico: ';
+const TITULO='\n\nDiante do exposto, o diagnóstico fisioterapêutico é: ';
 
 { // 1. Sem diagnóstico: nenhuma seção, hipótese do motor nunca vira diagnóstico e a fonte antiga não muda.
   const t=fixture(),r=t.render();
-  assert(!r.texto.includes('Diagnóstico fisioterapêutico'),'sem texto do profissional, sem frase de diagnóstico');
+  assert(!r.texto.includes('o diagnóstico fisioterapêutico é'),'sem texto do profissional, sem frase de diagnóstico');
   assert(!/Diagnóstico[^\n]*Radiculopatia Cervical/i.test(r.texto),'hipótese não é transformada em diagnóstico');
   assert(!('diagnosticoProfissional' in JSON.parse(r.fonte)),'laudos salvos sem diagnóstico mantêm a mesma fonte');
 }
@@ -41,7 +41,7 @@ const TITULO='\n\nDiagnóstico fisioterapêutico: ';
   t.c.clinicaEstruturadaPreservada={diagnosticoProfissional:'Diagnóstico antigo de outra versão'};
   t.nodes.avaliacao_diagnostico_profissional={value:''};
   const r=t.render();
-  assert(!r.texto.includes('Diagnóstico antigo'));assert(!r.texto.includes('Diagnóstico fisioterapêutico'));
+  assert(!r.texto.includes('Diagnóstico antigo'));assert(!r.texto.includes('o diagnóstico fisioterapêutico é'));
 }
 { // 4. Texto profissional editado não é sobrescrito ao incluir diagnóstico.
   const t=fixture(),r=t.render();

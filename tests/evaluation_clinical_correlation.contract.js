@@ -84,7 +84,7 @@ assert.match(report,/combinação de resultados ainda é insuficiente para suste
 assert.strictEqual((report.match(/em pé/gi)||[]).length,1,'fator de piora já descrito na HMA não deve ser repetido');
 assert.doesNotMatch(report,/positivo\(s\)|negativo\(s\)|inconclusivo\(s\)/,'o relatório não deve exibir flexões mecânicas');
 assert.doesNotMatch(report,/CONDUTA FISIOTERAPÊUTICA/,'o texto copiável não deve conter uma conduta genérica inventada');
-assert.match(report,/Paciente: Paciente Teste\nIdade: 42 anos/,'identificação passa ao cabeçalho solicitado, sem reintroduzir nome na narrativa');
+assert.match(report,/Paciente: Paciente Teste\n(?:CPF: [^\n]+\n)?Idade: 42 anos/,'cabeçalho com dados do paciente, sem reintroduzir nome na narrativa (20/12/2026)');
 assert.match(report,/^RELATÓRIO FISIOTERAPÊUTICO\n\n/,'título somente no início');assert.doesNotMatch(report,/\n\n(?:História clínica|Antecedentes e contexto|Exame físico-funcional e correlação clínica)\n\n/,'texto corrido sem títulos de seção (20/12/2026)');
 assert.match(report,/Data de emissão: [\s\S]*_{10,}\nProfissional Teste\nCREFITO-4 123456-F$/,'todo relatório deve terminar com data, espaço de assinatura, nome e registro da conta logada');
 
@@ -127,6 +127,7 @@ const predominioPositivo=renderizarCaso(
   [{regiao:'Coluna lombar',codigoHipotese:'radiculopatia',nomeHipotese:'Radiculopatia lombar',nivel:'positivo',redFlags:[]}]
 );
 assert.match(predominioPositivo,/achados do exame físico dão suporte/,'três de quatro testes positivos devem preencher o limiar configurado');
+assert.match(predominioPositivo,/\n\nDiante dos achados da anamnese e do exame físico, há suspeita de [^\n]+\./,'conclusão final sem título quando o limiar é atingido (20/12/2026)');assert.doesNotMatch(predominioPositivo,/\n(?:Conclusão|CONCLUSÃO)\b/,'conclusão sem título');
 assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,true);
 
 const semExame=renderizarCaso([],[]);
@@ -137,6 +138,7 @@ function testarCondicao({id,nome,regiaoId,regiao,limiar,testes,esperaPreencher=f
   context.window.KineSysMotorClinico3.ultimoPlano={versao:'matriz-10',hipoteses:[{id,nome,regiaoId,aConfirmar:[],limiar}],exame:{testesPrioritarios:testes.map(t=>({texto:t.texto,hipoteseId:id}))}};
   const texto=renderizarCaso([{regiaoId,regiao,id,nome,achados:testes}],[{regiao,codigoHipotese:id,nomeHipotese:nome,nivel:'avaliado',redFlags:[]}]);
   if(esperaPreencher)assert.match(texto,/achados do exame físico dão suporte/);else assert.match(texto,/combinação de resultados ainda é insuficiente para sustentá-la/);
+  if(!esperaPreencher)assert.doesNotMatch(texto,/há suspeita de/,'abaixo do limiar não vira suspeita');
   assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,esperaPreencher);
   return texto;
 }

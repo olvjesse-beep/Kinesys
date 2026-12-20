@@ -848,6 +848,19 @@
         bloco.style.setProperty('--pct',pct);
         bloco.innerHTML='<span class="ks30-radar-anel" aria-hidden="true"><b>'+pct+'%</b></span><span><small>Hipótese principal'+(delta?' <em class="ks30-radar-delta '+(delta>0?'is-sobe':'is-desce')+'">'+(delta>0?'▲ ':'▼ ')+Math.abs(delta)+'%</em>':'')+'</small><strong>'+esc(nome)+'</strong></span>';
         if(delta){bloco.classList.remove('is-mudou');void bloco.offsetWidth;bloco.classList.add('is-mudou');}
+        // Etapa 2: a mesma hipótese e o caminho da anamnese aparecem no painel do exame (somente leitura).
+        // Etapa 3: cartão de direção clínica no topo da finalização (somente leitura).
+        const laudo=document.getElementById('ks-laudo-card');
+        if(laudo){let dir=document.getElementById('ks30_laudo_direcao');if(!dir){dir=document.createElement('div');dir.id='ks30_laudo_direcao';dir.className='ks30-laudo-direcao';laudo.prepend(dir);}
+            dir.innerHTML='<div class="ks30-radar-lider" style="--pct:'+pct+'"><span class="ks30-radar-anel" aria-hidden="true"><b>'+pct+'%</b></span><span><small>Direção clínica</small><strong>'+esc(nome)+'</strong></span></div>';}
+        const apoio=document.getElementById('ks_radar_exam_host');
+        if(apoio){
+            let espelho=document.getElementById('ks30_exame_hipotese');
+            if(!espelho){espelho=document.createElement('div');espelho.id='ks30_exame_hipotese';espelho.className='ks30-exame-hipotese';apoio.prepend(espelho);}
+            const caminho=[...(secao?.querySelectorAll('.ks30-teia-caminho li')||[])].map(li=>(li.querySelector('.ks30-teia-r')?.textContent||'').replace(/QP$/,'').trim()).filter(Boolean);
+            espelho.innerHTML='<div class="ks30-radar-lider" style="--pct:'+pct+'"><span class="ks30-radar-anel" aria-hidden="true"><b>'+pct+'%</b></span><span><small>Hipótese em teste</small><strong>'+esc(nome)+'</strong></span></div>'+
+                (caminho.length?'<p class="ks30-exame-rotulo">Caminho da anamnese</p><ol class="ks30-exame-caminho">'+caminho.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ol>':'');
+        }
     }
 
     /* ---------- Perguntas dirigidas com opções (check) — 19/12/2026 ----------

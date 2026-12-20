@@ -307,3 +307,217 @@
 /* Painel e coluna começam na mesma linha */
 #tela_avaliacao#tela_avaliacao #subtela_triagem{padding-top:0!important;margin-top:0!important}
 #tela_avaliacao#tela_avaliacao #subtela_triagem .hma-radar-card{margin:0!important;top:0!important}
+
+/* ================= Etapa 2 · Exame clínico ================= */
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento.ativa{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(320px,380px);column-gap:20px;row-gap:16px;align-items:start}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>*{grid-column:1;margin:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>#ks_radar_exam_host{grid-column:2;grid-row:1 / span 20;position:sticky;top:0;align-self:start}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>:is(.cluster-focus-toolbar,.region-strip,#container_clusters_regioes>*,#ks_exame_livre){background:#fff!important;border:1px solid var(--a9-linha)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(23,59,69,.05)!important;padding:18px 20px!important;font-family:var(--a9-fonte)}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>.cluster-focus-toolbar{display:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>.region-strip{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-region-strip-label{flex:1 1 100%;margin:0}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-region-strip-label strong{font:700 11.5px var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:var(--a9-teal-esc,#1E7F77)!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-region-strip-label span{display:none}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento #ks-regions-selected{order:1;display:flex;flex-wrap:wrap;gap:8px}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento #ks-regions-selected>*{font:600 13px var(--a9-fonte)!important;background:#E6F6F3!important;border:1px solid var(--a9-teal)!important;color:var(--a9-pet)!important;border-radius:999px!important;padding:7px 13px!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .region-strip>.btn-secondary{order:2;font:600 13px var(--a9-fonte)!important;background:#fff!important;border:1px dashed #C9D6D3!important;border-radius:999px!important;padding:7px 13px!important;box-shadow:none!important;color:var(--a9-suave)!important;min-height:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento #container_clusters_regioes{display:flex;flex-direction:column;gap:16px}
+/* Painel petróleo do exame */
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host{display:block!important;background:radial-gradient(120% 50% at 100% 0,#1F4D58,var(--a9-pet) 60%)!important;color:#E8F3F1!important;border:0!important;border-radius:18px!important;padding:20px!important;box-shadow:0 18px 40px -18px rgba(23,59,69,.55)!important;font-family:var(--a9-fonte);overflow:hidden;isolation:isolate;position:sticky}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host::before{content:"Radar Clínico";display:block;font:800 18px var(--a9-fonte);color:#fff;margin:0 0 14px}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host>div:not(.ks30-exame-hipotese):not(#radar_flutuante_container){margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(182,244,237,.15)}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host>div>strong,#tela_avaliacao#tela_avaliacao #ks_radar_exam_host>div>p{display:none}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host #ks_exame_livre_atalho{display:block;width:100%;text-align:center;font:700 13.5px var(--a9-fonte)!important;color:#fff!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(182,244,237,.26)!important;border-radius:10px!important;padding:10px!important;text-decoration:none!important}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-radar-lider{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid rgba(182,244,237,.22);border-radius:14px;background:rgba(255,255,255,.05)}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-radar-anel{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#B6F4ED calc(var(--pct,0)*1%),rgba(182,244,237,.15) 0);position:relative}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-radar-anel::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--a9-pet)}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-radar-anel b{position:relative;z-index:1;color:#fff;font:800 14px var(--a9-fonte)}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-radar-lider small{display:block;font:700 11px var(--a9-fonte);letter-spacing:.09em;text-transform:uppercase;color:#B6F4ED}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-radar-lider strong{display:block;color:#fff;font:700 15px/1.3 var(--a9-fonte);margin-top:2px}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-exame-rotulo{font:700 11px var(--a9-fonte);letter-spacing:.09em;text-transform:uppercase;color:#B6F4ED;margin:14px 0 8px}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-exame-caminho{list-style:none;counter-reset:c;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-exame-caminho li{counter-increment:c;display:flex;align-items:center;gap:10px;font:500 13.5px var(--a9-fonte);color:#fff}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-exame-caminho li::before{content:counter(c);flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--a9-teal);color:#fff;font:700 11px var(--a9-fonte)}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host #radar_flutuante_container{position:static!important;margin:12px 0 0}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .radar-launcher{width:100%;justify-content:center;background:rgba(242,184,75,.12)!important;border:1px solid rgba(242,184,75,.45)!important;color:#FBE3B3!important;border-radius:10px!important;box-shadow:none!important}
+/* Registro livre compacto */
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>h2{font:700 11.5px var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:var(--a9-teal-esc,#1E7F77)!important;margin:0 0 12px!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>p:not([role=status]),#tela_avaliacao#tela_avaliacao #ks_exame_livre small{display:none}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre :is(label){font:600 13px var(--a9-fonte)!important;color:var(--a9-tinta,#1D3A40)!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre :is(select,textarea,input){font:400 15px var(--a9-fonte)!important;border:1px solid #D5E0DD!important;border-radius:10px!important;background:#FBFCFC!important;box-shadow:none!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre textarea{min-height:72px!important;height:72px}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre details{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre details>summary{font:600 13px var(--a9-fonte)!important;color:var(--a9-suave)!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre_adicionar{background:var(--a9-pet)!important;color:#fff!important;border:0!important;border-radius:10px!important;font:700 13.5px var(--a9-fonte)!important;padding:10px 16px!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento :is(.clinical-actions,.actions){position:sticky;bottom:16px;display:flex!important;justify-content:space-between!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;pointer-events:none}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento :is(.clinical-actions,.actions)>button{pointer-events:auto;border-radius:12px!important;font:700 14px var(--a9-fonte)!important;padding:12px 18px!important;box-shadow:0 10px 24px -10px rgba(23,59,69,.45)!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento :is(.clinical-actions,.actions)>.btn-primary{background:var(--a9-pet)!important;color:#fff!important;border:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento :is(.clinical-actions,.actions)>.btn-secondary{background:#fff!important;color:var(--a9-pet)!important;border:1px solid var(--a9-linha)!important}
+
+/* ================= Etapa 3 · Finalização e relatório ================= */
+#tela_avaliacao#tela_avaliacao #ks-laudo-card{display:grid!important;grid-template-columns:minmax(300px,400px) minmax(0,1fr);grid-template-areas:"cab doc" "diag doc" "status doc" "rodape doc";column-gap:20px;row-gap:16px;align-items:start;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;max-width:none!important;font-family:var(--a9-fonte)}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-heading{grid-area:cab;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-heading h2{font:700 11.5px var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:#1E7F77!important;margin:0!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-copiar{font:600 13px var(--a9-fonte)!important;border-radius:10px!important;background:#fff!important;border:1px solid var(--a9-linha)!important;box-shadow:none!important;padding:8px 12px!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-conclusao{grid-area:diag;background:#fff;border:1px solid var(--a9-linha);border-radius:16px;padding:16px 18px;margin:0!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-conclusao label{font:700 11.5px var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:#1E7F77!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-conclusao textarea{font:400 15px var(--a9-fonte)!important;border:1px solid #D5E0DD!important;border-radius:10px!important;background:#FBFCFC!important;min-height:64px!important;height:64px}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-conclusao small{font:400 12px var(--a9-fonte)!important;color:var(--a9-suave)!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status{grid-area:status;margin:0!important;font:400 12.5px/1.5 var(--a9-fonte)!important;color:#7A5A12!important;background:#FFF7E6;border:1px solid #F1D9A6;border-radius:12px;padding:12px 14px}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status:empty{display:none}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-footer{grid-area:rodape;display:flex;flex-direction:column;gap:12px;margin:0!important;padding:0!important;border:0!important;background:none!important}
+#tela_avaliacao#tela_avaliacao #ks_exam_safety_review>*{border-radius:14px!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-review{display:flex!important;align-items:center;gap:10px;background:#fff;border:1px solid var(--a9-linha);border-radius:12px;padding:12px 14px;font:600 14px var(--a9-fonte)!important;color:var(--a9-pet)!important;cursor:pointer}
+#tela_avaliacao#tela_avaliacao .ks-laudo-review input{width:18px;height:18px;accent-color:var(--a9-teal)}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions{display:flex!important;gap:10px;justify-content:stretch!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions>button{flex:1;border-radius:12px!important;font:700 14px var(--a9-fonte)!important;padding:12px 14px!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions>.btn-primary{background:var(--a9-pet)!important;color:#fff!important;border:0!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions>.btn-secondary{background:#fff!important;color:var(--a9-pet)!important;border:1px solid var(--a9-linha)!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-opcoes>summary{font:600 13px var(--a9-fonte)!important;color:var(--a9-suave)!important}
+/* Documento: folha A4 com o timbrado da clínica */
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-document{grid-area:doc;position:sticky;top:0;aspect-ratio:210/297;background:#fff url("../assets/timbrado-fisiofix.png") top center/100% auto no-repeat!important;border:0!important;border-radius:4px!important;box-shadow:0 24px 50px -24px rgba(23,59,69,.45),0 1px 3px rgba(23,59,69,.12)!important;padding:21% 9% 18% 11%!important;margin:0!important;display:flex;flex-direction:column}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card .ks-laudo-editor-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#tela_avaliacao#tela_avaliacao #ks-laudo-texto{flex:1;width:100%;height:100%!important;min-height:0!important;resize:none;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;padding:0!important;font:400 13px/1.6 Arial,Helvetica,sans-serif!important;color:#1b1b1b!important;text-align:justify}
+#tela_avaliacao#tela_avaliacao #ks-laudo-texto:focus{box-shadow:inset 0 0 0 2px rgba(42,167,157,.25)!important;border-radius:4px}
+@media (max-width:980px){#tela_avaliacao#tela_avaliacao #subtela_mapeamento.ativa{grid-template-columns:minmax(0,1fr)}#tela_avaliacao#tela_avaliacao #subtela_mapeamento>#ks_radar_exam_host{grid-column:1;grid-row:auto;position:static}#tela_avaliacao#tela_avaliacao #ks-laudo-card{grid-template-columns:minmax(0,1fr);grid-template-areas:"cab" "diag" "status" "doc" "rodape"}#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-document{position:static}}
+/* Etapa 3: direção clínica (cartão escuro) no topo da coluna */
+#tela_avaliacao#tela_avaliacao #ks-laudo-card{grid-template-areas:"dir doc" "cab doc" "diag doc" "status doc" "rodape doc"}
+#tela_avaliacao#tela_avaliacao #ks30_laudo_direcao{grid-area:dir;background:radial-gradient(120% 80% at 100% 0,#1F4D58,var(--a9-pet) 60%);border-radius:16px;padding:16px 18px;box-shadow:0 14px 30px -18px rgba(23,59,69,.6)}
+#tela_avaliacao#tela_avaliacao #ks30_laudo_direcao .ks30-radar-lider{display:flex;align-items:center;gap:14px}
+#tela_avaliacao#tela_avaliacao #ks30_laudo_direcao .ks30-radar-anel{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#B6F4ED calc(var(--pct,0)*1%),rgba(182,244,237,.15) 0);position:relative}
+#tela_avaliacao#tela_avaliacao #ks30_laudo_direcao .ks30-radar-anel::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--a9-pet)}
+#tela_avaliacao#tela_avaliacao #ks30_laudo_direcao .ks30-radar-anel b{position:relative;z-index:1;color:#fff;font:800 13px var(--a9-fonte)}
+#tela_avaliacao#tela_avaliacao #ks30_laudo_direcao small{display:block;font:700 11px var(--a9-fonte);letter-spacing:.09em;text-transform:uppercase;color:#B6F4ED}
+#tela_avaliacao#tela_avaliacao #ks30_laudo_direcao strong{display:block;color:#fff;font:700 15px/1.3 var(--a9-fonte)}
+#tela_avaliacao#tela_avaliacao #ks30_laudo_direcao:empty{display:none}
+/* Folha: faixa verde com o texto da clínica, como na impressão */
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-document::after{content:"FISIOTERAPIA\A REABILITAÇÃO\A MOVIMENTO";white-space:pre;position:absolute;top:3.2%;right:2.2%;width:19%;text-align:center;font:italic 800 clamp(8px,1vw,13px)/1.25 Arial,sans-serif;color:#fff;pointer-events:none}
+/* Status do motor: compacto */
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status:hover{-webkit-line-clamp:unset;display:block}
+/* Etapa 2: registro livre em linha (como no quadro) */
+#tela_avaliacao#tela_avaliacao #ks_exame_livre{display:grid!important;grid-template-columns:1fr 1fr;gap:0 12px}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>*{grid-column:1/-1}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>.input-group:has(#ks_exame_livre_resultado){grid-column:1}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>#ks_exame_livre_adicionar{grid-column:2;align-self:end;margin:0 0 14px!important;height:44px}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>details{order:9}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card{grid-template-rows:auto auto auto auto 1fr}
+#tela_avaliacao#tela_avaliacao #ks_exam_safety_review>*{padding:12px 14px!important;background:#fff!important;border:1px solid var(--a9-linha)!important;box-shadow:none!important}
+#tela_avaliacao#tela_avaliacao #ks_exam_safety_review :is(h2,h3,strong){font:700 13.5px var(--a9-fonte)!important;margin:0 0 4px!important}
+#tela_avaliacao#tela_avaliacao #ks_exam_safety_review p{font:400 12.5px/1.45 var(--a9-fonte)!important;color:var(--a9-suave)!important;margin:0!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-footer{gap:10px}
+
+/* ---- Etapa 2 · refinamento com dados reais ---- */
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host>.ks30-exame-hipotese>p{display:block}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-exame-caminho li{align-items:flex-start;line-height:1.35}
+#tela_avaliacao#tela_avaliacao #ks_radar_exam_host .ks30-exame-caminho li::before{margin-top:1px}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-region-chip{display:inline-flex!important;align-items:center;gap:8px;font:600 13px var(--a9-fonte)!important;background:#E6F6F3!important;border:1px solid var(--a9-teal)!important;color:var(--a9-pet)!important;border-radius:999px!important;padding:6px 8px 6px 13px!important;min-height:0!important;box-shadow:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-region-chip button{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--a9-suave)}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-region-chip button:hover{background:rgba(23,59,69,.08)}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>.region-strip{flex-wrap:wrap}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .region-strip>.btn-secondary{order:2}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento #ks-regions-selected{flex:0 1 auto}
+/* visão geral: linha discreta */
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-evaluation-overview{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-evaluation-overview>summary{font:600 13px var(--a9-fonte)!important;color:var(--a9-suave)!important}
+/* cartão da região */
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .cluster-region-card{background:#fff!important;border:1px solid var(--a9-linha)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(23,59,69,.05)!important;padding:18px 20px!important;font-family:var(--a9-fonte)}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .cluster-region-header{display:flex;align-items:center;justify-content:space-between;border:0!important;padding:0 0 12px!important;margin:0 0 4px!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .cluster-region-header .ks-kicker{display:none}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .cluster-region-header h2{font:700 18px var(--a9-fonte)!important;color:var(--a9-pet)!important;margin:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-region-mode{display:none}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-investigation-actions-head .ks-kicker{display:block;font:700 11.5px var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:#1E7F77!important;margin:0 0 10px}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-investigation-actions-head :is(strong,p){display:none}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-suggested-hypotheses{display:flex;flex-direction:column;gap:8px}
+/* linha de hipótese no padrão do quadro */
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-container{border:1px solid var(--a9-linha)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;padding:0!important;margin:0!important;overflow:hidden}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-summary{display:flex!important;align-items:center;gap:12px;padding:12px 14px!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-identity{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-identity::before{content:"";display:none}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-identity :is(strong,h3,h4,b){font:700 14.5px/1.3 var(--a9-fonte)!important;color:var(--a9-pet)!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-status{font:500 12px var(--a9-fonte)!important;color:var(--a9-suave)!important;background:none!important;padding:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-actions{display:flex;align-items:center;gap:6px;flex:none}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-actions>button{font:600 12.5px var(--a9-fonte)!important;border-radius:8px!important;padding:7px 10px!important;min-height:0!important;box-shadow:none!important;background:#fff!important;border:1px solid var(--a9-linha)!important;color:var(--a9-pet)!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-actions>.btn-link-compacto{border-color:transparent!important;color:var(--a9-suave)!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-actions>.ks-expand-tests,#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-actions>button:last-child{background:var(--a9-pet)!important;color:#fff!important;border-color:var(--a9-pet)!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-suggested-hypotheses>.btn-secondary{align-self:flex-start;font:600 13px var(--a9-fonte)!important;border:1px dashed #C9D6D3!important;background:#fff!important;border-radius:10px!important;box-shadow:none!important;color:var(--a9-suave)!important;padding:8px 12px!important}
+/* navegação: só os botões flutuando, sem faixa */
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>.cluster-focus-actions{position:sticky;bottom:16px;z-index:5;display:flex!important;justify-content:space-between!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;pointer-events:none}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>.cluster-focus-actions>button{pointer-events:auto;border-radius:12px!important;font:700 14px var(--a9-fonte)!important;padding:12px 18px!important;box-shadow:0 10px 24px -10px rgba(23,59,69,.45)!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>.cluster-focus-actions>.btn-primary{background:var(--a9-pet)!important;color:#fff!important;border:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>.cluster-focus-actions>.btn-secondary{background:#fff!important;color:var(--a9-pet)!important;border:1px solid var(--a9-linha)!important}
+/* resumo do exame e queixa no topo */
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>#ks_queixas_exame{background:none!important;border:0!important;padding:0 4px!important;box-shadow:none!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre_adicionar{height:44px}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-region-chip,#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-region-chip *{white-space:nowrap!important;flex:none!important;width:auto!important;max-width:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento #ks-regions-selected{flex:none!important;width:auto!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-tests{border-top:1px solid var(--a9-linha);padding:10px 14px 14px!important;background:#FBFCFC}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha{display:flex!important;align-items:center;gap:12px;padding:10px 0!important;border-bottom:1px dashed var(--a9-linha)!important;background:none!important;font:500 13.5px/1.4 var(--a9-fonte)!important;color:var(--a9-tinta,#1D3A40)!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha:last-child{border-bottom:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-resultado-select{flex:none;width:170px!important;font:500 13px var(--a9-fonte)!important;border:1px solid #D5E0DD!important;border-radius:8px!important;padding:6px 8px!important;background:#fff!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-chevron{background:var(--a9-pet)!important;color:#fff!important;border:0!important;border-radius:8px!important;font:600 12.5px var(--a9-fonte)!important;padding:7px 12px!important;box-shadow:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-chevron[aria-expanded=true]{background:#fff!important;color:var(--a9-pet)!important;border:1px solid var(--a9-linha)!important}
+/* ---- Etapa 2 · limpeza pedida (textos, alinhamento, botões) ---- */
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento :is(.ks-evaluation-overview,.ks-pd-exam-summary,.ks-region-mode,.cluster-region-header .ks-kicker,.ks-investigation-actions-head strong,.ks-investigation-actions-head p){display:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>#ks_queixas_exame{grid-column:1 / -1}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento:has(>#ks_queixas_exame:not([hidden]))>#ks_radar_exam_host{grid-row:2 / span 20}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento>.cluster-focus-actions{position:static!important;margin-top:4px!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>details{order:0;margin:0 0 12px!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>.input-group:has(#ks_exame_livre_resultado){margin:0!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>#ks_exame_livre_adicionar{margin:0!important;align-self:end}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>.input-group{margin:0 0 12px!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-summary{display:grid!important;grid-template-columns:1fr auto;align-items:center}
+/* ---- Etapa 2 · testes expandidos e redundâncias ---- */
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-tests :is(h4,.cluster-sub){display:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .cluster-veredito:not([class*="positivo"]):not([class*="negativo"]):not([class*="inconclus"]){display:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-suggested-hypotheses>.btn-secondary{display:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha{display:grid!important;grid-template-columns:minmax(0,1fr) 180px;gap:14px}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha .teste-resultado-select{width:180px!important;justify-self:end;height:36px}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha small{color:var(--a9-suave)!important;font-weight:400!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .ks-hypothesis-tests details>summary{font:600 13px var(--a9-fonte)!important;color:var(--a9-suave)!important;padding:10px 0 0}
+/* registro livre: Resultado + Adicionar na mesma linha; correlação abaixo */
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>.input-group:has(#ks_exame_livre_resultado){order:1;grid-column:1}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>#ks_exame_livre_adicionar{order:2;grid-column:2;align-self:end;height:44px}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>details{order:3;grid-column:1 / -1;margin:12px 0 0!important}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>:is(#ks_exame_livre_status,#ks_exame_livre_registros){order:4}
+#tela_avaliacao#tela_avaliacao #ks_exame_livre>#ks_exame_livre_status:empty{display:none}
+
+/* ---- Etapa 3 · refinamento ---- */
+#tela_avaliacao#tela_avaliacao #subtela_diagnostico.ativa{display:grid!important;grid-template-columns:minmax(300px,400px) minmax(0,1fr);grid-template-areas:"cab doc" "dir doc" "alertas doc" "diag doc" "status doc" "rodape doc" "resto doc";grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:24px;row-gap:12px;align-items:start}
+#tela_avaliacao#tela_avaliacao #subtela_diagnostico>#ks-laudo-card{display:contents!important}
+#tela_avaliacao#tela_avaliacao #subtela_diagnostico>:not(#ks-laudo-card):not(#ks_radar_report_host){grid-area:resto}
+#tela_avaliacao#tela_avaliacao #subtela_diagnostico>#ks_radar_report_host{grid-area:alertas;margin:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_diagnostico>#ks_radar_report_host:empty{display:none}
+#tela_avaliacao#tela_avaliacao #ks_radar_report_host .radar-launcher{width:100%;justify-content:flex-start;background:#FFF7E6!important;border:1px solid #F1D9A6!important;color:#7A5A12!important;border-radius:12px!important;box-shadow:none!important;padding:10px 14px!important;font:600 13.5px var(--a9-fonte)!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-heading{padding:0 2px}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-heading h2{font:700 20px var(--a9-fonte)!important;letter-spacing:0;text-transform:none;color:var(--a9-pet)!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-conclusao small{display:none!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>.ks-laudo-conclusao label{display:block;margin:0 0 8px}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status{-webkit-line-clamp:3;cursor:help}
+#tela_avaliacao#tela_avaliacao #ks_exam_safety_review:empty{display:none}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions>button{min-height:48px;display:flex;align-items:center;justify-content:center;line-height:1.2}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions>.btn-secondary{flex:0 0 auto}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions>.btn-primary{flex:1}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions>.btn-primary:disabled{background:#9DB5B1!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-opcoes{align-self:flex-start;margin:0!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-opcoes .ks-laudo-actions{display:flex;gap:8px;margin-top:8px}
+#tela_avaliacao#tela_avaliacao .ks-laudo-opcoes .ks-laudo-actions>button{font:600 13px var(--a9-fonte)!important;border-radius:10px!important;padding:8px 12px!important;box-shadow:none!important;background:#fff!important;border:1px solid var(--a9-linha)!important}
+@media (max-width:980px){#tela_avaliacao#tela_avaliacao #subtela_diagnostico.ativa{grid-template-columns:minmax(0,1fr);grid-template-areas:"cab" "dir" "alertas" "diag" "status" "doc" "rodape" "resto";grid-template-rows:none}}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status{line-height:19px!important;max-height:calc(19px*3 + 24px);-webkit-line-clamp:3}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status:hover{max-height:none}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>*{margin:0!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>#ks_exam_safety_review>*{margin:0!important}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status{box-sizing:content-box!important;max-height:57px}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status{box-sizing:border-box!important;padding:12px 14px 0!important;border-bottom:12px solid #FFF7E6!important;box-shadow:0 1px 0 #F1D9A6;max-height:82px}
+/* ---- Etapa 3 · ordem e agrupamento pedidos ---- */
+#tela_avaliacao#tela_avaliacao #subtela_diagnostico.ativa{grid-template-areas:"cab doc" "dir doc" "diag doc" "alertas doc" "status doc" "rodape doc" "resto doc"}
+/* status de revisão: discreto, sem caixa amarela */
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px 0 22px!important;max-height:none!important;-webkit-line-clamp:2;display:-webkit-box!important;font:400 12.5px/1.5 var(--a9-fonte)!important;color:var(--a9-suave)!important;position:relative}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status::before{content:"i";position:absolute;left:2px;top:1px;width:14px;height:14px;border-radius:50%;border:1px solid currentColor;font:700 9px/14px var(--a9-fonte);text-align:center}
+#tela_avaliacao#tela_avaliacao #ks-laudo-card>#ks-laudo-status:hover{-webkit-line-clamp:unset}
+/* revisão de segurança + "Revisei o relatório" no mesmo cartão */
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer{gap:0!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>#ks_exam_safety_review>*{border-radius:14px 14px 0 0!important;border-bottom:0!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>#ks_exam_safety_review:not(:empty)+.ks-laudo-review{border-radius:0 0 14px 14px!important;border-top:1px dashed var(--a9-linha)!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions{margin-top:14px!important}
+#tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-opcoes{margin-top:10px!important}
