@@ -804,16 +804,50 @@
     function posicionarModelo03(secao=document.getElementById('ks30_entrevista')){
         const inicio=document.getElementById('ks30_entrevista_inicio');
         const radar=document.getElementById('ks30_hma_bridge');
-        const cartao=radar?.closest('.hma-radar-card');
+        const cartao=radar?.closest('.hma-radar-card')||document.querySelector('#tela_avaliacao .hma-radar-card');
         const painelMovel=document.getElementById('ks30_radar_mobile');
         const workspace=document.querySelector('#tela_avaliacao .ks-eval-stage-one-workspace');
         const compacto=!!(painelMovel&&secao&&window.matchMedia?.('(max-width: 980px)').matches);
-        if(inicio)inicio.hidden=!secao;
-        const destino=inicio||radar;
-        if(secao&&destino&&secao.parentElement!==destino)destino.prepend(secao);
+        // Opção 9 aprovada (20/12/2026): no computador a pergunta fica no painel do Radar, logo abaixo do título;
+        // no celular continua logo após a queixa principal.
+        if(inicio)inicio.hidden=!secao||!compacto;
+        const topoRadar=!compacto&&(document.getElementById('ks30_radar_lider')||cartao?.querySelector(':scope > .hma-card-header'));
+        if(secao&&topoRadar){if(secao.previousElementSibling!==topoRadar)topoRadar.after(secao);}
+        else{const destino=inicio||radar;if(secao&&destino&&secao.parentElement!==destino)destino.prepend(secao);}
         if(painelMovel)painelMovel.hidden=!compacto;
         const destinoRadar=compacto?painelMovel:workspace;
         if(cartao&&destinoRadar&&cartao.parentElement!==destinoRadar)destinoRadar.appendChild(cartao);
+        // Ajuste de 20/12/2026: no computador o resumo da HMA e a direção para o exame ocupam a coluna da
+        // esquerda, abaixo da anamnese; o painel petróleo fica com hipótese e pergunta. No celular voltam ao painel.
+        const principal=document.querySelector('#tela_avaliacao .ks-eval-stage-one-main');
+        let resumo=document.getElementById('ks_radar_resumo_esquerda');
+        if(principal&&!resumo){resumo=document.createElement('section');resumo.id='ks_radar_resumo_esquerda';resumo.className='ks-radar-resumo-esquerda';resumo.setAttribute('aria-label','Resumo do Radar e direção para o exame');const anamnese=principal.querySelector(':scope > .hma-entry-card');if(anamnese)anamnese.after(resumo);else principal.appendChild(resumo);}
+        ['ks20_hma_radar','ks30_hma_bridge'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const alvo=compacto||!resumo?cartao:resumo;if(alvo&&el.parentElement!==alvo){if(alvo===cartao)cartao.querySelector(':scope > .ks-eval-radar-guide')?.before(el)||cartao.appendChild(el);else alvo.appendChild(el);}});
+        if(resumo)resumo.hidden=compacto||![...resumo.children].some(el=>!el.hidden);
+        // Pontos de atenção (alertas) no painel, logo abaixo da pergunta atual; no celular voltam ao lugar original.
+        const atencao=document.getElementById('ks_radar_context_host');
+        if(atencao&&cartao){
+            if(!document.getElementById('ks_radar_context_lugar')){const marca=document.createElement('span');marca.id='ks_radar_context_lugar';marca.hidden=true;atencao.before(marca);}
+            const entrevistaNoPainel=secao&&secao.parentElement===cartao?secao:null,ancora=entrevistaNoPainel||document.getElementById('ks30_radar_lider')||cartao.querySelector(':scope > .hma-card-header');
+            if(!compacto&&ancora){if(atencao.previousElementSibling!==ancora)ancora.after(atencao);}
+            else{const marca=document.getElementById('ks_radar_context_lugar');if(marca&&atencao.previousElementSibling!==marca)marca.after(atencao);}
+        }
+        atualizarLiderRadar(cartao,secao);
+    }
+    // Opção 9: hipótese que lidera a teia em destaque no topo do painel (anel com a força relativa).
+    function atualizarLiderRadar(cartao,secao){
+        if(!cartao)return;
+        let bloco=document.getElementById('ks30_radar_lider');
+        const li=secao?.querySelector('.ks30-teia-ranking li.is-lider'),meter=li?.querySelector('meter');
+        if(!li||!meter){bloco?.remove();return;}
+        const total=[...secao.querySelectorAll('.ks30-teia-ranking meter')].reduce((a,m)=>a+(Number(m.value)||0),0),pct=Math.round(100*(Number(meter.value)||0)/(total||1)),nome=(li.querySelector('span')?.textContent||li.textContent||'').trim();
+        if(!bloco){bloco=document.createElement('div');bloco.id='ks30_radar_lider';bloco.className='ks30-radar-lider';bloco.setAttribute('aria-live','polite');}
+        const cab=cartao.querySelector(':scope > .hma-card-header');if(cab&&bloco.previousElementSibling!==cab)cab.after(bloco);
+        const antes=bloco.dataset.nome===nome?Number(bloco.dataset.pct):null,delta=antes==null?0:pct-antes;
+        bloco.dataset.nome=nome;bloco.dataset.pct=String(pct);
+        bloco.style.setProperty('--pct',pct);
+        bloco.innerHTML='<span class="ks30-radar-anel" aria-hidden="true"><b>'+pct+'%</b></span><span><small>Hipótese principal'+(delta?' <em class="ks30-radar-delta '+(delta>0?'is-sobe':'is-desce')+'">'+(delta>0?'▲ ':'▼ ')+Math.abs(delta)+'%</em>':'')+'</small><strong>'+esc(nome)+'</strong></span>';
+        if(delta){bloco.classList.remove('is-mudou');void bloco.offsetWidth;bloco.classList.add('is-mudou');}
     }
 
     /* ---------- Perguntas dirigidas com opções (check) — 19/12/2026 ----------
@@ -1443,7 +1477,7 @@
         const inicio=document.getElementById('ks30_entrevista_inicio');
         if(inicio)inicio.hidden=true;
         const ativo=!!(plano&&!plano.insuficiente&&plano.regioes?.length);
-        host.closest('.hma-radar-card')?.classList.toggle('ks30-plano-ativo',ativo);
+        (host.closest('.hma-radar-card')||document.querySelector('#tela_avaliacao .hma-radar-card'))?.classList.toggle('ks30-plano-ativo',ativo);
         if(!plano||plano.insuficiente){host.hidden=true;host.innerHTML='';posicionarModelo03(null);return;}
         const top=plano.regioes.map(r=>plano.hipoteses.find(h=>h.regiaoId===r.id)).filter(Boolean);
         const outras=plano.hipoteses.filter(h=>!top.includes(h));

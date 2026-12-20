@@ -98,7 +98,7 @@
    radios.forEach(r=>r.addEventListener('change',()=>{mudarEstado(item,r.value);if(typeof agendarAutosaveKineSys==='function')agendarAutosaveKineSys();}));
    details.addEventListener('input',()=>atualizar(item));details.addEventListener('change',()=>atualizar(item));
   });
-  const source=el('div','context-source'),sourceBody=fonte.querySelector('.disclosure-body');source.append(sourceBody);const footer=document.querySelector('#subtela_triagem > .context-final-actions');if(footer)footer.prepend(source);else content.append(source);fonte.remove();
+  const source=el('div','context-source'),sourceBody=fonte.querySelector('.disclosure-body');source.append(sourceBody);/* Opção 9 (20/12/2026): a fonte dos dados fecha os antecedentes; o rodapé leva só os botões. */content.append(source);fonte.remove();
   card.querySelectorAll('.context-extra>summary').forEach(s=>s.prepend(icon('plus')));
   const sourceLabel=source.querySelector('label');if(sourceLabel){sourceLabel.classList.remove('clinical-visually-hidden');sourceLabel.textContent='Fonte dos dados';}
   // One canonical physical-activity input, moved rather than copied or replaced.
