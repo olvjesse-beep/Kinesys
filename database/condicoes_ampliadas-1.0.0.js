@@ -80,6 +80,7 @@
         'Comum em musculação (supino, mergulho, tríceps testa) e arremesso. Dor súbita com perda de extensão ativa sugere ruptura.')
     ],
     punho_mao: [
+      // Escafoide e canal de Guyon já existem no módulo de punho (punho_escafoide, punho_ulnar_guyon): não duplicar.
       C('lesao_lcu_polegar', 'Lesão do Ligamento Colateral Ulnar do Polegar (polegar do esquiador)',
         ['colateral ulnar do polegar', 'polegar do esquiador', 'polegar do goleiro', 'polegar abriu', 'polegar para fora'],
         ['Estresse em valgo da MCF do polegar em extensão e a 30° de flexão (comparar com o lado oposto)',
@@ -180,10 +181,156 @@
     ]
   };
 
+
+  // 3ª rodada de armadilhas (19/12/2026): condições comuns que faltavam (sem neurologia central nem uroginecologia).
+  const MAIS = {
+    joelho: [
+      C('pos_operatorio_lca', 'Pós-operatório de Reconstrução do LCA',
+        ['reconstrucao do lca', 'reconstrucao do cruzado', 'plastia do lca', 'ligamentoplastia', 'operou o lca', 'pos operatorio de lca'],
+        ['Data da cirurgia, tipo de enxerto e restrições do protocolo do cirurgião', 'Extensão completa (déficit de extensão) e flexão', 'Derrame articular (teste do abaulamento/stroke test)', 'Ativação do quadríceps / elevação da perna estendida sem lag', 'Critérios funcionais de progressão (força, hop tests na fase tardia)'],
+        'Reabilitação guiada por critérios e pelo tempo de enxerto. Prioridades iniciais: extensão completa, controle de derrame e ativação do quadríceps.', 'pos_operatorio'),
+      C('pos_operatorio_artroplastia_joelho', 'Pós-operatório de Artroplastia (Prótese) de Joelho',
+        ['protese de joelho', 'artroplastia de joelho', 'artroplastia total de joelho', 'atj'],
+        ['ADM de flexão e extensão (metas funcionais)', 'Edema, cicatriz e sinais de infecção', 'Força de quadríceps e marcha', 'Sinais de TVP (panturrilha)', 'Levantar da cadeira e escadas'],
+        'Prioridade: extensão completa, flexão funcional, controle de edema e marcha. Dor/vermelhidão/febre crescentes exigem contato com o cirurgião.', 'pos_operatorio'),
+      C('fratura_patela_pos_operatorio', 'Fratura de Patela — reabilitação',
+        ['fratura de patela', 'fratura da patela', 'fratura da rotula'],
+        ['Restrições de flexão do protocolo', 'Elevação da perna estendida (mecanismo extensor)', 'Mobilidade patelar e cicatriz', 'ADM e força progressivas'],
+        'Respeitar a progressão de flexão definida pelo cirurgião; avaliar integridade do mecanismo extensor.', 'pos_operatorio'),
+      C('bursite_prepatelar', 'Bursite Pré-patelar',
+        ['bursite pre patelar', 'bursite prepatelar', 'joelho de freira', 'joelho de carpinteiro', 'inchaco em cima da patela'],
+        ['Inspeção: tumefação flutuante sobre a patela', 'Calor, rubor e febre (excluir bursite séptica)', 'ADM preservada (diferencia de derrame intra-articular)'],
+        'Associada a ajoelhar repetitivo. Bursa quente/vermelha com febre: suspeitar de infecção e encaminhar.'),
+      C('osteocondrite_dissecante_joelho', 'Osteocondrite Dissecante do Joelho',
+        ['osteocondrite', 'osteocondrite dissecante', 'lesao osteocondral'],
+        ['Dor difusa com atividade em adolescente', 'Sinal de Wilson (rotação interna da tíbia em extensão)', 'Sintomas mecânicos (corpo livre)', 'Encaminhar para imagem se suspeita'],
+        'Típica de adolescentes ativos; sintomas mecânicos sugerem fragmento instável.'),
+      C('sinding_larsen_johansson', 'Apofisite do Polo Inferior da Patela (Sinding-Larsen-Johansson)',
+        ['sinding larsen', 'polo inferior da patela'],
+        ['Palpação do polo inferior da patela', 'Dor em salto/agachamento', 'Fase de crescimento e volume esportivo'],
+        'Equivalente juvenil da tendinopatia patelar (10–14 anos). Gestão de carga.')
+    ],
+    lombar: [
+      C('sindrome_facetaria_lombar', 'Dor Lombar de Padrão Facetário',
+        ['facetaria', 'artrose facetaria', 'sindrome facetaria', 'dor ao inclinar para tras'],
+        ['Dor à extensão e extensão-rotação (quadrante lombar)', 'Dor paravertebral unilateral sem déficit neurológico', 'Alívio em flexão', 'Exame neurológico normal'],
+        'Padrão clínico, não diagnóstico de imagem: dor em extensão/rotação, sem sinais radiculares. A artrose facetária em exame é comum em assintomáticos.'),
+      C('dor_discogenica_lombar', 'Dor Lombar de Padrão Discogênico (sem radiculopatia)',
+        ['discogenica', 'dor discal', 'discopatia', 'piora ao sentar e inclinar para frente'],
+        ['Dor central agravada por flexão e sedestação prolongada', 'Centralização/periferização em movimentos repetidos (MDT)', 'Exame neurológico normal'],
+        'Achado de disco na imagem não define a dor. Use a resposta a movimentos repetidos para direcionar a conduta.'),
+      C('espondiloartrite_rastreamento', 'Dor Lombar Inflamatória — rastreamento de espondiloartrite',
+        ['espondilite', 'espondilite anquilosante', 'espondiloartrite', 'dor lombar inflamatoria', 'sacroileite'],
+        ['Critérios de dor inflamatória: início < 40 anos, insidioso, melhora com exercício, não melhora com repouso, dor noturna (melhora ao levantar)', 'Rigidez matinal > 30 min, dor alternante nas nádegas', 'Uveíte, psoríase, doença inflamatória intestinal, entesites', 'Encaminhar para reumatologia (HLA-B27/PCR/imagem)'],
+        'Rastreamento: ≥4 de 5 critérios de dor inflamatória justificam avaliação reumatológica. O exercício é parte central do tratamento.', 'rastreamento'),
+      C('lesao_muscular_lombar_aguda', 'Lombalgia Aguda Pós-esforço (distensão musculoligamentar)',
+        ['mau jeito', 'distensao lombar', 'travou a coluna', 'dor lombar aguda'],
+        ['Mecanismo de esforço, dor paravertebral', 'Espasmo protetor e limitação de ADM', 'Exame neurológico normal', 'Bandeiras vermelhas negativas'],
+        'Curso geralmente favorável: educação, manter-se ativo e progressão de movimento.'),
+      C('dor_cintura_pelvica_gestacional', 'Dor da Cintura Pélvica na Gestação / Pós-parto',
+        ['dor pelvica na gestacao', 'dor na pelve gravida', 'sinfise pubica', 'dor no pubis na gravidez', 'cintura pelvica'],
+        ['Teste P4 (thigh thrust posterior)', 'Elevação ativa da perna estendida (ASLR)', 'Palpação do ligamento sacroilíaco dorsal longo e da sínfise', 'Teste de Patrick-FABER'],
+        'Comum a partir do 2º trimestre: dor sacroilíaca/sínfise ao virar na cama, subir escada, ficar num pé só. Estabilização e educação.')
+    ],
+    coluna_toracica: [
+      C('escoliose_idiopatica', 'Escoliose (idiopática do adolescente / degenerativa do adulto)',
+        ['escoliose', 'coluna torta', 'desvio da coluna', 'gibosidade'],
+        ['Teste de Adams (flexão anterior) e escoliômetro', 'Assimetria de ombros, escápulas e triângulo do talhe', 'Estágio de crescimento (Risser/menarca)', 'Dor + escoliose rígida ou neurológica: investigar'],
+        'Escoliose dolorosa em criança não é o padrão idiopático habitual: investigar. Conduta conservadora específica (ex.: Schroth) conforme o ângulo e o crescimento.'),
+      C('hipercifose_postural_scheuermann', 'Hipercifose Torácica (postural / Scheuermann)',
+        ['hipercifose', 'corcunda', 'cifose', 'scheuermann', 'ombros caidos para frente'],
+        ['Cifose corrige ativamente em extensão (postural) ou é rígida (Scheuermann)', 'Mobilidade torácica em extensão', 'Encurtamento de peitoral e isquiotibiais'],
+        'Rígida no adolescente sugere Scheuermann (confirmação por imagem). Fortalecimento extensor e mobilidade.')
+    ],
+    cervical: [
+      C('whiplash_wad', 'Distúrbio Associado ao Chicote (Whiplash / WAD)',
+        ['chicote', 'whiplash', 'efeito chicote', 'batida de carro por tras', 'acidente de carro'],
+        ['Classificação de Quebec (WAD I–IV)', 'Regra canadense da coluna cervical antes do exame físico', 'Dor, ADM, sinais neurológicos', 'Escalas de incapacidade (NDI) e medo do movimento'],
+        'Após excluir fratura/instabilidade (regra canadense), manter-se ativo com exercício progressivo. Atenção a fatores psicossociais.'),
+      C('tontura_cervicogenica', 'Tontura Cervicogênica',
+        ['tontura ao girar o pescoco', 'tontura cervical', 'tontura cervicogenica', 'desequilibrio com dor no pescoco'],
+        ['Excluir causas vestibulares (Dix-Hallpike) e vasculares (5 Ds e 3 Ns)', 'Teste de torção do pescoço com tronco rodado', 'Senso de posição articular cervical'],
+        'Diagnóstico de exclusão: tontura associada à dor/rigidez cervical. Sinais vasculares exigem encaminhamento.')
+    ],
+    ombro: [
+      C('pos_operatorio_reparo_manguito', 'Pós-operatório de Reparo do Manguito Rotador',
+        ['reparo do manguito', 'sutura do manguito', 'operou o manguito', 'cirurgia do manguito', 'reinsercao do manguito'],
+        ['Data, tamanho da lesão e restrições (tipoia, ADM passiva/ativa)', 'ADM passiva protegida conforme fase', 'Controle de dor e rigidez', 'Progressão para ativo e força conforme protocolo'],
+        'Respeitar a cicatrização do tendão (fases). Rigidez precoce e falha do reparo são os riscos principais.', 'pos_operatorio'),
+      C('pos_operatorio_artroplastia_ombro', 'Pós-operatório de Artroplastia de Ombro',
+        ['protese de ombro', 'artroplastia de ombro', 'protese reversa'],
+        ['Tipo de prótese (anatômica × reversa) e restrições', 'ADM conforme protocolo (evitar extensão/rotação interna na reversa inicial)', 'Força do deltoide'],
+        'Na prótese reversa, o deltoide é o motor principal; respeitar precauções de luxação.', 'pos_operatorio'),
+      C('fratura_clavicula', 'Fratura de Clavícula — reabilitação',
+        ['fratura de clavicula', 'fratura da clavicula', 'quebrou a clavicula'],
+        ['Tratamento conservador × cirúrgico e tempo', 'ADM do ombro conforme liberação', 'Força escapular e do manguito', 'Consolidação (dor focal, crepitação)'],
+        'Mobilidade precoce protegida; carga progressiva após consolidação.', 'pos_operatorio')
+    ],
+    punho_mao: [
+      C('artrite_reumatoide_mao_rastreamento', 'Sinovite Inflamatória das Mãos — rastreamento',
+        ['artrite reumatoide', 'maos inchadas', 'sinovite', 'rigidez matinal nas maos'],
+        ['Edema simétrico de MCF/IFP e punhos', 'Rigidez matinal > 1 hora', 'Squeeze test das MCF', 'Encaminhar para reumatologia (janela de oportunidade)'],
+        'Sinovite poliarticular simétrica é encaminhamento prioritário; tratamento precoce muda o prognóstico.', 'rastreamento')
+    ],
+    quadril: [
+      // quadril_pelve_gestacao: "pelve" abre a região quadril; mesma condição registrada na lombar.
+      C('dor_cintura_pelvica_gestacional', 'Dor da Cintura Pélvica na Gestação / Pós-parto',
+        ['dor pelvica na gestacao', 'dor na pelve gravida', 'sinfise pubica', 'dor no pubis na gravidez', 'cintura pelvica'],
+        ['Teste P4 (thigh thrust posterior)', 'Elevação ativa da perna estendida (ASLR)', 'Palpação do ligamento sacroilíaco dorsal longo e da sínfise', 'Teste de Patrick-FABER'],
+        'Comum a partir do 2º trimestre: dor sacroilíaca/sínfise ao virar na cama, subir escada, ficar num pé só. Estabilização e educação.'),
+      C('pos_operatorio_artroplastia_quadril', 'Pós-operatório de Artroplastia (Prótese) de Quadril',
+        ['protese de quadril', 'artroplastia de quadril', 'artroplastia total de quadril', 'atq'],
+        ['Via de acesso e precauções de luxação', 'Marcha e dispositivo auxiliar', 'Força de abdutores (Trendelenburg)', 'Discrepância de membros', 'Sinais de TVP/infecção'],
+        'Respeitar precauções conforme a via de acesso; força de abdutores e marcha são prioridades.', 'pos_operatorio'),
+      C('osteonecrose_cabeca_femoral', 'Osteonecrose da Cabeça Femoral — suspeita',
+        ['osteonecrose', 'necrose avascular', 'necrose da cabeca do femur'],
+        ['Dor inguinal profunda, inclusive em repouso/noturna', 'Perda de rotação interna', 'Fatores de risco: corticoide, álcool, anemia falciforme, trauma', 'Encaminhar para ressonância'],
+        'Suspeitar diante de fatores de risco e dor inguinal desproporcional. Diagnóstico precoce muda a conduta.', 'seguranca'),
+      C('contusao_muscular_coxa', 'Contusão Muscular da Coxa (joelhada / "paulistinha")',
+        ['paulistinha', 'joelhada', 'contusao na coxa', 'pancada na coxa'],
+        ['Hematoma e dor à palpação', 'Flexão do joelho em prono (gravidade)', 'Evitar massagem/calor agressivos nas primeiras 48–72 h', 'Vigiar miosite ossificante e síndrome compartimental'],
+        'Classificar pela flexão do joelho; progressão de ADM indolor.'),
+      C('epifisiolise_perthes_alerta', 'Criança/adolescente mancando — doença do quadril (epifisiólise / Perthes)',
+        ['epifisiolise', 'perthes', 'crianca mancando', 'adolescente mancando'],
+        ['Dor no joelho/coxa pode ser referida do quadril: examinar SEMPRE o quadril', 'Perda de rotação interna, rotação externa obrigatória na flexão (Drehmann)', 'Encaminhar para imagem'],
+        'Epifisiólise: 10–16 anos, sobrepeso. Perthes: 4–10 anos. Não liberar carga sem imagem.', 'seguranca')
+    ],
+    tornozelo_pe: [
+      C('sindrome_estresse_tibial_medial', 'Síndrome do Estresse Tibial Medial (canelite)',
+        ['canelite', 'shin splints', 'estresse tibial', 'dor na canela ao correr', 'periostite'],
+        ['Dor difusa (> 5 cm) na borda posteromedial da tíbia', 'Dor focal e noturna sugere fratura por estresse (teste do salto/hop)', 'Carga de treino, calçado, pisada'],
+        'Gestão de carga. Dor focal, noturna ou que impede o apoio: investigar fratura por estresse da tíbia.'),
+      C('sindrome_compartimental_esforco', 'Síndrome Compartimental Crônica de Esforço',
+        ['sindrome compartimental', 'perna endurece ao correr', 'pressao na perna ao correr'],
+        ['Dor/pressão/queimação que surge num volume previsível de exercício e some em minutos de repouso', 'Exame em repouso normal', 'Parestesia no dorso do pé durante o exercício', 'Encaminhar para medida de pressão'],
+        'Diferenciar de canelite (dor óssea) e de claudicação vascular (idade/fatores de risco).'),
+      C('fratura_quinto_metatarso', 'Fratura da Base do 5º Metatarso (avulsão / Jones)',
+        ['quinto metatarso', 'base do quinto', 'fratura de jones', 'fratura do quinto'],
+        ['Regra de Ottawa: dor à palpação da base do 5º metatarso', 'Capacidade de apoio', 'RX'],
+        'Avulsão costuma consolidar com carga protegida; Jones (zona 2) tem risco de não consolidação.', 'seguranca'),
+      C('apofisite_calcaneo_sever', 'Apofisite do Calcâneo (Sever)',
+        ['sever', 'apofisite do calcaneo', 'calcanhar de crianca'],
+        ['Teste de compressão lateromedial do calcâneo (squeeze)', 'Dor ao correr/saltar, 8–14 anos', 'Encurtamento de tríceps sural'],
+        'Autolimitada; gestão de carga, calcanheira e alongamento.'),
+      C('haglund_bursite_retrocalcanea', 'Deformidade de Haglund / Bursite Retrocalcânea',
+        ['haglund', 'bursite retrocalcanea', 'caroco atras do calcanhar', 'sapato aperta atras do calcanhar'],
+        ['Proeminência posterossuperior do calcâneo', 'Teste dos dois dedos (dor anterior ao Aquiles)', 'Diferenciar de tendinopatia insercional do Aquiles'],
+        'Ajuste do calçado e carga; evitar alongamento agressivo em dorsiflexão na fase irritável.')
+    ]
+  };
+
+  // Palavras-chave extras para condições que já existem no banco (bateria de armadilhas, 19/12/2026).
+  const PALAVRAS_EXTRAS = {
+    ombro: { dor_ombro_relacionada_manguito: ['dor ao dormir de lado', 'dor ao deitar sobre o ombro', 'dor ao deitar de lado', 'dor noturna ao deitar sobre o ombro', 'testes de impacto positivos'] },
+    punho_mao: { dedo_martelo_mao: ['nao estica a ponta do dedo', 'ponta do dedo caida', 'ponta do dedo nao estica'], tunel_carpo: ['formigamento nas maos a noite', 'acorda com a mao dormente'] },
+    lombar: { dor_sacroiliaca_provocacao: ['dor na pelve ao virar na cama'] },
+    tornozelo_pe: { neuropatia_periferica: ['formigamento no pe', 'formigamento nos pes'] }
+  };
+
   function instalarBanco(banco) {
     if (!banco || typeof banco !== 'object') return 0;
     let total = 0;
-    Object.entries(CONDICOES).forEach(([regiaoId, itens]) => {
+    [...Object.entries(CONDICOES), ...Object.entries(MAIS)].forEach(([regiaoId, itens]) => {
       const reg = banco[regiaoId];
       if (!reg) return;
       reg.diferenciais = Array.isArray(reg.diferenciais) ? reg.diferenciais : [];
@@ -193,9 +340,19 @@
         total++;
       });
     });
+    Object.entries(PALAVRAS_EXTRAS).forEach(([regiaoId, mapa]) => {
+      const reg = banco[regiaoId];
+      if (!reg) return;
+      [...(reg.clusters || []), ...(reg.diferenciais || [])].forEach(item => {
+        const extras = item && mapa[item.id];
+        if (!extras) return;
+        item.palavrasChaveHMA = Array.isArray(item.palavrasChaveHMA) ? item.palavrasChaveHMA : [];
+        extras.forEach(p => { if (!item.palavrasChaveHMA.includes(p)) item.palavrasChaveHMA.push(p); });
+      });
+    });
     return total;
   }
 
-  root.KineSysCondicoesAmpliadas = Object.freeze({ versao: '1.0.0', condicoes: CONDICOES, instalarBanco });
+  root.KineSysCondicoesAmpliadas = Object.freeze({ versao: '1.1.0', condicoes: CONDICOES, mais: MAIS, instalarBanco });
   if (typeof BANCO_MAPEAMENTO_CLINICO !== 'undefined') instalarBanco(BANCO_MAPEAMENTO_CLINICO);
 })(typeof window !== 'undefined' ? window : globalThis);
