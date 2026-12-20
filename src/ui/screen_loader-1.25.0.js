@@ -20,7 +20,7 @@
     const BUNDLES=Object.freeze({
         tela_avaliacao:Object.freeze({
             id:'avaliacao',
-            fragment:'screens/tela_avaliacao.html?v=20261030-edicao-diagnostico-r1&finalizacao=20261130-r1&entrevista_mobile=20261219-r1',
+            fragment:'screens/tela_avaliacao.html?v=20261030-edicao-diagnostico-r1&finalizacao=20261130-r1&entrevista_mobile=20261219-r1&opcao9=20261220-r3',
             styles:Object.freeze([
                 'styles/design_clinical.css?v=20261012-visual-harmony-r1',
                 'styles/design_clinical_direction-1.17.0.css',
@@ -30,7 +30,8 @@
                 'styles/clinical_reasoning_hma-3.0.0.css?v=20260910-r1&queixas=20261127-lado-r1&radar=20261219-entrevista-r1&entrevista_mobile=20261219-r1&check=20261219-r3&teia=20261219-r1',
                 'styles/radar_clinico_focus-3.0.0.css?v=20260910-r1&modelo03=20261219-r1',
                 'styles/dialog_rascunho_focus-1.0.0.css?v=20260910-r1',
-                'styles/evaluation_free_exam-1.0.0.css?v=20261023-exame-livre-r1'
+                'styles/evaluation_free_exam-1.0.0.css?v=20261023-exame-livre-r1',
+                'styles/avaliacao_opcao9-1.0.0.css?v=20261220-r3'
             ]),
             scripts:Object.freeze([
                 'src/clinical/cirurgias-1.18.0.js?v=20260902-r1',
@@ -46,17 +47,17 @@
                 'src/clinical/evaluation_document_review-1.0.0.js?v=20261024-semantica-seis-r2&finalizacao=20261130-r1',
                 'database/clinical_evidence_profiles-1.0.0.js?v=20261027-radar-condicoes-r1',
                 'src/clinical/clinical_evidence_reasoning-1.0.0.js?v=20261027-radar-condicoes-r1',
-                'src/clinical/clinical_engine-1.17.0.js?v=20261106-aprovacao-hipotese-r1&anterior=20261024-linguagem-contextual-r2&radar=20261219-entrevista-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1',
+                'src/clinical/clinical_engine-1.17.0.js?v=20261106-aprovacao-hipotese-r1&anterior=20261024-linguagem-contextual-r2&radar=20261219-entrevista-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1&opcao9=20261220-r3',
                 'src/clinical/evaluation_free_exam-1.0.0.js?v=20261023-exame-livre-r1&eva=20261026-lightglass-r1&narrativa=20261026-assuntos-r1&queixas=20261127-r1&sintese=20261130-r1',
                 'src/clinical/evaluation_workspace-1.17.0.js?v=20261106-diagnostico-relatorio-r1&laco=20261220-r1&corrido=20261220-r1&formal=20261220-r4&cirurgias=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&narrativa=20261026-assuntos-r1&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&queixas=20261127-r1&sintese=20261130-r1&finalizacao=20261130-r1&validacao=20261130-r1&radar_laudo=20261219-r1&qualidade=20261219-r2',
                 'src/clinical/proms_escalas.js',
-                'src/clinical/evaluation_context_panels-1.18.3.js?v=20261025-relatorio-cirurgias-r1&anterior=20261020-contexto-indice-r1&eva=20261026-lightglass-r1&queixas=20261127-lado-r1&radar=20261219-entrevista-r1&check=20261219-r3&teia=20261219-r1',
+                'src/clinical/evaluation_context_panels-1.18.3.js?opcao9=20261220-r1&v=20261025-relatorio-cirurgias-r1&anterior=20261020-contexto-indice-r1&eva=20261026-lightglass-r1&queixas=20261127-lado-r1&radar=20261219-entrevista-r1&check=20261219-r3&teia=20261219-r1',
                 'src/clinical/avaliacao_experiencia-1.22.0.js?v=20261012-visual-harmony-r4&finalizacao=20261130-r1',
                 'database/condicoes_ampliadas-1.0.0.js?v=20261219-ampliadas-r3',
                 'database/perfil_paciente_condicoes-1.0.0.js?v=20261219-cadastro-r5',
                 'database/perguntas_check-1.0.0.js?v=20261219-check-r3',
                 'database/perguntas_teia-1.0.0.js?v=20261219-teia-r4',
-                'src/clinical/clinical_reasoning_hma-3.0.0.js?v=20261027-radar-condicoes-r1&queixas=20261127-hma-unica-r1&validacao=20261130-r1&radar=20261219-entrevista-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1&cadastro=20261219-r1&check=20261219-r3&armadilhas=20261219-r2&teia=20261219-r4&desempenho=20261219-r1&laco=20261220-r1',
+                'src/clinical/clinical_reasoning_hma-3.0.0.js?opcao9=20261220-r1&v=20261027-radar-condicoes-r1&queixas=20261127-hma-unica-r1&validacao=20261130-r1&radar=20261219-entrevista-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1&cadastro=20261219-r1&check=20261219-r3&armadilhas=20261219-r2&teia=20261219-r4&desempenho=20261219-r1&laco=20261220-r1',
                 'src/clinical/clinical_region_loader-1.0.0.js?v=20261022-radar-evidencias-r1&qualidade=20261219-r2&ampliadas=20261219-r1'
             ]),
             afterLoad(){

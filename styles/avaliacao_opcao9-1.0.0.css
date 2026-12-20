@@ -1,0 +1,309 @@
+/* Etapa 1 da Avaliação — reconstrução visual no padrão da opção 9 (20/12/2026).
+   Um único sistema de componentes para a etapa: cartão, rótulo de seção, campo, chip,
+   controle segmentado, botão de opção, barra de hipótese. Escopo: #subtela_triagem.
+   Nenhum id, data-attribute ou comportamento muda; a lógica clínica é a mesma. */
+#tela_avaliacao #subtela_triagem{
+ --a9-pet:#173B45;--a9-pet2:#1F4D58;--a9-teal:#2AA79D;--a9-teal-esc:#1E7F77;--a9-menta:#B6F4ED;--a9-menta-bg:#E6F6F3;
+ --a9-tinta:#1D3A40;--a9-suave:#5F767C;--a9-linha:#E1E9E7;--a9-campo:#FBFCFC;--a9-fundo:#F3F6F5;
+ --a9-fonte:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;--a9-r:14px;--a9-rc:10px;font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--a9-tinta)}
+
+/* ---------- Grade ---------- */
+#tela_avaliacao #subtela_triagem .ks-eval-stage-one-workspace{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(360px,420px)!important;gap:20px!important;align-items:start!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;margin:0!important}
+#tela_avaliacao #subtela_triagem .ks-eval-stage-one-main{display:flex!important;flex-direction:column;gap:16px;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;min-width:0}
+
+/* ---------- Cartão ---------- */
+#tela_avaliacao #subtela_triagem :is(.clinical-primary-shell,.hma-entry-card,.clinical-secondary-card,.ks-radar-resumo-esquerda>section){background:#fff!important;border:1px solid var(--a9-linha)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(23,59,69,.05)!important;padding:20px 22px!important;margin:0!important;flex:none!important;animation:a9-sobe .45s cubic-bezier(.2,.8,.2,1) both}
+#tela_avaliacao #subtela_triagem .hma-entry-card{animation-delay:.06s}
+#tela_avaliacao #subtela_triagem .clinical-secondary-card{margin-top:16px!important;animation-delay:.12s}
+#tela_avaliacao #subtela_triagem :is(.clinical-topbar,.hma-entry-card>.card-header,.clinical-secondary-card>.clinical-section-heading){display:flex;align-items:center;gap:12px;border:0!important;padding:0!important;margin:0 0 14px!important;background:none!important}
+#tela_avaliacao #subtela_triagem :is(.clinical-topbar,.hma-entry-card>.card-header,.clinical-secondary-card>.clinical-section-heading)::after{content:"";flex:1;height:1px;background:var(--a9-linha)}
+
+/* ---------- Rótulo de seção ---------- */
+#tela_avaliacao #subtela_triagem :is(.clinical-topbar h2,#hma_card_titulo,.clinical-secondary-card>.clinical-section-heading h2,#ks20_hma_radar>strong,#ks20_hma_insights>div>strong,#ks30_hma_bridge>strong:first-child){font:700 11.5px/1.3 var(--a9-fonte)!important;letter-spacing:.09em!important;text-transform:uppercase!important;color:var(--a9-teal-esc)!important;margin:0!important}
+
+/* ---------- Campos ---------- */
+#tela_avaliacao #subtela_triagem :is(.input-group,.hma-principal)>label,#tela_avaliacao #subtela_triagem label[for]{display:flex;justify-content:space-between;align-items:baseline;font:600 13px/1.4 var(--a9-fonte)!important;color:var(--a9-tinta)!important;margin:0 0 6px!important}
+#tela_avaliacao #subtela_triagem label[for] small{font:500 12px var(--a9-fonte);color:var(--a9-suave)}
+#tela_avaliacao #subtela_triagem :is(input[type=text],input[type=number],input[type=search],input:not([type]),select,textarea){font:400 15px/1.45 var(--a9-fonte)!important;color:var(--a9-tinta)!important;background:var(--a9-campo)!important;border:1px solid #D5E0DD!important;border-radius:var(--a9-rc)!important;padding:10px 12px!important;min-height:44px;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
+#tela_avaliacao #subtela_triagem :is(input,select,textarea):focus{border-color:var(--a9-teal)!important;box-shadow:0 0 0 3px rgba(42,167,157,.15)!important;outline:0}
+#tela_avaliacao #subtela_triagem .input-group{margin:0 0 14px!important}
+#tela_avaliacao #subtela_triagem :is(.helper-text,[data-queixa-regiao],.context-message,.context-panel-heading p){font:400 12.5px/1.45 var(--a9-fonte)!important;color:var(--a9-suave)!important;margin:6px 0 0!important}
+#tela_avaliacao #subtela_triagem .patient-strip{display:flex!important;flex-wrap:wrap;gap:12px!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
+#tela_avaliacao #subtela_triagem .patient-strip>.input-group{flex:1 1 170px;margin:0!important;padding:0!important;background:none!important;border:0!important}
+#tela_avaliacao #subtela_triagem .patient-strip>.patient-age{flex:0 0 92px}
+
+/* Queixa principal em destaque */
+#tela_avaliacao #subtela_triagem #ks_queixas_avaliacao{margin:0 0 14px!important;padding:0!important;background:none!important;border:0!important}
+#tela_avaliacao #subtela_triagem #ks_queixa_principal_linha .input-group{margin:0!important}
+#tela_avaliacao #subtela_triagem #ks_queixa_principal_linha input[data-queixa-texto]{font-size:16px!important;border:2px solid var(--a9-teal)!important;background:#fff!important;border-radius:12px!important;padding:12px 14px!important;box-shadow:0 0 0 4px rgba(42,167,157,.10)!important}
+#tela_avaliacao #subtela_triagem .ks-queixas-linha{margin:10px 0 0!important;padding:0!important;background:none!important;border:0!important}
+#tela_avaliacao #subtela_triagem .ks-queixas-toggle{display:inline-flex!important;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+#tela_avaliacao #subtela_triagem .ks-queixas-toggle span{font:500 13px var(--a9-fonte)!important;color:var(--a9-suave)!important}
+#tela_avaliacao #subtela_triagem .hma-principal{display:block!important;flex:none!important;padding:0!important}
+#tela_avaliacao #subtela_triagem #paciente_hma{flex:none!important;min-height:110px!important;height:130px!important;max-height:360px;resize:vertical}
+
+/* Mecanismo + fatores de piora */
+#tela_avaliacao #subtela_triagem .hma-entry-card .hma-below-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px;margin:14px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#tela_avaliacao #subtela_triagem .hma-below-controls>*,#tela_avaliacao #subtela_triagem .hma-below-controls :is(.fatores-piora-compactos,.compact-chips){position:static!important;float:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;width:auto!important;max-width:none!important;transform:none!important;inset:auto!important}
+#tela_avaliacao #subtela_triagem .hma-below-controls select{max-width:340px}
+
+/* ---------- Chip (checkbox) ---------- */
+#tela_avaliacao #subtela_triagem .compact-chips,#tela_avaliacao #subtela_triagem .checkbox-group{display:flex!important;flex-wrap:wrap;gap:8px!important;margin:0 0 12px!important;padding:0!important;border:0!important;background:none!important}
+#tela_avaliacao #subtela_triagem .checkbox-pill{position:relative;margin:0!important;padding:0!important;border:0!important;background:none!important}
+#tela_avaliacao #subtela_triagem .checkbox-pill input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;pointer-events:none}
+#tela_avaliacao #subtela_triagem .checkbox-pill span{display:inline-flex;align-items:center;gap:6px;font:500 13px/1 var(--a9-fonte)!important;color:var(--a9-tinta)!important;background:#fff!important;border:1px solid #D5E0DD!important;border-radius:999px!important;padding:8px 13px!important;cursor:pointer;transition:background .15s,border-color .15s}
+#tela_avaliacao #subtela_triagem .checkbox-pill span:hover{border-color:var(--a9-teal)!important}
+#tela_avaliacao #subtela_triagem .checkbox-pill input:checked+span{background:var(--a9-menta-bg)!important;border-color:var(--a9-teal)!important;color:var(--a9-pet)!important;font-weight:650!important}
+#tela_avaliacao #subtela_triagem .checkbox-pill input:checked+span::before{content:"✓";font-weight:800}
+#tela_avaliacao #subtela_triagem .checkbox-pill input:focus-visible+span{box-shadow:0 0 0 3px rgba(42,167,157,.25)}
+
+/* ---------- Antecedentes em sequência ---------- */
+#tela_avaliacao #subtela_triagem .context-workspace{display:block!important;border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+#tela_avaliacao #subtela_triagem .context-index{display:none!important}
+#tela_avaliacao #subtela_triagem .context-content{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#tela_avaliacao #subtela_triagem .context-content>.context-panel,#tela_avaliacao #subtela_triagem .context-content>.context-panel[hidden]{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;border:0!important;border-top:1px solid var(--a9-linha)!important;border-radius:0!important;padding:16px 0!important;margin:0!important;background:none!important;box-shadow:none!important}
+#tela_avaliacao #subtela_triagem .context-content>.context-panel:first-child{border-top:0!important;padding-top:0!important}
+#tela_avaliacao #subtela_triagem .context-panel>:not(.context-panel-heading):not(.context-states){grid-column:1/-1}
+#tela_avaliacao #subtela_triagem .context-panel-heading{margin:0 0 12px!important;padding:0!important;border:0!important;background:none!important}
+#tela_avaliacao #subtela_triagem .context-panel-heading h3{font:700 15px/1.3 var(--a9-fonte)!important;color:var(--a9-tinta)!important;margin:0!important}
+#tela_avaliacao #subtela_triagem .context-panel-heading p{margin:2px 0 0!important}
+#tela_avaliacao #subtela_triagem .disclosure-body{padding:0!important;border:0!important;background:none!important}
+/* Controle segmentado: Não informado · Nega · Relata */
+#tela_avaliacao #subtela_triagem .context-states{display:inline-flex!important;align-self:start;gap:0!important;margin:0!important;padding:3px!important;border:1px solid var(--a9-linha)!important;border-radius:999px!important;background:var(--a9-fundo)!important}
+#tela_avaliacao #subtela_triagem .context-states label{position:relative;display:inline-flex!important;margin:0!important;padding:6px 12px!important;border-radius:999px;font:600 12px/1 var(--a9-fonte)!important;color:var(--a9-suave)!important;cursor:pointer;white-space:nowrap;background:none!important;border:0!important}
+#tela_avaliacao #subtela_triagem .context-states input{position:absolute;opacity:0;pointer-events:none}
+#tela_avaliacao #subtela_triagem .context-states label:has(input:checked){background:#fff!important;color:var(--a9-pet)!important;box-shadow:0 1px 3px rgba(23,59,69,.15)}
+#tela_avaliacao #subtela_triagem .context-states label:has(input:focus-visible){outline:2px solid var(--a9-teal)}
+#tela_avaliacao #subtela_triagem .context-source{margin:0!important;padding:16px 0 0!important;border-top:1px solid var(--a9-linha);max-width:360px}
+
+/* ---------- Painel do Radar ---------- */
+#tela_avaliacao #subtela_triagem .hma-radar-card{position:sticky!important;top:16px;align-self:start;margin:0!important;background:radial-gradient(120% 50% at 100% 0,var(--a9-pet2),var(--a9-pet) 60%)!important;color:#E8F3F1!important;border:0!important;border-radius:18px!important;padding:20px!important;box-shadow:0 18px 40px -18px rgba(23,59,69,.55)!important;isolation:isolate;overflow:hidden;animation:a9-sobe .5s .1s cubic-bezier(.2,.8,.2,1) both}
+#tela_avaliacao #subtela_triagem .hma-radar-card::before{content:"";position:absolute;z-index:-1;width:440px;height:440px;right:-220px;top:-220px;border-radius:50%;background:conic-gradient(from 0deg,rgba(182,244,237,.22),transparent 22%);animation:a9-varre 6s linear infinite;pointer-events:none}
+#tela_avaliacao #subtela_triagem .hma-radar-card::after{content:"";position:absolute;z-index:-1;width:440px;height:440px;right:-220px;top:-220px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 52px,rgba(182,244,237,.10) 53px 54px);pointer-events:none}
+#tela_avaliacao #subtela_triagem .hma-radar-card>.hma-card-header{padding:0!important;margin:0 0 14px!important;border:0!important;background:none!important}
+#tela_avaliacao #subtela_triagem .hma-radar-card .hma-title-main{font:800 18px/1.2 var(--a9-fonte)!important;color:#fff!important}
+#tela_avaliacao #subtela_triagem .hma-radar-card .hma-radar-helper{font:400 11.5px/1.45 var(--a9-fonte)!important;color:rgba(232,243,241,.55)!important;margin:12px 0 0!important;padding:0!important;border:0!important}
+#tela_avaliacao #subtela_triagem .hma-radar-card .ks-eval-radar-waiting{background:rgba(255,255,255,.06)!important;border:1px dashed rgba(182,244,237,.3)!important;border-radius:var(--a9-r)!important;padding:16px!important;color:#fff!important}
+#tela_avaliacao #subtela_triagem .hma-radar-card .ks-eval-radar-waiting *{color:inherit!important}
+/* Hipótese principal */
+#tela_avaliacao #subtela_triagem .ks30-radar-lider{display:flex;align-items:center;gap:14px;padding:14px;margin:0 0 12px;border:1px solid rgba(182,244,237,.22);border-radius:var(--a9-r);background:rgba(255,255,255,.05);animation:a9-sobe .4s cubic-bezier(.2,.8,.2,1) both}
+#tela_avaliacao #subtela_triagem .ks30-radar-anel{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--a9-menta) calc(var(--pct,0)*1%),rgba(182,244,237,.15) 0);position:relative}
+#tela_avaliacao #subtela_triagem .ks30-radar-anel::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--a9-pet)}
+#tela_avaliacao #subtela_triagem .ks30-radar-anel b{position:relative;z-index:1;color:#fff;font:800 14px var(--a9-fonte)}
+#tela_avaliacao #subtela_triagem .ks30-radar-lider small{display:block;font:700 11px/1.3 var(--a9-fonte);letter-spacing:.09em;text-transform:uppercase;color:var(--a9-menta)}
+#tela_avaliacao #subtela_triagem .ks30-radar-lider strong{display:block;color:#fff;font:700 15px/1.3 var(--a9-fonte);margin-top:2px}
+/* Entrevista: um só cartão escuro, pergunta primeiro */
+#tela_avaliacao #subtela_triagem .hma-radar-card>#ks30_entrevista{background:rgba(255,255,255,.05)!important;color:#E8F3F1!important;border:1px solid rgba(182,244,237,.22)!important;border-radius:var(--a9-r)!important;padding:16px!important;margin:0 0 12px!important;box-shadow:none!important;animation:a9-sobe .4s .05s cubic-bezier(.2,.8,.2,1) both}
+#tela_avaliacao #subtela_triagem .hma-radar-card>#ks30_entrevista *{color:inherit;font-family:inherit}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-entrevista-cabecalho{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px!important;padding:0!important;border:0!important;background:none!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-entrevista-cabecalho h3{font:700 11px/1.3 var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:var(--a9-menta)!important;margin:0!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-entrevista-cabecalho span{font:600 12px var(--a9-fonte)!important;color:rgba(232,243,241,.7)!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista progress{appearance:none;width:100%;height:4px;border:0;border-radius:4px;background:rgba(182,244,237,.15);margin:0 0 14px;overflow:hidden}
+#tela_avaliacao #subtela_triagem #ks30_entrevista progress::-webkit-progress-bar{background:rgba(182,244,237,.15)}
+#tela_avaliacao #subtela_triagem #ks30_entrevista progress::-webkit-progress-value{background:var(--a9-menta);transition:width .6s}
+#tela_avaliacao #subtela_triagem #ks30_entrevista :is(.ks30-check,.ks30-teia,.ks30-teia-regiao,fieldset,details){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-regiao{display:flex!important;flex-direction:column;gap:12px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-regiao>.ks30-check-pergunta.is-atual{order:-2}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-regiao>.ks30-teia-pronto{order:-1}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-cab{display:flex;justify-content:space-between;align-items:center;margin:4px 0 0!important;padding:10px 0 0!important;border-top:1px solid rgba(182,244,237,.15)!important;background:none!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-cab strong{font:700 11px var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:var(--a9-menta)!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-estado{font:600 11px var(--a9-fonte)!important;background:rgba(182,244,237,.14)!important;color:var(--a9-menta)!important;border:0!important;border-radius:999px;padding:3px 9px!important}
+/* Pergunta */
+#tela_avaliacao #subtela_triagem #ks30_entrevista :is(legend,label[for=ks30_resposta_radar]){display:block;font:700 16px/1.35 var(--a9-fonte)!important;color:#fff!important;margin:0 0 10px!important;padding:0!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista :is(legend,label[for=ks30_resposta_radar]) :is(small,strong){font:inherit;color:inherit}
+#tela_avaliacao #subtela_triagem #ks30_entrevista legend small{display:block;font:500 12px var(--a9-fonte)!important;color:rgba(232,243,241,.6)!important;margin-top:2px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista :is(.ks30-check-opcoes,.ks30-entrevista-opcoes){display:flex!important;flex-direction:column;gap:6px!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-entrevista-opcoes{flex-direction:row}
+/* Botão de opção (único estilo para todas as opções do painel) */
+#tela_avaliacao #subtela_triagem #ks30_entrevista :is(.ks30-check-opcao,[data-radar-opcao],.ks30-teia-caminho button,.ks30-teia-pronto,[data-radar-pular]){display:flex!important;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;font:500 13.5px/1.35 var(--a9-fonte)!important;color:#fff!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(182,244,237,.22)!important;border-radius:var(--a9-rc)!important;padding:10px 12px!important;min-height:0!important;box-shadow:none!important;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+#tela_avaliacao #subtela_triagem #ks30_entrevista :is(.ks30-check-opcao,[data-radar-opcao],.ks30-teia-caminho button):hover{border-color:var(--a9-menta)!important;transform:translateX(3px)}
+#tela_avaliacao #subtela_triagem #ks30_entrevista [data-radar-opcao]{justify-content:center}
+#tela_avaliacao #subtela_triagem #ks30_entrevista :is(.ks30-check-opcao[aria-pressed=true],.ks30-check-opcao.is-qp){background:rgba(182,244,237,.16)!important;border-color:var(--a9-menta)!important;font-weight:700!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-check-opcao[aria-pressed=true]::before{content:"✓";color:var(--a9-menta);font-weight:800;margin-right:-2px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-check-tag{font:800 10px/1 var(--a9-fonte)!important;background:var(--a9-menta)!important;color:var(--a9-pet)!important;border-radius:5px;padding:3px 5px!important;margin-left:auto}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-check-alerta{background:rgba(242,184,75,.14)!important;border:1px solid rgba(242,184,75,.45)!important;color:#FBE3B3!important;border-radius:var(--a9-rc);padding:8px 10px!important;font:600 12.5px/1.4 var(--a9-fonte)!important;margin:8px 0 0!important}
+/* Caminho percorrido: trilha discreta */
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-caminho{list-style:none;margin:0!important;padding:0!important;display:flex;flex-direction:column;gap:6px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-caminho li{margin:0!important;padding:0!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-caminho li::before,#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-caminho::before{display:none!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-caminho button{padding:7px 10px!important;font-size:12.5px!important;background:transparent!important;border-style:dashed!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-q{color:rgba(232,243,241,.6)!important;font-weight:500}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-r{font-weight:700;text-align:right}
+/* Diferenciais em barras */
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-ranking{list-style:none;margin:0!important;padding:0!important;display:flex;flex-direction:column;gap:8px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-ranking::before{content:"Diferenciais";display:block;font:700 11px var(--a9-fonte);letter-spacing:.09em;text-transform:uppercase;color:var(--a9-menta);margin:2px 0 2px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-ranking li{display:grid!important;grid-template-columns:1fr;gap:4px;margin:0!important;padding:0!important;font:500 12.5px/1.35 var(--a9-fonte)!important;color:rgba(232,243,241,.85)!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-ranking li.is-lider{color:#fff!important;font-weight:700!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-ranking meter{appearance:none;width:100%;height:4px;border:0;border-radius:4px;background:rgba(182,244,237,.14)}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-ranking meter::-webkit-meter-bar{background:rgba(182,244,237,.14);border:0;border-radius:4px;height:4px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-ranking meter::-webkit-meter-optimum-value,#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-ranking meter::-webkit-meter-suboptimum-value,#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-ranking meter::-webkit-meter-even-less-good-value{background:var(--a9-menta);border-radius:4px;transition:width .6s}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-descartadas{font:400 12px var(--a9-fonte)!important;color:rgba(232,243,241,.55)!important;margin:0!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista details>summary{font:600 12.5px var(--a9-fonte)!important;color:rgba(232,243,241,.75)!important;cursor:pointer;padding:6px 0!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista details[open]>summary{margin-bottom:8px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista details .ks30-check-pergunta{margin:0 0 12px!important}
+/* Direcionamento fechado: cartão claro dentro do painel */
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-direcao{order:-2;background:#fff!important;color:var(--a9-tinta)!important;border-radius:12px;padding:14px!important;border:0!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-direcao *{color:var(--a9-tinta)!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-direcao h4{font:700 11px var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:var(--a9-teal-esc)!important;margin:0 0 4px!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-principal{font:700 16px/1.3 var(--a9-fonte)!important;margin:0 0 6px!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-direcao :is(p,li,small){font-size:12.5px!important}
+/* Pergunta livre */
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-check-subtitulo{font:700 11px var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:var(--a9-menta)!important;margin:14px 0 8px!important;padding:12px 0 0!important;border-top:1px solid rgba(182,244,237,.15)}
+#tela_avaliacao #subtela_triagem #ks30_entrevista textarea{background:#fff!important;color:var(--a9-tinta)!important;margin:8px 0!important;min-height:64px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-entrevista-acoes{display:flex;gap:8px}
+#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-entrevista-acoes>*{flex:1;justify-content:center!important;width:auto}
+#tela_avaliacao #subtela_triagem #ks30_entrevista [data-radar-registrar]{display:flex;align-items:center;justify-content:center;font:700 13.5px var(--a9-fonte)!important;color:#fff!important;background:var(--a9-teal)!important;border:1px solid var(--a9-teal)!important;border-radius:var(--a9-rc)!important;padding:10px 12px!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista>small,#tela_avaliacao #subtela_triagem #ks30_entrevista>p:not([role=alert]){display:block;font:400 11.5px/1.45 var(--a9-fonte)!important;color:rgba(232,243,241,.55)!important;margin:8px 0 0!important}
+#tela_avaliacao #subtela_triagem #ks30_entrevista>p[role=alert]{background:rgba(242,184,75,.14);border:1px solid rgba(242,184,75,.45);color:#FBE3B3!important;border-radius:var(--a9-rc);padding:8px 10px;font-size:12.5px}
+#tela_avaliacao #subtela_triagem #ks_radar_hma_host{color:#E8F3F1}
+
+/* ---------- Resumo e direção (coluna da esquerda) ---------- */
+#tela_avaliacao #subtela_triagem .ks-radar-resumo-esquerda{display:grid!important;grid-template-columns:minmax(0,1fr);gap:16px;margin:0!important;padding:0!important;background:none!important;border:0!important}
+#tela_avaliacao #subtela_triagem .ks-radar-resumo-esquerda[hidden]{display:none!important}
+#tela_avaliacao #subtela_triagem .ks-radar-resumo-esquerda>#ks30_hma_bridge{order:-1}
+#tela_avaliacao #subtela_triagem .ks-radar-resumo-esquerda>section,#tela_avaliacao #subtela_triagem .ks-radar-resumo-esquerda>section *{color:var(--a9-tinta);font-family:inherit}
+#tela_avaliacao #subtela_triagem .ks-radar-resumo-esquerda>section{font:400 14px/1.5 var(--a9-fonte)!important}
+#tela_avaliacao #subtela_triagem #ks20_hma_insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px;margin:12px 0 0}
+#tela_avaliacao #subtela_triagem #ks20_hma_insights>div{margin:0!important;padding:0!important;border:0!important;background:none!important}
+#tela_avaliacao #subtela_triagem #ks20_hma_insights>div>strong{display:block;margin:0 0 6px!important}
+#tela_avaliacao #subtela_triagem #ks20_hma_insights ul{margin:0!important;padding:0 0 0 16px!important}
+#tela_avaliacao #subtela_triagem #ks20_hma_insights li{margin:0 0 4px!important;font-size:13.5px!important;color:var(--a9-tinta)!important}
+#tela_avaliacao #subtela_triagem #ks20_hma_insights li::marker{color:var(--a9-teal)}
+#tela_avaliacao #subtela_triagem #ks20_hma_insights>div>div{background:var(--a9-fundo)!important;border:0!important;border-radius:var(--a9-rc)!important;padding:10px 12px!important;margin:0!important;font-size:13.5px!important;box-shadow:none!important}
+#tela_avaliacao #subtela_triagem #ks20_hma_insights>div>div small{color:var(--a9-suave)!important;font-size:12.5px}
+#tela_avaliacao #subtela_triagem #ks20_hma_radar>small{display:block;margin:12px 0 0;font-size:12px!important;color:var(--a9-suave)!important}
+#tela_avaliacao #subtela_triagem #ks30_hma_bridge :is(summary){font:600 13px var(--a9-fonte)!important;cursor:pointer;padding:4px 0}
+#tela_avaliacao #subtela_triagem #ks30_hma_bridge small{display:block;font-size:12px!important;color:var(--a9-suave)!important;margin-top:8px}
+#tela_avaliacao #subtela_triagem #ks30_hma_bridge :is(.ks30-chip,[class*=chip]){font:600 12.5px var(--a9-fonte)!important;border-radius:999px!important;padding:5px 11px!important;background:var(--a9-menta-bg)!important;color:var(--a9-pet)!important;border:1px solid #CBE9E4!important}
+#tela_avaliacao #subtela_triagem #ks30_hma_bridge .is-primary{background:var(--a9-pet)!important;color:#fff!important;border-color:var(--a9-pet)!important}
+
+/* ---------- Ações: só botões flutuando ---------- */
+#tela_avaliacao #subtela_triagem .context-final-actions{position:sticky!important;bottom:16px!important;display:flex!important;justify-content:flex-end!important;gap:10px;margin:16px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;pointer-events:none;z-index:20}
+#tela_avaliacao #subtela_triagem .context-final-actions>button{pointer-events:auto;font:700 14px var(--a9-fonte)!important;border-radius:12px!important;padding:12px 18px!important;box-shadow:0 10px 24px -10px rgba(23,59,69,.45)!important}
+#tela_avaliacao #subtela_triagem .context-final-actions>.btn-secondary{background:#fff!important;color:var(--a9-pet)!important;border:1px solid var(--a9-linha)!important}
+#tela_avaliacao #subtela_triagem .context-final-actions>.btn-primary{background:var(--a9-pet)!important;color:#fff!important;border:0!important}
+
+@keyframes a9-sobe{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes a9-varre{to{transform:rotate(360deg)}}
+@media (max-width:980px){#tela_avaliacao #subtela_triagem .ks-eval-stage-one-workspace{grid-template-columns:minmax(0,1fr)!important}#tela_avaliacao #subtela_triagem .hma-radar-card{position:static!important}}
+@media print{#tela_avaliacao #subtela_triagem *,#tela_avaliacao #subtela_triagem *::before{animation:none!important}}
+#tela_avaliacao #subtela_triagem .context-panel>summary{display:none!important}
+#tela_avaliacao #subtela_triagem .context-panel>.context-panel-heading{grid-column:1;grid-row:1}
+#tela_avaliacao #subtela_triagem .context-panel>.context-states{grid-column:2;grid-row:1;justify-self:end}
+#tela_avaliacao #subtela_triagem #eva_valor{font:800 28px/1.1 var(--a9-fonte)!important;color:var(--a9-pet)!important;margin:2px 0 8px!important}
+#tela_avaliacao #subtela_triagem .context-content>.context-panel{position:relative!important;display:block!important}
+#tela_avaliacao #subtela_triagem .context-panel>.context-states{position:absolute!important;right:0;top:16px}
+#tela_avaliacao #subtela_triagem .context-content>.context-panel:first-child>.context-states{top:0}
+#tela_avaliacao #subtela_triagem .context-panel>.context-panel-heading{padding-right:280px!important}
+#tela_avaliacao #subtela_triagem .context-panel>.context-states{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:max-content!important;min-width:0!important}
+/* Parte final: antecedentes e pontos de atenção como cartões da coluna da esquerda */
+#tela_avaliacao #subtela_triagem .ks-eval-stage-one-main>.clinical-secondary-card{margin-top:0!important}
+#tela_avaliacao #subtela_triagem #ks_radar_context_host{background:#fff!important;border:1px solid var(--a9-linha)!important;border-left:4px solid #E0A93B!important;border-radius:16px!important;padding:16px 20px!important;margin:0!important;box-shadow:0 1px 2px rgba(23,59,69,.05)!important}
+#tela_avaliacao #subtela_triagem #ks_radar_context_host header{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px}
+#tela_avaliacao #subtela_triagem #ks_radar_context_host header img{width:18px;height:18px;margin-top:2px;opacity:.7}
+#tela_avaliacao #subtela_triagem #ks_radar_context_host h3{font:700 11.5px/1.3 var(--a9-fonte)!important;letter-spacing:.09em;text-transform:uppercase;color:#9A6B12!important;margin:0!important}
+#tela_avaliacao #subtela_triagem #ks_radar_context_host :is(p,li){font:400 13.5px/1.5 var(--a9-fonte)!important;color:var(--a9-tinta)!important;margin:2px 0 0!important}
+/* EVA compacta */
+#tela_avaliacao #subtela_triagem .context-eva-chart{background:var(--a9-fundo)!important;border:0!important;border-radius:12px!important;padding:12px 14px!important;margin:12px 0 0!important;box-shadow:none!important}
+#tela_avaliacao #subtela_triagem .context-eva-chart *{min-height:0!important}
+#tela_avaliacao #subtela_triagem .context-eva-chart :is(h3,h4,strong){font:700 13px var(--a9-fonte)!important;margin:0 0 4px!important}
+#tela_avaliacao #subtela_triagem .context-eva-chart :is(p,small,a,button){font:400 12.5px/1.45 var(--a9-fonte)!important;margin:2px 0 0!important}
+#tela_avaliacao #subtela_triagem .context-panel label:has(>input[type=checkbox]):not(.checkbox-pill){display:flex!important;align-items:center;gap:8px;font:400 12.5px/1.4 var(--a9-fonte)!important;color:var(--a9-suave)!important;margin:8px 0 0!important}
+#tela_avaliacao #subtela_triagem .hma-radar-card{height:auto!important;min-height:0!important;max-height:none!important}
+#tela_avaliacao #subtela_triagem .context-final-actions>button:last-child{background:var(--a9-pet)!important;color:#fff!important;border:0!important}
+#tela_avaliacao #subtela_triagem .hma-radar-card{align-self:start!important}
+/* Antecedentes condensados (20/12/2026). Só visual: nenhum campo deixa de existir nem de alimentar a teia.
+   Grupo "Não informado"/"Nega" mostra título + seletor (+ atalhos em chip). Detalhes (campos de texto, selects,
+   EVA) aparecem com "Relata"/"Avaliada" ou quando já há algo preenchido. */
+#tela_avaliacao #subtela_triagem .context-panel-heading p,
+#tela_avaliacao #subtela_triagem .context-panel .helper-text,
+#tela_avaliacao #subtela_triagem .context-panel .context-message:empty{display:none!important}
+#tela_avaliacao #subtela_triagem .context-panel>.context-panel-heading{margin:0 0 8px!important;min-height:36px;display:flex;align-items:center}
+#tela_avaliacao #subtela_triagem .context-content>.context-panel{padding:12px 0!important}
+#tela_avaliacao #subtela_triagem .context-panel .compact-chips{margin:0 0 8px!important}
+/* Aviso "Sem marcação não significa ausência": uma vez só, no topo do cartão */
+#tela_avaliacao #subtela_triagem .context-panel label:has(>input[type=checkbox]):not(.checkbox-pill){display:none!important}
+#tela_avaliacao #subtela_triagem .context-panel:has(label:not(.checkbox-pill)>input[type=checkbox]:checked) label:has(>input[type=checkbox]):not(.checkbox-pill){display:flex!important}
+#tela_avaliacao #subtela_triagem .clinical-secondary-card>.clinical-section-heading::before{content:"Sem marcação não significa ausência";order:3;font:500 12px var(--a9-fonte);color:var(--a9-suave);white-space:nowrap}
+/* Detalhes recolhidos sem relato nem dado */
+#tela_avaliacao #subtela_triagem .context-panel:not(:has(input[id$="_relata"]:checked)):not(:has(.disclosure-body :is(input[type=checkbox]:checked,textarea:not(:placeholder-shown),input[type=text]:not(:placeholder-shown),input[type=number]:not(:placeholder-shown)))) .disclosure-body>:not(.compact-chips):not(.checkbox-group){display:none!important}
+#tela_avaliacao #subtela_triagem .context-panel:has(input[id$="_nega"]:checked) .disclosure-body{display:none!important}
+/* EVA: com "Não avaliada" só o seletor; com "Avaliada" a régua aparece */
+#tela_avaliacao #subtela_triagem #context-panel-dor:not(:has(input[id$="_relata"]:checked)) .disclosure-body{display:none!important}
+#tela_avaliacao #subtela_triagem .context-panel .context-hint{display:none!important}
+/* Resumo enxuto: perguntas e lacunas já aparecem na entrevista e na direção para o exame (no computador). */
+#tela_avaliacao #subtela_triagem .ks-radar-resumo-esquerda #ks20_hma_insights>[data-resumo-bloco]{display:none!important}
+#tela_avaliacao #subtela_triagem .context-panel>.context-panel-heading{min-height:46px!important;margin-bottom:10px!important}
+
+/* ---------- Cabeçalho compacto (vale para as 3 etapas) ---------- */
+#tela_avaliacao#tela_avaliacao{--a9-pet:#173B45;--a9-teal:#2AA79D;--a9-linha:#E1E9E7;--a9-suave:#5F767C;--a9-fonte:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+#tela_avaliacao#tela_avaliacao>.precadastro-compacto,#tela_avaliacao#tela_avaliacao .precadastro-compacto{background:#fff!important;border:1px solid var(--a9-linha)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(23,59,69,.05)!important;padding:12px 16px!important;margin:0 0 10px!important}
+#tela_avaliacao#tela_avaliacao .precadastro-cabecalho,#tela_avaliacao#tela_avaliacao .precadastro-status,#tela_avaliacao#tela_avaliacao #lbl_filtro_precadastro{display:none!important}
+#tela_avaliacao#tela_avaliacao .grid-pre-cadastro{display:block!important;margin:0!important}
+#tela_avaliacao#tela_avaliacao #busca_paciente_precadastro{font:400 15px/1.4 var(--a9-fonte)!important;border:1px solid #D5E0DD!important;border-radius:10px!important;padding:10px 12px 10px 36px!important;background:#FBFCFC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235F767C' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat 12px center!important;min-height:42px}
+#tela_avaliacao#tela_avaliacao #status_busca_precadastro{display:block;font:400 12px var(--a9-fonte)!important;color:var(--a9-suave)!important;margin:4px 0 0!important}
+#tela_avaliacao#tela_avaliacao #status_busca_precadastro:empty{display:none}
+#tela_avaliacao#tela_avaliacao .clinical-progress-wrap{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 10px!important}
+#tela_avaliacao#tela_avaliacao .ks-eval-progress-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0!important;padding:0!important;border:0!important;background:none!important}
+#tela_avaliacao#tela_avaliacao .clinical-progress{display:flex!important;gap:8px!important;border:0!important;background:none!important;padding:0!important;margin:0!important}
+#tela_avaliacao#tela_avaliacao .clinical-progress .step{display:inline-flex!important;align-items:center;gap:8px;border:1px solid var(--a9-linha)!important;background:#fff!important;border-radius:999px!important;padding:7px 14px 7px 8px!important;font:600 13px var(--a9-fonte)!important;color:var(--a9-suave)!important;box-shadow:none!important;margin:0!important}
+#tela_avaliacao#tela_avaliacao .clinical-progress .step::after{display:none!important}
+#tela_avaliacao#tela_avaliacao .clinical-progress .step .step-number{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:#EEF3F2!important;color:var(--a9-pet)!important;font:700 12px var(--a9-fonte)!important;border:0!important}
+#tela_avaliacao#tela_avaliacao .clinical-progress .step.active{background:var(--a9-pet)!important;border-color:var(--a9-pet)!important;color:#fff!important}
+#tela_avaliacao#tela_avaliacao .clinical-progress .step.active .step-number{background:var(--a9-teal)!important;color:#fff!important}
+#tela_avaliacao#tela_avaliacao .clinical-datetime-card{display:flex!important;align-items:center;gap:8px;margin:0!important;padding:0!important;background:none!important;border:0!important}
+#tela_avaliacao#tela_avaliacao .clinical-datetime-card label{font:600 12.5px var(--a9-fonte)!important;color:var(--a9-suave)!important;margin:0!important;white-space:nowrap}
+#tela_avaliacao#tela_avaliacao .clinical-datetime-card input{font:400 14px var(--a9-fonte)!important;border:1px solid #D5E0DD!important;border-radius:10px!important;padding:7px 10px!important;background:#fff!important;min-height:38px}
+#tela_avaliacao#tela_avaliacao .avaliacao-draft-toolbar{display:flex!important;justify-content:flex-end;align-items:center;gap:10px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 12px!important;font:400 12px var(--a9-fonte)!important;color:var(--a9-suave)!important}
+#tela_avaliacao#tela_avaliacao .avaliacao-draft-toolbar span::before{content:"●";color:var(--a9-teal);margin-right:6px;font-size:9px;vertical-align:2px}
+#tela_avaliacao#tela_avaliacao .avaliacao-draft-discard{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;font:600 12px var(--a9-fonte)!important;color:var(--a9-suave)!important;text-decoration:underline;text-underline-offset:2px}
+#tela_avaliacao#tela_avaliacao .avaliacao-draft-discard:hover{color:#B4442F!important}
+
+/* ---------- Identificação + Anamnese como um cartão só ---------- */
+#tela_avaliacao#tela_avaliacao #subtela_triagem .ks-eval-stage-one-main{gap:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .ks-eval-stage-one-main>:not(.clinical-primary-shell):not(.hma-entry-card):not([hidden]){margin-top:16px!important}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .clinical-primary-shell{border-bottom:0!important;border-radius:16px 16px 0 0!important;padding-bottom:6px!important;margin-bottom:0!important;box-shadow:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .hma-entry-card{border-top:0!important;border-radius:0 0 16px 16px!important;padding-top:10px!important}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .clinical-primary-shell>.clinical-topbar{display:none!important}
+
+/* ---------- Pergunta atual sempre à vista; rótulo da teia ---------- */
+#tela_avaliacao#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-check-pergunta.is-atual>legend::before{content:"Pergunta da teia";display:block;font:700 11px var(--a9-fonte);letter-spacing:.09em;text-transform:uppercase;color:var(--a9-menta);margin:0 0 6px}
+#tela_avaliacao#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-check-pergunta.is-atual .ks30-check-opcoes{max-height:270px;overflow:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(182,244,237,.35) transparent}
+#tela_avaliacao#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-check-subtitulo::before{content:"Fora da teia · "}
+
+/* ---------- Pontos de atenção dentro do painel ---------- */
+#tela_avaliacao#tela_avaliacao #subtela_triagem .hma-radar-card #ks_radar_context_host{background:rgba(242,184,75,.10)!important;border:1px solid rgba(242,184,75,.40)!important;border-left-width:1px!important;border-radius:14px!important;padding:12px 14px!important;margin:0 0 12px!important;box-shadow:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .hma-radar-card #ks_radar_context_host header{margin:0 0 4px}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .hma-radar-card #ks_radar_context_host header img{filter:invert(1);opacity:.75}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .hma-radar-card #ks_radar_context_host h3{color:#F6CF85!important}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .hma-radar-card #ks_radar_context_host header p{display:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .hma-radar-card #ks_radar_context_host :is(p,li,span,strong,small){color:#FBE9C5!important;font-size:12.5px!important}
+
+/* ---------- Mudança na hipótese ---------- */
+#tela_avaliacao#tela_avaliacao #subtela_triagem .ks30-radar-delta{font-style:normal;font-weight:800;margin-left:6px;padding:1px 6px;border-radius:6px;letter-spacing:0}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .ks30-radar-delta.is-sobe{background:rgba(182,244,237,.2);color:var(--a9-menta)}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .ks30-radar-delta.is-desce{background:rgba(242,184,75,.18);color:#F6CF85}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .ks30-radar-lider.is-mudou{animation:a9-pulso 1.1s ease-out}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .ks30-radar-lider.is-mudou .ks30-radar-anel{animation:a9-anel .9s ease-out}
+@keyframes a9-pulso{0%{box-shadow:0 0 0 0 rgba(182,244,237,.55)}100%{box-shadow:0 0 0 14px rgba(182,244,237,0)}}
+@keyframes a9-anel{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:none}}
+@media print{#tela_avaliacao .ks30-radar-lider{animation:none!important}}
+#tela_avaliacao#tela_avaliacao .ks-eval-progress-row{flex-wrap:nowrap!important}
+#tela_avaliacao#tela_avaliacao .clinical-datetime-card{width:auto!important;max-width:none!important;flex:0 0 auto!important;grid-template-columns:none!important}
+#tela_avaliacao#tela_avaliacao .clinical-datetime-card input{width:220px!important}
+#tela_avaliacao#tela_avaliacao .precadastro-compacto{margin:0 0 12px!important}
+@media (max-width:760px){#tela_avaliacao#tela_avaliacao .ks-eval-progress-row{flex-wrap:wrap!important}}
+/* Topo sem textos de apoio desnecessários e alinhado numa linha */
+#tela_avaliacao#tela_avaliacao #status_busca_precadastro{display:none!important}
+#tela_avaliacao#tela_avaliacao .paciente-busca:has(#busca_paciente_precadastro:not(:placeholder-shown)) #status_busca_precadastro{display:block!important}
+#tela_avaliacao#tela_avaliacao #ks-eval-step-context,#tela_avaliacao#tela_avaliacao .avaliacao-draft-toolbar>span{display:none!important}
+#tela_avaliacao#tela_avaliacao .ks-eval-progress-row{align-items:center!important}
+#tela_avaliacao#tela_avaliacao .clinical-datetime-card{flex-direction:row!important;align-items:center!important}
+#tela_avaliacao#tela_avaliacao .clinical-datetime-card label{display:inline!important}
+#tela_avaliacao#tela_avaliacao .clinical-progress .step{height:40px;box-sizing:border-box}
+#tela_avaliacao#tela_avaliacao .clinical-datetime-card input{height:40px!important;min-height:40px!important;box-sizing:border-box}
+#tela_avaliacao#tela_avaliacao .precadastro-compacto{padding:10px!important}
+#tela_avaliacao#tela_avaliacao .paciente-busca{margin:0!important}
+/* Painel e coluna começam na mesma linha */
+#tela_avaliacao#tela_avaliacao #subtela_triagem{padding-top:0!important;margin-top:0!important}
+#tela_avaliacao#tela_avaliacao #subtela_triagem .hma-radar-card{margin:0!important;top:0!important}
