@@ -1423,10 +1423,12 @@ function ladoProximoMencaoKineSys(textoNormalizado,inicio,fim){
     return melhor?melhor.lado:null;
 }
 
+// Desempenho (19/12/2026): a regex de cada termo anatômico é compilada uma vez (fora da tabela, que é compartilhada).
+var REGEX_ANATOMIA_KINESYS=new WeakMap();
 function extrairMencoesAnatomicasKineSys(textoRaw){
     var t=removerAcentos(textoRaw||''), candidatos=[];
     KINESYS_TERMOS_ANATOMIA_SEGMENTADA.forEach(function(item){
-        var re=new RegExp('(^|[^a-z0-9])('+escaparRegexKineSys(item.termo).replace(/\\ /g,'\\s+')+')(?=$|[^a-z0-9])','g'),m;
+        var re=REGEX_ANATOMIA_KINESYS.get(item);if(!re){re=new RegExp('(^|[^a-z0-9])('+escaparRegexKineSys(item.termo).replace(/\\ /g,'\\s+')+')(?=$|[^a-z0-9])','g');REGEX_ANATOMIA_KINESYS.set(item,re);}re.lastIndex=0;var m;
         while((m=re.exec(t))!==null){
             var desloc=m[1]?m[1].length:0, ini=m.index+desloc, fim=ini+m[2].length;
             candidatos.push({segmento:item.segmento,macro:item.macro,cadeia:item.cadeia,ordem:item.ordem,rotulo:item.rotulo,termo:m[2],inicio:ini,fim:fim});
@@ -11771,6 +11773,7 @@ document.addEventListener('click', e => {
   function escaparRegexHMA(valor) { return String(valor || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
   var CACHE_REGEX_TERMO_HMA = new Map();
+  var PRE_TERMO_HMA = new Map(), PALAVRAS_PARTE_HMA = new Map();
   function indiceTermoComLimitesHMA(parte, termo) {
     // O matcher clínico de substring respeita limites de palavra.
     // Evita falsos positivos graves como "anca" dentro de "pancada".
@@ -11780,6 +11783,7 @@ document.addEventListener('click', e => {
       if (CACHE_REGEX_TERMO_HMA.size >= 20000) CACHE_REGEX_TERMO_HMA.clear();
       CACHE_REGEX_TERMO_HMA.set(termo, re);
     }
+    if ((parte || '').indexOf(termo) < 0) return -1;
     var m = re.exec(parte || '');
     if (!m) return -1;
     return m.index + (m[0].charAt(0) === ' ' ? 1 : 0);
@@ -11809,13 +11813,22 @@ document.addEventListener('click', e => {
       };
     }
 
-    var tokens = termo.split(' ').filter(function (p) { return p.length > 2 && !STOP_TOKENS_HMA[p]; });
+    var pre = PRE_TERMO_HMA.get(termo);
+    if (!pre) {
+      var tk = termo.split(' ').filter(function (p) { return p.length > 2 && !STOP_TOKENS_HMA[p]; });
+      pre = { tokens: tk, ancoras: tk.filter(function (t) { return ANCORAS_HMA.indexOf(t) >= 0; }), localizadores: tk.filter(function (t) { return LOCALIZADORES_HMA.indexOf(t) >= 0; }) };
+      if (PRE_TERMO_HMA.size >= 20000) PRE_TERMO_HMA.clear();
+      PRE_TERMO_HMA.set(termo, pre);
+    }
+    var tokens = pre.tokens;
     if (tokens.length < 3) return null;
-    var palavras = parte.split(' ').filter(Boolean);
-    var ancorasDaVariante = tokens.filter(function (token) { return ANCORAS_HMA.indexOf(token) >= 0; });
-    if (!ancorasDaVariante.length || !ancorasDaVariante.every(function (ancora) { return palavras.indexOf(ancora) >= 0; })) return null;
+    var pp = PALAVRAS_PARTE_HMA.get(parte);
+    if (!pp) { var lista = parte.split(' ').filter(Boolean); pp = { lista: lista, conj: new Set(lista) }; if (PALAVRAS_PARTE_HMA.size >= 5000) PALAVRAS_PARTE_HMA.clear(); PALAVRAS_PARTE_HMA.set(parte, pp); }
+    var palavras = pp.lista;
+    var ancorasDaVariante = pre.ancoras;
+    if (!ancorasDaVariante.length || !ancorasDaVariante.every(function (ancora) { return pp.conj.has(ancora); })) return null;
 
-    var localizadoresDaVariante = tokens.filter(function (token) { return LOCALIZADORES_HMA.indexOf(token) >= 0; });
+    var localizadoresDaVariante = pre.localizadores;
     if (!localizadoresDaVariante.every(function (token) { return palavras.some(function (palavra) { return palavraEquivaleTokenHMA(palavra, token); }); })) return null;
 
     var tokensEncontrados = [], posicoesEncontradas = [];
@@ -11868,11 +11881,24 @@ document.addEventListener('click', e => {
     return false;
   }
 
+  // Desempenho (19/12/2026): 546 termos do LEXICO só diferem por acento/pontuação; normalizados são idênticos e
+  // nunca acrescentam achado (a proveniência já é deduplicada por termo normalizado). Compara só a 1ª variante.
+  var TERMOS_UNICOS_LEXICO_HMA = new Map();
+  function termosUnicosLexicoHMA(chave) {
+    var lista = LEXICO[chave] || [];
+    var cache = TERMOS_UNICOS_LEXICO_HMA.get(chave);
+    if (cache && cache.origem === lista && cache.tamanho === lista.length) return cache.termos;
+    var vistos = new Set(), termos = [];
+    lista.forEach(function (t) { var k = normalizar(t); if (vistos.has(k)) return; vistos.add(k); termos.push(t); });
+    TERMOS_UNICOS_LEXICO_HMA.set(chave, { origem: lista, tamanho: lista.length, termos: termos });
+    return termos;
+  }
+
   function extrairSinaisDetalhadosHMA(textoOriginal) {
     var sinais = new Set(), proveniencia = {}, negacoes = [], clausulas = clausulasDetalhadasHMA(textoOriginal || '');
     Object.keys(LEXICO).forEach(function (chave) {
       var positivosChave = [], negadosChave = [];
-      (LEXICO[chave] || []).forEach(function (termo) {
+      termosUnicosLexicoHMA(chave).forEach(function (termo) {
         clausulas.forEach(function (clausula) {
           var match = avaliarTermoNaClausulaHMA(clausula, termo);
           if (!match) return;
@@ -12103,9 +12129,12 @@ document.addEventListener('click', e => {
     return ({ braco:'ombro', antebraco:'cotovelo', punho_mao:'punho_mao', coluna_toracica:'toracica', coxa:'quadril', perna:'perna', tornozelo_pe:'tornozelo_pe' })[macro] || macro || null;
   }
 
+  var CACHE_MENCOES_SCORE_HMA = new Map();
   function regioesProximasOcorrenciaScoreHMA(p) {
     if (!p || p.indiceNormalizado == null || p.indiceNormalizado < 0 || typeof extrairMencoesAnatomicasKineSys !== 'function') return [];
-    var mencoes = extrairMencoesAnatomicasKineSys(p.trecho || '');
+    var chaveM = p.trecho || '';
+    var mencoes = CACHE_MENCOES_SCORE_HMA.get(chaveM);
+    if (!mencoes) { mencoes = extrairMencoesAnatomicasKineSys(chaveM); if (CACHE_MENCOES_SCORE_HMA.size >= 2000) CACHE_MENCOES_SCORE_HMA.clear(); CACHE_MENCOES_SCORE_HMA.set(chaveM, mencoes); }
     var centro = Number(p.indiceNormalizado) || 0;
     var regs = [];
     mencoes.forEach(function(m){
