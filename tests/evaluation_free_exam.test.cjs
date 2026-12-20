@@ -75,7 +75,7 @@ function setup(){
     const achados=f.api.integrar([]);assert.equal(achados.length,1);assert.equal(achados[0].lado,'direito');
     assert.deepEqual(Array.from(achados[0].achados,x=>x.resultado),['positivo','positivo','positivo']);
     const r=f.t.render();assert.equal(r.semantica.correlacoes[0].criterioAtendido,true,'critérios existentes, índices e limiar preservados');
-    assert(r.texto.includes('não estabelecem diagnóstico definitivo isoladamente'));
+    assert(r.texto.includes('Isoladamente, não estabelecem diagnóstico definitivo'));
     assert.equal(r.validacao.testesAusentes.length,0);
     const duplicado=f.add(0);assert.equal(f.api.integrar([])[0].achados.length,3,'repetição não cria critério adicional');
     assert(duplicado.criterioCatalogo.includes('Spurling'));
@@ -107,7 +107,7 @@ function setup(){
 }
 {
     const f=setup();f.t.tests=[{regiaoId:'cervical',regiao:'Coluna cervical',id:'radiculopatia_cervical',achados:[{texto:f.testes[0],resultado:'negativo'}]}];f.add(0);
-    const r=f.t.render();assert(r.validacao.conflitos.length,'divergência entre livre e guiado suspende síntese');assert(!r.texto.includes('dá suporte à hipótese'));
+    const r=f.t.render();assert(r.validacao.conflitos.length,'divergência entre livre e guiado suspende síntese');assert(!r.texto.includes('dão suporte à hipótese'));
 }
 {
     const f=setup();f.add(0);const salvo=JSON.parse(JSON.stringify(f.api.coletar()));
