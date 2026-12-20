@@ -186,7 +186,7 @@
   const MAIS = {
     joelho: [
       C('pos_operatorio_lca', 'Pós-operatório de Reconstrução do LCA',
-        ['reconstrucao do lca', 'reconstrucao do cruzado', 'plastia do lca', 'ligamentoplastia', 'operou o lca', 'pos operatorio de lca'],
+        ['reconstrucao do lca', 'reconstrucao do cruzado', 'plastia do lca', 'ligamentoplastia', 'operou o lca', 'pos operatorio de lca', 'operei o lca', 'operei do lca', 'cirurgia do lca', 'cirurgia de lca', 'cirurgia no lca'],
         ['Data da cirurgia, tipo de enxerto e restrições do protocolo do cirurgião', 'Extensão completa (déficit de extensão) e flexão', 'Derrame articular (teste do abaulamento/stroke test)', 'Ativação do quadríceps / elevação da perna estendida sem lag', 'Critérios funcionais de progressão (força, hop tests na fase tardia)'],
         'Reabilitação guiada por critérios e pelo tempo de enxerto. Prioridades iniciais: extensão completa, controle de derrame e ativação do quadríceps.', 'pos_operatorio'),
       C('pos_operatorio_artroplastia_joelho', 'Pós-operatório de Artroplastia (Prótese) de Joelho',

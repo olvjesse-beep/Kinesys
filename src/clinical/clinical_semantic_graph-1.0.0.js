@@ -21,7 +21,7 @@
   joelho:/\b(?:joelhos?|patelas?|rotulas?|gonartrose|gonalgia|interlinha|meniscos?|poplitea|fossa poplitea|pata de ganso|tuberosidade (?:da )?tibia|femoropatelar|patelofemoral)\b/g,
   tornozelo_pe:/\b(?:tornozelos?|(?<!\b(?:em|de|ficar em|ficar de) )pes?(?! (?:de (?:pessoa|gente)))|panturrilhas?|canelite|estresse tibial|talalgia|metatarsalgia|podalgia|tarsalgia|halux|maleolos?|aquiles|metatarsos?|metatarsal|sesamoides?|dedao do pe|tarso|pododactilos?|calcaneo|calcanhar|plantar|antepe|mediope)\b/g,
   cefaleia:/\b(?:cefaleia|dor de cabeca|enxaqueca|migranea)\b/g,
-  atm:/\b(?:mandibula|temporomandibular|atm|orofacial)\b/g
+  atm:/\b(?:mandibula|temporomandibular|atm|orofacial|frente d[ae]s? orelhas?|pre ?auricular|maxilar(?:es)?|queixada)\b/g
  });
  const CONCEITOS=Object.freeze({
   dor:/\b(?:dor|dores|doi|doem|doendo|dolorimento|fisgada|pontada|desconforto|lombalgia|lombalgias|lombociatalgia|cervicalgia|cervicobraquialgia|dorsalgia|gonalgia|omalgia|coxalgia|talalgia|metatarsalgia|podalgia|tarsalgia)\b/g,
@@ -300,7 +300,7 @@
     const transicao=(relato.marcadoresEstruturais||[]).some(m=>m.tipo==='transicao_discursiva'&&m.inicio>=(fimAnterior??Infinity)&&m.fim<=(inicio??-1));
     if(bloco.texto&&transicao){blocos.push(bloco);bloco={tipo,fatos:[],texto:''};}
     const base=textos.get(f.id)||f.redacao;
-    const texto=root.KineSysDocumentAnalyzer?.redigirFatoPlanejado(f,base,!!bloco.texto||blocos.length>0)||base;
+    const texto=root.KineSysDocumentAnalyzer?.redigirFatoPlanejado(f,base,/(?:^|\. )(?:Relata|Há também) [^.]*\.$/u.test(bloco.texto||blocos.at(-1)?.texto||''))||base;
     // Do not cut a coherent topic at 550 characters or leave an isolated final
     // sentence. Only split a long topic when both sides keep several facts.
     if(bloco.texto.length>900&&bloco.fatos.length>=4&&active.length-index>=3){blocos.push(bloco);bloco={tipo,fatos:[],texto:''};}

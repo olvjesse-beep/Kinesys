@@ -5856,7 +5856,15 @@ document.addEventListener('click', e => {
     "virou o tornozelo para dentro",
     "virou o pé para dentro",
     "virou o pe para dentro",
-    "tornozelo virou para dentro"
+    "tornozelo virou para dentro",
+    "virei o tornozelo",
+    "virei o pe",
+    "virei o pé",
+    "torci o tornozelo",
+    "torci o pe",
+    "torci o pé",
+    "tornozelo para dentro",
+    "pe para dentro"
   ],
   "lateralTornozelo": [
     "lado de fora do tornozelo",
@@ -5867,7 +5875,10 @@ document.addEventListener('click', e => {
     "inchaço lateral do tornozelo",
     "dor nos ligamentos laterais",
     "dor lateral no tornozelo",
-    "dor na lateral do tornozelo"
+    "dor na lateral do tornozelo",
+    "parte de fora do tornozelo",
+    "lado externo do tornozelo",
+    "por fora do tornozelo"
   ],
   "posteriorTornozelo": [
     "atras do tornozelo",
@@ -6293,7 +6304,14 @@ document.addEventListener('click', e => {
     "fadiga inexplicada",
     "histórico de câncer",
     "infecção recente",
-    "imunossupressão"
+    "imunossupressão",
+    "emagreci sem dieta",
+    "emagreceu sem dieta",
+    "perdi peso sem dieta",
+    "kg sem dieta",
+    "quilos sem dieta",
+    "kg sem fazer dieta",
+    "quilos sem fazer dieta"
   ],
   "caudaEquina": [
     "incontinencia",
@@ -6304,7 +6322,17 @@ document.addEventListener('click', e => {
     "perdeu sensibilidade genital",
     "dormência entre as pernas",
     "incontinência fecal",
-    "fraqueza bilateral progressiva"
+    "fraqueza bilateral progressiva",
+    "dormencia na regiao genital",
+    "dormência na região genital",
+    "formigamento na regiao genital",
+    "dormencia na regiao intima",
+    "dormencia no perineo",
+    "dormencia ao redor do anus",
+    "perdi o controle da urina",
+    "nao consigo segurar a urina",
+    "nao consigo segurar as fezes",
+    "perdi o controle das fezes"
   ],
   "centralizacao": [
     "dor da perna volta para a lombar",
@@ -6446,7 +6474,22 @@ document.addEventListener('click', e => {
     "imunossupressão",
     "imunossupressao",
     "infecção recente com febre",
-    "infeccao recente com febre"
+    "infeccao recente com febre",
+    "emagreci sem dieta",
+    "emagreceu sem dieta",
+    "emagrecimento sem dieta",
+    "perda de peso sem dieta",
+    "perdi peso sem dieta",
+    "kg sem dieta",
+    "quilos sem dieta",
+    "kg sem fazer dieta",
+    "quilos sem fazer dieta",
+    "ja tratei cancer",
+    "tratei cancer",
+    "tive cancer",
+    "fiz tratamento de cancer",
+    "tratei um cancer",
+    "tratamento oncologico"
   ],
   "padraoLCP": [
     "parte da frente da tíbia no painel",
