@@ -1508,6 +1508,9 @@
             ${['anamnese','criterio'].map(natureza=>{const itens=arr(plano.exame.criteriosPrioritarios).filter(t=>t.natureza===natureza);return itens.length?`<details><summary>${esc(ROTULOS_NATUREZA[natureza])} (${itens.length})</summary><ul>${itens.map(t=>`<li>${esc(t.texto)}</li>`).join('')}</ul></details>`:'';}).join('')}
             <small>O exame deve confirmar, enfraquecer ou manter abertas essas hipóteses. Nenhuma hipótese é fechada apenas pela HMA.</small>`;
         renderEntrevista(plano,host,rascunho);
+        // Direção para o exame fica recolhida enquanto houver pergunta da teia pendente (20/12/2026).
+        const teiaAberta=!!document.querySelector('#ks30_entrevista .is-atual');
+        host.classList.toggle('ks30-teia-aberta',teiaAberta);
         if(!document.getElementById('ks30_entrevista'))posicionarModelo03(null);
     }
 

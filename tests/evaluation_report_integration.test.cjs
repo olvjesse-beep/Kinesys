@@ -24,7 +24,7 @@ for(const s of ['Procedimento A e Procedimento B','Medicamento A (genérico / ma
 assert(!/Medicamento BMedicamento|Pacient erelata|memsa|anoite|Spurling\s*\/|ULTT1\s*\/|\b[aAoO]\. Mesm[ao]|\bMesma Refere/.test(text));
 assert(text.includes('teste de Spurling (compressão foraminal cervical) reproduziu'));
 assert(text.includes('A distração cervical reduziu'));assert(text.includes('teste neurodinâmico do nervo mediano (ULTT1) foi positivo'));
-assert(text.includes('Isoladamente, não estabelecem diagnóstico definitivo'));
+assert(text.includes('sem que isso estabeleça diagnóstico definitivo'));
 assert(!text.includes('A avaliação também contempla'),'regiões vazias ficam no painel, conforme solicitação de 27/10');
 assert(!text.includes('Nega cefaleia'));assert.deepEqual(Array.from(report.validacao.regioesPendentes),['Cabeça / Cefaleia — triagem']);
 assert.equal(report.validacao.contextoAusente.length,0);assert.equal(report.validacao.listasAusentes.length,0);assert.equal(report.validacao.relatoAusente.length,0);assert.equal(report.validacao.testesAusentes.length,0);

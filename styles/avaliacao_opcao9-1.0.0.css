@@ -521,3 +521,7 @@
 #tela_avaliacao#tela_avaliacao .ks-laudo-footer>#ks_exam_safety_review:not(:empty)+.ks-laudo-review{border-radius:0 0 14px 14px!important;border-top:1px dashed var(--a9-linha)!important}
 #tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-actions{margin-top:14px!important}
 #tela_avaliacao#tela_avaliacao .ks-laudo-footer>.ks-laudo-opcoes{margin-top:10px!important}
+/* Direção para o exame recolhida até a teia concluir */
+#tela_avaliacao#tela_avaliacao #ks30_hma_bridge.ks30-teia-aberta>:not(.ks30-bridge-head):not(#ks30_entrevista){display:none!important}
+#tela_avaliacao#tela_avaliacao #ks30_hma_bridge.ks30-teia-aberta>.ks30-bridge-head .ks30-count{display:none}
+#tela_avaliacao#tela_avaliacao #ks30_hma_bridge.ks30-teia-aberta>.ks30-bridge-head span::after{content:" · disponível ao concluir a entrevista"}
