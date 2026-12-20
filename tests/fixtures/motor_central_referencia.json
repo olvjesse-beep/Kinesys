@@ -1,5 +1,5 @@
 {
- "gerado": "2026-12-19 a partir do main 1f8d3f6 (antes das otimizações)",
+ "gerado": "2026-12-19 a partir do main após #336/#337, com o núcleo original (pré-otimização)",
  "casos": [
   {
    "texto": "meu juelho ta doendo dmais qdo desço escada",
@@ -31,7 +31,7 @@
   },
   {
    "texto": "braco dormente e formigando ate os dedos, dor no pescoco",
-   "sha256": "98eeb696f7665c1b52eb6fcd8b62dcdef64d684a6f32ebed89bfc4e05bb0ce70"
+   "sha256": "a023c9dbdd09922db611621477a84dc7e7dca20a08d7347e51fafbfb59a7fdd7"
   },
   {
    "texto": "DOR NO OMBRO DIREITO AO LEVANTAR O BRAÇO!!!",
@@ -75,7 +75,7 @@
   },
   {
    "texto": "Mãe tem artrose no joelho. Paciente com dor lombar ao ficar em pé.",
-   "sha256": "3c8842c3a3f84f505d738fdfc8dbe52f99a98175b917092190818e1e6115012c"
+   "sha256": "e725372a81669c4951a2916cc2cc0e91dabbec15ddbdbff40e70d08a87079dd5"
   },
   {
    "texto": "Dor no ombro. Fez cirurgia de joelho há 10 anos, sem queixas no joelho.",
@@ -135,7 +135,7 @@
   },
   {
    "texto": "Panturrilha inchada, vermelha e quente após voo longo, dor atrás do joelho.",
-   "sha256": "92579ffddc9cbfe034bd4f8cee25bfc4f6c56cfe441f109f66add944767be33d"
+   "sha256": "217959933acb98166b1f2e57ad351559542fb0dda038a51cc32336c420f0a46f"
   },
   {
    "texto": "Dor no pescoço após acidente de carro, formigamento nos quatro membros.",
@@ -191,7 +191,7 @@
   },
   {
    "texto": "RM: lesão degenerativa do menisco medial, sem trauma, dor ao agachar.",
-   "sha256": "8fd95c1391db4feb89ee104486e09d272c7f8d162f4efd0cf2dc36ab8a885b43"
+   "sha256": "23ed9c8dfd2efd04f70c6482cf87504fcf1d069d9d8b78e3c56a1962ef4d989a"
   },
   {
    "texto": "Diagnóstico médico de fascite plantar.",
@@ -335,7 +335,7 @@
   },
   {
    "texto": "Sem trauma, dor no tornozelo ao correr",
-   "sha256": "8972ba8582511875cd4c2eba467d564783296f282421211bf50c53f5a91b60ee"
+   "sha256": "0c1575cd4433e40c8cf508c983d6b265cba840c0154444c3d6e561f134caa855"
   },
   {
    "texto": "Nega trauma, febre ou perda de peso. Dor lombar mecânica.",
@@ -391,11 +391,11 @@
   },
   {
    "texto": "Dor lombar ao ficar de pé muito tempo",
-   "sha256": "ec44b62516c31c64fea27b469ede4d3976d2096729864cc0c6aa4dabe8de117b"
+   "sha256": "9b6d718cd3e8741c2d7eaa113651714231139edf895d41d90dc8f6fe4fd5a720"
   },
   {
    "texto": "Dor nos pés ao ficar em pé o dia todo",
-   "sha256": "f2e5cd1d704064d9d7f13cecab2c0b4c98c3fa22bc3fa5b54cc355c91234a2d1"
+   "sha256": "22e9f59d6c77e1755e7f04988c9826f516878adf0d70cf0409414af465a124a7"
   },
   {
    "texto": "Gonalgia D há 3m, piora ao agachar",
@@ -527,7 +527,7 @@
   },
   {
    "texto": "Dor no punho do lado do mindinho com formigamento no anelar e mínimo, ciclista",
-   "sha256": "1f0765c2fa12ab8f43cea467c1349721de4b0b40db9d82adb7930a00c2920b45"
+   "sha256": "28322b4ba665eeb7c28ce4ca9861f827f42f4f03b03c9d9b4a32077edc425050"
   },
   {
    "texto": "Torceu o pé e dói na base do quinto metatarso",
@@ -751,7 +751,7 @@
   },
   {
    "texto": "Ciclista com formigamento no mindinho e anelar, apoia muito no guidão",
-   "sha256": "fef176b8fc14d4b34e7842a65d7063b52789c4739d1bdb0d5a57e29a5f2132c2"
+   "sha256": "343f43cdb528e8ecb1e867db0a3dc3b149bb9efc8a877933796b6fa3fa4d789c"
   },
   {
    "texto": "Rigidez matinal nas mãos por mais de 1 hora, punhos inchados",
@@ -759,7 +759,7 @@
   },
   {
    "texto": "Nega canelite, dor no joelho ao correr",
-   "sha256": "3caa6248752f1f1b3a21b573bcbd1e49f2f5710f4528e4f10d618f5ae09d619f"
+   "sha256": "eb7b3a9a7f3ecf22777eaed11c86c4b79c53e469b54d5f76e97321a94528dad1"
   },
   {
    "texto": "Marido tem prótese de quadril. Eu tenho dor no joelho.",
@@ -767,7 +767,7 @@
   },
   {
    "texto": "Sem Neer positivo, dor no cotovelo lateral",
-   "sha256": "3eff2262999cde24c32a78f28f1c18dd53ae3d63bd4e744344ab59d531a58150"
+   "sha256": "caaa3eb54ac04fdb816c20d7f376297acc38d4fe0f71f8f053329cadf6315ab0"
   },
   {
    "texto": "O que mais incomoda é o joelho, mas também dói o tornozelo",
