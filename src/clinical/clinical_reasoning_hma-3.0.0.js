@@ -93,16 +93,24 @@
         }
         return false;
     }
+    // Orações da história já normalizadas, por texto (antes: n() de cada oração repetido para cada termo).
+    const cacheClausulasHistoria=new Map();
+    function clausulasHistoria(texto){
+        const k=String(texto||'');let v=cacheClausulasHistoria.get(k);if(v)return v;
+        if(cacheClausulasHistoria.size>48)cacheClausulasHistoria.clear();
+        v=k.split(/[.;!?\n]|\b(?:mas|porém|porem|entretanto)\b/i).map(c=>{const nc=n(c);return{familiar:/\b(?:minha mae|meu pai|minha irma|meu irmao|historico familiar|antecedente familiar)\b/.test(nc),partes:nc.split(' ')};});
+        cacheClausulasHistoria.set(k,v);return v;
+    }
     function evidenciasDaHistoria(texto,termos){
-        const clausulas=String(texto||'').split(/[.;!?\n]|\b(?:mas|porém|porem|entretanto)\b/i);
+        const clausulas=clausulasHistoria(texto);
         const positivas=[],negadas=[];
         arr(termos).forEach(termo=>{
             const palavras=n(termo).split(' ').filter(x=>x.length>=3&&!['para','com','das','dos','uma'].includes(x));
             if(!palavras.length)return;
             let afirmado=false,negado=false;
             clausulas.forEach(c=>{
-                if(/\b(?:minha mae|meu pai|minha irma|meu irmao|historico familiar|antecedente familiar)\b/.test(n(c)))return;
-                const partes=n(c).split(' ');
+                if(c.familiar)return;
+                const partes=c.partes;
                 const pos=palavras.map(p=>partes.findIndex(x=>x===p||(p.length>=6&&x.length>=6&&x.startsWith(p.slice(0,-2)))));
                 if(pos.some(i=>i<0)||Math.max(...pos)-Math.min(...pos)>12)return;
                 // Negação antes de QUALQUER palavra do termo que não seja só anatomia (19/12/2026). Antes olhava só a
@@ -701,7 +709,8 @@
             : [String(document.getElementById('select_paciente_precadastro')?.value||
                 document.getElementById('paciente_nome')?.value||'').trim()];
         const queixas=arr(window.KineSysQueixasAvaliacao?.coletar?.()).map(q=>[q.id,q.texto,q.historia].join(':'));
-        return JSON.stringify([paciente,hmaAtual(),queixas]);
+        // Assinatura usa a HMA ORIGINAL (nunca alterada): mudar regras do vocabulário não pode descartar respostas já dadas.
+        return JSON.stringify([paciente,document.getElementById('paciente_hma')?.value?.trim()||'',queixas]);
     }
     function respostasEntrevista(){
         const contexto=contextoEntrevista();
@@ -884,17 +893,21 @@
     function oracoesQP(texto){
         const k=String(texto||'');let v=cacheOracoes.get(k);if(v)return v;
         if(cacheOracoes.size>200){cacheOracoes.clear();cacheTermo.clear();}
-        v=k.split(/[.;!?\n]|\b(?:mas|porém|porem|entretanto)\b/i).map(c=>n(c).split(' '));cacheOracoes.set(k,v);return v;
+        v=k.split(/[.;!?\n]|\b(?:mas|porém|porem|entretanto)\b/i).map(c=>{const partes=n(c).split(' ');const idx=new Map();partes.forEach((w,i)=>{const l=idx.get(w);if(l)l.push(i);else idx.set(w,[i]);});partes.idx=idx;return partes;});cacheOracoes.set(k,v);return v;
     }
     function termoNaQP(texto,termo){
-        const chave=String(texto||'')+'\u0001'+termo;const memo=cacheTermo.get(chave);if(memo!==undefined)return memo;
-        const r=termoNaQPSemCache(texto,termo);if(cacheTermo.size>20000)cacheTermo.clear();cacheTermo.set(chave,r);return r;
+        const k=String(texto||'');let porTexto=cacheTermo.get(k);
+        if(!porTexto){if(cacheTermo.size>200)cacheTermo.clear();porTexto=new Map();cacheTermo.set(k,porTexto);}
+        const memo=porTexto.get(termo);if(memo!==undefined)return memo;
+        const r=termoNaQPSemCache(texto,termo);if(porTexto.size>20000)porTexto.clear();porTexto.set(termo,r);return r;
     }
     function termoNaQPSemCache(texto,termo){
         const alvo=n(termo).split(' ').filter(Boolean);if(!alvo.length)return '';
         let achou='';
         oracoesQP(texto).forEach(partes=>{
-            for(let i=0;i+alvo.length<=partes.length;i++){
+            // Só as posições onde a primeira palavra do termo aparece (mesma ordem da varredura completa).
+            for(const i of partes.idx.get(alvo[0])||[]){
+                if(i+alvo.length>partes.length)continue;
                 if(alvo.every((w,k)=>partes[i+k]===w)){
                     if(palavraNegadaEvidencia(partes,i)){if(!achou)achou='neg';}else achou='pos';
                 }
