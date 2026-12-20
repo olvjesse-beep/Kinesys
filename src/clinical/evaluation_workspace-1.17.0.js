@@ -818,8 +818,8 @@
         const significado=window.KineSysSemanticGraph&&plano.proposicoes?.length?window.KineSysSemanticGraph.validar({origem:plano.origemHMA,proposicoes:plano.proposicoes,pendencias:plano.pendenciasInterpretacao||[]},corpo,fontesEstruturadas):null;
         // O motivo repetido no cabeçalho também precisa corresponder à fonte.
         // Uma ocorrência correta no corpo não encobre lado/sujeito alterado ali.
-        const motivoEsperado=plano.fatos.find(f=>f.tipo==='identificacao')?.redacao.match(/^Motivo da avaliação \(conforme relato\): (.+)$/m)?.[1];
-        const motivoAtual=corpo.match(/^Motivo da avaliação \(conforme relato\): (.+)$/m)?.[1];
+        const motivoEsperado=plano.fatos.find(f=>f.tipo==='identificacao')?.redacao.match(/^Motivo da avaliação: (.+)$/m)?.[1];
+        const motivoAtual=corpo.match(/^Motivo da avaliação: (.+)$/m)?.[1];
         if(significado&&motivoEsperado&&motivoAtual){
             const verificado=window.KineSysSemanticGraph.validar(window.KineSysSemanticGraph.analisar(motivoEsperado),motivoAtual);
             ['ausentes','introduzidas','causalidade'].forEach(chave=>significado[chave].push(...verificado[chave].map(item=>({...item,bloco:'motivo_no_cabecalho'}))));
@@ -963,7 +963,9 @@
         // Reutiliza uma declaração própria explícita, não a hipótese do Radar,
         // um familiar, negativa, destino de irradiação ou prioridade presumida.
         const motivo=relato?.fatos.find(f=>['queixa','associados'].includes(f.categoria)&&f.proposicoes?.length&&f.proposicoes.every(p=>p.sujeito==='paciente'&&p.estado==='relatado')&&f.proposicoes.some(p=>p.tipo==='sintoma'&&p.papel!=='destino_trajeto'));
-        if(motivo&&!d.queixas?.some(q=>q.principal&&q.texto))linhas.push(`Motivo da avaliação (conforme relato): ${fraseClinica(frasesDoRelato(motivo.redacao)[0].replace(/^(?:Refere|Relata)(?: que)?\s+/i,'').replace(/,\s.+$/,''))}`);
+        // Motivo só quando o trecho recortado nomeia o sintoma; data de início não é motivo (20/12/2026).
+        const motivoTexto=motivo?fraseClinica(frasesDoRelato(motivo.redacao)[0].replace(/^(?:Refere|Relata)(?: que)?\s+/i,'').replace(/,\s.+$/,'')):'';
+        if(motivoTexto&&!d.queixas?.some(q=>q.principal&&q.texto)&&/\b(?:dor|dores|formigamento|dorm[eê]ncia|rigidez|fraqueza|tontura|queima[cç][aã]o|incha[cç]o|estalo|travamento|instabilidade|parestesia|c[aã]ibra|cefaleia|lombalgia|cervicalgia)/i.test(motivoTexto))linhas.push(`Motivo da avaliação: ${motivoTexto}`);
         return `RELATÓRIO FISIOTERAPÊUTICO\n\n${linhas.join('\n')}`;
     }
     function valoresUnicos(valores){
@@ -1043,12 +1045,12 @@
         const agravantes=f.relato.fatores.length?`${intensidade?'com piora':'Os sintomas pioram'} durante ${unirNatural(f.relato.fatores.map(fatorEmFrase))}`:'';
         if(intensidade||agravantes)add('caracterizacao',fraseClinica([intensidade,agravantes].filter(Boolean).join(', ')),[{campo:'eva_slider'},{campo:'gruposAnamnese.fatoresPiora'}]);
         if(f.antecedentes.comorbidades.length)add('antecedentes',fraseClinica(`Entre os antecedentes relevantes, ${f.antecedentes.comorbidades.length===1?'consta':'constam'} ${unirNatural(f.antecedentes.comorbidades.map(x=>termoDocumental('antecedentes',x)))}`));
-        if(f.antecedentes.cirurgias)add('cirurgias',fraseClinica(`Foram registrados os seguintes procedimentos prévios: ${f.antecedentes.cirurgias}`));
+        if(f.antecedentes.cirurgias)add('cirurgias',fraseClinica(`Refere histórico cirúrgico de ${f.antecedentes.cirurgias}`));
         if(f.antecedentes.medicamentos){
             const nota=fatosComplementaresDoContexto(d).itens.find(x=>x.id==='contexto_medicamento_observacao');
             const literal=v=>normalizar(v).replace(/[^a-z0-9]+/g,' ').trim();
             const cobertos=nota&&d.complementos.medicamentosItens?.length&&(d.complementos.medicamentosItens||[]).every(item=>(' '+literal(nota.valor)+' ').includes(' '+literal(item)+' '));
-            add('medicamentos',cobertos?nota.texto:fraseClinica(`Foi informado o uso de ${f.antecedentes.medicamentos}`),[{campo:'tags_medicamentos'},...(cobertos?[{campo:nota.id}]:[])]);
+            add('medicamentos',cobertos?nota.texto:fraseClinica(`Em uso de ${f.antecedentes.medicamentos}`),[{campo:'tags_medicamentos'},...(cobertos?[{campo:nota.id}]:[])]);
         }
         if(f.restricoes.ativo)add('cirurgias',narrativaPosOperatoria(f.restricoes));
         if(f.imagem.descricao){
@@ -1093,7 +1095,7 @@
         add('contexto_trauma_observacao','Traumas e restrições','Quanto a traumas e restrições prévios, foi registrado: ');
         const notaMedicamento=limparTextoClinico(campos.contexto_medicamento_observacao);
         if(/^\d+(?:[.,]\d+)?\s*(?:mg|mcg|ml)$/i.test(notaMedicamento))itens.push({id:'contexto_medicamento_observacao',rotulo:'Anotação medicamentosa',valor:notaMedicamento,texto:fraseClinica('A anotação medicamentosa adicional informa '+(window.KineSysClinicalLanguage?.polirDocumento(notaMedicamento)||notaMedicamento))});
-        else add('contexto_medicamento_observacao','Uso de medicamentos/infiltrações','Informa uso de: ');
+        else add('contexto_medicamento_observacao','Uso de medicamentos/infiltrações','');
         const grupos=d.gruposAnamnese||{},comorbidades=grupos.comorbidades||[];
         const cirurgiaSemDetalhe=comorbidades.some(x=>/^Cirurgia/i.test(x))&&!d.complementos.cirurgias&&!campos.contexto_trauma_observacao;
         if(cirurgiaSemDetalhe)itens.push({id:'antecedente_cirurgia_trauma',rotulo:'Cirurgia ou trauma anterior',valor:'antecedente informado',texto:'Foi informado antecedente de cirurgia ou trauma, sem detalhamento do evento.'});

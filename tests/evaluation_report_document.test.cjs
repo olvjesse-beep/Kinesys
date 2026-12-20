@@ -23,7 +23,7 @@ function exemplo(){
 {
  const {f,original}=exemplo(),r=f.render(),t=r.texto;
  assert(t.startsWith('RELATÓRIO FISIOTERAPÊUTICO\n\nPaciente: Pessoa Exemplo\nIdade: 46 anos\nOcupação: Atividade doméstica'));
- assert(t.includes('Data da avaliação: 21/10/2026'));assert(t.includes('Motivo da avaliação (conforme relato): Dor na região da coluna.'));
+ assert(t.includes('Data da avaliação: 21/10/2026'));assert(t.includes('Motivo da avaliação: Dor na região da coluna.'));
  assert(!t.includes('passou por avaliação fisioterapêutica'));assert.equal((t.match(/Pessoa Exemplo/g)||[]).length,1);
  // Texto corrido (20/12/2026): título só no início; os assuntos seguem a ordem documental sem cabeçalhos.
  for(const titulo of ['História clínica','Antecedentes e contexto','Exame físico-funcional e correlação clínica']){assert(!t.includes('\n\n'+titulo+'\n\n'));assert(secaoDoRelatorio(r,titulo).trim(),titulo);}
@@ -232,7 +232,7 @@ for(const {id,entrada,relatorio:r} of rodadaDez){
  assert(r.validacao.ok,JSON.stringify({id,validacao:r.validacao}));assert.equal(v.ausentes.length,0);assert.equal(v.significado.ausentes.length,0);assert.equal(v.significado.introduzidas.length,0);assert.equal(v.significado.causalidade.length,0);assert.equal(v.contradicoes.length,0);assert.equal(v.numerosSemOrigem.length,0);
  assert(historia.includes(entrada.eva+'/10 na EVA'),'EVA explícita no bloco da história: '+id);
  assert(historia.includes('início')||historia.includes('iniciado')||historia.includes('começou'),'início não deslocado para antecedentes: '+id);
- assert(texto.includes('Motivo da avaliação (conforme relato): '));assert(!/Informa uso de:\s*(?:Usa|Toma)|documento de imagem apresentado descreve Não|Região não especificada|Achados sem localização|^• /m.test(texto));
+ assert(texto.includes('Motivo da avaliação: '));assert(!/Informa uso de:\s*(?:Usa|Toma)|documento de imagem apresentado descreve Não|Região não especificada|Achados sem localização|^• /m.test(texto));
  for(const f of r.semantica.fatos.filter(f=>f.trechosDocumentais))for(const trecho of f.trechosDocumentais)assert(texto.includes(trecho.texto),'achado integral e classificação preservados: '+id);
  assert(r.semantica.correlacoes.every(c=>c.criterioAtendido!==true),'descrição sem vínculo não confirma hipótese: '+id);
 }
@@ -240,7 +240,7 @@ const historiaMultiplas=secaoDoRelatorio(rodadaDez[8].relatorio,'História clín
 assert(historiaMultiplas.at(-1).includes('6/10 na EVA'));assert(historiaMultiplas.at(-1).includes('Nesta avaliação, a intensidade atual foi registrada em 6/10 na EVA'),'mensuração é explicitamente da avaliação, sem presumir um vínculo regional');assert(!historiaMultiplas.some(p=>/^Nesta avaliação, a intensidade/.test(p)),'EVA não fica isolada num parágrafo de uma linha');
 assert(rodadaDez[3].relatorio.texto.includes('0/10 na EVA'));assert(rodadaDez[3].relatorio.texto.includes('ausência de dor em repouso'));
 assert(rodadaDez[4].relatorio.texto.includes('ter usado ibuprofeno 400 mg por dois dias'));assert(!rodadaDez[4].relatorio.texto.includes('Medicamentos em uso: Ibuprofeno'));
-assert(rodadaDez[6].relatorio.texto.includes('Motivo da avaliação (conforme relato): Formigamento nas mãos direita e esquerda'));
+assert(rodadaDez[6].relatorio.texto.includes('Motivo da avaliação: Formigamento nas mãos direita e esquerda'));
 const tres=rodadaDez[8].relatorio.texto;assert(tres.includes('A mãe tem artrite reumatoide'));assert(tres.includes('nega diagnóstico próprio de artrite reumatoide'));assert(tres.includes('ombro esquerdo'));assert(tres.includes('joelho direito'));assert(tres.includes('calcanhar esquerdo'));
 const operacao=rodadaDez[9].relatorio;assert(operacao.texto.includes('indicada')||operacao.texto.includes('indicação cirúrgica'));assert(operacao.texto.includes('ainda não realizada'));assert(operacao.texto.includes('Apendicectomia realizada em 1995'));assert(operacao.semantica.fatos.find(f=>f.assuntoDocumental==='cirurgias').trechosDocumentais.every(t=>!t.realizado));
 assert(rodadaDez.filter(x=>x.relatorio.modo==='revisao').every(x=>x.relatorio.semantica.validacao.esclarecimentos.length||x.relatorio.semantica.validacao.significado.limites.length),'dúvidas conservam revisão externa ao documento');
@@ -270,11 +270,11 @@ console.log('Segunda rodada de dez casos executada: preservação das origens/me
  assert(!porId(14).texto.includes('queixas relatadas em ombro'));
  assert(porId(15).semantica.proposicoes.some(p=>p.estruturaId==='tendao_aquiles'&&p.lado==='esquerdo'));
  assert(!porId(15).semantica.validacao.esclarecimentos.some(q=>q.tipo==='localizacao'));
- assert(porId(17).texto.includes('Motivo da avaliação (conforme relato): Dor e rigidez no joelho direito'));
+ assert(porId(17).texto.includes('Motivo da avaliação: Dor e rigidez no joelho direito'));
  assert(!historia(17).includes('Relata dor.'));assert(porId(17).semantica.proposicoes.filter(p=>p.tipo==='sintoma'&&['dor','rigidez'].includes(p.conceito)&&p.fatoId==='hma:0').every(p=>p.regiaoId==='joelho'&&p.lado==='direito'));
- assert(historia(18).includes('hipersensibilidade na cicatriz da palma da mão direita'));assert(porId(18).texto.includes('Motivo da avaliação (conforme relato): Dor e hipersensibilidade'));
- assert(porId(19).texto.includes('Motivo da avaliação (conforme relato): Queimação na sola dos dois pés'));assert(porId(19).semantica.proposicoes.some(p=>p.conceito==='queimacao'&&p.lado==='bilateral'));
- assert(porId(20).texto.includes('Motivo da avaliação (conforme relato): Tontura ao virar para a direita'));
+ assert(historia(18).includes('hipersensibilidade na cicatriz da palma da mão direita'));assert(porId(18).texto.includes('Motivo da avaliação: Dor e hipersensibilidade'));
+ assert(porId(19).texto.includes('Motivo da avaliação: Queimação na sola dos dois pés'));assert(porId(19).semantica.proposicoes.some(p=>p.conceito==='queimacao'&&p.lado==='bilateral'));
+ assert(porId(20).texto.includes('Motivo da avaliação: Tontura ao virar para a direita'));
  assert(porId(20).texto.includes('Exame vestibular:'));assert(!porId(20).texto.includes('exame de exame'));
  assert(!/VPPB|vertigem posicional paroxística benigna|labirintite/i.test(porId(20).texto),'Dix-Hallpike não autoriza diagnóstico presumido');
  assert(!porId(12).semantica.validacao.significado.introduzidas.length,'rótulo do exame não é sintoma novo');
