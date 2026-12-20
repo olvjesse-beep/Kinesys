@@ -881,12 +881,12 @@
         return 'avaliacao';
     }
     function fraseDoResultadoRegistrado(texto,resultado){
-        if(/^Exame neurológico sem padrão radicular ou mielopático$/i.test(texto))return resultado==='positivo'?'No exame neurológico registrado, não foi identificado padrão radicular ou mielopático.':resultado==='negativo'?'O registro não confirmou a ausência de padrão radicular ou mielopático; é necessário detalhar os achados neurológicos.':'O exame neurológico permaneceu inconclusivo quanto à presença de padrão radicular ou mielopático.';
-        if(/^ULTT1\s*\/\s*teste neurodinâmico do nervo mediano compatível com os sintomas$/i.test(texto))return `O teste neurodinâmico do nervo mediano (ULTT1) ${resultado==='positivo'?'foi positivo, com resposta compatível com os sintomas registrados':resultado==='negativo'?'foi negativo':'permaneceu inconclusivo'}.`;
-        if(/^Spurling\s*\/\s*compressão foraminal reproduz sintomas radiculares típicos$/i.test(texto))return resultado==='inconclusivo'?'O teste de Spurling (compressão foraminal cervical) permaneceu inconclusivo.':`O teste de Spurling (compressão foraminal cervical) ${resultado==='positivo'?'reproduziu':'não reproduziu'} os sintomas radiculares registrados.`;
-        if(/^Distração cervical reduz sintomas radiculares$/i.test(texto))return resultado==='positivo'?'A distração cervical reduziu os sintomas radiculares registrados.':resultado==='negativo'?'Não foi registrada redução dos sintomas radiculares com a distração cervical.':'A resposta à distração cervical permaneceu inconclusiva.';
-        if(/^Extensão do dedo médio \/ Maudsley ou preensão reproduz dor$/i.test(texto))return resultado==='positivo'?'Foi registrada reprodução de dor com a extensão do dedo médio, o teste de Maudsley ou a preensão.':resultado==='negativo'?'Não foi registrada reprodução de dor com a extensão do dedo médio, o teste de Maudsley ou a preensão.':'A reprodução de dor com a extensão do dedo médio, o teste de Maudsley ou a preensão permaneceu inconclusiva.';
-        if(/^WHAT test \/ abdução do polegar resistida reproduz sintomas$/i.test(texto))return resultado==='positivo'?'Foi registrada reprodução de sintomas com o teste WHAT ou a abdução resistida do polegar.':resultado==='negativo'?'Não foi registrada reprodução de sintomas com o teste WHAT ou a abdução resistida do polegar.':'A reprodução de sintomas com o teste WHAT ou a abdução resistida do polegar permaneceu inconclusiva.';
+        if(/^Exame neurológico sem padrão radicular ou mielopático$/i.test(texto))return resultado==='positivo'?'Ao exame neurológico, não foi identificado padrão radicular ou mielopático.':resultado==='negativo'?'O registro não confirmou a ausência de padrão radicular ou mielopático; é necessário detalhar os achados neurológicos.':'O exame neurológico permaneceu inconclusivo quanto à presença de padrão radicular ou mielopático.';
+        if(/^ULTT1\s*\/\s*teste neurodinâmico do nervo mediano compatível com os sintomas$/i.test(texto))return `O teste neurodinâmico do nervo mediano (ULTT1) ${resultado==='positivo'?'foi positivo, com reprodução dos sintomas referidos':resultado==='negativo'?'foi negativo':'permaneceu inconclusivo'}.`;
+        if(/^Spurling\s*\/\s*compressão foraminal reproduz sintomas radiculares típicos$/i.test(texto))return resultado==='inconclusivo'?'O teste de Spurling (compressão foraminal cervical) permaneceu inconclusivo.':`O teste de Spurling (compressão foraminal cervical) ${resultado==='positivo'?'reproduziu':'não reproduziu'} os sintomas radiculares.`;
+        if(/^Distração cervical reduz sintomas radiculares$/i.test(texto))return resultado==='positivo'?'A distração cervical reduziu os sintomas radiculares.':resultado==='negativo'?'A distração cervical não reduziu os sintomas radiculares.':'A resposta à distração cervical permaneceu inconclusiva.';
+        if(/^Extensão do dedo médio \/ Maudsley ou preensão reproduz dor$/i.test(texto))return resultado==='positivo'?'Houve reprodução de dor com a extensão do dedo médio, o teste de Maudsley ou a preensão.':resultado==='negativo'?'Não houve reprodução de dor com a extensão do dedo médio, o teste de Maudsley ou a preensão.':'A reprodução de dor com a extensão do dedo médio, o teste de Maudsley ou a preensão permaneceu inconclusiva.';
+        if(/^WHAT test \/ abdução do polegar resistida reproduz sintomas$/i.test(texto))return resultado==='positivo'?'Houve reprodução de sintomas com o teste WHAT ou a abdução resistida do polegar.':resultado==='negativo'?'Não houve reprodução de sintomas com o teste WHAT ou a abdução resistida do polegar.':'A reprodução de sintomas com o teste WHAT ou a abdução resistida do polegar permaneceu inconclusiva.';
         if(/^Grip strength dolorosa\/reduzida comparativamente$/i.test(texto))return resultado==='positivo'?'A avaliação da força de preensão indicou dor ou redução comparativa.':resultado==='negativo'?'Não se identificou dor ou redução comparativa na avaliação da força de preensão.':'A avaliação da força de preensão permaneceu inconclusiva quanto à presença de dor ou redução comparativa.';
         const descricao=minusculaInicial(descricaoDocumentalDoAchado(texto)),classe=classeNarrativaDoAchado(texto);
         const subjuntivo=descricao.replace(/(?<![\p{L}\p{N}])(reproduz|reproduzem|reduz|reduzem|modifica|modificam|piora|pioram|melhora|melhoram|demonstra|demonstram|está|estão|há|é|são)(?![\p{L}\p{N}])/giu,verbo=>
@@ -1126,8 +1126,8 @@
             const narrativa=narrativaDosResultados(resultados);
             // O lugar do exame introduz os achados, sem uma frase vazia sobre a região avaliada.
             if(narrativa.startsWith('O exame evidenciou '))blocos.push(`A avaliação ${regiaoEmFrase(regiao)} evidenciou ${narrativa.slice('O exame evidenciou '.length)}`);
-            else if(narrativa.startsWith('O teste '))blocos.push(`Na avaliação ${regiaoEmFrase(regiao)}, ${minusculaInicial(narrativa)}`);
-            else blocos.push(`Na avaliação ${regiaoEmFrase(regiao)}: ${narrativa}`);
+            else if(narrativa.startsWith('O teste '))blocos.push(`Ao exame físico ${regiaoEmFrase(regiao)}, ${minusculaInicial(narrativa)}`);
+            else blocos.push(`Ao exame físico ${regiaoEmFrase(regiao)}: ${narrativa}`);
         });
         return blocos.join('\n\n');
     }
@@ -1203,7 +1203,7 @@
             if(c.nivel==='alerta')return'A interpretação clínico-funcional permanece condicionada à análise dos sinais de alerta identificados na avaliação.';
             const criterio=estadoDoCriterio(c);
             if(positivos&&['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado))return `Há resultados positivos relacionados ${alvoIndireto}, mas a localização ou a história relatada ainda não é concordante. É necessário esclarecer esses dados antes de integrá-los a uma conclusão clínica.`;
-            if(criterio===true)return `O conjunto dos resultados registrados dá suporte ${alvoIndireto}, considerada na investigação da queixa. Esses resultados não estabelecem diagnóstico definitivo isoladamente.`;
+            if(criterio===true)return `Os achados do exame físico dão suporte ${alvoIndireto}. Isoladamente, não estabelecem diagnóstico definitivo.`;
             if(positivos&&criterio===false)return `Há achados favoráveis ${alvoIndireto}, mas a combinação de resultados ainda é insuficiente para sustentá-la com maior segurança.`;
             if(positivos)return`Esses achados mantêm ${alvo} como possibilidade de investigação, sem estabelecer diagnóstico definitivo.`;
             if(negativos&&!inconclusivos)return fraseVariada(c.hipoteseAnamnese,[
