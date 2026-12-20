@@ -534,6 +534,11 @@
         const unico=p=>!/,| e /.test(p);
         return paragrafos.join('\n\n').replace(/Refere histórico cirúrgico de ([^.]+)\. Procedimento realizado em ([^.]+)\./g,(m,p,l)=>unico(p)?`Refere histórico cirúrgico de ${p}, realizado em ${l}.`:m).replace(/Refere histórico cirúrgico de ([^.]+)\. Procedimento realizado aproximadamente em ([^.]+)\./g,(m,p,d)=>unico(p.replace(/, realizado em [^.]+$/,''))?`Refere histórico cirúrgico de ${p}, aproximadamente em ${d}.`:m);
     }
+    function coordenarRelatoMesmoSujeito(texto){
+        let t=String(texto||''),antes;
+        do{antes=t;t=t.replace(/Relata que a dor ([^.;]+)\. Relata que a dor ([^.;]+)\./u,(m,x,y)=>/ e que a dor /.test(x)?m:`Relata que a dor ${x} e que a dor ${y}.`);}while(t!==antes);
+        return t;
+    }
     function organizarParagrafosDaHistoria(blocos,plano){
         const unidades=[],extras=[];
         blocos.forEach(b=>{
@@ -550,6 +555,14 @@
             else unidades.push(...partes.values());
         });
         unidades.sort((a,b)=>Math.min(...a.fatos.flatMap(f=>f.origens.map(o=>o.indice??Infinity)))-Math.min(...b.fatos.flatMap(f=>f.origens.map(o=>o.indice??Infinity))));
+        // "Relata que a dor X. Relata que a dor Y." dentro da mesma unidade viram uma oração coordenada com o
+        // sujeito explícito repetido (20/12/2026); só entra se o grafo confirmar o mesmo significado.
+        const grafo=window.KineSysSemanticGraph;
+        if(grafo)unidades.forEach(u=>{
+            const t=coordenarRelatoMesmoSujeito(u.texto);
+            if(t===u.texto||!grafo.validar(grafo.analisar(u.texto),t).ok)return;
+            u.fatos.forEach(ft=>{ft.realizacoes=Array.from(new Set([...(ft.realizacoes||[]),t]));});u.texto=t;
+        });
         const paragrafos=[];let chaveAtual='';
         unidades.forEach(u=>{
             const regioes=valoresUnicos(u.fatos.flatMap(f=>(f.proposicoes||[]).filter(p=>p.tipo==='sintoma'&&p.estado==='relatado'&&p.sujeito==='paciente'&&['local','origem_trajeto'].includes(p.papel)).map(p=>p.regiaoId||p.segmentoId||'')).filter(Boolean));
@@ -1269,7 +1282,7 @@
         d.achados.forEach(item=>(item.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]).forEach(a=>{if(!normalizar(texto).includes(normalizar(a.texto))&&!normalizar(texto).includes(normalizar(descricaoDocumentalDoAchado(a.texto)))&&!normalizar(texto).includes(normalizar(fraseDoResultadoRegistrado(a.texto,a.resultado))))testesAusentes.push(limparTextoClinico(a.texto));}));
         const conflitos=conflitosDoExame(d);
         const relato=extrairFatosDoRelato(primeiroCampo(d,['paciente_hma','hma']));planejarRelato(relato);
-        const relatoAusente=relato.fatos.filter(f=>![f.redacao,...(f.realizacoes||[])].some(t=>normalizar(texto).includes(normalizar(t)))).map(f=>f.redacao);
+        const relatoAusente=relato.fatos.filter(f=>![f.redacao,coordenarRelatoMesmoSujeito(f.redacao),...(f.realizacoes||[])].some(t=>normalizar(texto).includes(normalizar(t)))).map(f=>f.redacao);
         const contexto=fatosComplementaresDoContexto(d),contextoAusente=[...contexto.itens.filter(item=>!normalizar(texto).includes(normalizar(item.texto))&&!(fragmentoDoProcedimento(item.texto)&&normalizar(texto).includes(normalizar(fragmentoDoProcedimento(item.texto))))).map(item=>item.rotulo),...contexto.extrasSemRegra];
         const itensSeparados=[...(d.complementos.cirurgiasItens||[]),...(d.complementos.medicamentosItens||[])];
         const listasAusentes=itensSeparados.filter(item=>!normalizar(texto).includes(normalizar(item)));

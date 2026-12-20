@@ -64,8 +64,11 @@
   const sujeito=ultimoSujeito&&!/^(?:o paciente|a paciente|paciente|em si|comigo|eu)$/.test(ultimoSujeito)||/^\s+(?:na|no|em|da|do)\s+(?:minha |meu |sua |seu )?(?:mae|pai|irma|irmao|avo|filh[oa])\b/.test(depois)?'outra_pessoa':'paciente';
   return {estado,sujeito,certeza:declaracao?'hipotetica':estado==='indeterminado'?'indeterminada':'relatada',modificadorNegado:/^(?:sem|nega) (?:piora|melhora|aumento|reducao|mudanca)$/.test(trigger)?trigger.replace(/^(?:sem|nega) /,''):''};
  }
- function recortes(texto){
+ function recortes(texto,opcoes={}){
   const raw=String(texto||''),cuts=new Set([0,raw.length]);
+  // Só na conferência do texto gerado (20/12/2026): "Relata que a dor X e que a dor Y" tem duas orações
+  // com o mesmo sujeito explícito repetido. A leitura da HMA original não usa este corte.
+  if(opcoes.coordenacaoExplicita)for(const m of raw.matchAll(/\se\s+(?=que\s+a\s+dor\b)/giu))cuts.add(m.index+1);
   // Decimal, dose e abreviação não são limites de frases.
   for(const cut of root.KineSysClinicalLanguage?.cortesOracoes(raw,entidades)||[])cuts.add(cut);
   for(const m of raw.matchAll(/[;\n!?]+|\.(?=\s|$)/g)){
@@ -197,7 +200,7 @@
  }
  function analisar(value,opcoes={}){
   const origem=String(value||''),fatos=[],proposicoes=[],relacoes=[],pendencias=[],marcadoresEstruturais=[];
-  recortes(origem).forEach((parte,indice)=>{
+  recortes(origem,opcoes).forEach((parte,indice)=>{
    const structure=root.KineSysClinicalLanguage?.separarEstrutura(parte.trecho);
    if(structure?.marcador){
     marcadoresEstruturais.push({campo:opcoes.campo||'paciente_hma',inicio:parte.inicio,fim:parte.inicio+structure.offset,trecho:origem.slice(parte.inicio,parte.inicio+structure.offset),tipo:structure.tipo||'rotulo_documental',uso:'estrutura_nao_achado'});
@@ -271,6 +274,18 @@
     });
     const generico=fs.find(f=>f.redacao==='Refere persistência da dor.'),detalhado=fs.find(f=>/^Refere persistência da dor há .+\.$/.test(f.redacao));
     if(generico&&detalhado){omitidos.add(generico.id);generico.realizacoes=[detalhado.redacao];relato.relacoes.push({tipo:'detalhado_por',de:generico.id,para:detalhado.id});}
+    // "Relata que a dor X. Relata que a dor Y." consecutivos e próprios do paciente viram uma oração
+    // coordenada com o sujeito explícito repetido; validada contra as duas origens.
+    fs.forEach((f,i)=>{
+     const anterior=fs[i-1];if(!anterior||omitidos.has(anterior.id)||omitidos.has(f.id))return;
+     const ra=textos.get(anterior.id)||anterior.redacao,rc=textos.get(f.id)||f.redacao,pa=/^Relata que a dor ([^.;]+)\.$/u.exec(ra),pc=/^Relata que a dor ([^.;]+)\.$/u.exec(rc);
+     if(!pa||!pc||/ e que a dor /.test(pa[1])||relato.fatos.indexOf(f)!==relato.fatos.indexOf(anterior)+1)return;
+     if(![anterior,f].every(x=>x.proposicoes.length&&x.proposicoes.every(p=>p.sujeito==='paciente')))return;
+     const frase=`Relata que a dor ${pa[1]} e que a dor ${pc[1]}.`,check=validar(analisar(anterior.origens[0].trecho+' '+f.origens[0].trecho),frase);
+     if(!check.ok)return;
+     textos.set(anterior.id,frase);omitidos.add(f.id);anterior.realizacoes=f.realizacoes=[frase];
+     relato.relacoes.push({tipo:'coordenacao_mesmo_sujeito',de:f.id,para:anterior.id});
+    });
     const sono=fs.find(f=>f.redacao==='A dor piora ao dormir.'),despertar=fs.find(f=>f.redacao==='A dor provoca despertares noturnos.');
     if(sono&&despertar){
      const frase='A dor piora ao dormir e provoca despertares noturnos.',primeiro=fs.indexOf(sono)<fs.indexOf(despertar)?sono:despertar,segundo=primeiro===sono?despertar:sono;
@@ -311,7 +326,7 @@
   return a.tempo.every(v=>b.tempo.some(x=>norm(x)===norm(v)))&&a.quantificadores.every(v=>b.quantificadores.includes(v));
  }
  function validar(relato,texto,adicionais=[]){
-  const lido=analisar(texto),originais=[...relato.proposicoes,...adicionais.flatMap(t=>analisar(t).proposicoes)],ausentes=[],introduzidas=[];
+  const lido=analisar(texto,{coordenacaoExplicita:true}),originais=[...relato.proposicoes,...adicionais.flatMap(t=>analisar(t).proposicoes)],ausentes=[],introduzidas=[];
   relato.proposicoes.forEach(p=>{const cs=lido.proposicoes.filter(g=>compativel(p,g));if(!cs.length||!(p.marcadoresTemporais||[]).every(m=>cs.some(g=>(g.marcadoresTemporais||[]).includes(m))))ausentes.push({proposicaoId:p.id,fatoId:p.fatoId,esperado:assinatura(p)});});
   lido.proposicoes.filter(p=>p.regiaoId||p.tipo==='procedimento'||p.tipo==='medicamento'||p.tipo==='sintoma'&&['tontura','vertigem','febre'].includes(p.conceito)).forEach(p=>{const cs=originais.filter(o=>compativel(p,o));if(!cs.length||!(p.marcadoresTemporais||[]).every(m=>cs.some(o=>(o.marcadoresTemporais||[]).includes(m))))introduzidas.push({trecho:p.origem.trecho,observado:assinatura(p)});});
   // Associação regional não autoriza escrever causalidade. Marcadores causais
