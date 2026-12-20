@@ -460,7 +460,7 @@
                 if(!regiao)return textos.join(' ');
                 const [segmento,...qualificadores]=regiao.split(' — ');
                 const local=[regiaoEmFrase(segmento),...qualificadores].join(' — ');
-                return `Exame ${local}: ${textos.join(' ')}`;
+                return `No exame ${local}, registrou-se: ${textos.join(' ')}`;
             });
             if(['positivo','negativo','inconclusivo'].includes(registro.resultado))linhas.push(`Classificação informada para o registro: ${registro.resultado}.`);
             if(registro.referencia?.nome)linhas.push(`Vínculo informado pelo profissional: ${nomeClinico(registro.referencia.nome)}.`);
@@ -804,7 +804,18 @@
         // A cobertura de todas as queixas segue auditada, sem inserir um aviso
         // administrativo de campo vazio no documento entregue ao paciente.
         // Somente o texto do profissional; hipótese do motor nunca vira diagnóstico aqui.
-        adicionar('diagnostico',d.diagnosticoProfissional?'Diagnóstico fisioterapêutico: '+fraseClinica(d.diagnosticoProfissional):'',[{campo:'clinicaEstruturada.diagnosticoProfissional'}]);
+        // Conclusão final sem título (20/12/2026). O texto do profissional prevalece e fica literal;
+        // sem ele, só hipóteses cujo critério já foi atingido viram "suspeita", nunca diagnóstico.
+        const conclusaoAutomatica=()=>{
+            if(conflitos.length||historiaDivergente)return'';
+            const validas=correlacoes.filter(c=>!c.semVinculo&&c.nivel!=='alerta'&&c.hipoteseAnamnese&&!['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado));
+            const suspeitas=[...new Set(validas.filter(c=>estadoDoCriterio(c)===true).map(c=>nomeEmFrase(c.hipoteseAnamnese)))];
+            if(suspeitas.length)return `Diante dos achados da anamnese e do exame físico, há suspeita de ${unirNatural(suspeitas)}.`;
+            const possiveis=[...new Set(validas.filter(c=>(c.contagem.positivo||0)>0).map(c=>nomeEmFrase(c.hipoteseAnamnese)))];
+            if(possiveis.length)return `Diante dos achados, ${unirNatural(possiveis)} ${possiveis.length>1?'permanecem':'permanece'} como possibilidade clínica, ainda sem achados suficientes para sustentar a suspeita.`;
+            return'';
+        };
+        adicionar('diagnostico',d.diagnosticoProfissional?'Diante do exposto, o diagnóstico fisioterapêutico é: '+fraseClinica(d.diagnosticoProfissional):conclusaoAutomatica(),[{campo:d.diagnosticoProfissional?'clinicaEstruturada.diagnosticoProfissional':'mapeamento'}]);
         adicionar('funcional',secaoFuncional(d),[{campo:'medidasObjetivas/psfs/outcomes'}]);
         adicionar('plano',secaoPlanoRegistrado(d),[{campo:'objetivosPlano'}]);
         adicionar('seguranca',secaoSeguranca(d),[{campo:'sintese.segurancaGlobal'}]);
@@ -974,13 +985,14 @@
         const idade=primeiroCampo(d,['paciente_idade']);
         const sexo=primeiroCampo(d,['paciente_sexo']),nascimento=primeiroCampo(d,['paciente_nascimento']);
         const ocupacao=primeiroCampo(d,['paciente_ocupacao']),data=dataLaudo(d),linhas=[];
+        // Cabeçalho com os dados do paciente; o texto clínico começa no parágrafo seguinte (20/12/2026).
         if(nome)linhas.push(`Paciente: ${nome}`);
-        if(idade)linhas.push(`Idade: ${idade} anos`);
-        if(ocupacao)linhas.push(`Ocupação: ${ocupacao}`);
-        if(sexo)linhas.push(`Sexo informado: ${sexo}`);
-        if(nascimento)linhas.push(`Data de nascimento: ${nascimento}`);
         // CPF vem do cadastro do paciente carregado; não faz parte da análise clínica.
         const cpf=String(window.cpfPacienteAvaliacaoKineSys||'').trim();if(cpf)linhas.push(`CPF: ${cpf}`);
+        if(idade)linhas.push(`Idade: ${idade} anos`);
+        if(sexo)linhas.push(`Sexo informado: ${sexo}`);
+        if(nascimento)linhas.push(`Data de nascimento: ${nascimento}`);
+        if(ocupacao)linhas.push(`Ocupação: ${ocupacao}`);
         if(data)linhas.push(`Data da avaliação: ${data}`);
         // Reutiliza uma declaração própria explícita, não a hipótese do Radar,
         // um familiar, negativa, destino de irradiação ou prioridade presumida.
