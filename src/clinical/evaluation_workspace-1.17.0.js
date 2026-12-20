@@ -566,18 +566,20 @@
             ['Plano registrado',['plano']],
             ['Segurança e cuidados',['seguranca']]
         ];
-        const usados=new Set(),secoes=[];
+        const usados=new Set(),secoes=[],estrutura=[];
         const identificacao=plano.blocos.filter(b=>b.tipo==='identificacao');
         if(identificacao.length)secoes.push(identificacao.map(b=>b.texto).join('\n\n'));
         grupos.forEach(([titulo,tipos])=>{
             const blocos=plano.blocos.filter(b=>tipos.includes(b.tipo));if(!blocos.length)return;blocos.forEach(b=>usados.add(b));
             const rotina=b=>['trabalho','atividade','rotina'].includes(b.tipo);
             const texto=titulo==='História clínica'?organizarParagrafosDaHistoria(blocos,plano):titulo==='Antecedentes e contexto'?[organizarParagrafosDoContexto(blocos.filter(b=>!rotina(b))),organizarParagrafosDoContexto(blocos.filter(rotina))].filter(Boolean).join('\n\n'):blocos.map(b=>b.texto).join('\n\n');
-            secoes.push(titulo+'\n\n'+texto);
+            // Relatório é texto corrido (pedido de 20/12/2026): o assunto organiza a ordem, sem título por seção.
+            secoes.push(texto);estrutura.push({titulo,texto});
         });
         // Um tipo novo nunca desaparece porque ainda não recebeu uma seção.
         const outros=plano.blocos.filter(b=>b.tipo!=='identificacao'&&!usados.has(b));
-        if(outros.length)secoes.push('Informações adicionais\n\n'+outros.map(b=>b.texto).join('\n\n'));
+        if(outros.length){const texto=outros.map(b=>b.texto).join('\n\n');secoes.push(texto);estrutura.push({titulo:'Informações adicionais',texto});}
+        Object.defineProperty(secoes,'estrutura',{value:estrutura});
         return secoes;
     }
     function extrairFatosDoRelato(value){
@@ -780,7 +782,7 @@
         // A cobertura de todas as queixas segue auditada, sem inserir um aviso
         // administrativo de campo vazio no documento entregue ao paciente.
         // Somente o texto do profissional; hipótese do motor nunca vira diagnóstico aqui.
-        adicionar('diagnostico',d.diagnosticoProfissional?fraseClinica(d.diagnosticoProfissional):'',[{campo:'clinicaEstruturada.diagnosticoProfissional'}]);
+        adicionar('diagnostico',d.diagnosticoProfissional?'Diagnóstico fisioterapêutico: '+fraseClinica(d.diagnosticoProfissional):'',[{campo:'clinicaEstruturada.diagnosticoProfissional'}]);
         adicionar('funcional',secaoFuncional(d),[{campo:'medidasObjetivas/psfs/outcomes'}]);
         adicionar('plano',secaoPlanoRegistrado(d),[{campo:'objetivosPlano'}]);
         adicionar('seguranca',secaoSeguranca(d),[{campo:'sintese.segurancaGlobal'}]);
@@ -955,6 +957,8 @@
         if(ocupacao)linhas.push(`Ocupação: ${ocupacao}`);
         if(sexo)linhas.push(`Sexo informado: ${sexo}`);
         if(nascimento)linhas.push(`Data de nascimento: ${nascimento}`);
+        // CPF vem do cadastro do paciente carregado; não faz parte da análise clínica.
+        const cpf=String(window.cpfPacienteAvaliacaoKineSys||'').trim();if(cpf)linhas.push(`CPF: ${cpf}`);
         if(data)linhas.push(`Data da avaliação: ${data}`);
         // Reutiliza uma declaração própria explícita, não a hipótese do Radar,
         // um familiar, negativa, destino de irradiação ou prioridade presumida.
@@ -1274,7 +1278,8 @@
             validacao.ok=false;
         }
         if(validacao.pendencias.length)return {texto:'',modo:'incompleto',fonte:d.fonte,revisado:false,textoAutomatico:true,versaoTexto:22,revisaoSemantica:REVISAO_SEMANTICA_LAUDO,pendencias:validacao.pendencias,validacao,semantica,atualizadoEm:new Date().toISOString()};
-        return {texto:secoes.join('\n\n'),modo:validacao.ok&&semantica.validacao.ok?'assistido':'revisao',fonte:d.fonte,revisado:false,textoAutomatico:true,versaoTexto:22,revisaoSemantica:REVISAO_SEMANTICA_LAUDO,validacao,semantica,atualizadoEm:new Date().toISOString()};
+        let pos=0;const corpo=secoes.join('\n\n'),secoesDoTexto=secoes.map((t,i)=>{const inicio=corpo.indexOf(t,pos);pos=inicio+t.length;const e=secoes.estrutura.find(x=>x.texto===t);return {titulo:e?e.titulo:(i===0?'Identificação':''),inicio,fim:pos};});
+        return {texto:corpo,secoesDoTexto,modo:validacao.ok&&semantica.validacao.ok?'assistido':'revisao',fonte:d.fonte,revisado:false,textoAutomatico:true,versaoTexto:22,revisaoSemantica:REVISAO_SEMANTICA_LAUDO,validacao,semantica,atualizadoEm:new Date().toISOString()};
     }
     window.preencherLaudoAvaliacaoKineSys=function(value){
         limparLaudoDoContexto();

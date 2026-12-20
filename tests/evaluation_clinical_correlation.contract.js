@@ -85,7 +85,7 @@ assert.strictEqual((report.match(/em pé/gi)||[]).length,1,'fator de piora já d
 assert.doesNotMatch(report,/positivo\(s\)|negativo\(s\)|inconclusivo\(s\)/,'o relatório não deve exibir flexões mecânicas');
 assert.doesNotMatch(report,/CONDUTA FISIOTERAPÊUTICA/,'o texto copiável não deve conter uma conduta genérica inventada');
 assert.match(report,/Paciente: Paciente Teste\nIdade: 42 anos/,'identificação passa ao cabeçalho solicitado, sem reintroduzir nome na narrativa');
-assert.match(report,/\n\nHistória clínica\n\n/,'as seções documentais solicitadas organizam a narrativa clínica');
+assert.match(report,/^RELATÓRIO FISIOTERAPÊUTICO\n\n/,'título somente no início');assert.doesNotMatch(report,/\n\n(?:História clínica|Antecedentes e contexto|Exame físico-funcional e correlação clínica)\n\n/,'texto corrido sem títulos de seção (20/12/2026)');
 assert.match(report,/Data de emissão: [\s\S]*_{10,}\nProfissional Teste\nCREFITO-4 123456-F$/,'todo relatório deve terminar com data, espaço de assinatura, nome e registro da conta logada');
 
 function renderizarCaso(achados,resumo){
@@ -238,7 +238,7 @@ const relatoPreciso=renderizarCaso(
   [{regiao:'Ombro',id:'neuropatia_supraescapular',nome:'Neuropatia do nervo supraescapular',achados:[{texto:'Teste de força',resultado:'inconclusivo'},{texto:'Dor ao movimento',resultado:'negativo'}]}],
   [{regiao:'Ombro',codigoHipotese:'neuropatia_supraescapular',nomeHipotese:'Neuropatia do nervo supraescapular',nivel:'inconclusivo',redFlags:[]}]
 );
-assert.strictEqual((relatoPreciso.split('\n\nHistória clínica\n\n')[1].match(/dor no ombro esquerdo/gi)||[]).length,1,'a mesma frase clínica repetida aparece uma vez na história; o motivo resumido agora tem campo próprio no cabeçalho solicitado');
+assert.strictEqual((relatoPreciso.split('\n\n').slice(2).join('\n\n').match(/dor no ombro esquerdo/gi)||[]).length,1,'a mesma frase clínica repetida aparece uma vez na história; o motivo resumido agora tem campo próprio no cabeçalho solicitado');
 assert.match(relatoPreciso,/Nega parestesia no braço direito/,'negações e lateralidade devem ser preservadas');
 assert.match(relatoPreciso,/3\.5\/10 após corrida e alívio em repouso/,'números decimais e fatores de alívio devem permanecer intactos');
 assert.match(relatoPreciso,/Teste de força permaneceu inconclusivo/,'a incerteza de um teste não pode virar ausência ou confirmação');

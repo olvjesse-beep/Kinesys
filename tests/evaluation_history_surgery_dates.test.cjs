@@ -1,9 +1,10 @@
 'use strict';
+const secaoDoRelatorio=(r,titulo)=>{const s=(r.secoesDoTexto||[]).find(x=>x.titulo===titulo);return s?r.texto.slice(s.inicio,s.fim):'';};
 // Entirely synthetic; no database, model, network or patient data.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {fixture}=require('./evaluation_report_integration.test.cjs');
 const history='Relata dor no ombro direito que irradia para mão. Essa dor piora ao deitar à noite e agrava ao elevar o braço. Outra coisa. Dor referida na região do tornozelo, principalmente porção medial. Refere que essa dor piora ao caminhar muito ou ficar muito tempo em pé.';
-const f=fixture();f.fields[2].value=history;const r=f.render(),section=r.texto.split('História clínica\n\n')[1].split('\n\nAntecedentes e contexto')[0];
+const f=fixture();f.fields[2].value=history;const r=f.render(),section=secaoDoRelatorio(r,'História clínica');
 assert(section.includes('Relata dor no ombro direito, com irradiação para mão.'));
 assert(section.includes('Essa dor piora ao deitar à noite e ao elevar o braço.\n\nRelata dor na região do tornozelo, principalmente na porção medial.'));
 assert(section.includes('Essa dor piora ao caminhar muito ou ficar muito tempo em pé.'));
