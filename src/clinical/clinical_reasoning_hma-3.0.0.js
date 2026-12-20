@@ -1551,8 +1551,10 @@
         });
         const etapaMapeamento=document.getElementById('subtela_mapeamento');
         if(etapaMapeamento){
-            new MutationObserver(mudancas=>{
-                if(mudancas.some(m=>m.target===etapaMapeamento&&m.attributeName==='class'))agendarAtualizacao(100);
+            // Só reage quando a etapa realmente abre/fecha: reescritas da mesma classe reiniciavam o timer do Radar sem fim.
+            let etapaAtiva=etapaMapeamento.classList.contains('ativa');
+            new MutationObserver(()=>{
+                const ativa=etapaMapeamento.classList.contains('ativa');if(ativa===etapaAtiva)return;etapaAtiva=ativa;agendarAtualizacao(100);
             }).observe(etapaMapeamento,{attributes:true,attributeFilter:['class']});
         }
         const grupoRegioes=document.getElementById('grupo_regioes_mapeamento');

@@ -1448,9 +1448,13 @@ function atualizarResumoPD(root){
  const p=document.createElement('p');p.className='ks-pd-summary-empty';p.textContent=resultados.length?resultados.length+' achado(s) objetivo(s) registrado(s).':'Registre somente os testes pertinentes à queixa.';pend.appendChild(p);
  aside.querySelector('.ks-pd-summary-status').textContent=selecionadas.length?'Em andamento':'Aguardando região';
 }
+// observadorPD ignora as mudanças feitas pelo próprio atualizarPD: antes, redesenhar o resumo disparava o observador,
+// que reagendava atualizarPD a cada quadro (laço infinito que também impedia o Radar de atualizar).
+let observadorPD=null;
 function atualizarPD(){
- const root=raizPD();if(!root)return;root.classList.add('ks-pd-region-first');
+ const root=raizPD();if(!root)return;if(!root.classList.contains('ks-pd-region-first'))root.classList.add('ks-pd-region-first');
  criarGradePD(root);atualizarResumoPD(root);
+ observadorPD?.takeRecords();
 }
 let agendadoPD=false;
 function agendarPD(){if(agendadoPD)return;agendadoPD=true;requestAnimationFrame(()=>{agendadoPD=false;atualizarPD();});}
@@ -1458,7 +1462,7 @@ function iniciarPD(){
  document.addEventListener('click',e=>{if(e.target?.closest?.('#step_indicador_2,[onclick*="avancarParaMapa"],[onclick*="subtela_mapeamento"]'))setTimeout(agendarPD,0);});
  document.addEventListener('change',e=>{if(e.target?.matches?.('#grupo_regioes_mapeamento input,select.teste-resultado-select'))agendarPD();});
  document.addEventListener('kinesys:motor3-plano-atualizado',agendarPD);
- const tela=document.getElementById('tela_avaliacao');if(tela)new MutationObserver(muts=>{if(muts.some(m=>!m.target.closest?.('.ks-pd-exam-summary')))agendarPD();}).observe(tela,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+ const tela=document.getElementById('tela_avaliacao');if(tela){observadorPD=new MutationObserver(muts=>{if(muts.some(m=>!m.target.closest?.('.ks-pd-exam-summary')))agendarPD();});observadorPD.observe(tela,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});}
  agendarPD();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciarPD,{once:true});else iniciarPD();
