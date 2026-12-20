@@ -808,9 +808,12 @@
         const painelMovel=document.getElementById('ks30_radar_mobile');
         const workspace=document.querySelector('#tela_avaliacao .ks-eval-stage-one-workspace');
         const compacto=!!(painelMovel&&secao&&window.matchMedia?.('(max-width: 980px)').matches);
-        if(inicio)inicio.hidden=!secao;
-        const destino=inicio||radar;
-        if(secao&&destino&&secao.parentElement!==destino)destino.prepend(secao);
+        // Redesign aprovado em 20/12/2026: no computador a entrevista fica no painel do Radar, acima da direção;
+        // no celular continua logo após a queixa (início), como no modelo 03.
+        if(inicio)inicio.hidden=!secao||!compacto;
+        const topoRadar=!compacto&&cartao?.querySelector(':scope > .hma-card-header');
+        if(secao&&topoRadar){if(secao.previousElementSibling!==topoRadar)topoRadar.after(secao);}
+        else{const destino=compacto?(inicio||radar):(radar||inicio);if(secao&&destino&&secao.parentElement!==destino)destino.prepend(secao);}
         if(painelMovel)painelMovel.hidden=!compacto;
         const destinoRadar=compacto?painelMovel:workspace;
         if(cartao&&destinoRadar&&cartao.parentElement!==destinoRadar)destinoRadar.appendChild(cartao);

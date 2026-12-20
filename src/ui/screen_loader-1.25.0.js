@@ -56,7 +56,7 @@
                 'database/perfil_paciente_condicoes-1.0.0.js?v=20261219-cadastro-r5',
                 'database/perguntas_check-1.0.0.js?v=20261219-check-r3',
                 'database/perguntas_teia-1.0.0.js?v=20261219-teia-r4',
-                'src/clinical/clinical_reasoning_hma-3.0.0.js?v=20261027-radar-condicoes-r1&queixas=20261127-hma-unica-r1&validacao=20261130-r1&radar=20261219-entrevista-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1&cadastro=20261219-r1&check=20261219-r3&armadilhas=20261219-r2&teia=20261219-r4&desempenho=20261219-r1&laco=20261220-r1',
+                'src/clinical/clinical_reasoning_hma-3.0.0.js?painel=20261220-r1&v=20261027-radar-condicoes-r1&queixas=20261127-hma-unica-r1&validacao=20261130-r1&radar=20261219-entrevista-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1&cadastro=20261219-r1&check=20261219-r3&armadilhas=20261219-r2&teia=20261219-r4&desempenho=20261219-r1&laco=20261220-r1',
                 'src/clinical/clinical_region_loader-1.0.0.js?v=20261022-radar-evidencias-r1&qualidade=20261219-r2&ampliadas=20261219-r1'
             ]),
             afterLoad(){

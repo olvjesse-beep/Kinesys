@@ -50,12 +50,15 @@ const ler=arquivo=>fs.readFileSync(arquivo,'utf8').replace(/\r\n/g,'\n');
   assert.equal(await entrevista.locator('textarea').inputValue(),'Não houve trauma.');
   await page.setViewportSize({width:1280,height:900});
   await page.waitForFunction(()=>document.querySelector('.ks-eval-stage-one-workspace > .hma-radar-card'));
-  assert.equal(await page.locator('#ks30_entrevista_inicio #ks30_entrevista').count(),1);
+  // Redesign de 20/12/2026: no computador a entrevista fica dentro do painel do Radar.
+  await page.waitForFunction(()=>document.querySelector('.hma-radar-card #ks30_entrevista'));
+  assert.equal(await page.locator('.hma-radar-card #ks30_entrevista').count(),1);
+  assert.equal(await page.locator('#ks30_entrevista_inicio').isHidden(),true);
   assert.equal(await entrevista.count(),1);
   assert.equal(await entrevista.locator('textarea').inputValue(),'Não houve trauma.');
   assert.equal(await painel.evaluate(el=>getComputedStyle(el).backgroundColor),fundoPetroleo);
-  const desktop=await page.evaluate(()=>{const q=document.getElementById('ks30_entrevista').getBoundingClientRect(),r=document.querySelector('.hma-radar-card').getBoundingClientRect();return{questionRight:q.right,radarLeft:r.left};});
-  assert(desktop.questionRight<=desktop.radarLeft+1,'painel desktop deve ficar à direita da pergunta');
+  const desktop=await page.evaluate(()=>{const q=document.getElementById('ks30_entrevista').getBoundingClientRect(),r=document.querySelector('.hma-radar-card').getBoundingClientRect(),h=document.getElementById('paciente_hma').getBoundingClientRect();return{dentro:q.left>=r.left-1&&q.right<=r.right+1,hmaAntes:h.right<=r.left+1};});
+  assert(desktop.dentro&&desktop.hmaAntes,'pergunta dentro do painel do Radar, à direita do formulário');
   if(process.env.RADAR_SCREENSHOT_DIR)await page.locator('.ks-eval-stage-one-workspace').screenshot({path:process.env.RADAR_SCREENSHOT_DIR+'/desktop-modelo03.png'});
   await page.setViewportSize({width:390,height:844});
   await page.waitForFunction(()=>document.querySelector('#ks30_radar_mobile .hma-radar-card'));
