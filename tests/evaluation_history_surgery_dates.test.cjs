@@ -73,3 +73,10 @@ env.preencherClinicaEstruturada({});assert.equal(env.coletarMedicamentosAvaliaca
 env.preencherMedicamentosAvaliacaoKineSys(['Rótulo legado com descrição integral']);assert.equal(env.coletarMedicamentosAvaliacaoKineSys()[0].texto,'Rótulo legado com descrição integral');assert.equal(env.coletarMedicamentosAvaliacaoKineSys()[0].dosagem,'');
 const medExport=vm.runInNewContext(exportLine+'; itensClinicos('+JSON.stringify(meds)+')');assert(medExport.includes('50 mg pela manhã'));assert(!medExport.includes('não informada'));
 console.log('Medicamentos: dose individual opcional, edição, roundtrip JSON, remoção, legado, exportação e isolamento OK.');
+{ // Redação de 20/12/2026: um procedimento recebe local e data na mesma frase; vários não recebem (sem distribuir data).
+ const um=fixture(),c=um.nodes.tags_cirurgias.children;c.splice(1,1);c[0].textContent='Artroscopia de joelho✕';um.nodes.tags_cirurgias.textContent='Artroscopia de joelho✕';
+ const r1=um.render();assert(r1.texto.includes('Refere histórico cirúrgico de Procedimento A, realizado em joelho esquerdo, aproximadamente em 2018.'),r1.texto);
+ assert.deepEqual(Array.from(r1.semantica.validacao.ausentes),[]);assert.deepEqual(Array.from(r1.validacao.contextoAusente),[]);
+ const r2=fixture().render();assert(r2.texto.includes('Refere histórico cirúrgico de Procedimento A e Procedimento B. Procedimento realizado em joelho esquerdo. Procedimento realizado aproximadamente em 2018.'));
+ console.log('Cirurgia: local e data unidos só com um procedimento OK.');
+}
