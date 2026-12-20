@@ -34,3 +34,12 @@ assert.equal(hipoteses('Virei o tornozelo direito para dentro descendo escada h�
 assert.equal(hipoteses('Operei o LCA do joelho direito há 6 semanas. Dor leve ao dobrar o joelho e dificuldade para descer escadas.')[0], 'Pós-operatório de Reconstrução do LCA');
 
 console.log('radar_rodadas_dez2026: ok');
+
+// Parestesia distal no trajeto de irradiação não abre região nova ("pé diabético").
+assert.equal(regioes('Dor lombar há 3 semanas que irradia para a perna esquerda até o pé, com formigamento na lateral do pé esquerdo. Piora ao sentar e ao tossir.'), 'lombar');
+assert.equal(regioes('Dor lombar. Também dor no calcanhar direito ao correr.'), 'lombar,tornozelo_pe');
+// Apofisites só na fase de crescimento.
+const joelhoInfra = (idade) => (m.plano('Dor no joelho direito há 1 mês, abaixo da patela, piora ao correr e pular no futebol.', { idade }).hipoteses || []).slice(0, 4).map((h) => h.nome).join(' | ');
+assert.match(joelhoInfra(9), /Osgood-Schlatter/);
+assert.doesNotMatch(joelhoInfra(35), /Osgood-Schlatter|Sinding-Larsen/);
+console.log('radar_rodadas_dez2026 (parte 2): ok');

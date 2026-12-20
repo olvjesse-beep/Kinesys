@@ -327,6 +327,19 @@
     tornozelo_pe: { neuropatia_periferica: ['formigamento no pe', 'formigamento nos pes'] }
   };
 
+  // Rodadas 20/12/2026: apofisites só fazem sentido na fase de crescimento. Dentro da faixa,
+  // dor infrapatelar ganha estas hipóteses; fora dela (idade conhecida) elas ficam fora do topo.
+  const FAIXA_ETARIA = {
+    osgood_schlatter: { min: 8, max: 15, palavras: ['abaixo do joelho', 'abaixo da patela', 'abaixo da rotula'] },
+    sinding_larsen_johansson: { min: 8, max: 15, palavras: ['abaixo da patela', 'ponta da patela', 'abaixo da rotula'] }
+  };
+  [...CONDICOES.joelho, ...MAIS.joelho].forEach(item => {
+    const faixa = FAIXA_ETARIA[item.id];
+    if (!faixa) return;
+    item.idadeFaixaExclusiva = { min: faixa.min, max: faixa.max };
+    faixa.palavras.forEach(p => { if (!item.palavrasChaveHMA.includes(p)) item.palavrasChaveHMA.push(p); });
+  });
+
   function instalarBanco(banco) {
     if (!banco || typeof banco !== 'object') return 0;
     let total = 0;

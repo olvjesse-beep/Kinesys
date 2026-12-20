@@ -280,7 +280,13 @@
             const escopo=window.KineSysSemanticGraph.escopo(trecho,trecho.length,trecho.length);
             return escopo.sujeito!=='paciente'||escopo.estado!=='relatado';
         }))return out;
-        const explicitas=uniq([...arr(relato?.problemas).map(p=>p.regiaoId),...arr(hmaResultado?.raciocinio?.hipoteses).filter(h=>h.estado==='compativel_com_relato').map(h=>h.regiaoId)]);
+        // Rodadas 20/12/2026: parestesia distal no trajeto de uma irradiação lombar/cervical é sintoma
+        // da irradiação, não uma queixa local nova (evita "pé diabético" em radiculopatia).
+        const DISTAIS={lombar:['tornozelo_pe','perna'],cervical:['punho_mao','cotovelo']};
+        const propsDe=p=>arr(p?.proposicaoIds).map(id=>arr(relato?.proposicoes).find(x=>x.id===id)).filter(Boolean);
+        const irradiadas=arr(relato?.problemas).filter(p=>DISTAIS[p.regiaoId]&&propsDe(p).some(q=>q.papel==='origem_trajeto')).flatMap(p=>DISTAIS[p.regiaoId]);
+        const problemasLocais=arr(relato?.problemas).filter(p=>!(irradiadas.includes(p.regiaoId)&&propsDe(p).length&&propsDe(p).every(q=>q.conceito==='parestesia')));
+        const explicitas=uniq([...problemasLocais.map(p=>p.regiaoId),...arr(hmaResultado?.raciocinio?.hipoteses).filter(h=>h.estado==='compativel_com_relato').map(h=>h.regiaoId)]);
         // Queixas independentes explícitas não disputam somente duas vagas.
         // Um destino de irradiação, uma negativa ou antecedente familiar não
         // cria uma nova condição local por conta própria.
@@ -475,6 +481,12 @@
         if(Number.isFinite(idade)&&faixa&&idade>=Number(faixa.min??-Infinity)&&idade<=Number(faixa.max??Infinity)){
             score+=Math.min(.7,Number(faixa.bonus)||Number(pesos.idade)||.35);contrib.push('faixa etária compatível');
         }
+        const exclusiva=item?.idadeFaixaExclusiva;
+        if(Number.isFinite(idade)&&idade>0&&exclusiva){
+            if(idade>=exclusiva.min&&idade<=exclusiva.max){score+=1.2;contrib.push('faixa etária típica (fase de crescimento)');}
+            else{score-=4;contrib.push('fora da faixa etária típica');}
+        }
+
 
         const cirurgiaTexto=n([contexto?.textoCirurgias||'',...arr(contexto?.cirurgias).map(x=>typeof x==='string'?x:(x?.texto||x?.nome||''))].join(' '));
         const cirurgiaRelacionada=cirurgiaTexto&&(

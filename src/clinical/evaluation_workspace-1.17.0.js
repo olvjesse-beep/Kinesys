@@ -935,6 +935,10 @@
         if(classe==='criterio')return fraseClinica(`Quanto a ${descricao}, ${resultado==='positivo'?'o critério registrado foi atendido':resultado==='negativo'?'o critério registrado não foi atendido':'a verificação permaneceu inconclusiva'}`);
         if(classe==='achado')return fraseClinica(`${resultado==='positivo'?'O exame evidenciou':resultado==='negativo'?'O exame não evidenciou':'A avaliação permaneceu inconclusiva quanto a'} ${descricao}`);
         if(classe==='teste')return fraseClinica(`${texto} ${resultado==='positivo'?'foi positivo':resultado==='negativo'?'foi negativo':'permaneceu inconclusivo'}`);
+        // Rodadas 20/12/2026: critério que já traz "positivo" no nome ("Pivot Shift positivo quando tolerado")
+        // vira frase de teste, sem repetir o critério.
+        const testeNomeado=/^(.{3,60}?)\s+positiv[oa]\b/iu.exec(descricao);
+        if(testeNomeado)return fraseClinica(`O teste ${testeNomeado[1]} ${resultado==='positivo'?'foi positivo':resultado==='negativo'?'foi negativo':'permaneceu inconclusivo'}`);
         return fraseClinica(`Na avaliação de ${descricao}, ${resultado==='positivo'?'houve resposta positiva':resultado==='negativo'?'não houve resposta positiva':'a resposta permaneceu inconclusiva'}`);
     }
     function narrativaDosResultados(resultados){
@@ -1000,9 +1004,12 @@
         if(data)linhas.push(`Data da avaliação: ${data}`);
         // Reutiliza uma declaração própria explícita, não a hipótese do Radar,
         // um familiar, negativa, destino de irradiação ou prioridade presumida.
-        const motivo=relato?.fatos.find(f=>['queixa','associados'].includes(f.categoria)&&f.proposicoes?.length&&f.proposicoes.every(p=>p.sujeito==='paciente'&&p.estado==='relatado')&&f.proposicoes.some(p=>p.tipo==='sintoma'&&p.papel!=='destino_trajeto'));
+        const candidatosMotivo=(relato?.fatos||[]).filter(f=>['queixa','associados','repercussoes'].includes(f.categoria)&&f.proposicoes?.length&&f.proposicoes.every(p=>p.sujeito==='paciente'&&p.estado==='relatado')&&f.proposicoes.some(p=>p.tipo==='sintoma'&&p.papel!=='destino_trajeto'));
         // Motivo só quando o trecho recortado nomeia o sintoma; data de início não é motivo (20/12/2026).
-        const motivoTexto=motivo?fraseClinica(frasesDoRelato(motivo.redacao)[0].replace(/^(?:Refere|Relata)(?: que)?\s+/i,'').replace(/,\s.+$/,'')):'';
+        const recorteMotivo=f=>fraseClinica(frasesDoRelato(f.redacao)[0].replace(/^(?:Refere|Relata)(?: que)?\s+/i,'').replace(/,\s.+$/,''));
+        const SINTOMA_MOTIVO=/\b(?:dor|dores|d[oó]i|doendo|desconforto|formigamento|dorm[eê]ncia|rigidez|fraqueza|tontura|queima[cç][aã]o|incha[cç]o|estalo|travamento|instabilidade|parestesia|c[aã]ibra|cefaleia|lombalgia|cervicalgia)/i;
+        const motivo=candidatosMotivo.find(f=>SINTOMA_MOTIVO.test(recorteMotivo(f)));
+        const motivoTexto=motivo?recorteMotivo(motivo):'';
         if(motivoTexto&&!d.queixas?.some(q=>q.principal&&q.texto)&&/\b(?:dor|dores|formigamento|dorm[eê]ncia|rigidez|fraqueza|tontura|queima[cç][aã]o|incha[cç]o|estalo|travamento|instabilidade|parestesia|c[aã]ibra|cefaleia|lombalgia|cervicalgia)/i.test(motivoTexto))linhas.push(`Motivo da avaliação: ${motivoTexto}`);
         return `RELATÓRIO FISIOTERAPÊUTICO\n\n${linhas.join('\n')}`;
     }
