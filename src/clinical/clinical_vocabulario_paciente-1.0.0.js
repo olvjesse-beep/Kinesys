@@ -34,6 +34,12 @@
     [rx(',? (?:com|e|tem) (?:hist{o}rico|antecedente) (?:pessoal )?de '),'. Antecedente de '],
     [rx('\\bn{a}o (?:consegue )?estica(?:r)? a ponta do dedo\\b'),'ponta do dedo caída'],
     [rx('\\bpaulistinha\\b'),'paulistinha (contusão na coxa)'],
+    // Linguagem leiga que não abria a região (teste em massa 19/12/2026)
+    [rx('\\btorci o p{e}\\b'),'torci o tornozelo'],
+    [rx('\\btorcicolo\\b'),'torcicolo (dor cervical)'],
+    [rx('\\b(?:no meio das costas|nas costas no meio|meio das costas)\\b'),'na coluna torácica (meio das costas)'],
+    [rx('\\bestalos? (?:ao|quando|pra|para) mastigar\\b'),'estalo na mandíbula ao mastigar'],
+    [rx('\\benxaqueca\\b'),'enxaqueca (dor de cabeça)'],
     [rx('\\b(?:tendinite|tendinopatia|bursite) d{o} gl{u}t{e}{o}(?: m{e}dio| m{i}nimo)?\\b'),'tendinopatia glútea (dor lateral do quadril)'],
     [rx('\\bbursite (?:n{o}|d{o}) ombro\\b'),'bursite subacromial do ombro'],
     [rx('\\b(?:sem|nega|negativ[oa]s?(?: para)?) (?:o )?(?:(?:sinal|teste|manobra)s? (?:de )?)?(?:neer|hawkins|jobe)(?: (?:e|nem) (?:neer|hawkins|jobe))*(?: (?:\\+|positivos?))?,?'),''],
@@ -123,5 +129,10 @@
     for(const [r,s] of REGRAS)t=t.replace(r,s);
     return t.replace(/[ \t]{2,}/g,' ');
   }
-  root.KineSysVocabularioPaciente=Object.freeze({versao:'1.0.0',traduzir});
+  // Ponto ÚNICO de entrada do texto do paciente para todos os motores (HMA 3, ombro, cotovelo, punho, cervical):
+  // o texto original do campo nunca é alterado; os motores leem a versão traduzida para linguagem clínica.
+  let ultimoBruto=null,ultimoClinico='';
+  function textoClinico(bruto){const b=String(bruto||'');if(b!==ultimoBruto){ultimoBruto=b;ultimoClinico=traduzir(b);}return ultimoClinico;}
+  function hmaClinica(){const el=root.document&&root.document.getElementById?root.document.getElementById('paciente_hma'):null;return textoClinico(el&&el.value||'');}
+  root.KineSysVocabularioPaciente=Object.freeze({versao:'1.1.0',traduzir,textoClinico,hmaClinica});
 })(typeof window!=='undefined'?window:globalThis);

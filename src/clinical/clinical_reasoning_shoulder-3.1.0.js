@@ -25,7 +25,7 @@
   const hmaPacienteAtual=()=>String(hmaTexto()).split(/[.!?;\n]+/).filter(x=>x.trim()&&!relatoTerceiro(x)).join(' ');
   const arr=v=>Array.isArray(v)?v:[];
   const uniq=v=>Array.from(new Set(arr(v).filter(Boolean)));
-  const hmaTexto=()=>String(document.getElementById('paciente_hma')?.value||'');
+  const hmaTexto=()=>(()=>{const b=String(document.getElementById('paciente_hma')?.value||'');const v=window.KineSysVocabularioPaciente;return v&&v.textoClinico?v.textoClinico(b):b;})();
   const contem=(texto,termos)=>{
     const t=norm(texto);
     return arr(termos).filter(x=>t.includes(norm(x)));

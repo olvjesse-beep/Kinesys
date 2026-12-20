@@ -149,6 +149,12 @@ jobs:
           node tests/clinical_evidence_reasoning.test.cjs
           node tests/clinical_evidence_integration.test.cjs
           node tests/clinical_canela_anatomy.test.cjs
+          node tests/radar_teia.test.cjs
+          node tests/radar_armadilhas.test.cjs
+          node tests/radar_quebra_teia.test.cjs
+          node tests/radar_check_cenarios.test.cjs
+          node tests/radar_teia_invariantes.test.cjs
+          node tests/motor_central_desempenho.test.cjs
           node tests/radar_lifecycle.contract.js
           node --check tests/radar_interview_300k.cjs
           node tests/radar_interview_300k.cjs --cases 110
