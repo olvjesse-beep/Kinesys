@@ -1,4 +1,5 @@
 'use strict';
+const secaoDoRelatorio=(r,titulo)=>{const s=(r.secoesDoTexto||[]).find(x=>x.titulo===titulo);return s?r.texto.slice(s.inicio,s.fim):'';};
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {fixture}=require('./evaluation_report_integration.test.cjs');
 const source=fs.readFileSync('src/clinical/clinical_engine-1.17.0.js','utf8');
@@ -22,7 +23,7 @@ test('HMA já detalhada cobre a queixa sem duplicar o texto nem a origem',()=>{
   {id:'joelho',texto:'Dor no joelho esquerdo',principal:false,historia:''}
  ]};
  const r=t.render();
- const historia=r.texto.split('História clínica')[1].split('Antecedentes e contexto')[0];
+ const historia=secaoDoRelatorio(r,'História clínica');
  assert.equal((historia.match(/dor cervical direita/gi)||[]).length,1);
  assert.match(historia,/Nega dor no joelho esquerdo/i);
  assert.match(historia,/Também refere dor no joelho esquerdo/i,'negação não cobre um relato afirmativo');

@@ -399,6 +399,7 @@ function navegarPara(idTela, contextoEdicao = false, pacienteFinanceiroId = '') 
         if(document.getElementById('paciente_nome')) document.getElementById('paciente_nome').value = "";
         if(document.getElementById('paciente_idade')) document.getElementById('paciente_idade').value = "";
         window.sexoPacienteAvaliacaoKineSys = '';
+        window.cpfPacienteAvaliacaoKineSys = '';
         if(document.getElementById('paciente_ocupacao')) document.getElementById('paciente_ocupacao').value = "";
         if(document.getElementById('paciente_esporte')) document.getElementById('paciente_esporte').value = "";
         if(document.getElementById('paciente_hma')) document.getElementById('paciente_hma').value = "";
@@ -779,6 +780,7 @@ async function carregarPacienteParaEdicao(id, avaliacaoIdEditar = null) {
     if (p.profissao) document.getElementById('paciente_ocupacao').value = p.profissao || "";
     // Sexo do cadastro entra no raciocínio clínico sem precisar ser repetido na QP (19/12/2026).
     window.sexoPacienteAvaliacaoKineSys = String(p.sexo || '');
+    window.cpfPacienteAvaliacaoKineSys = String(p.cpf || '');
 
     const avaliacaoRecente = avaliacaoIdEditar ? obterAvaliacoes(p).find(a=>String(a.id)===String(avaliacaoIdEditar)) : obterAvaliacaoMaisRecente(p);
     if (avaliacaoRecente) {

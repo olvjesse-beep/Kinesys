@@ -1,4 +1,5 @@
 'use strict';
+const secaoDoRelatorio=(r,titulo)=>{const s=(r.secoesDoTexto||[]).find(x=>x.titulo===titulo);return s?r.texto.slice(s.inicio,s.fim):'';};
 // Regressão documental sintética; nenhum prontuário de produção é importado.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {fixture}=require('./evaluation_report_integration.test.cjs');
@@ -24,7 +25,8 @@ function exemplo(){
  assert(t.startsWith('RELATÓRIO FISIOTERAPÊUTICO\n\nPaciente: Pessoa Exemplo\nIdade: 46 anos\nOcupação: Atividade doméstica'));
  assert(t.includes('Data da avaliação: 21/10/2026'));assert(t.includes('Motivo da avaliação (conforme relato): Dor na região da coluna.'));
  assert(!t.includes('passou por avaliação fisioterapêutica'));assert.equal((t.match(/Pessoa Exemplo/g)||[]).length,1);
- for(const titulo of ['História clínica','Antecedentes e contexto','Exame físico-funcional e correlação clínica'])assert(t.includes('\n\n'+titulo+'\n\n'));
+ // Texto corrido (20/12/2026): título só no início; os assuntos seguem a ordem documental sem cabeçalhos.
+ for(const titulo of ['História clínica','Antecedentes e contexto','Exame físico-funcional e correlação clínica']){assert(!t.includes('\n\n'+titulo+'\n\n'));assert(secaoDoRelatorio(r,titulo).trim(),titulo);}
  assert((t.match(/\b(?:Refere|Relata)\b/g)||[]).length<7,'não volta ao excesso de verbos do exemplo');
  assert(t.includes('Informa investigação de fibromialgia'));assert(t.includes('Antecedente familiar referido: o pai com fibromialgia/artrite reumatoide'));
  assert(t.includes('2 raqui'));assert(!/diagnóstico de fibromialgia|anestesia|cesariana|artroplastia/.test(t));
@@ -77,7 +79,7 @@ function exemplo(){
  const {f}=exemplo();f.c.window.KineSysMedicamentos=med.KineSysMedicamentos;
  f.fields[2].value='Dor no ombro direito. Apresenta sono ruim. Usa naproxeno 500 mg à noite.';
  f.c.window.KineSysExameLivre={documentar:()=>[{id:'cirurgia-livre',texto:'Artrodese lombar realizada em 2019.',resultado:'descritivo',situacao:{tipo:'descritivo'}},{id:'exame-livre',texto:'SLR negativo à direita.',resultado:'descritivo',situacao:{tipo:'descritivo'}}]};
- const original=f.fields[2].value,r=f.render(),contexto=r.texto.split('Antecedentes e contexto\n\n')[1].split('\n\nExame físico-funcional')[0];
+ const original=f.fields[2].value,r=f.render(),contexto=secaoDoRelatorio(r,'Antecedentes e contexto');
  assert(contexto.includes('Relata sono de má qualidade. Informa uso de naproxeno 500 mg à noite.'));assert(contexto.includes('Artrodese lombar realizada em 2019.'));
  assert(!r.texto.includes('\n\nApresenta sono ruim\n\n'));assert(!r.texto.includes('\n\nUsa naproxeno'));
  assert(!/Região não|Achados sem localização|Sem região definida/.test(r.texto));assert(!r.texto.includes('• Artrodese'));
@@ -226,7 +228,7 @@ module.exports={gerarAuditoriaDezAvaliacoes,gerarSegundaRodadaDezAvaliacoes};
 const rodadaDez=gerarAuditoriaDezAvaliacoes();
 assert.equal(rodadaDez.length,10);
 for(const {id,entrada,relatorio:r} of rodadaDez){
- const texto=r.texto,historia=texto.split('História clínica\n\n')[1].split('\n\nAntecedentes e contexto')[0],v=r.semantica.validacao;
+ const texto=r.texto,historia=secaoDoRelatorio(r,'História clínica'),v=r.semantica.validacao;
  assert(r.validacao.ok,JSON.stringify({id,validacao:r.validacao}));assert.equal(v.ausentes.length,0);assert.equal(v.significado.ausentes.length,0);assert.equal(v.significado.introduzidas.length,0);assert.equal(v.significado.causalidade.length,0);assert.equal(v.contradicoes.length,0);assert.equal(v.numerosSemOrigem.length,0);
  assert(historia.includes(entrada.eva+'/10 na EVA'),'EVA explícita no bloco da história: '+id);
  assert(historia.includes('início')||historia.includes('iniciado')||historia.includes('começou'),'início não deslocado para antecedentes: '+id);
@@ -234,7 +236,7 @@ for(const {id,entrada,relatorio:r} of rodadaDez){
  for(const f of r.semantica.fatos.filter(f=>f.trechosDocumentais))for(const trecho of f.trechosDocumentais)assert(texto.includes(trecho.texto),'achado integral e classificação preservados: '+id);
  assert(r.semantica.correlacoes.every(c=>c.criterioAtendido!==true),'descrição sem vínculo não confirma hipótese: '+id);
 }
-const historiaMultiplas=rodadaDez[8].relatorio.texto.split('História clínica\n\n')[1].split('\n\nAntecedentes e contexto')[0].split('\n\n');
+const historiaMultiplas=secaoDoRelatorio(rodadaDez[8].relatorio,'História clínica').split('\n\n');
 assert(historiaMultiplas.at(-1).includes('6/10 na EVA'));assert(historiaMultiplas.at(-1).includes('Nesta avaliação, a intensidade atual foi registrada em 6/10 na EVA'),'mensuração é explicitamente da avaliação, sem presumir um vínculo regional');assert(!historiaMultiplas.some(p=>/^Nesta avaliação, a intensidade/.test(p)),'EVA não fica isolada num parágrafo de uma linha');
 assert(rodadaDez[3].relatorio.texto.includes('0/10 na EVA'));assert(rodadaDez[3].relatorio.texto.includes('ausência de dor em repouso'));
 assert(rodadaDez[4].relatorio.texto.includes('ter usado ibuprofeno 400 mg por dois dias'));assert(!rodadaDez[4].relatorio.texto.includes('Medicamentos em uso: Ibuprofeno'));
@@ -263,7 +265,7 @@ console.log('Segunda rodada de dez casos executada: preservação das origens/me
 // Falhas reais da segunda rodada: a aprovação exige organização e significado.
 {
  const porId=id=>segundaRodadaDez.find(x=>x.id===id).relatorio;
- const historia=id=>porId(id).texto.split('História clínica\n\n')[1].split('\n\nAntecedentes e contexto')[0];
+ const historia=id=>secaoDoRelatorio(porId(id),'História clínica');
  assert(!porId(14).semantica.problemas.some(p=>p.regiaoId==='ombro'),'dor entre escápulas não é uma nova queixa do ombro');
  assert(!porId(14).texto.includes('queixas relatadas em ombro'));
  assert(porId(15).semantica.proposicoes.some(p=>p.estruturaId==='tendao_aquiles'&&p.lado==='esquerdo'));
@@ -302,7 +304,7 @@ console.log('Segunda rodada de dez casos executada: preservação das origens/me
  f.regions.splice(0,f.regions.length,{dataset:{regiao:'quadril'}});f.c.BANCO_MAPEAMENTO_CLINICO.quadril={nome:'Quadril / Virilha / Pelve'};f.tests=[];
  const exame='Fraqueza muscular em MMII. Dor na tuberosidade isquiatica, bilateralmente.';
  f.c.window.KineSysExameLivre={documentar:()=>[{id:'sintetico-fragmentos',texto:exame,situacao:{tipo:'rascunho'},resultado:'descritivo'}]};
- const r=f.render(),t=r.texto,h=t.split('História clínica\n\n')[1].split('\n\nAntecedentes e contexto')[0];
+ const r=f.render(),t=r.texto,h=secaoDoRelatorio(r,'História clínica');
  assert.equal(f.fields[2].value,original);assert(r.semantica.fatos.some(x=>x.textoOriginal===exame));
  assert(t.includes('Foi informada duração de 5 meses.'));assert(t.includes('Também foi mencionado o tornozelo esquerdo.'));
  assert(t.includes('região glútea bilateral'));assert(!t.includes('E Atualmente'));assert(!/\n\nNesta avaliação, a intensidade/.test(h));assert(h.includes('6/10 na EVA'));
