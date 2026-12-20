@@ -184,6 +184,7 @@ jobs:
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/agenda_atualizacao_automatica.test.cjs
           PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" REPORT_PRINT_OUTPUT="$RUNNER_TEMP/kinesys-print-evidence" node tests/report_print_browser.test.cjs
           PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" node tests/radar_mobile_interview.test.cjs
+          PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" node tests/radar_atualizacao_tela.test.cjs
       - name: Preserve synthetic print evidence
         if: always()
         uses: actions/upload-artifact@v4
