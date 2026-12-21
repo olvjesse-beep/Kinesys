@@ -468,3 +468,4 @@ body.kx .pr-panel { border-radius: 14px; box-shadow: none; border: 1px solid #D9
 .ex-chat-form textarea { min-width:0; font-size:16px; }
 .ex-chat-form button { flex-shrink:0; }
 .ex-chat-lista { overscroll-behavior:contain; }
+.ex-state .ex-btn { margin: 18px auto 0; width: auto; display: inline-flex; }

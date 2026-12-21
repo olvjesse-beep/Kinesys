@@ -24,7 +24,7 @@
   <!-- Segurança: a página só conversa com o banco (2+2 funções por token) e só carrega vídeos/miniaturas por https -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src https:; connect-src https://yulkylvkofeisbjwnxhe.supabase.co; base-uri 'none'; form-action 'none'">
   <link rel="stylesheet" href="../styles/design_tokens.css?v=20261207-ex-r8">
-  <link rel="stylesheet" href="./exercicios.css?v=20261221-queixa-r1">
+  <link rel="stylesheet" href="./exercicios.css?v=20261221-offline-r1">
 </head>
 <body>
   <div id="ex_demo" class="ex-demo" hidden>Prévia com dados de exemplo</div>
@@ -34,6 +34,12 @@
     <div class="ex-state-icone"><i data-icon="link" data-size="30"></i></div>
     <h2>Link indisponível</h2>
     <p>Este programa de exercícios expirou ou foi encerrado. Fale com seu fisioterapeuta para receber um novo link.</p>
+  </section>
+  <section id="ex_offline" class="ex-state" hidden>
+    <div class="ex-state-icone"><i data-icon="alerta" data-size="30"></i></div>
+    <h2>Sem conexão agora</h2>
+    <p>Não conseguimos carregar seus exercícios. Confira a internet do celular e tente de novo; seu link continua valendo.</p>
+    <button class="ex-btn" type="button" id="ex_tentar"><i data-icon="repetir"></i><span>Tentar de novo</span></button>
   </section>
 
   <!-- 1. Abertura -->
@@ -164,6 +170,6 @@
   </section>
 
   <script src="./icones.js?v=20261207-ex-r8"></script>
-  <script src="./exercicios-publico.js?v=20261221-queixa-r1"></script>
+  <script src="./exercicios-publico.js?v=20261221-offline-r1"></script>
 </body>
 </html>

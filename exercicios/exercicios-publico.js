@@ -31,7 +31,7 @@
   function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function urlSegura(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } }
   function mostrar(id) {
-    ['ex_loading', 'ex_erro', 'v_inicio', 'v_exec', 'v_fim'].forEach((v) => { $(v).hidden = v !== id; });
+    ['ex_loading', 'ex_erro', 'ex_offline', 'v_inicio', 'v_exec', 'v_fim'].forEach((v) => { $(v).hidden = v !== id; });
     $(id).querySelectorAll('.ex-anima, .ex-fim-icone, .ex-dia').forEach((n) => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; });
     window.scrollTo(0, 0);
   }
@@ -522,22 +522,28 @@
 
   async function carregar() {
     if (demo) { $('ex_demo').hidden = false; prog = DEMO; return renderInicio(); }
-    if (!/^[a-f0-9]{20,}$/i.test(token)) return mostrar('ex_erro');
+    /* Link copiado pela metade (texto quebrado em linhas) não é programa encerrado. Os links gerados têm 32 caracteres. */
+    const linkIncompleto = () => { $('ex_erro').querySelector('p').textContent = 'Este link está incompleto. Abra o link completo da mensagem do seu fisioterapeuta, tocando direto nele.'; return mostrar('ex_erro'); };
+    if (!/^[a-f0-9]{20,}$/i.test(token)) return linkIncompleto();
     const cache = lerLS(K_CACHE), hoje = hojeISO();
     if (cache && cache.dia === hoje && !lerLS(K_PEND)) { prog = cache.prog; prog.hoje = hoje; aplicarSessoes(cache.s); return renderInicio(); }
     await enviarPendentes(null);
     enviarQueixa();
     try {
       const data = await rpc('kinesys_exercicios_publico', { p_token: token, p_versao: cache && cache.v ? cache.v : null });
-      if (!data) { gravarLS(K_CACHE, null); return mostrar('ex_erro'); }
+      if (!data) { gravarLS(K_CACHE, null); return token.length < 32 ? linkIncompleto() : mostrar('ex_erro'); }
       if (data.itens) { prog = data; prog.itens = data.itens.map(normalizar); }
       else if (cache) { prog = cache.prog; prog.v = data.v; }
       else return mostrar('ex_erro');
       prog.hoje = data.hoje; aplicarSessoes(data.s); salvarCache(); renderInicio();
     } catch (e) {
       if (cache) { prog = cache.prog; prog.hoje = hoje; aplicarSessoes(cache.dia === hoje ? cache.s : {}); return renderInicio(); }
-      mostrar('ex_erro');
+      /* Falha de rede não é link vencido: tenta mais uma vez e, se falhar, oferece tentar de novo */
+      if (!carregar.tentou) { carregar.tentou = true; await new Promise((r) => setTimeout(r, 1500)); return carregar(); }
+      mostrar('ex_offline');
     }
   }
+  $('ex_tentar').onclick = () => { carregar.tentou = false; mostrar('ex_loading'); carregar(); };
+  window.addEventListener('online', () => { if (!$('ex_offline').hidden) $('ex_tentar').click(); });
   carregar();
 })();
