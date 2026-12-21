@@ -518,6 +518,9 @@
 #tela_avaliacao#tela_avaliacao #subtela_triagem .context-panel label:has(>input[type=checkbox]):not(.checkbox-pill){display:none!important}
 #tela_avaliacao#tela_avaliacao #subtela_triagem .context-panel:has(label:not(.checkbox-pill)>input[type=checkbox]:checked) label:has(>input[type=checkbox]):not(.checkbox-pill){display:flex!important;align-items:center;gap:8px;font:400 12.5px/1.4 var(--a9-fonte)!important;color:var(--a9-suave)!important;margin:8px 0 0!important}
 
+/* Cirurgias: o "Sim" já abre o campo de digitação; a antiga marcação fica oculta */
+#tela_avaliacao#tela_avaliacao #subtela_triagem #context-panel-cirurgias .compact-chips:has(#chk_cirurgia){display:none!important}
+#tela_avaliacao#tela_avaliacao #subtela_triagem #bloco_cirurgias{margin:0!important;padding:0!important;border:0!important;background:none!important}
 /* Fonte dos dados no cabeçalho do cartão */
 #tela_avaliacao#tela_avaliacao #subtela_triagem .clinical-section-heading>.context-source{order:3;display:flex!important;margin:0!important;padding:0!important;border:0!important;max-width:none!important}
 #tela_avaliacao#tela_avaliacao #subtela_triagem .context-source .input-group{display:flex!important;align-items:center;gap:8px;margin:0!important}
