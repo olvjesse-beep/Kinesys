@@ -6,8 +6,8 @@
   if (window.KineSysExercicios) return;
 
   const R2_BASE = 'https://pub-efd8f301781e4f25885aef0bf513da87.r2.dev/';
-  const CATALOGO = 'exercicios/catalogo.json?v=20261219-vedius-5848';
-  const MODELOS = 'exercicios/modelos.json?v=20261215-modelos-evidencia-r1';
+  const CATALOGO = 'exercicios/catalogo.json?v=20261221-regioes-r1';
+  const MODELOS = 'exercicios/modelos.json?v=20261221-modelos-completos-r1';
   const CATEGORIAS_MODELO = ['Pós-operatório', 'Artropatia', 'Tendinite', 'Lombalgia', 'Cervicalgia', 'Dorsalgia', 'Hérnia de disco', 'DORT', 'Neurologia', 'Geral'];
   let categoriaModelo = '', buscaModelo = '';
   const NIVEIS = ['', 'Fácil', 'Médio', 'Difícil'];
