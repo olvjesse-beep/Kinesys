@@ -191,6 +191,8 @@ i[data-icon] { display: inline-flex; font-style: normal; }
 .ex-retorno { text-align: left; display: grid; gap: 10px; margin: 10px 0 14px; background: var(--ex-sup); border-radius: 18px; padding: 16px; box-shadow: var(--ex-sombra); }
 .ex-retorno-titulo { display: flex; gap: 10px; align-items: center; font-weight: 800; }
 .ex-retorno-titulo .ex-stat-ic { width: 40px; height: 40px; }
+.ex-queixa h2 { margin: 0; font-size: 16px; font-weight: 800; }
+.ex-queixa .ex-eva-legenda, .ex-queixa .ex-eva-rosto { margin-bottom: 0; }
 .ex-retorno textarea { font-size: 16px; border: 1.5px solid var(--ex-linha); border-radius: 12px; padding: 12px; resize: vertical; min-height: 96px; transition: border-color .2s, box-shadow .2s; }
 .ex-retorno textarea:focus { outline: 0; border-color: var(--ex-acento); box-shadow: 0 0 0 4px rgba(30,117,111,.12); }
 .ex-ok-msg { display: flex; gap: 10px; align-items: center; justify-content: center; color: var(--ex-ok); font-weight: 700; padding: 18px; background: var(--ex-sup); border-radius: 16px; box-shadow: var(--ex-sombra); animation: ex-pop .5s var(--ex-mola) both; margin: 10px 0 14px; }

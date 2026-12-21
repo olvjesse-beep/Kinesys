@@ -24,7 +24,7 @@
   <!-- Segurança: a página só conversa com o banco (2+2 funções por token) e só carrega vídeos/miniaturas por https -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src https:; connect-src https://yulkylvkofeisbjwnxhe.supabase.co; base-uri 'none'; form-action 'none'">
   <link rel="stylesheet" href="../styles/design_tokens.css?v=20261207-ex-r8">
-  <link rel="stylesheet" href="./exercicios.css?v=20261218-aviso-r1">
+  <link rel="stylesheet" href="./exercicios.css?v=20261221-queixa-r1">
 </head>
 <body>
   <div id="ex_demo" class="ex-demo" hidden>Prévia com dados de exemplo</div>
@@ -144,6 +144,13 @@
         <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="relogio"></i></span><span>Tempo</span><b id="f_tempo">—</b></div>
         <div class="ex-stat"><span class="ex-stat-ic"><i data-icon="coracao"></i></span><span>Dor média</span><b id="f_eva">—</b></div>
       </div>
+      <section class="ex-retorno ex-queixa" id="f_queixa" aria-labelledby="f_queixa_t">
+        <div class="ex-retorno-titulo"><span class="ex-stat-ic"><i data-icon="coracao"></i></span><h2 id="f_queixa_t">E a dor da sua queixa no dia a dia?</h2></div>
+        <span class="ex-sub">Pense na dor que te levou à fisioterapia, como ela está atualmente fora dos exercícios.</span>
+        <div class="ex-eva" id="f_queixa_eva" role="radiogroup" aria-label="Dor da queixa no dia a dia, de 0 a 10"></div>
+        <div class="ex-eva-legenda"><span>0 · sem dor</span><span>10 · pior dor</span></div>
+        <div class="ex-eva-rosto" id="f_queixa_txt" aria-live="polite">Toque em um número</div>
+      </section>
       <form id="f_form" class="ex-retorno">
         <div class="ex-retorno-titulo"><span class="ex-stat-ic"><i data-icon="mensagem"></i></span><label for="f_texto">Deixe um retorno para seu fisioterapeuta</label></div>
         <span class="ex-sub">Como se sentiu? Algum exercício foi difícil ou causou desconforto?</span>
@@ -157,6 +164,6 @@
   </section>
 
   <script src="./icones.js?v=20261207-ex-r8"></script>
-  <script src="./exercicios-publico.js?v=20261218-aviso-r1"></script>
+  <script src="./exercicios-publico.js?v=20261221-queixa-r1"></script>
 </body>
 </html>

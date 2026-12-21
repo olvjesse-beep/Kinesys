@@ -74,6 +74,20 @@ body.ks-has-patient-context #tela_acompanhamento .acr-paciente-card{display:none
 #tela_acompanhamento .exe-eva-grade{stroke:var(--kds-line)}
 #tela_acompanhamento .exe-eva-traco{stroke:var(--kds-accent);stroke-width:2}
 #tela_acompanhamento .exe-eva-ponto{fill:var(--kds-accent)}
+#tela_acompanhamento .exe-eva-traco.queixa{stroke:#4A5F8C;stroke-width:2;stroke-dasharray:5 4}
+#tela_acompanhamento .exe-eva-ponto.queixa{fill:#4A5F8C}
+#tela_acompanhamento .exe-eva-legenda{display:flex;gap:16px;margin-top:6px;font-size:12px;color:var(--kds-text-secondary)}
+#tela_acompanhamento .exe-eva-legenda span::before{content:"";display:inline-block;width:18px;height:0;border-top:2px solid var(--kds-accent);vertical-align:middle;margin-right:6px}
+#tela_acompanhamento .exe-eva-legenda .queixa::before{border-top:2px dashed #4A5F8C}
+#tela_acompanhamento .exe-acomp-dorex h4{font-size:var(--kds-font-ui);font-weight:700}
+#tela_acompanhamento .exe-dorex-lista{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#tela_acompanhamento .exe-dorex-lista li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(60px,1fr) auto;gap:10px;align-items:center;font-size:13px}
+#tela_acompanhamento .exe-dorex-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tela_acompanhamento .exe-dorex-lista li.pior .exe-dorex-nome{font-weight:700}
+#tela_acompanhamento .exe-dorex-barra{height:8px;border-radius:4px;background:var(--kds-border-subtle,#e3e8ea);position:relative;overflow:hidden}
+#tela_acompanhamento .exe-dorex-barra::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v) * 100%);background:var(--kds-accent);border-radius:4px}
+#tela_acompanhamento .exe-dorex-lista li.pior .exe-dorex-barra::after{background:#C0503F}
+#tela_acompanhamento .exe-dorex-valor{font-size:12px;color:var(--kds-text-secondary);white-space:nowrap}
 #tela_acompanhamento .exe-acomp-valores{margin-top:6px}
 #tela_acompanhamento .exe-acomp-valores ul{margin:6px 0;padding-left:20px;columns:2;color:var(--kds-text-secondary)}
 #tela_acompanhamento .exe-acomp-atividade{margin:14px 0;border-top:1px solid var(--kds-line);padding-top:10px}

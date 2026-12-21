@@ -6,7 +6,7 @@
   if (window.KineSysExercicios) return;
 
   const R2_BASE = 'https://pub-efd8f301781e4f25885aef0bf513da87.r2.dev/';
-  const CATALOGO = 'exercicios/catalogo.json?v=20261221-regioes-r1';
+  const CATALOGO = 'exercicios/catalogo.json?v=20261221-regioes-r2';
   const MODELOS = 'exercicios/modelos.json?v=20261221-modelos-completos-r1';
   const CATEGORIAS_MODELO = ['Pós-operatório', 'Artropatia', 'Tendinite', 'Lombalgia', 'Cervicalgia', 'Dorsalgia', 'Hérnia de disco', 'DORT', 'Neurologia', 'Geral'];
   let categoriaModelo = '', buscaModelo = '';
@@ -190,6 +190,35 @@
     $('exe_mais').hidden = lista.length <= pagina * POR_PAGINA;
   }
   let previaAtiva = null;
+  /* Vídeo ampliado: janela sobre fundo escurecido, sem tela cheia */
+  function ampliarVideo(b, origem) {
+    const src = urlSegura(b.video_url); if (!src) return;
+    if (previaAtiva) previaAtiva();
+    const fundo = el('div', 'exe-zoom');
+    fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true'); fundo.setAttribute('aria-label', 'Vídeo de ' + b.nome);
+    const caixa = el('div', 'exe-zoom-caixa');
+    const topo = el('div', 'exe-zoom-topo');
+    const fechar = el('button', 'exe-zoom-fechar'); fechar.type = 'button'; fechar.setAttribute('aria-label', 'Fechar vídeo'); fechar.appendChild(ic('fechar', 18));
+    topo.append(el('b', '', b.nome), fechar);
+    const video = el('video');
+    Object.assign(video, { src, controls: true, loop: true, muted: true, autoplay: true, playsInline: true, preload: 'auto' });
+    video.setAttribute('controlslist', 'nodownload');
+    const capa = urlSegura(b.thumb || miniatura(b.video_url)); if (capa) video.poster = capa;
+    caixa.append(topo, video);
+    fundo.appendChild(caixa);
+    const sair = () => {
+      document.removeEventListener('keydown', tecla, true);
+      video.pause(); video.removeAttribute('src'); video.load(); fundo.remove();
+      if (origem && origem.isConnected) origem.focus();
+    };
+    const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); sair(); } else if (e.key === 'Tab') { e.preventDefault(); fechar.focus(); } };
+    fundo.addEventListener('click', (e) => { if (e.target === fundo) sair(); });
+    fechar.onclick = sair;
+    document.addEventListener('keydown', tecla, true);
+    document.body.appendChild(fundo);
+    fechar.focus();
+    video.play().catch(() => {});
+  }
   function criarPreviaExercicio(b, classe, origemHover) {
     const mid = el('span', classe);
     const thumb = urlSegura(b.thumb || miniatura(b.video_url));
@@ -259,7 +288,12 @@
       else tocar(true);
     });
     rotular(false);
-    mid.appendChild(pv);
+    const zoom = el('button', 'exe-ex-zoom');
+    zoom.type = 'button'; zoom.title = 'Ampliar vídeo';
+    zoom.setAttribute('aria-label', 'Ampliar vídeo de ' + b.nome);
+    zoom.appendChild(ic('ampliar', 14));
+    zoom.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); clearTimeout(espera); ampliarVideo(b, zoom); });
+    mid.append(pv, zoom);
     return mid;
   }
   function cartaoExercicio(b, k) {

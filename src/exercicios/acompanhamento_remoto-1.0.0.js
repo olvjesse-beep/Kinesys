@@ -221,6 +221,12 @@
     if (r.error) { box.appendChild(el('p', 'exe-vazio', 'Não foi possível carregar os programas agora.')); return; }
     if (!r.data.length) { programas = []; box.appendChild(el('p', 'exe-vazio', 'Este paciente ainda não tem programa. Monte o primeiro na aba Exercícios.')); return; }
     programas = r.data;
+    /* Dor da queixa no dia a dia (tabela nova): se ainda não existir no banco, o resto segue igual */
+    try {
+      const q = await sb().from('exercicios_eva_queixa').select('programa_id,dia,eva').in('programa_id', programas.map((g) => g.id)).gte('dia', desde);
+      if (!q.error) programas.forEach((g) => { g._queixa = (q.data || []).filter((x) => String(x.programa_id) === String(g.id)); });
+    } catch (erro) { /* sem dor da queixa */ }
+    if (rev !== revisao || !telaAtiva() || String(paciente?.id || '') !== pacienteId) return;
     const hojeP = isoDia(new Date());
     const nAtivos = programas.filter((g) => g.ativo && !(g.valido_ate && g.valido_ate < hojeP)).length, nOutros = programas.length - nAtivos;
     $('acr_progs_qtd').textContent = (nAtivos === 1 ? '1 programa ativo' : nAtivos + ' programas ativos') + (nOutros ? ` · ${nOutros} ${nOutros === 1 ? 'encerrado ou expirado' : 'encerrados ou expirados'}` : '');
@@ -315,7 +321,8 @@
       const tx = el('div'); tx.append(el('b', '', b.nome || 'Exercício'), el('small', '', textoItem(i))); d.appendChild(tx); lista.appendChild(d);
     });
     corpo.appendChild(lista);
-    const execs = itens.flatMap((i) => i.exercicios_execucoes || []);
+    const execs = itens.flatMap((i) => (i.exercicios_execucoes || []).map((e) => ({ ...e, nome: i.exercicios_biblioteca?.nome || 'Exercício' })));
+    const queixaPorDia = new Map((g._queixa || []).map((q) => [q.dia, Number(q.eva)]));
     const periodo = el('select', 'exe-acomp-periodo');
     periodo.setAttribute('aria-label', 'Período da evolução');
     [7, 14].forEach((n) => { const o = el('option', '', n + ' dias'); o.value = n; periodo.appendChild(o); });
@@ -341,15 +348,17 @@
           registradas += sessoes;
         }
         const medidas = execDia.filter((e) => e.eva != null && Number(e.eva) >= 0 && Number(e.eva) <= 10);
-        pontos.push({ iso, sessoes, valor: medidas.length ? medidas.reduce((s, e) => s + Number(e.eva), 0) / medidas.length : null });
+        pontos.push({ iso, sessoes, valor: medidas.length ? medidas.reduce((s, e) => s + Number(e.eva), 0) / medidas.length : null, queixa: queixaPorDia.has(iso) ? queixaPorDia.get(iso) : null });
       }
       const ultima = pontos.filter((p) => p.valor !== null).at(-1);
+      const ultimaQueixa = pontos.filter((p) => p.queixa !== null).at(-1);
       const retorno = (g.exercicios_retornos || [])[0];
       const indicadores = el('div', 'exe-acomp-indicadores');
       indicadores.append(
         stat('Sessões concluídas', previstas ? registradas + ' de ' + previstas : String(registradas)),
         stat('Sessões iniciadas (incompletas)', String(iniciadas)),
-        stat('Última média EVA no período', ultima ? formatarEva(ultima.valor) + ' / 10' : 'Sem registro'),
+        stat('Dor da queixa no dia a dia', ultimaQueixa ? formatarEva(ultimaQueixa.queixa) + ' / 10' : 'Sem registro', ultimaQueixa ? 'em ' + dataCurta(ultimaQueixa.iso).slice(0, 5) : ''),
+        stat('Dor nos exercícios (última média)', ultima ? formatarEva(ultima.valor) + ' / 10' : 'Sem registro'),
         stat('Último retorno', retorno ? horaMsg(retorno.criado_em) : 'Sem retorno')
       );
       const atividade = el('div', 'exe-acomp-atividade');
@@ -359,9 +368,12 @@
       for (const e of execs) {
         if (!datas.has(e.dia)) continue;
         const chave = e.dia + ':' + e.sessao;
-        const sessao = sessoesRecentes.get(chave) || { dia: e.dia, numero: e.sessao, hora: '', evas: [] };
+        const sessao = sessoesRecentes.get(chave) || { dia: e.dia, numero: e.sessao, hora: '', evas: [], pior: null };
         if (e.registrada_em && e.registrada_em > sessao.hora) sessao.hora = e.registrada_em;
-        if (e.eva !== null && e.eva !== undefined) sessao.evas.push(Number(e.eva));
+        if (e.eva !== null && e.eva !== undefined) {
+          sessao.evas.push(Number(e.eva));
+          if (Number(e.eva) > 0 && (!sessao.pior || Number(e.eva) > sessao.pior.eva)) sessao.pior = { nome: e.nome, eva: Number(e.eva) };
+        }
         sessoesRecentes.set(chave, sessao);
       }
       const recentes = Array.from(sessoesRecentes.values()).sort((a, b) => b.dia.localeCompare(a.dia) || b.numero - a.numero).slice(0, 3);
@@ -372,10 +384,11 @@
         const status = feitos === itens.length ? 'Concluído' : 'Iniciado';
         const detalhe = el('p', '', dataCurta(s.dia) + ' · ' + hora + ' · Sessão ' + s.numero + ' · ' + eva + ' · ');
         detalhe.append(el('strong', '', status), document.createTextNode(' · ' + feitos + ' de ' + itens.length + ' exercícios'));
+        if (s.pior) detalhe.append(document.createTextNode(' · Mais doeu: '), el('strong', 'exe-pior', s.pior.nome + ' (EVA ' + s.pior.eva + ')'));
         atividade.append(detalhe);
       }
       if (!recentes.length) atividade.append(el('p', 'exe-nota', 'Nenhuma sessão registrada no período.'));
-      resumo.replaceChildren(indicadores, graficoEva(pontos), atividade);
+      resumo.replaceChildren(indicadores, graficoEva(pontos), dorPorExercicio(execs.filter((e) => datas.has(e.dia))), atividade);
       motion(resumo, [{ opacity: .55, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 190 });
     };
     periodo.onchange = renderEvolucao;
@@ -388,10 +401,36 @@
     return card;
   }
 
+  /* Quais exercícios provocaram mais dor durante a execução no período */
+  function dorPorExercicio(execs) {
+    const box = el('section', 'exe-acomp-dorex');
+    box.appendChild(el('h4', '', 'Dor durante cada exercício'));
+    const porNome = new Map();
+    execs.forEach((e) => {
+      if (e.eva == null || Number(e.eva) < 0 || Number(e.eva) > 10) return;
+      const r = porNome.get(e.nome) || { nome: e.nome, soma: 0, n: 0, max: 0 };
+      r.soma += Number(e.eva); r.n++; r.max = Math.max(r.max, Number(e.eva));
+      porNome.set(e.nome, r);
+    });
+    const lista = [...porNome.values()].map((r) => ({ ...r, media: r.soma / r.n })).sort((a, b) => b.media - a.media || b.max - a.max);
+    if (!lista.length) { box.appendChild(el('p', 'exe-nota', 'Sem dor registrada nos exercícios no período.')); return box; }
+    const ul = el('ul', 'exe-dorex-lista');
+    lista.forEach((r, i) => {
+      const li = el('li', i === 0 && r.media > 0 ? 'pior' : '');
+      const barra = el('span', 'exe-dorex-barra'); barra.style.setProperty('--v', String(r.media / 10));
+      barra.setAttribute('aria-hidden', 'true');
+      li.append(el('span', 'exe-dorex-nome', r.nome), barra,
+        el('span', 'exe-dorex-valor', 'média ' + formatarEva(r.media) + ' · máx. ' + r.max + ' · ' + r.n + (r.n === 1 ? ' registro' : ' registros')));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
   function graficoEva(pontos) {
     const box = el('section', 'exe-acomp-grafico');
     box.appendChild(el('h4', '', 'Dor autorrelatada (EVA)'));
-    if (!pontos.some((p) => p.valor !== null)) {
+    if (!pontos.some((p) => p.valor !== null || p.queixa !== null)) {
       box.appendChild(el('p', 'exe-nota', 'Sem dor registrada no período.'));
       return box;
     }
@@ -404,7 +443,10 @@
     };
     svg.setAttribute('viewBox', '0 0 480 160');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'Média diária da dor, de 0 a 10. Valores disponíveis na lista por data.');
+    svg.setAttribute('aria-label', 'Dor da queixa no dia a dia e média da dor durante os exercícios, de 0 a 10. Valores na lista por data.');
+    const legenda = el('div', 'exe-eva-legenda');
+    legenda.append(el('span', 'queixa', 'Queixa no dia a dia'), el('span', 'programa', 'Média nos exercícios'));
+    box.appendChild(legenda);
     const x = (i) => 34 + i * 420 / (pontos.length - 1);
     const y = (v) => 130 - v * 11;
     for (let v = 0; v <= 10; v += 2) {
@@ -414,11 +456,17 @@
     const lista = el('details', 'exe-acomp-valores');
     lista.appendChild(el('summary', '', 'Ver valores por data'));
     const dias = el('ul');
-    pontos.forEach(({ iso, valor }, i) => {
+    pontos.forEach(({ iso, queixa }, i) => {
+      if (queixa === null) return;
+      const anterior = pontos[i - 1]?.queixa;
+      if (anterior != null) desenhar('line', { x1: x(i - 1), y1: y(anterior), x2: x(i), y2: y(queixa), class: 'exe-eva-traco queixa' });
+      desenhar('rect', { x: x(i) - 4.2, y: y(queixa) - 4.2, width: 8.4, height: 8.4, rx: 2, class: 'exe-eva-ponto queixa' });
+    });
+    pontos.forEach(({ iso, valor, queixa }, i) => {
       if (pontos.length === 7 || (i % 3 === 0 && i < pontos.length - 2) || i === pontos.length - 1) {
         desenhar('text', { x: x(i), y: 151, 'text-anchor': 'middle' }, dataCurta(iso).slice(0, 5));
       }
-      dias.appendChild(el('li', '', dataCurta(iso) + ' · ' + (valor === null ? 'Sem registro' : formatarEva(valor))));
+      dias.appendChild(el('li', '', dataCurta(iso) + ' · queixa ' + (queixa === null ? 'sem registro' : formatarEva(queixa)) + ' · exercícios ' + (valor === null ? 'sem registro' : formatarEva(valor))));
       if (valor === null) return;
       const anterior = pontos[i - 1]?.valor;
       if (anterior != null) desenhar('line', { x1: x(i - 1), y1: y(anterior), x2: x(i), y2: y(valor), class: 'exe-eva-traco' });
