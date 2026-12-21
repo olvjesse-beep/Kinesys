@@ -31,7 +31,7 @@
   function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function urlSegura(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } }
   function mostrar(id) {
-    ['ex_loading', 'ex_erro', 'v_inicio', 'v_exec', 'v_fim'].forEach((v) => { $(v).hidden = v !== id; });
+    ['ex_loading', 'ex_erro', 'ex_offline', 'v_inicio', 'v_exec', 'v_fim'].forEach((v) => { $(v).hidden = v !== id; });
     $(id).querySelectorAll('.ex-anima, .ex-fim-icone, .ex-dia').forEach((n) => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; });
     window.scrollTo(0, 0);
   }
@@ -536,8 +536,12 @@
       prog.hoje = data.hoje; aplicarSessoes(data.s); salvarCache(); renderInicio();
     } catch (e) {
       if (cache) { prog = cache.prog; prog.hoje = hoje; aplicarSessoes(cache.dia === hoje ? cache.s : {}); return renderInicio(); }
-      mostrar('ex_erro');
+      /* Falha de rede não é link vencido: tenta mais uma vez e, se falhar, oferece tentar de novo */
+      if (!carregar.tentou) { carregar.tentou = true; await new Promise((r) => setTimeout(r, 1500)); return carregar(); }
+      mostrar('ex_offline');
     }
   }
+  $('ex_tentar').onclick = () => { carregar.tentou = false; mostrar('ex_loading'); carregar(); };
+  window.addEventListener('online', () => { if (!$('ex_offline').hidden) $('ex_tentar').click(); });
   carregar();
 })();
