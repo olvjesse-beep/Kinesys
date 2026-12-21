@@ -1335,6 +1335,8 @@
             }
             // Região única cuja história ficou vazia (ex.: "formigamento nos 3 primeiros dedos": "dedos" não diz se é mão ou pé): usa o relato inteiro.
             if(!n(hmaPorRegiao[r.id])&&regioes.length===1)hmaPorRegiao[r.id]=hma;
+            // Gestação é contexto do corpo todo: não se perde ao separar o relato por região (21/12/2026).
+            if(/gr[aá]vida|gestante|gravidez|gesta[cç][aã]o/i.test(hma)&&!/(?:nega|n[aã]o (?:estou|est[aá]|sou|é|e)|sem)\s+(?:\S+\s+){0,2}(?:gr[aá]vida|gestante|gravidez|gesta[cç][aã]o)/i.test(hma)&&!/gestante/i.test(hmaPorRegiao[r.id]||''))hmaPorRegiao[r.id]=combinarRelatos([hmaPorRegiao[r.id],'Gestante.']);
             leiturasPorRegiao[r.id]=analisarHistoria({...contexto,...contextoIrradiacaoPorRegiao[r.id]},hmaPorRegiao[r.id])||{sinais:[],diferenciais:[],lacunas:[]};
         });
         const contextoDaRegiao=r=>semantica?{...contexto,hmaRegional:hmaPorRegiao[r.id],...contextoIrradiacaoPorRegiao[r.id]}:contexto;

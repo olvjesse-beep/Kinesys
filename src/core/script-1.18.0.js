@@ -6257,6 +6257,39 @@ document.addEventListener('click', e => {
     "tornozelo rigido",
     "rigidez no tornozelo"
   ],
+  "gestacao": [
+    "gravida",
+    "grávida",
+    "gestante",
+    "gravidez",
+    "semanas de gestacao",
+    "semanas de gestação"
+  ],
+  "traumaAltaEnergia": [
+    "cai de moto",
+    "caí de moto",
+    "caiu de moto",
+    "queda de moto",
+    "acidente de moto",
+    "acidente de carro",
+    "acidente de transito",
+    "acidente de trânsito",
+    "atropelado",
+    "atropelada",
+    "atropelamento",
+    "capotou",
+    "capotamento",
+    "queda de altura",
+    "caiu de altura",
+    "cai do telhado",
+    "caí do telhado",
+    "caiu do telhado",
+    "cai da escada",
+    "caí da escada",
+    "caiu da escada",
+    "mergulho em agua rasa",
+    "mergulho em água rasa"
+  ],
   "trauma": [
     "queda",
     "trauma",
@@ -7680,6 +7713,27 @@ document.addEventListener('click', e => {
     "minimoPontos": 3,
     "perguntas": [
       "Localização insercional ou porção média, elevação do calcanhar, rigidez matinal e resposta à carga."
+    ]
+  },
+  {
+    "nome": "Gestação — adaptar posicionamento, testes e carga",
+    "nivel": "precaucao",
+    "todos": [
+      "gestacao"
+    ],
+    "perguntas": [
+      "Idade gestacional, acompanhamento pré-natal e sinais de alerta obstétricos (sangramento, perda de líquido, contrações, cefaleia intensa, edema súbito). Evitar decúbito dorsal prolongado após o 1º trimestre (ACOG 2020; diretrizes europeias de dor da cintura pélvica, Vleeming 2008)."
+    ]
+  },
+  {
+    "nome": "Trauma cervical de alta energia — avaliação médica antes do exame",
+    "nivel": "urgente",
+    "todos": [
+      "cervical",
+      "traumaAltaEnergia"
+    ],
+    "perguntas": [
+      "Mecanismo perigoso (Canadian C-Spine Rule, Stiell 2001): queda de altura, acidente de veículo/moto, mergulho. Não mobilizar a cervical; verificar parestesias, déficit motor e liberação médica/imagem."
     ]
   },
   {
@@ -11805,7 +11859,7 @@ document.addEventListener('click', e => {
   function negacaoDiretaAntesHMA(textoAntes) {
     var t=textoAntes||'';
     if (/\bsem\s+dor(?:\s+\w+){0,5}\s*$/.test(t)) return true;
-    if (/(?:\b(?:neg[ao]|negou)(?:\s+\w+){0,4}\s*$|\bsem(?:\s+\w+){0,3}\s*$|\bausencia de(?:\s+\w+){0,3}\s*$|\bnao\s+(?:sente|apresenta|relata|refere|tem|tenho|teve|tive|houve|existe)(?:\s+\w+){0,4}\s*$|\bnao\s*$)/.test(t)) return true;
+    if (/(?:\b(?:neg[ao]|negou)(?:\s+\w+){0,4}\s*$|\bsem(?:\s+\w+){0,3}\s*$|\bausencia de(?:\s+\w+){0,3}\s*$|\bnao\s+(?:sente|apresenta|relata|refere|tem|tenho|teve|tive|houve|existe)(?:\s+\w+){0,4}\s*$|\bnao\s*$|\bnao\s+(?:estou|esta|estava)\s*$)/.test(t)) return true;
     // Coordenação negativa curta: "sem dor no quadril ou virilha" / "sem X nem Y".
     // Não amplia o escopo através de uma nova oração positiva como "sem febre e piora...".
     return /\b(?:sem|ausencia de)(?:\s+\w+){0,4}\s+(?:ou|nem)\s*$/.test(t);
@@ -12378,13 +12432,13 @@ document.addEventListener('click', e => {
   // O Safety Engine é avaliado em trilha própria. Red flags não entram
   // no ranking da suspeita musculoesquelética e não são candidatas a diferencial parcial.
   function alertasSegurancaCompativeisHMA(sinais, proveniencia) {
-    return ordenarPerfisHMA(PERFIS.filter(function(perfil){return perfil.nivel==='urgente';}).map(function(perfil){
+    return ordenarPerfisHMA(PERFIS.filter(function(perfil){return perfil.nivel==='urgente'||perfil.nivel==='precaucao';}).map(function(perfil){
       return avaliarPerfilEstritoHMA(perfil,sinais,proveniencia);
     }).filter(Boolean));
   }
 
   function perfisClinicosEstritosHMA(sinais, proveniencia) {
-    return ordenarPerfisHMA(PERFIS.filter(function(perfil){return perfil.nivel!=='urgente';}).map(function(perfil){
+    return ordenarPerfisHMA(PERFIS.filter(function(perfil){return perfil.nivel!=='urgente'&&perfil.nivel!=='precaucao';}).map(function(perfil){
       return avaliarPerfilEstritoHMA(perfil,sinais,proveniencia);
     }).filter(Boolean));
   }

@@ -152,6 +152,7 @@ jobs:
           node tests/radar_teia.test.cjs
           node tests/radar_armadilhas.test.cjs
           node tests/radar_rodadas_dez2026.test.cjs
+          node tests/radar_quebra_dez2026.test.cjs
           node tests/medication_interactions.test.cjs
           node tests/radar_quebra_teia.test.cjs
           node tests/radar_check_cenarios.test.cjs
