@@ -357,9 +357,9 @@
       indicadores.append(
         stat('Sessões concluídas', previstas ? registradas + ' de ' + previstas : String(registradas)),
         stat('Sessões iniciadas (incompletas)', String(iniciadas)),
+        stat('Último retorno', retorno ? horaMsg(retorno.criado_em) : 'Sem retorno'),
         stat('Dor da queixa no dia a dia', ultimaQueixa ? formatarEva(ultimaQueixa.queixa) + ' / 10' : 'Sem registro', ultimaQueixa ? 'em ' + dataCurta(ultimaQueixa.iso).slice(0, 5) : ''),
-        stat('Dor nos exercícios (última média)', ultima ? formatarEva(ultima.valor) + ' / 10' : 'Sem registro'),
-        stat('Último retorno', retorno ? horaMsg(retorno.criado_em) : 'Sem retorno')
+        stat('Dor nos exercícios (última média)', ultima ? formatarEva(ultima.valor) + ' / 10' : 'Sem registro')
       );
       const atividade = el('div', 'exe-acomp-atividade');
       atividade.appendChild(el('h4', '', 'Atividade recente'));
