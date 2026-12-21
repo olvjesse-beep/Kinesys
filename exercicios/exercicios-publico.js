@@ -522,14 +522,16 @@
 
   async function carregar() {
     if (demo) { $('ex_demo').hidden = false; prog = DEMO; return renderInicio(); }
-    if (!/^[a-f0-9]{20,}$/i.test(token)) return mostrar('ex_erro');
+    /* Link copiado pela metade (texto quebrado em linhas) não é programa encerrado. Os links gerados têm 32 caracteres. */
+    const linkIncompleto = () => { $('ex_erro').querySelector('p').textContent = 'Este link está incompleto. Abra o link completo da mensagem do seu fisioterapeuta, tocando direto nele.'; return mostrar('ex_erro'); };
+    if (!/^[a-f0-9]{20,}$/i.test(token)) return linkIncompleto();
     const cache = lerLS(K_CACHE), hoje = hojeISO();
     if (cache && cache.dia === hoje && !lerLS(K_PEND)) { prog = cache.prog; prog.hoje = hoje; aplicarSessoes(cache.s); return renderInicio(); }
     await enviarPendentes(null);
     enviarQueixa();
     try {
       const data = await rpc('kinesys_exercicios_publico', { p_token: token, p_versao: cache && cache.v ? cache.v : null });
-      if (!data) { gravarLS(K_CACHE, null); return mostrar('ex_erro'); }
+      if (!data) { gravarLS(K_CACHE, null); return token.length < 32 ? linkIncompleto() : mostrar('ex_erro'); }
       if (data.itens) { prog = data; prog.itens = data.itens.map(normalizar); }
       else if (cache) { prog = cache.prog; prog.v = data.v; }
       else return mostrar('ex_erro');
