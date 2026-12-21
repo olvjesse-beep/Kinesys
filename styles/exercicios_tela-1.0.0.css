@@ -635,3 +635,21 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
 #tela_exercicios .exe-modelo-revisao p { margin: 8px 0; }
 #tela_exercicios .exe-modelo-fontes { margin: 8px 0 14px; padding-inline-start: 20px; }
 #tela_exercicios .exe-modelo-nv[aria-expanded="true"] { border-color: currentColor; }
+
+/* Vídeo ampliado sobre fundo escurecido (sem tela cheia) */
+#tela_exercicios .exe-ex-zoom{position:absolute;right:8px;top:8px;width:28px;height:28px;min-height:0;border-radius:50%;background:rgba(18,52,58,.7);color:#fff;display:grid;place-items:center;z-index:2;border:0;margin:0;padding:0;cursor:pointer}
+#tela_exercicios .exe-ex-zoom:hover,#tela_exercicios .exe-ex-play:hover{background:rgba(18,52,58,.9)}
+#tela_exercicios .exe-ex-zoom:focus-visible{outline:2px solid var(--kds-accent);outline-offset:-2px}
+#tela_exercicios .exe-esc-thumb .exe-ex-zoom{width:24px;height:24px;bottom:2px;right:2px}
+.exe-zoom{position:fixed;inset:0;z-index:1000;background:rgba(9,24,28,.82);display:grid;place-items:center;padding:24px;animation:exe-zoom-fundo .18s ease-out both}
+.exe-zoom-caixa{width:min(960px,100%);background:#0E2A31;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:exe-zoom-caixa .22s cubic-bezier(.2,.8,.2,1) both}
+.exe-zoom-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;color:#fff;font:600 14px var(--kds-font-family-ui,system-ui)}
+.exe-zoom-topo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exe-zoom-fechar{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
+.exe-zoom-fechar:hover{background:rgba(255,255,255,.22)}
+.exe-zoom-fechar:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.exe-zoom video{display:block;width:100%;max-height:min(78vh,540px);object-fit:contain;background:#0E2A31}
+@keyframes exe-zoom-fundo{from{opacity:0}to{opacity:1}}
+@keyframes exe-zoom-caixa{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#tela_exercicios #exe_bib .exe-ex-zoom,#tela_exercicios .exe-esc-thumb .exe-ex-zoom{top:3px!important;right:5px!important;bottom:auto!important;left:auto!important;width:22px!important;height:22px!important;min-height:0!important;padding:0;border-radius:50%;border:1.5px solid #fff;background:rgba(23,40,45,.86)}
+@media print{.exe-zoom{display:none}}

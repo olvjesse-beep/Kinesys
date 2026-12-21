@@ -205,6 +205,21 @@
     clearInterval(timer); timer = null; $('e_descanso').hidden = true;
     if (acabou && navigator.vibrate) try { navigator.vibrate([200, 80, 200]); } catch (e) {}
   }
+  function escalaEva(box, txt, aoEscolher, inicial) {
+    box.textContent = ''; txt.textContent = 'Toque em um número'; txt.style.color = '';
+    const marcar = (n) => {
+      [...box.children].forEach((c, i) => { c.classList.toggle('sel', i === n); c.setAttribute('aria-checked', i === n ? 'true' : 'false'); c.style.animation = 'none'; });
+      txt.textContent = TEXTO_EVA[n]; txt.style.color = CORES_EVA[n]; txt.classList.remove('muda'); void txt.offsetWidth; txt.classList.add('muda');
+    };
+    for (let n = 0; n <= 10; n++) {
+      const b = el('button', 'ex-eva-n', String(n)); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+      b.setAttribute('aria-label', `${n}: ${TEXTO_EVA[n]}`); b.style.setProperty('--eva', CORES_EVA[n]);
+      b.style.animation = `ex-pop .4s var(--ex-mola) ${n * 0.03}s both`;
+      b.onclick = () => { marcar(n); aoEscolher(n); };
+      box.appendChild(b);
+    }
+    if (inicial != null) marcar(inicial);
+  }
   function pedirEva() {
     $('e_series_box').hidden = true; $('e_eva_box').hidden = false; $('e_pular').hidden = true;
     $('e_proximo').disabled = true;
@@ -224,6 +239,22 @@
       box.appendChild(b);
     }
     $('e_eva_box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ---------- Dor da queixa no dia a dia (uma por dia; reenviada se estiver sem conexão) ---------- */
+  const K_QUEIXA = 'ksexq:' + token;
+  async function enviarQueixa() {
+    const q = lerLS(K_QUEIXA);
+    if (demo || !q || q.enviado) return true;
+    try { const ok = await rpc('kinesys_exercicios_eva_queixa', { p_token: token, p_eva: q.e, p_dia: q.d }) === true; if (ok) gravarLS(K_QUEIXA, { ...q, enviado: true }); return ok; }
+    catch (e) { return false; }
+  }
+  function pedirQueixa() {
+    const q = lerLS(K_QUEIXA);
+    escalaEva($('f_queixa_eva'), $('f_queixa_txt'), (n) => {
+      gravarLS(K_QUEIXA, { e: n, d: prog.hoje, enviado: false });
+      enviarQueixa();
+    }, q && q.d === prog.hoje ? q.e : null);
   }
 
   /* ---------- Rede mínima ---------- */
@@ -332,6 +363,7 @@
     contar($('f_tempo'), min, ' min');
     if (evas.length) contar($('f_eva'), evas.reduce((a, b) => a + b, 0) / evas.length, '', true); else $('f_eva').textContent = '—';
     marcarDiaFeito(prog.hoje);
+    pedirQueixa();
     const seq = sequencia();
     mostrarSequencia('f_seq', seq, true);
     setTimeout(confetes, 250);
@@ -494,6 +526,7 @@
     const cache = lerLS(K_CACHE), hoje = hojeISO();
     if (cache && cache.dia === hoje && !lerLS(K_PEND)) { prog = cache.prog; prog.hoje = hoje; aplicarSessoes(cache.s); return renderInicio(); }
     await enviarPendentes(null);
+    enviarQueixa();
     try {
       const data = await rpc('kinesys_exercicios_publico', { p_token: token, p_versao: cache && cache.v ? cache.v : null });
       if (!data) { gravarLS(K_CACHE, null); return mostrar('ex_erro'); }
