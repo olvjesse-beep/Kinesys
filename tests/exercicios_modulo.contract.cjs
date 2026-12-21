@@ -64,7 +64,7 @@ assert.match(aba, /O link do paciente continua o mesmo\./);
 const cssExe = ler('styles/exercicios_tela-1.0.0.css');
 assert.match(cssExe, /#exe_bib \.exe-ex\{[^}]*flex:0 0 auto/, 'itens não encolhem quando a lista atinge o limite da rolagem');
 assert.match(cssExe, /#exe_bib \.exe-ex-play\{left:auto;right:4px\}/, 'reprodução cabe nas miniaturas estreitas');
-assert.match(ler('src/ui/screen_loader-1.25.0.js'), /styles\/exercicios_tela-1\.0\.0\.css\?v=20261221-zoom-r1/);
+assert.match(ler('src/ui/screen_loader-1.25.0.js'), /styles\/exercicios_tela-1\.0\.0\.css\?v=20261221-zoom-r2/);
 assert.match(ler('index.html'), /src\/ui\/screen_loader-1\.25\.0\.js\?[^"]*biblioteca-layout=20261214-r1/);
 assert.match(cssExe, /#exe_dias \.exe-dia\s*\{[^}]*white-space:nowrap/);
 const vm = require('node:vm');

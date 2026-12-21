@@ -89,7 +89,7 @@
             id:'exercicios',
             fragment:'screens/tela_exercicios.html?v=20261221-atm-r1',
             styles:Object.freeze([
-                'styles/exercicios_tela-1.0.0.css?v=20261221-zoom-r1'
+                'styles/exercicios_tela-1.0.0.css?v=20261221-zoom-r2'
             ]),
             scripts:Object.freeze([
                 'exercicios/icones.js?v=20261221-zoom-r1',
