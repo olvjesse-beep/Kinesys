@@ -9,7 +9,7 @@
  let card,paineis=[],aberto=null,activeKey='dor',sincronizacaoTimer=null,avaliacaoAtivaRef=null,navegacao,preservado={};
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
  function icon(name){const img=el('img','context-icon');img.src='assets/vendor/tabler/'+name+'.svg';img.alt='';img.setAttribute('aria-hidden','true');return img;}
- function campos(item){return Array.from(item.details.querySelectorAll('input,select,textarea')).filter(e=>e.dataset.contextUi!=='true'&&e.type!=='hidden'&&e.id!=='chk_corticoide'&&!['exames_imagem_fonte','input_cirurgia','input_medicamento'].includes(e.id));}
+ function campos(item){return Array.from(item.details.querySelectorAll('input,select,textarea')).filter(e=>e.dataset.contextUi!=='true'&&e.type!=='hidden'&&e.id!=='chk_corticoide'&&!['exames_imagem_fonte','input_cirurgia','input_medicamento','chk_cirurgia'].includes(e.id));}
  function valores(item){
   const texts=campos(item).filter(e=>!['checkbox','radio'].includes(e.type)&&String(e.value||'').trim()).map(e=>e.tagName==='SELECT'?e.selectedOptions[0]?.textContent:String(e.value).trim()).filter(Boolean);
   const marcados=campos(item).filter(e=>e.type==='checkbox'&&e.checked).map(e=>e.closest('label')?.querySelector('span')?.textContent?.trim()||e.value);
@@ -22,8 +22,10 @@
   item.message.textContent='';
   if(item.key==='dor'){setEstado(item,value);atualizar(item);return true;}
   if(value!=='relata'&&valores(item).length){setEstado(item,'relata');item.message.textContent='Existem informações registradas. Revise-as antes de declarar negativa ou não informado; nenhum dado foi apagado.';atualizar(item);return false;}
-  setEstado(item,value);atualizar(item);return true;
+  setEstado(item,value);if(item.key==='cirurgias')marcarCirurgia(value==='relata');atualizar(item);return true;
  }
+ /* "Sim" em cirurgias equivale à antiga marcação "Cirurgia ou trauma anterior" (20/12/2026): o campo de digitação aparece direto. */
+ function marcarCirurgia(sim){const chk=document.getElementById('chk_cirurgia');if(chk&&chk.checked!==sim){chk.checked=sim;chk.dispatchEvent(new Event('change',{bubbles:true}));}}
  function atualizar(item){
   if(item.key==='dor'){
    window.atualizarEvaAvaliacaoKineSys?.();
@@ -31,12 +33,12 @@
    item.status.textContent=valor==null?'Não avaliada':valor+'/10';
    item.button.classList.toggle('has-data',valor!=null);item.body.hidden=false;resumir(item);return;
   }
-  const data=valores(item);if(data.length&&estado(item)!=='relata')setEstado(item,'relata');
+  const data=valores(item);if((data.length||(item.key==='cirurgias'&&document.getElementById('chk_cirurgia')?.checked))&&estado(item)!=='relata')setEstado(item,'relata');
   const state=estado(item);
   item.status.textContent=data.length?data.slice(0,2).join(' · ')+(data.length>2?' · +'+(data.length-2):''):state==='nega'?'Nega os itens investigados':state==='relata'?'Relata · selecione ou detalhe':'Não informado';
   item.button.classList.toggle('has-data',data.length>0||state==='nega');item.body.hidden=state==='nega';
   item.details.querySelectorAll('[data-context-condition="checked"]').forEach(box=>{box.hidden=!campos(item).some(e=>e.type==='checkbox'&&e.checked);});
-  resumir(item);const cirurgia=document.getElementById('bloco_cirurgias');if(item.key==='cirurgias'&&cirurgia)cirurgia.style.display=document.getElementById('chk_cirurgia')?.checked||item.details.querySelector('#tags_cirurgias > *')?'block':'none';
+  resumir(item);const cirurgia=document.getElementById('bloco_cirurgias');if(item.key==='cirurgias'&&cirurgia)cirurgia.style.display=state==='relata'||document.getElementById('chk_cirurgia')?.checked||item.details.querySelector('#tags_cirurgias > *')?'block':'none';
  }
  function respondido(p){return p.key==='dor'?estado(p)==='relata'||window.obterEvaAvaliacaoKineSys?.()!=null:estado(p)!=='nao_informado';}
  function resumir(item){
