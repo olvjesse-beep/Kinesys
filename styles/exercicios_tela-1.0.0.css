@@ -651,5 +651,5 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
 .exe-zoom video{display:block;width:100%;max-height:min(78vh,540px);object-fit:contain;background:#0E2A31}
 @keyframes exe-zoom-fundo{from{opacity:0}to{opacity:1}}
 @keyframes exe-zoom-caixa{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
-#tela_exercicios #exe_bib .exe-ex-zoom,#tela_exercicios .exe-esc-thumb .exe-ex-zoom{top:3px!important;right:5px!important;bottom:auto!important;left:auto!important;width:22px!important;height:22px!important;min-height:0!important;padding:0;border-radius:50%;border:1.5px solid #fff;background:rgba(23,40,45,.86)}
+#tela_exercicios #exe_bib .exe-ex-zoom,#tela_exercicios .exe-esc-thumb .exe-ex-zoom{top:auto!important;right:35px!important;bottom:5px!important;left:auto!important;width:26px!important;height:26px!important;min-height:0!important;padding:0;border-radius:50%;border:2px solid #fff;background:rgba(23,40,45,.86)}
 @media print{.exe-zoom{display:none}}
