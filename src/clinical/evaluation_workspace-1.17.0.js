@@ -577,7 +577,8 @@
             const anterior=paragrafos.at(-1),eva=b.tipo==='caracterizacao'&&b.texto.includes('EVA');
             if(anterior&&(eva||anterior.length+b.texto.length<700))paragrafos[paragrafos.length-1]=anterior+' '+b.texto;else paragrafos.push(b.texto);
         });
-        return paragrafos.join('\n\n');
+        // Enumeração de negativas cortada em "… febre. E nega …" volta a ser uma frase só (21/12/2026).
+        return paragrafos.join('\n\n').replace(/\. E (nega|negou|refere|relata|apresenta)\b/g,' e $1');
     }
     function comporDocumentoSemantico(plano){
         const grupos=[
@@ -934,6 +935,9 @@
             resultado==='negativo'?`O critério de ausência não foi confirmado: ${descricao}`:`Não foi possível confirmar o critério de ausência: ${descricao}`);
         if(classe==='criterio')return fraseClinica(`Quanto a ${descricao}, ${resultado==='positivo'?'o critério registrado foi atendido':resultado==='negativo'?'o critério registrado não foi atendido':'a verificação permaneceu inconclusiva'}`);
         if(classe==='achado')return fraseClinica(`${resultado==='positivo'?'O exame evidenciou':resultado==='negativo'?'O exame não evidenciou':'A avaliação permaneceu inconclusiva quanto a'} ${descricao}`);
+        // Testes de quebra (21/12/2026): "Thompson/Simmonds: ausência de flexão plantar" vira frase com o nome do teste.
+        const rotuloTeste=/^([^:]{3,40}):\s*(.{3,})$/u.exec(texto);if(rotuloTeste&&!EPONIMOS_KINESYS.test(rotuloTeste[1].trim().split(/[\s\/]/)[0]))rotuloTeste[1]=minusculaInicial(rotuloTeste[1].trim());
+        if(classe==='teste'&&rotuloTeste&&!/\b(?:dor|achado|crit[eé]rio)\b/i.test(rotuloTeste[1]))return fraseClinica(resultado==='positivo'?`O teste de ${rotuloTeste[1].trim()} foi positivo, com ${minusculaInicial(rotuloTeste[2].trim())}`:resultado==='negativo'?`O teste de ${rotuloTeste[1].trim()} foi negativo`:`O teste de ${rotuloTeste[1].trim()} permaneceu inconclusivo`);
         if(classe==='teste')return fraseClinica(`${texto} ${resultado==='positivo'?'foi positivo':resultado==='negativo'?'foi negativo':'permaneceu inconclusivo'}`);
         // Rodadas 20/12/2026: critério que já traz "positivo" no nome ("Pivot Shift positivo quando tolerado")
         // vira frase de teste, sem repetir o critério.
@@ -955,6 +959,8 @@
             const testes=nomes.filter(n=>classeNarrativaDoAchado(n)==='teste');
             const achados=nomes.filter(n=>!compostos.includes(n)&&classeNarrativaDoAchado(n)==='achado');
             const procedimentos=nomes.filter(n=>!testes.includes(n)&&!achados.includes(n)&&!compostos.includes(n));
+            // "Nome: descrição" vira frase própria com o nome do teste (21/12/2026).
+            testes.filter(n=>/^[^:]{3,40}:\s*.{3,}$/u.test(n)).forEach(n=>{frases.push(fraseDoResultadoRegistrado(n,resultado));testes.splice(testes.indexOf(n),1);});
             if(testes.length){
                 const verbo=resultado==='positivo'?(testes.length===1?'foi positivo':'foram positivos'):resultado==='negativo'?(testes.length===1?'foi negativo':'foram negativos'):(testes.length===1?'permaneceu inconclusivo':'permaneceram inconclusivos');
                 frases.push(fraseClinica(`${unirNatural(testes)} ${verbo}`));
@@ -1229,7 +1235,7 @@
     function ladosAfirmados(texto){
         const lados=new Set();
         String(texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[.;\n]+/).forEach(oracao=>{
-            if(/\b(?:nega|negou|sem dor|sem queixa|esta bem|normal|preservad[oa]|indolor|assintomatic[oa])\b/.test(oracao))return;
+            if(/\b(?:nega|negou|sem dor|sem queixa|sem alteraco(?:es)?|sem alteracao|sem achados|sem anormalidades|dentro da normalidade|esta bem|normal|preservad[oa]|indolor|assintomatic[oa])\b/.test(oracao))return;
             if(/\b(?:direit[oa]s?)\b/.test(oracao))lados.add('direito');
             if(/\b(?:esquerd[oa]s?)\b/.test(oracao))lados.add('esquerdo');
         });
@@ -1257,6 +1263,16 @@
         if(eva>=7&&/\b(?:leve|desconforto leve|pouca dor)\b/.test(hma))avisos.push('A EVA registrada ('+eva+'/10) não combina com a intensidade leve descrita no relato; confira');
         if(/inicio insidioso/.test(final)&&/\b(?:torci|torceu|virei|virou|caiu|cai|queda|trauma|pancada|bati|bateu|sprint|estalo|acidente)\b/.test(hma))
             avisos.push('O início foi marcado como insidioso, mas o relato descreve um evento como queda, torção ou esforço súbito; confira o modo de início');
+        // Testes de quebra (21/12/2026): relato sem conteúdo clínico, outro idioma, gírias e números impossíveis.
+        const palavras=hma.match(/[a-z]{3,}/g)||[];
+        if(palavras.length<2)avisos.push('A HMA não descreve uma queixa reconhecível; complete o relato antes de emitir o relatório');
+        else if((hma.match(/\b(?:pain|back|leg|neck|knee|shoulder|worse|when|numbness|since|weeks?|the|and|with)\b/g)||[]).length>=3)avisos.push('A HMA parece estar em outro idioma e entra literal no relatório; reescreva-a em português');
+        if(/\p{Extended_Pictographic}|\bk{3,}\b|\b(?:mano|zuado|vei|vey)\b/u.test(hma))avisos.push('A HMA contém emoji ou gíria e entra literal no relatório; reescreva-a em linguagem clínica');
+        if(Number.isFinite(eva)&&eva>0&&/\b(?:nega dor|sem dor|nao sente dor|nao tem dor)\b/.test(hma))avisos.push('O relato diz que não há dor, mas a EVA registrada é '+eva+'/10; confira');
+        if(/\b(?:nota|eva)\s*(?:de\s*)?(?:1[1-9]|[2-9]\d|\d{3,})\b/.test(hma))avisos.push('O relato cita uma nota de dor acima de 10; a escala vai de 0 a 10');
+        if(/\b(?:3[2-9]|[4-9]\d)\/\d{1,2}\b|\b\d{1,2}\/(?:1[3-9]|[2-9]\d)\b/.test(hma))avisos.push('O relato contém uma data impossível; confira');
+        if(/\bha\s*-\s*\d/.test(hma))avisos.push('O relato contém um tempo negativo; confira');
+        const idadeN=Number(primeiroCampo(d,['paciente_idade','idade']));if(primeiroCampo(d,['paciente_idade','idade'])!==''&&Number.isFinite(idadeN)&&(idadeN>110||idadeN<0))avisos.push('A idade registrada ('+idadeN+' anos) parece incorreta; confira o cadastro');
         return avisos;
     }
     function conflitosDoExame(d){

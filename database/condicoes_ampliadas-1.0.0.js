@@ -72,6 +72,10 @@
         'Achado associado a dor no ombro, não diagnóstico isolado. Se a correção escapular manual reduz a dor, o controle escapular é alvo de tratamento.', 'fator_contribuinte')
     ],
     cotovelo: [
+      C('pronacao_dolorosa', 'Pronação Dolorosa (subluxação da cabeça do rádio na criança)',
+        ['pronacao dolorosa', 'pronação dolorosa', 'cotovelo de baba', 'cotovelo de babá', 'puxou pela mao', 'puxou pela mão', 'puxaram pela mao', 'puxaram pela mão', 'puxou pelo braco', 'puxou pelo braço', 'puxao no braco', 'puxão no braço'],
+        ['Mecanismo de tração longitudinal com o cotovelo estendido e o antebraço pronado', 'Criança evita usar o membro, mantém o braço junto ao corpo em pronação', 'Ausência de edema, deformidade ou equimose (se presentes, investigar fratura)', 'Redução por supinação-flexão ou hiperpronação somente por profissional habilitado'],
+        'Típica de 1 a 5 anos após puxão pela mão. Edema, deformidade, trauma por queda ou dor persistente após a redução exigem avaliação médica e imagem.'),
       C('tendinopatia_triceps_distal', 'Tendinopatia Distal do Tríceps',
         ['triceps', 'tendao do triceps', 'acima do olecrano'],
         ['Palpação da inserção do tríceps no olécrano',
@@ -228,7 +232,7 @@
         ['Mecanismo de esforço, dor paravertebral', 'Espasmo protetor e limitação de ADM', 'Exame neurológico normal', 'Bandeiras vermelhas negativas'],
         'Curso geralmente favorável: educação, manter-se ativo e progressão de movimento.'),
       C('dor_cintura_pelvica_gestacional', 'Dor da Cintura Pélvica na Gestação / Pós-parto',
-        ['dor pelvica na gestacao', 'dor na pelve gravida', 'sinfise pubica', 'dor no pubis na gravidez', 'cintura pelvica'],
+        ['dor pelvica na gestacao', 'dor na pelve gravida', 'sinfise pubica', 'dor no pubis na gravidez', 'cintura pelvica', 'gestante', 'gravidez', 'gestacao', 'gestação', 'pos parto', 'pós-parto'],
         ['Teste P4 (thigh thrust posterior)', 'Elevação ativa da perna estendida (ASLR)', 'Palpação do ligamento sacroilíaco dorsal longo e da sínfise', 'Teste de Patrick-FABER'],
         'Comum a partir do 2º trimestre: dor sacroilíaca/sínfise ao virar na cama, subir escada, ficar num pé só. Estabilização e educação.')
     ],
@@ -275,7 +279,7 @@
     quadril: [
       // quadril_pelve_gestacao: "pelve" abre a região quadril; mesma condição registrada na lombar.
       C('dor_cintura_pelvica_gestacional', 'Dor da Cintura Pélvica na Gestação / Pós-parto',
-        ['dor pelvica na gestacao', 'dor na pelve gravida', 'sinfise pubica', 'dor no pubis na gravidez', 'cintura pelvica'],
+        ['dor pelvica na gestacao', 'dor na pelve gravida', 'sinfise pubica', 'dor no pubis na gravidez', 'cintura pelvica', 'gestante', 'gravidez', 'gestacao', 'gestação', 'pos parto', 'pós-parto'],
         ['Teste P4 (thigh thrust posterior)', 'Elevação ativa da perna estendida (ASLR)', 'Palpação do ligamento sacroilíaco dorsal longo e da sínfise', 'Teste de Patrick-FABER'],
         'Comum a partir do 2º trimestre: dor sacroilíaca/sínfise ao virar na cama, subir escada, ficar num pé só. Estabilização e educação.'),
       C('pos_operatorio_artroplastia_quadril', 'Pós-operatório de Artroplastia (Prótese) de Quadril',
@@ -330,10 +334,11 @@
   // Rodadas 20/12/2026: apofisites só fazem sentido na fase de crescimento. Dentro da faixa,
   // dor infrapatelar ganha estas hipóteses; fora dela (idade conhecida) elas ficam fora do topo.
   const FAIXA_ETARIA = {
+    pronacao_dolorosa: { min: 0, max: 6, palavras: [] },
     osgood_schlatter: { min: 8, max: 15, palavras: ['abaixo do joelho', 'abaixo da patela', 'abaixo da rotula'] },
     sinding_larsen_johansson: { min: 8, max: 15, palavras: ['abaixo da patela', 'ponta da patela', 'abaixo da rotula'] }
   };
-  [...CONDICOES.joelho, ...MAIS.joelho].forEach(item => {
+  [...CONDICOES.joelho, ...MAIS.joelho, ...CONDICOES.cotovelo].forEach(item => {
     const faixa = FAIXA_ETARIA[item.id];
     if (!faixa) return;
     item.idadeFaixaExclusiva = { min: faixa.min, max: faixa.max };
