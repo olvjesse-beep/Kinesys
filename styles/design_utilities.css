@@ -224,3 +224,7 @@ body.ks-design-ready .ks-alert-inline__meta{
   text-transform:none;
   letter-spacing:0;
 }
+
+/* Botão marcado como oculto (atributo hidden) nunca aparece, mesmo quando outra regra define display.
+   Ex.: o botão "alternativa" vazio dos diálogos de confirmação aparecia como uma pílula vermelha. */
+button[hidden]:not(#ks-nunca-existe),[role="button"][hidden]:not(#ks-nunca-existe){display:none!important}
