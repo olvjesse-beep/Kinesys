@@ -186,7 +186,7 @@
   const MAIS = {
     joelho: [
       C('pos_operatorio_lca', 'Pós-operatório de Reconstrução do LCA',
-        ['reconstrucao do lca', 'reconstrucao do cruzado', 'plastia do lca', 'ligamentoplastia', 'operou o lca', 'pos operatorio de lca'],
+        ['reconstrucao do lca', 'reconstrucao do cruzado', 'plastia do lca', 'ligamentoplastia', 'operou o lca', 'pos operatorio de lca', 'operei o lca', 'operei do lca', 'cirurgia do lca', 'cirurgia de lca', 'cirurgia no lca'],
         ['Data da cirurgia, tipo de enxerto e restrições do protocolo do cirurgião', 'Extensão completa (déficit de extensão) e flexão', 'Derrame articular (teste do abaulamento/stroke test)', 'Ativação do quadríceps / elevação da perna estendida sem lag', 'Critérios funcionais de progressão (força, hop tests na fase tardia)'],
         'Reabilitação guiada por critérios e pelo tempo de enxerto. Prioridades iniciais: extensão completa, controle de derrame e ativação do quadríceps.', 'pos_operatorio'),
       C('pos_operatorio_artroplastia_joelho', 'Pós-operatório de Artroplastia (Prótese) de Joelho',
@@ -326,6 +326,19 @@
     lombar: { dor_sacroiliaca_provocacao: ['dor na pelve ao virar na cama'] },
     tornozelo_pe: { neuropatia_periferica: ['formigamento no pe', 'formigamento nos pes'] }
   };
+
+  // Rodadas 20/12/2026: apofisites só fazem sentido na fase de crescimento. Dentro da faixa,
+  // dor infrapatelar ganha estas hipóteses; fora dela (idade conhecida) elas ficam fora do topo.
+  const FAIXA_ETARIA = {
+    osgood_schlatter: { min: 8, max: 15, palavras: ['abaixo do joelho', 'abaixo da patela', 'abaixo da rotula'] },
+    sinding_larsen_johansson: { min: 8, max: 15, palavras: ['abaixo da patela', 'ponta da patela', 'abaixo da rotula'] }
+  };
+  [...CONDICOES.joelho, ...MAIS.joelho].forEach(item => {
+    const faixa = FAIXA_ETARIA[item.id];
+    if (!faixa) return;
+    item.idadeFaixaExclusiva = { min: faixa.min, max: faixa.max };
+    faixa.palavras.forEach(p => { if (!item.palavrasChaveHMA.includes(p)) item.palavrasChaveHMA.push(p); });
+  });
 
   function instalarBanco(banco) {
     if (!banco || typeof banco !== 'object') return 0;

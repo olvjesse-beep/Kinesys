@@ -161,12 +161,14 @@
     }
     function limparTextoClinico(value){return String(value||'').replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').trim();}
     function fraseClinica(value){const texto=limparTextoClinico(value);if(!texto)return'';return texto.charAt(0).toUpperCase()+texto.slice(1).replace(/[.;:,\s]+$/,'')+'.';}
-    function minusculaInicial(value){const texto=limparTextoClinico(value);return /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]{2,}(?:\s|\b)/u.test(texto)?texto:texto?texto.charAt(0).toLowerCase()+texto.slice(1):'';}
+    // Rodadas 20/12/2026: epônimos e nomes de teste em Title Case não são rebaixados no meio da frase.
+    const EPONIMOS_KINESYS=/^(?:Hawkins|Neer|Jobe|Speed|Yergason|Patte|Gerber|Phalen|Tinel|Durkan|Finkelstein|Cozen|Mill|Maudsley|Spurling|Lachman|McMurray|Thessaly|Apley|Ober|Thomas|Ely|Noble|Renne|Hoffa|Clarke|Thompson|Kleiger|Ottawa|Windlass|Mulder|Kemp|Lasègue|Slump|Gaenslen|Patrick|Trendelenburg|Hoffmann|Babinski|Romberg|Drehmann|Froment|Wartenberg|Watson|Allen|Adson|Roos|Wright|Valsalva|FABER|FADIR|Stinchfield|Craig|O'Brien|Hornblower|Paxinos|Kibler|Osgood|Schlatter|Sever|Perthes|Morton|Haglund|Quervain|Dupuytren|Kienböck|Guyon|Bankart|Hill|Sachs|Baker|Sinding|Larsen|Johansson|Freiberg|Köhler|Legg|Calvé|Scheuermann|Paget|Raynaud)$/u;
+    function minusculaInicial(value){const texto=limparTextoClinico(value);return /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]{2,}(?:\s|\b)/u.test(texto)||EPONIMOS_KINESYS.test(texto.split(/[\s-]/)[0])||/^[A-ZÁÉÍÓÚ][a-záéíóúâêôãõç]+[-\s][A-ZÁÉÍÓÚ][a-záéíóúâêôãõç]+/u.test(texto)?texto:texto?texto.charAt(0).toLowerCase()+texto.slice(1):'';}
     function valorCampo(d,id){return limparTextoClinico(d.campos?.[id]||'');}
     function primeiroCampo(d,ids){for(const id of ids){const valor=valorCampo(d,id);if(valor)return valor;}return'';}
     function unirNatural(itens){const lista=itens.map(limparTextoClinico).filter(Boolean);if(!lista.length)return'';if(lista.length===1)return lista[0];return lista.slice(0,-1).join(', ')+' e '+lista.at(-1);}
     function nomeClinico(value){return limparTextoClinico(nomeLimpo(value)).replace(/\bNervo\b/g,'nervo').replace(/\bnervo (Supraescapular|Mediano|Ulnar|Radial|Ciático|Tibial|Fibular|Trigêmeo)\b/g,termo=>termo.toLowerCase()).replace(/\s+[—–-]\s+(?:cluster(?: de exame)?|padrão clínico|suspeita|investigação causal|hipótese(?: clínica| funcional)?|diferencial(?: neurovascular| neurológico| médico)?|rastreamento).*$/i,'').trim();}
-    function nomeEmFrase(value){const rotulo=nomeClinico(value),editoriais={'dor lateral do cotovelo / tendinopatia extensora':'dor lateral do cotovelo (tendinopatia extensora)'};if(editoriais[normalizar(rotulo)])return editoriais[normalizar(rotulo)];const nome=rotulo.replace(/\b(Cervical|Lombar|Lombossacra|Torácica)\b/g,x=>x.toLowerCase());if(!nome)return'';return /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]{2,}(?:\s|$)/.test(nome)?nome:nome.charAt(0).toLowerCase()+nome.slice(1);}
+    function nomeEmFrase(value){const rotulo=nomeClinico(value),editoriais={'dor lateral do cotovelo / tendinopatia extensora':'dor lateral do cotovelo (tendinopatia extensora)'};if(editoriais[normalizar(rotulo)])return editoriais[normalizar(rotulo)];const nome=rotulo.replace(/(^|[\s(\/—-])([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõçà]+)(?=[\s),\/—-]|$)/gu,(m,sep,palavra,pos)=>pos===0||EPONIMOS_KINESYS.test(palavra)?m:sep+palavra.toLowerCase());if(!nome)return'';return /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]{2,}(?:\s|$)/.test(nome)?nome:nome.charAt(0).toLowerCase()+nome.slice(1);}
     function fatorEmFrase(value){const fator=limparTextoClinico(value).toLowerCase();return ({'em pé':'a permanência em pé','sentado':'a permanência sentada','noturno':'o período noturno','movimento':'o movimento','repouso':'o repouso','carga':'a aplicação de carga'})[fator]||fator;}
     function fatorJaDescrito(hma,fator){
         const texto=normalizar(hma),chave=normalizar(fator);
@@ -777,13 +779,13 @@
                 }
             });
         });
-        const correlacoes=construirCorrelacoes(d),conflitos=conflitosDoExame(d),historiaDivergente=relacoes.some(r=>r.tipo==='possivel_contradicao');
+        const correlacoes=construirCorrelacoes(d),conflitos=conflitosDoExame(d),ladoDivergente=ladoDivergenteDoExame(d),historiaDivergente=relacoes.some(r=>r.tipo==='possivel_contradicao');
         // Estados de preenchimento/revisão ficam no painel e na auditoria.
         const regioes=valoresUnicos(d.achados.filter(e=>(e.achados||[]).some(a=>RESULTADO_LAUDO[a.resultado])).map(e=>e.regiao));
         regioes.forEach(regiao=>{
             const ids=fatos.filter(f=>f.tipo==='exame'&&f.regiao===regiao).map(f=>f.id);
             const texto=secaoExame(d,regiao,true);if(texto)blocos.push({tipo:'exame',fatos:ids,texto});
-            if(!conflitos.length&&!historiaDivergente){
+            if(!conflitos.length&&!historiaDivergente&&!ladoDivergente){
                 correlacoes.filter(c=>c.regiao===regiao).forEach(c=>{
                     const fontes=c.resultados.map(r=>({eixoId:r.eixoId,indice:r.indice,teste:r.teste,resultado:r.resultado}));
                     const id=adicionar('sintese',secaoCorrelacao(d,regiao,c.hipoteseId),fontes.length?fontes:[{campo:'planoClinico.hipoteses'}]);
@@ -793,6 +795,7 @@
             adicionar('limite',secaoAmbiguidadesDoExame(d,regiao),[{campo:'mapeamento',regiao}]);
         });
         if(conflitos.length)adicionar('limite',secaoCorrelacao(d),[{campo:'mapeamento'}]);
+        if(ladoDivergente)adicionar('limite',`A queixa relatada refere-se ao lado ${ladoDivergente.queixa}, mas o exame registra achados no lado ${ladoDivergente.exame}. A síntese entre história e exame depende do esclarecimento da lateralidade.`,[{campo:'paciente_hma'},{campo:'mapeamento'}]);
         if(historiaDivergente)adicionar('limite','Há informações potencialmente divergentes no relato. A síntese entre história e exame depende do esclarecimento desses registros.',[{campo:'paciente_hma'}]);
         const nomesDocumentais={cervical:'coluna cervical',ombro:'ombro',toracica:'coluna torácica',lombar:'coluna lombar',cotovelo:'cotovelo',punho_mao:'punho e mão',quadril:'quadril',joelho:'joelho',perna:'perna',tornozelo_pe:'tornozelo e pé',cefaleia:'cabeça / cefaleia'};
         const nomeDocumental=id=>(typeof BANCO_MAPEAMENTO_CLINICO!=='undefined'?BANCO_MAPEAMENTO_CLINICO[id]?.nome:'')||nomesDocumentais[id]||'localização a esclarecer';
@@ -807,11 +810,12 @@
         // Conclusão final sem título (20/12/2026). O texto do profissional prevalece e fica literal;
         // sem ele, só hipóteses cujo critério já foi atingido viram "suspeita", nunca diagnóstico.
         const conclusaoAutomatica=()=>{
-            if(conflitos.length||historiaDivergente)return'';
+            if(conflitos.length||historiaDivergente||ladoDivergente)return'';
             const validas=correlacoes.filter(c=>!c.semVinculo&&c.nivel!=='alerta'&&c.hipoteseAnamnese&&!['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado));
-            const suspeitas=[...new Set(validas.filter(c=>estadoDoCriterio(c)===true).map(c=>nomeEmFrase(c.hipoteseAnamnese)))];
+            const semPrefixo=c=>nomeEmFrase(c.hipoteseAnamnese).replace(/^(?:suspeita|possível) de /iu,'');
+            const suspeitas=[...new Set(validas.filter(c=>estadoDoCriterio(c)===true).map(semPrefixo))];
             if(suspeitas.length)return `Diante dos achados da anamnese e do exame físico, há suspeita de ${unirNatural(suspeitas)}, sem que isso estabeleça diagnóstico definitivo.`;
-            const possiveis=[...new Set(validas.filter(c=>(c.contagem.positivo||0)>0).map(c=>nomeEmFrase(c.hipoteseAnamnese)))];
+            const possiveis=[...new Set(validas.filter(c=>(c.contagem.positivo||0)>0).map(semPrefixo))];
             if(possiveis.length)return `Diante dos achados, ${unirNatural(possiveis)} ${possiveis.length>1?'permanecem':'permanece'} como possibilidade clínica, ainda sem achados suficientes para sustentar a suspeita.`;
             return'';
         };
@@ -931,6 +935,10 @@
         if(classe==='criterio')return fraseClinica(`Quanto a ${descricao}, ${resultado==='positivo'?'o critério registrado foi atendido':resultado==='negativo'?'o critério registrado não foi atendido':'a verificação permaneceu inconclusiva'}`);
         if(classe==='achado')return fraseClinica(`${resultado==='positivo'?'O exame evidenciou':resultado==='negativo'?'O exame não evidenciou':'A avaliação permaneceu inconclusiva quanto a'} ${descricao}`);
         if(classe==='teste')return fraseClinica(`${texto} ${resultado==='positivo'?'foi positivo':resultado==='negativo'?'foi negativo':'permaneceu inconclusivo'}`);
+        // Rodadas 20/12/2026: critério que já traz "positivo" no nome ("Pivot Shift positivo quando tolerado")
+        // vira frase de teste, sem repetir o critério.
+        const testeNomeado=/^(.{3,60}?)\s+positiv[oa]\b/iu.exec(descricao);
+        if(testeNomeado)return fraseClinica(`O teste ${testeNomeado[1]} ${resultado==='positivo'?'foi positivo':resultado==='negativo'?'foi negativo':'permaneceu inconclusivo'}`);
         return fraseClinica(`Na avaliação de ${descricao}, ${resultado==='positivo'?'houve resposta positiva':resultado==='negativo'?'não houve resposta positiva':'a resposta permaneceu inconclusiva'}`);
     }
     function narrativaDosResultados(resultados){
@@ -957,7 +965,7 @@
                 // Frases curtas evitam listas enormes e ambiguidade entre alternativas.
                 for(let inicio=0;inicio<descricoes.length;inicio+=3){
                     const trecho=descricoes.slice(inicio,inicio+3);
-                    if(trecho.some(x=>/\bou\b/.test(x)))trecho.forEach((descricao,i)=>frases.push(fraseClinica(`${resultado==='positivo'&&(inicio||i)?'Também se observou':verbo} ${descricao}`)));
+                    if(trecho.some(x=>/\bou\b/.test(x)))trecho.forEach((descricao,i)=>{const n=inicio+i;frases.push(fraseClinica(`${resultado==='positivo'&&n?['Também se observou','Observou-se, ainda,','Registrou-se, além disso,'][(n-1)%3]:verbo} ${descricao}`));});
                     else frases.push(fraseClinica(`${resultado==='positivo'&&inicio?'Também se observou':verbo} ${unirNatural(trecho)}`));
                 }
             }
@@ -996,9 +1004,12 @@
         if(data)linhas.push(`Data da avaliação: ${data}`);
         // Reutiliza uma declaração própria explícita, não a hipótese do Radar,
         // um familiar, negativa, destino de irradiação ou prioridade presumida.
-        const motivo=relato?.fatos.find(f=>['queixa','associados'].includes(f.categoria)&&f.proposicoes?.length&&f.proposicoes.every(p=>p.sujeito==='paciente'&&p.estado==='relatado')&&f.proposicoes.some(p=>p.tipo==='sintoma'&&p.papel!=='destino_trajeto'));
+        const candidatosMotivo=(relato?.fatos||[]).filter(f=>['queixa','associados','repercussoes'].includes(f.categoria)&&f.proposicoes?.length&&f.proposicoes.every(p=>p.sujeito==='paciente'&&p.estado==='relatado')&&f.proposicoes.some(p=>p.tipo==='sintoma'&&p.papel!=='destino_trajeto'));
         // Motivo só quando o trecho recortado nomeia o sintoma; data de início não é motivo (20/12/2026).
-        const motivoTexto=motivo?fraseClinica(frasesDoRelato(motivo.redacao)[0].replace(/^(?:Refere|Relata)(?: que)?\s+/i,'').replace(/,\s.+$/,'')):'';
+        const recorteMotivo=f=>fraseClinica(frasesDoRelato(f.redacao)[0].replace(/^(?:Refere|Relata)(?: que)?\s+/i,'').replace(/,\s.+$/,''));
+        const SINTOMA_MOTIVO=/\b(?:dor|dores|d[oó]i|doendo|desconforto|formigamento|dorm[eê]ncia|rigidez|fraqueza|tontura|queima[cç][aã]o|incha[cç]o|estalo|travamento|instabilidade|parestesia|c[aã]ibra|cefaleia|lombalgia|cervicalgia)/i;
+        const motivo=candidatosMotivo.find(f=>SINTOMA_MOTIVO.test(recorteMotivo(f)));
+        const motivoTexto=motivo?recorteMotivo(motivo):'';
         if(motivoTexto&&!d.queixas?.some(q=>q.principal&&q.texto)&&/\b(?:dor|dores|formigamento|dorm[eê]ncia|rigidez|fraqueza|tontura|queima[cç][aã]o|incha[cç]o|estalo|travamento|instabilidade|parestesia|c[aã]ibra|cefaleia|lombalgia|cervicalgia)/i.test(motivoTexto))linhas.push(`Motivo da avaliação: ${motivoTexto}`);
         return `RELATÓRIO FISIOTERAPÊUTICO\n\n${linhas.join('\n')}`;
     }
@@ -1213,6 +1224,41 @@
         const soma=Array.from(String(chave||'')).reduce((total,letra)=>total+letra.charCodeAt(0),0);
         return opcoes[soma%opcoes.length];
     }
+    // Rodadas 20/12/2026: lado afirmado no exame digitado oposto ao único lado da queixa.
+    // Não corrige nenhum texto; apenas impede a conclusão automática e pede conferência.
+    function ladosAfirmados(texto){
+        const lados=new Set();
+        String(texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[.;\n]+/).forEach(oracao=>{
+            if(/\b(?:nega|negou|sem dor|sem queixa|esta bem|normal|preservad[oa]|indolor|assintomatic[oa])\b/.test(oracao))return;
+            if(/\b(?:direit[oa]s?)\b/.test(oracao))lados.add('direito');
+            if(/\b(?:esquerd[oa]s?)\b/.test(oracao))lados.add('esquerdo');
+        });
+        return lados;
+    }
+    function ladoDivergenteDoExame(d){
+        const queixa=ladosAfirmados(primeiroCampo(d,['paciente_hma','hma']));
+        if(queixa.size!==1)return null;
+        const ladoQueixa=[...queixa][0];
+        const exame=ladosAfirmados((d.exameLivre||[]).map(r=>r.texto||'').join('.\n'));
+        if(!exame.size||exame.has(ladoQueixa))return null;
+        return {queixa:ladoQueixa,exame:[...exame][0]};
+    }
+    // Rodadas 20/12/2026: avisos de revisão. O texto digitado continua literal;
+    // o profissional decide se reescreve. Nenhum aviso altera o relatório.
+    function avisosDeRedacao(d,texto){
+        const sem=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+        const hma=sem(primeiroCampo(d,['paciente_hma','hma'])),final=sem(texto),avisos=[];
+        if(!hma)return avisos;
+        if(/(?:^|[\s,.;])(?:eu|tenho|sinto|tomo|torci|operei|tratei|consigo|minha|meu|tipo assim|qnd|qdo|n consigo)(?=[\s,.;]|$)/.test(hma))
+            avisos.push('A HMA está em primeira pessoa ou em linguagem informal e entra literal no relatório; se preferir, reescreva-a em terceira pessoa');
+        const cronicas=[['cancer','câncer'],['tumor','tumor'],['diabet','diabetes'],['pressao alta','pressão alta'],['hipertens','hipertensão'],['artrite reumat','artrite reumatoide']].filter(([t])=>new RegExp('(?<!nega |sem |nao tem )'+t).test(hma)).map(x=>x[1]);
+        if(/nega doencas cronicas/.test(final)&&cronicas.length)avisos.push('O relatório informa que nega doenças crônicas, mas o relato cita '+unirNatural(cronicas)+'; confira os antecedentes');
+        const eva=Number(primeiroCampo(d,['eva_slider']));
+        if(eva>=7&&/\b(?:leve|desconforto leve|pouca dor)\b/.test(hma))avisos.push('A EVA registrada ('+eva+'/10) não combina com a intensidade leve descrita no relato; confira');
+        if(/inicio insidioso/.test(final)&&/\b(?:torci|torceu|virei|virou|caiu|cai|queda|trauma|pancada|bati|bateu|sprint|estalo|acidente)\b/.test(hma))
+            avisos.push('O início foi marcado como insidioso, mas o relato descreve um evento como queda, torção ou esforço súbito; confira o modo de início');
+        return avisos;
+    }
     function conflitosDoExame(d){
         const resultados=new Map();
         d.achados.forEach(item=>(item.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]).forEach(a=>{
@@ -1289,6 +1335,7 @@
     function validarNarrativaClinica(d,secoes){
         const pendencias=pendenciasMinimasDoLaudo(d),texto=secoes.join('\n\n'),testesAusentes=[];
         const exameLivrePendente=(d.exameLivre||[]).filter(r=>['rascunho','revisar','divergente'].includes(r.situacao?.tipo)).map(r=>r.situacao.mensagem);
+        const lado=ladoDivergenteDoExame(d);if(lado)exameLivrePendente.push(`A queixa é no lado ${lado.queixa}, mas o exame registra o lado ${lado.exame}. Confira a lateralidade.`);
         if((d.exameLivre||[]).some(r=>documentarExameLivreNoLaudo(r).trechos.some(t=>t.localizacaoDivergente)))exameLivrePendente.push('Confira a região selecionada e a localização dos testes digitados; a classificação original foi preservada.');
         if((d.exameLivre||[]).some(r=>documentarExameLivreNoLaudo(r).trechos.some(t=>t.tipoDocumental==='exame_livre'&&!t.regiaoId)))exameLivrePendente.push('Há achados digitados sem localização esclarecida. Confira a origem; nenhuma região foi presumida no relatório.');
         (d.exameLivre||[]).filter(r=>String(r.texto||'').trim()).forEach(r=>{documentarExameLivreNoLaudo(r).trechos.forEach(t=>{if(!normalizar(texto).includes(normalizar(t.texto)))testesAusentes.push(t.textoOriginal);});});
@@ -1374,6 +1421,7 @@
         if(v.exameLivrePendente?.length)avisos.push(unirNatural(valoresUnicos(v.exameLivrePendente)));
         if(v.contextoPendente?.length)avisos.push(unirNatural(v.contextoPendente));
         if(v.trechosParaConferir?.length)avisos.push('Confira a redação na HMA: '+unirNatural(v.trechosParaConferir));
+        avisos.push(...avisosDeRedacao(d,laudo.texto||''));
         if(v.contextoAusente?.length||v.listasAusentes?.length)avisos.push('Dados não incorporados: '+unirNatural([...(v.contextoAusente||[]),...(v.listasAusentes||[])]));
         if(laudo.semantica)laudo.semantica.validacao=validarPlanoSemantico(laudo.semantica,laudo.texto);
         const sv=laudo.semantica?.validacao;

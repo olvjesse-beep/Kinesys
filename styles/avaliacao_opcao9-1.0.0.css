@@ -525,3 +525,13 @@
 #tela_avaliacao#tela_avaliacao #ks30_hma_bridge.ks30-teia-aberta>:not(.ks30-bridge-head):not(#ks30_entrevista){display:none!important}
 #tela_avaliacao#tela_avaliacao #ks30_hma_bridge.ks30-teia-aberta>.ks30-bridge-head .ks30-count{display:none}
 #tela_avaliacao#tela_avaliacao #ks30_hma_bridge.ks30-teia-aberta>.ks30-bridge-head span::after{content:" · disponível ao concluir a entrevista"}
+/* Interações medicamentosas (20/12/2026): cartão neutro, borda lateral indica o nível. */
+#tela_avaliacao .ks-interacoes{display:grid;gap:8px;margin:10px 0 4px}
+#tela_avaliacao .ks-interacoes[hidden]{display:none}
+#tela_avaliacao .ks-interacoes-titulo{margin:0;font:600 13px/1.3 var(--a9-fonte);color:var(--a9-tinta);letter-spacing:.01em}
+#tela_avaliacao .ks-interacao{display:grid;gap:3px;background:#fff;border:1px solid #D5E0DD;border-left:4px solid #1E7F77;border-radius:10px;padding:10px 12px;font:400 13px/1.45 var(--a9-fonte);color:var(--a9-tinta)}
+#tela_avaliacao .ks-interacao-alto{border-left-color:#B4532A}
+#tela_avaliacao .ks-interacao strong{font-weight:600;font-size:13.5px}
+#tela_avaliacao .ks-interacao-envolvidos{color:#4A6168}
+#tela_avaliacao .ks-interacao-fonte,#tela_avaliacao .ks-interacoes-aviso{color:#6B7F84;font-size:11.5px}
+@media print{#tela_avaliacao .ks-interacoes{display:none!important}}
