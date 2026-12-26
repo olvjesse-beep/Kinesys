@@ -24,12 +24,15 @@ assert.match(mod,/escapeHTML\(p\.dataCadastro\)/,'data do cadastro deve continua
 assert.match(mod,/escapeHTML\(p\.nome\)/,'nome deve continuar escapado');
 assert.match(mod,/escapeHTML\(p\.profissao \|\| "-"\)/,'profissão deve continuar escapada');
 assert.match(mod,/carregarPacienteParaEdicao\('\$\{escapeHTML\(p\.id\)\}'\)/,'ação Abrir deve continuar apontando para a API histórica de edição');
-assert.doesNotMatch(mod,/_supabase/,'browse de prontuários não deve introduzir acesso direto ao Supabase');
-assert.doesNotMatch(mod,/obterPacienteCompletoPorId/,'browse não deve carregar prontuários clínicos completos');
+// Consultas somente leitura (histórico de agendamentos, avaliações e edições) foram pedidas em 10/2026.
+assert.doesNotMatch(mod,/\.(?:insert|update|upsert|delete)\(\s*[\[{]|\.delete\(\)/,'browse de prontuários não pode gravar no banco');
+assert.deepEqual([...new Set([...mod.matchAll(/_supabase\.(?:from|rpc)\('([^']+)'/g)].map(m=>m[1]))].sort(),['agendamentos','kinesys_historico_avaliacao'],'browse só pode ler o histórico de agendamentos e de edições');
+assert.match(mod,/\.from\('agendamentos'\)[\s\S]{0,400}?clinica_id[\s\S]{0,400}?paciente_id|\.from\('agendamentos'\)[\s\S]{0,400}?paciente_id[\s\S]{0,400}?clinica_id/,'histórico deve filtrar paciente e clínica');
+const listagem=mod.slice(mod.indexOf('async function renderizarPacientesRecentesHome('));assert.doesNotMatch(listagem.slice(0,listagem.indexOf('\n}')),/obterPacienteCompletoPorId/,'listagem não deve carregar prontuários clínicos completos');
 assert.doesNotMatch(mod,/KineSysDataCache/,'browse não deve criar uma segunda política de cache');
 
 assert.match(core,/if \(idTela === 'tela_buscar'\) renderizarTabelaProntuarios\(\)/,'navegação do core deve continuar consumindo a API histórica');
-assert.match(core,/renderizarPacientesRecentesHome\(\)/,'core deve continuar podendo atualizar recentes da Home');
+assert.doesNotMatch(core,/renderizarPacientesRecentesHome\(\)/,'core não deve consultar recentes ao navegar: a Home cuida da própria carga');
 assert.match(html,/oninput="filtrarPacientesSalvos\(\)"/,'handler inline da busca de prontuários deve permanecer intacto');
 
 const modulePos=html.indexOf('src/patient/patient_records_browse_core-1.0.0.js');

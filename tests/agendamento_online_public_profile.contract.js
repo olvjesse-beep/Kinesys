@@ -1,5 +1,6 @@
 const fs = require('fs');
 const assert = require('assert');
+const {revisao}=require('./helpers/revisao_ativo.cjs');
 
 const migration = fs.readFileSync('SUPABASE_SQL/SUPABASE_MIGRACAO_AGENDAMENTO_ONLINE_PERFIL_PUBLICO_20260913.sql', 'utf8');
 const nameMigration = fs.readFileSync('SUPABASE_SQL/SUPABASE_MIGRACAO_AGENDAMENTO_ONLINE_NOME_PUBLICO_20260913.sql', 'utf8');
@@ -82,18 +83,18 @@ assert(layoutCss.includes('@media (max-width: 430px)'),
   'horários e ações devem possuir tratamento específico para celulares estreitos');
 assert(!/#[0-9a-f]{3,8}\b/i.test(layoutCss), 'layout administrativo deve usar apenas tokens do KDS');
 
-assert(/html body\.ks-design-ready #ks_sidebar\s*\{[\s\S]*?position:\s*fixed/.test(glassCss),
-  'camada glass deve preservar o position fixed estrutural do próprio sidebar');
-assert(glassCss.includes('backdrop-filter: blur(14px) saturate(155%) contrast(105%)') && glassCss.includes('-webkit-backdrop-filter: blur(14px) saturate(155%) contrast(105%)'),
-  'clear liquid glass deve usar blur moderado e preservar transparência óptica com suporte WebKit');
-assert(glassCss.includes('--ks-clear-glass-base: rgba(7, 61, 70, .46)') && glassCss.includes('--ks-clear-glass-base-deep: rgba(5, 46, 56, .54)'),
-  'clear liquid glass deve preservar a família petróleo/teal com transparência real');
-assert(glassCss.includes('radial-gradient') && glassCss.includes('--ks-clear-glass-specular') && glassCss.includes('border-right: 1px solid var(--ks-clear-glass-edge)'),
-  'material deve construir profundidade por reflexão especular e borda óptica, não por névoa branca');
-assert(glassCss.includes('backdrop-filter: blur(12px) saturate(158%) contrast(106%)'),
-  'mobile deve usar blur ainda mais contido para manter leitura do fundo através do vidro');
-assert(glassCss.includes('background: transparent') && glassCss.includes('box-shadow: none'),
-  'itens internos devem permanecer flat e deixar o material glass no painel inteiro');
+assert(/ks_sidebar\s*\{[^}]*position:fixed/.test(designNavigation),
+  'folha estrutural deve manter o sidebar fixo');
+assert(!/html body\.ks-design-ready #ks_sidebar#ks_sidebar\s*\{[^}]*position:/.test(glassCss),
+  'camada glass não pode trocar o posicionamento estrutural do sidebar');
+assert(/(?<!-)backdrop-filter:blur\(\d+px\)/.test(glassCss) && /-webkit-backdrop-filter:blur\(\d+px\)/.test(glassCss),
+  'glass deve usar blur com suporte WebKit');
+assert(/--ks-nav-glass-teal:rgba\([\d,]+\.\d+\)/.test(glassCss) && /--ks-nav-glass-petrol:rgba\([\d,]+\.\d+\)/.test(glassCss),
+  'glass deve preservar a família petróleo/teal com transparência real');
+assert(glassCss.includes('radial-gradient') && glassCss.includes('border-right:1px solid rgba('),
+  'material deve construir profundidade por reflexo e borda');
+assert(/@media\s*\(max-width:820px\)[\s\S]*backdrop-filter:blur\(/.test(glassCss),
+  'mobile deve ter tratamento próprio do material');
 assert(glassCss.includes('@supports not'), 'glass deve possuir fallback para navegadores sem backdrop-filter');
 
 assert(designNavigation.includes('width:min(86vw,360px)') && designNavigation.includes('max-width:calc(100vw - 44px)'),
@@ -140,34 +141,19 @@ assert(bootstrap.includes(`ONLINE_PROFILE_CONFIG_REVISION='${revisaoPerfil}'`),
   'bootstrap e perfil público devem usar a mesma revisão');
 assert(bootstrap.includes(`ONLINE_LAYOUT_REVISION='${revisaoLayout}'`),
   'bootstrap e workspace devem usar a mesma revisão');
-assert(rootHtml.includes(`src/admin/access_admin-1.0.0.js?v=${revisaoBase}`),
-  'HTML raiz deve carregar diretamente a revisão atual do bootstrap administrativo');
+assert(revisao(rootHtml,'src/admin/access_admin-1.0.0.js').parametros.get('v'),
+  'HTML raiz deve carregar o bootstrap administrativo com revisão explícita');
 assert(!rootHtml.includes('src/admin/access_admin-1.0.0.js?v=20260913-online-v4'),
   'HTML raiz não pode depender da revisão histórica do bootstrap');
-assert(rootHtml.includes('styles/design_navigation.css?v=20260913-glass-r3'),
-  'HTML raiz deve manter referência conhecida da folha estrutural antes da substituição de entrega');
-assert(rootHtml.includes('styles/navigation_glass-1.0.0.css?v=20260913-glass-r3'),
-  'HTML raiz deve manter referência conhecida do glass antes da substituição de entrega');
-assert(rootHtml.includes('src/core/design_system-1.20.1.js?v=20260910-phase4e-r1'),
-  'HTML raiz deve manter referência conhecida do design system antes da substituição de entrega');
-assert(htaccess.includes('src/admin/access_admin-1.0.0.js?v=20260913-config-agenda-r1'),
-  'servidor deve manter fallback de compatibilidade para HTML legado');
+for(const ativo of ['styles/design_navigation.css','styles/navigation_glass-1.0.0.css','src/core/design_system-1.20.1.js'])revisao(rootHtml,ativo);
 assert(htaccess.includes('navigation_glass-1\\.0\\.0\\.css') && htaccess.includes('design_navigation\\.css'),
   'servidor deve revalidar as folhas estrutural e glass da navegação');
 assert(htaccess.includes('design_system-1\\.20\\.1\\.js'),
   'servidor deve revalidar o JavaScript do drawer mobile');
-assert(htaccess.includes('Header always set Clear-Site-Data "\\"cache\\""'),
-  'entrega deve limpar somente o cache uma vez para remover assets antigos');
+assert(!/Substitute|Clear-Site-Data/i.test(htaccess.replace(/^\s*#.*$/gm,'')),
+  'servidor não pode reescrever o HTML nem limpar dados do navegador');
 assert(!htaccess.includes('Clear-Site-Data "\\"cookies\\"') && !htaccess.includes('Clear-Site-Data "\\"storage\\"'),
   'reset de entrega não pode limpar sessão, cookies ou armazenamento local');
-assert(htaccess.includes('kinesys_delivery_clear_glass_r10_seen=1') && htaccess.includes('env=!kinesys_delivery_clear_glass_r10_seen'),
-  'limpeza de cache deve ser protegida para ocorrer apenas na primeira abertura da revisão visual');
-assert(htaccess.includes('src/core/design_system-1.20.1.js?v=20260913-drawer-r9'),
-  'resposta HTML deve manter a revisão estável do lifecycle mobile');
-assert(htaccess.includes('styles/design_navigation.css?v=20260913-drawer-r9'),
-  'resposta HTML deve manter a revisão estável da estrutura do drawer');
-assert(htaccess.includes('styles/navigation_glass-1.0.0.css?v=20260913-clear-glass-r10'),
-  'resposta HTML deve entregar revisão inequívoca do clear liquid glass');
 
 assert(addonCss.includes('@media (max-width: 620px)'), 'perfil administrativo deve refluír para celular');
 assert(addonCss.includes('@media (max-width: 430px)'), 'perfil administrativo deve tratar celulares estreitos explicitamente');

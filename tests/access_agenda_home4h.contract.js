@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('fs');
 const assert=require('assert');
+const {revisao}=require('./helpers/revisao_ativo.cjs');
 
 const login=fs.readFileSync('src/auth/login_access-1.18.0.js','utf8');
 const team=fs.readFileSync('src/admin/team_management_core-1.0.0.js','utf8');
@@ -26,7 +27,7 @@ assert.match(accessAdmin,/_supabase\.functions\.invoke\('cadastrar-equipe'/,'Red
 assert.match(accessAdmin,/action:'reset_password'/,'Redefinição deve alterar a credencial real do Supabase Auth');
 assert.match(equipe,/update\(\{ ativo:true \}\)/,'Reativação deve preservar cadastro e apenas reabrir o perfil');
 assert.match(html,/<th>Status<\/th>/,'Tabela deve mostrar status do perfil');
-assert.match(html,/editar nome, e-mail ou função não troca a senha/,'UI deve explicar que editar cadastro não redefine senha');
+assert.match(html,/Para trocar a senha, use <strong>Definir nova senha<\/strong> na lista/,'UI deve indicar a ação própria para trocar senha, separada da edição do cadastro');
 
 // Agenda proporcional.
 assert.match(agenda,/const AGENDA_GRADE_PASSO_MIN = 10;/,'Escala da grade deve ser de 10 minutos');
@@ -36,10 +37,10 @@ assert.match(agenda,/restoHora===0\?'hora-cheia':\(restoHora===30\?'meia-hora':'
 assert.match(agendaCss,/Agenda compacta proporcional — 10 min = 1 unidade visual/,'CSS compacto deve estar presente');
 assert.match(agendaCss,/AGENDA WORKSPACE COMPACT R2/,'Layout final compacto da Agenda deve existir');
 assert.match(agendaCss,/height:clamp\(440px,calc\(100dvh - 210px\),760px\)!important/,'Grade deve usar o restante do viewport');
-assert.doesNotMatch(agendaRefCss,/agenda-toolbar-semanal\s*\{[^}]*display\s*:\s*grid/i,'Folha de referência lazy não pode voltar a controlar a geometria da Agenda');
+for(const seletor of agendaRefCss.replace(/\/\*[\s\S]*?\*\//g,'').match(/[^{};]*agenda-toolbar-semanal[^{};]*(?=\{)/g)||[])assert.match(seletor,/^\s*body\.ks-design-ready #agenda_painel \.agenda-toolbar-semanal/,'Folha de referência não pode alterar a barra fora do painel da Agenda');
 assert.match(agendaCss,/grid-template-rows:var\(--kds-agenda-header-height\) repeat\(var\(--kds-agenda-runtime-slot-count\),minmax\(3px,1fr\)\)/,'Slots devem dividir a altura disponível');
 assert.match(agendaCss,/\.agenda-agora-linha\{[\s\S]*z-index:9/,'Linha Agora deve ficar destacada acima dos compromissos');
-assert.match(loader,/src\/agenda\/agenda-1\.20\.0\.js\?v=20260911-agenda-edit-r3&compact_time=20260910-r2&data_cache=20260911-r2&patient_autocomplete=20260911-r1/,'Agenda lazy deve invalidar cache');
+revisao(loader,'src/agenda/agenda-1.20.0.js','Agenda lazy deve invalidar cache');
 assert.match(loader,/styles\/agenda_referencia-1\.20\.0\.css\?v=20260910-layout-shim-r1/,'Shim lazy deve invalidar o CSS legado em cache');
 assert.match(agenda,/agenda-geral-faixa/,'Visão da clínica deve preservar duração e separar profissionais simultâneos');
 assert.doesNotMatch(html,/<script[^>]+src\/agenda\/agenda-1\.20\.0\.js/i,'Agenda deve continuar lazy');
@@ -47,7 +48,7 @@ assert.doesNotMatch(html,/<script[^>]+src\/agenda\/agenda-1\.20\.0\.js/i,'Agenda
 // Meu dia clínico: somente janela seguinte de 5h (12/12/2026), com estados e lacunas livres.
 assert.match(home,/const JANELA_HOME_MINUTOS = 5 \* 60;/,'Home deve limitar a janela a cinco horas');
 assert.match(home,/fimJanela=Math\.min\(24\*60,inicioJanela\+JANELA_HOME_MINUTOS\)/,'Janela deve ser móvel a partir do horário atual');
-const painel=bloco(home,'async function carregarPainelFisioterapeutaUtil','window.carregarPainelFisioterapeuta=');
+const painel=bloco(home,'async function carregarPainelFisioterapeutaUtil','function atualizarPainelFisioterapeuta(');
 assert.doesNotMatch(painel,/\.neq\('status','cancelado'\)/,'Cancelados devem permanecer visíveis na janela');
 assert.match(home,/rotulo:'Em atendimento'/,'Estado em atendimento deve existir');
 assert.match(home,/rotulo:'Atendimento concluído'/,'Estado concluído deve existir');
@@ -66,10 +67,7 @@ assert.match(homeCss,/is-free/,'Estado visual de horário livre deve existir');
 assert.match(homeCss,/is-cancelled/,'Cancelamento deve ter estado visual próprio');
 assert.match(homeCss,/is-rescheduled/,'Reagendamento deve ter estado visual próprio');
 
-// Cache dos arquivos alterados sem remover revisões anteriores.
-assert.match(html,/src\/core\/script-1\.18\.0\.js\?v=20260910-hma-perf-r3&patient_self_service=20260910-r1&access_admin=20260910-r1/);
-assert.match(html,/src\/ui\/screen_loader-1\.25\.0\.js\?v=20260910-phase4d-r1&agenda_edit=20260911-r3&agenda_compact=20260910-r2&agenda_patient=20260911-r1/);
-assert.match(html,/src\/auth\/login_access-1\.18\.0\.js\?v=20260910-access-r1/);
-assert.match(html,/src\/home\/home_fisioterapeuta_util-1\.24\.0\.js\?v=20260910-r3&fisio_home=20260910-r1&home4h=20260910-r1/);
+// Cache dos arquivos alterados: revisão explícita, sem congelar qual é.
+for(const ativo of ['src/core/script-1.18.0.js','src/ui/screen_loader-1.25.0.js','src/auth/login_access-1.18.0.js','src/home/home_fisioterapeuta_util-1.24.0.js'])revisao(html,ativo);
 
 console.log('Access + Agenda compact + Home 4h contract: OK');

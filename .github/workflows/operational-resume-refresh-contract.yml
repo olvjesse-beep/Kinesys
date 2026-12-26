@@ -58,4 +58,4 @@ jobs:
           node tests/meu_dia_lifecycle.contract.js
           node tests/home_return_queries.contract.js
       - name: Diff hygiene
-        run: git diff --check
+        run: git -c safe.directory='*' diff --check

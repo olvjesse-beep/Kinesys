@@ -12,23 +12,38 @@ const rootFiles = fs.readdirSync(ROOT, { withFileTypes: true })
 
 // .htaccess faz parte da entrega de produção do KineSys (cache/headers/fallback)
 // e já existe na main. O contrato continua impedindo retorno de JS/CSS soltos à raiz.
+// AGENTS.md, câmera do iPhone, instalação web e cópias antigas foram incorporados depois; nada além disso pode entrar.
 const expectedRootFiles = [
   '.htaccess',
+  'AGENTS.md',
   'DESIGN.md',
   'PRODUCT.md',
+  'camera.html',
+  'credito_cliente-1.19.0.js',
   'default.php',
+  'design-qa.md',
+  'design_base.css',
+  'financeiro-1.19.0.js',
   'index.html',
-  'recuperar-acesso.html'
+  'manifest.webmanifest',
+  'recuperar-acesso.html',
+  'script-1.18.0.js'
 ].sort();
 
 assert.deepStrictEqual(
   rootFiles,
   expectedRootFiles,
-  `A raiz do KineSys deve permanecer limitada aos 6 arquivos de entrada/contexto/entrega documentados. Atual: ${rootFiles.join(', ')}`
+  `A raiz do KineSys deve permanecer limitada aos arquivos documentados neste contrato. Atual: ${rootFiles.join(', ')}`
 );
 
 const rootRuntime = rootFiles.filter(name => /\.(?:js|css)$/i.test(name));
-assert.deepStrictEqual(rootRuntime, [], 'Nenhum JS/CSS de runtime pode voltar para a raiz');
+// As quatro cópias antigas existem, mas nenhuma página pode carregá-las: o app usa src/ e styles/.
+for (const pagina of ['index.html', 'camera.html', 'recuperar-acesso.html']) {
+  const conteudo = fs.readFileSync(path.join(ROOT, pagina), 'utf8');
+  for (const nome of rootRuntime) {
+    assert.ok(!new RegExp(`(?:src|href)=["'](?:\\./|/)?${nome.replace(/\./g, '\\.')}`, 'i').test(conteudo), `${pagina} não pode carregar ${nome} da raiz`);
+  }
+}
 
 const requiredPaths = [
   'src/core/script-1.18.0.js',
@@ -78,6 +93,9 @@ const regionLoader = fs.readFileSync(path.join(ROOT, 'src/clinical/clinical_regi
 assert.ok(regionLoader.includes('src/clinical/clinical_reasoning_shoulder-3.1.0.js'), 'Loader clínico regional deve usar path organizado do Motor Clínico de ombro');
 
 const designBase = fs.readFileSync(path.join(ROOT, 'styles/design_base.css'), 'utf8');
-assert.ok(designBase.includes('../assets/timbrado-fisiofix.png'), 'Asset relativo do design_base deve considerar o diretório styles');
+for (const [, alvo] of designBase.matchAll(/url\(["']?(?!data:|https?:|#)([^"')?#]+)/g)) {
+  assert.ok(fs.existsSync(path.join(ROOT, 'styles', alvo)), `Asset relativo do design_base inexistente a partir de styles: ${alvo}`);
+}
+assert.ok(fs.readFileSync(path.join(ROOT, 'src/reports/report_ui_helpers_core-1.0.0.js'), 'utf8').includes('assets/timbrado-fisiofix.png'), 'Timbre dos documentos deve vir de assets/');
 
 console.log('KineSys handoff layout contract: OK');

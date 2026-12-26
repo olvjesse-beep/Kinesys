@@ -1,0 +1,31 @@
+{
+  "microtexto": {
+    "styles/design_agenda.css:10px": 2,
+    "styles/design_agenda.css:11px": 1,
+    "styles/design_agenda.css:12px": 1,
+    "styles/design_agenda.css:9px": 1,
+    "styles/design_home_activity-1.18.5.css:11px": 1,
+    "styles/documentos_modelo2.css:12px": 12,
+    "styles/home_profissional_dashboard-1.0.0.css:10.5px": 2,
+    "styles/home_profissional_dashboard-1.0.0.css:11.5px": 1,
+    "styles/home_profissional_dashboard-1.0.0.css:11px": 2,
+    "styles/ks_motion-1.0.0.css:12px": 1,
+    "styles/login_access-1.18.0.css:12px": 1
+  },
+  "pontos_de_quebra": {
+    "styles/configuracoes_agendamento_online-1.0.0.css:min-width:901px": 1,
+    "styles/configuracoes_agendamento_online_layout-1.0.0.css:max-width:1000px": 1,
+    "styles/configuracoes_agendamento_online_layout-1.0.0.css:max-width:1400px": 1,
+    "styles/design_agenda.css:min-width:761px": 1,
+    "styles/design_agenda.css:min-width:901px": 1,
+    "styles/design_home_activity-1.18.5.css:max-width:1000px": 1,
+    "styles/design_home_activity-1.18.5.css:max-width:1250px": 1,
+    "styles/design_home_activity-1.18.5.css:min-width:1001px": 1,
+    "styles/design_screens.css:max-width:600px": 4,
+    "styles/documentos_modelo2.css:max-width:1150px": 1,
+    "styles/documentos_modelo2.css:max-width:580px": 1,
+    "styles/home_profissional_dashboard-1.0.0.css:min-width:821px": 1,
+    "styles/interface_audit-1.0.0.css:min-width:1101px": 2,
+    "styles/navigation_glass-1.0.0.css:min-width:821px": 2
+  }
+}

@@ -24,11 +24,11 @@ assert.doesNotMatch(home,/timeline\.forEach\(item=>lista\.appendChild/,
   'Meu dia não pode anexar a timeline diretamente linha a linha no DOM');
 assert.match(home,/function atualizarPainelFisioterapeuta\(opcoes=\{\}\)/,
   'Atualização real deve possuir uma única função dona');
-assert.match(home,/if\(cargaPainelFisioterapeutaEmAndamento\)return cargaPainelFisioterapeutaEmAndamento/,
-  'Chamadas simultâneas devem compartilhar a mesma carga em andamento');
+assert.match(home,/if\(cargaPainelFisioterapeutaEmAndamento&&!\['agenda','prontuario'\]\.includes\(opcoes\.motivo\)\)return cargaPainelFisioterapeutaEmAndamento/,
+  'Chamadas simultâneas devem compartilhar a mesma carga, exceto após Agenda ou prontuário salvo');
 assert.match(home,/function garantirPainelFisioterapeuta\(\)/,
   'Retorno à Home deve apenas garantir a fotografia inicial');
-assert.match(home,/if\(painelFisioterapeutaInicializado\)return Promise\.resolve\(true\)/,
+assert.match(home,/if\(cargaInicialSolicitada\)return cargaPainelFisioterapeutaEmAndamento\|\|Promise\.resolve\(painelFisioterapeutaInicializado\)/,
   'Voltar para a Home não deve gerar nova consulta se a fotografia já existe');
 assert.match(home,/if\(id==='tela_agenda'\)[\s\S]*atualizarPainelFisioterapeuta\(\{motivo:'agenda'\}\)/,
   'Entrar na Agenda deve ser o gatilho operacional de atualização do Meu dia');
@@ -38,11 +38,13 @@ assert.match(home,/original\.addEventListener\('click',\(\)=>atualizarPainelFisi
   'Botão Atualizar deve forçar a fonte única diretamente');
 assert.match(home,/window\.KineSysMeuDiaClinico=Object\.freeze/,
   'Meu dia deve expor uma única API pública explícita');
-assert.match(home,/window\.carregarPainelFisioterapeuta=garantirPainelFisioterapeuta/,
-  'Nome legado chamado pelo núcleo deve ser somente um alias de ensure, não uma segunda atualização');
+assert.match(home,/ensure:garantirPainelFisioterapeuta/,
+  'API pública deve oferecer ensure, sem uma segunda atualização');
 
-assert.match(core,/if \(idTela === 'tela_home'\)[\s\S]*carregarPainelFisioterapeuta\(\)/,
-  'Núcleo legado ainda pode chamar a API histórica ao navegar para Home');
+assert.doesNotMatch(core,/carregarPainelFisioterapeuta\(/,
+  'Núcleo não pode voltar a ser um segundo dono da carga: a Home reage ao evento de tela ativada');
+assert.match(home,/if\(id==='tela_home'\)\{\s*garantirPainelFisioterapeuta\(\)/,
+  'Ativar a Home deve garantir a fotografia do Meu dia');
 assert.doesNotMatch(resume,/carregarPainelFisioterapeuta/,
   'Resume refresh não pode ser um segundo dono do Meu dia');
 assert.doesNotMatch(resume,/normalizarMeuDiaClinico|observarMeuDiaClinico|MutationObserver/,

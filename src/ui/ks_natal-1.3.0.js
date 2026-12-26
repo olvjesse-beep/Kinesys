@@ -170,7 +170,7 @@
   function livre(x1, y1, x2, y2) { for (var yy = y1; yy <= y2; yy += Math.max(4, (y2 - y1) / 4)) for (var xx = x1; xx <= x2; xx += Math.max(4, (x2 - x1) / 3)) if (ocupado(xx, yy)) return false; return true; }
   function guirlandaY(x) { var vao = 190, f = ((x % vao) + vao) % vao / vao; return GY + Math.sin(f * Math.PI) * 9; }
   function medirBotoes() {
-    var lista = [];
+    var lista = []; colunas = {};
     try {
       var els = document.querySelectorAll(CFG.alvos);
       for (var i = 0; i < els.length && lista.length < 60; i++) {
@@ -300,9 +300,34 @@
     else P.quadro += dt * (P.est === 'dancar' ? 9 : 3);
     P.tempo -= dt;
     if (P.tempo <= 0) {
-      if (t > P.visita && !P.partindo) { P.partindo = true; P.est = 'esperaTreno'; P.saco = true; TR.ativo = true; TR.x = -300; TR.y = 92 + rnd() * 30; TR.levar = true; return; }
+      if (t > P.visita && !P.partindo) { P.partindo = true; P.est = 'esperaTreno'; P.saco = true; partirTreno(true); return; }
       proximaAtividade();
     }
+  }
+  // O trenó voa na altura mais livre do topo e passa por trás de texto e controle: só esse trecho dele fica escondido.
+  var PASSO_COL = 12, colunas = {}, mascaraTreno = '';
+  function colunaOcupada(k, y) { for (var d = -64; d <= 14; d += 13) if (ocupado(k * PASSO_COL, y + d)) return true; return false; }
+  function alturaTreno() {
+    var melhor = 92, menos = Infinity;
+    for (var y = 76; y <= 136; y += 12) { var n = 0; for (var k = 1; k * PASSO_COL < W; k += 4) if (colunaOcupada(k, y)) n++; if (n < menos) { menos = n; melhor = y; } }
+    return melhor;
+  }
+  function partirTreno(levar) { colunas = {}; TR.ativo = true; TR.x = -300; TR.y = alturaTreno(); TR.levar = levar; }
+  function recortarTreno() {
+    var esq = TR.x - TOX, a = Math.floor(esq / PASSO_COL), b = Math.ceil((esq + TW) / PASSO_COL), faixas = [], ult = null;
+    for (var k = a; k <= b; k++) {
+      if (colunas[k] === undefined) colunas[k] = colunaOcupada(k, TR.y);
+      if (!colunas[k]) continue;
+      var ini = k * PASSO_COL - 14, fim = k * PASSO_COL + 14;
+      if (ult && ini - ult[1] < 60) ult[1] = fim; else faixas.push(ult = [ini, fim]); // vão estreito entre palavras não pisca
+    }
+    var m = '';
+    if (faixas.length) {
+      var p = ['#000 0'];
+      faixas.forEach(function (f) { var x1 = (f[0] - esq).toFixed(1), x2 = (f[1] - esq).toFixed(1); p.push('#000 ' + (x1 - 10) + 'px', 'transparent ' + x1 + 'px', 'transparent ' + x2 + 'px', '#000 ' + (+x2 + 10) + 'px'); });
+      m = 'linear-gradient(90deg,' + p.join(',') + ')';
+    }
+    if (m !== mascaraTreno) { mascaraTreno = m; cvT.style.webkitMaskImage = m; cvT.style.maskImage = m; }
   }
   // trenó: chega, solta o Papai Noel de guarda-chuva; depois volta para buscá-lo
   var proxVisita = 0;
@@ -311,7 +336,7 @@
       TR.x += TR.v * dt;
       if (!TR.levar && P.est === 'fora' && TR.x > W * .28) { var bs = plats.filter(function (p) { return p.x2 > TR.x; }); P.alvo = bs.length ? bs[Math.floor(rnd() * bs.length)] : null; P.x = TR.x + 20; P.y = TR.y + 6; P.est = 'paraquedas'; P.dir = 1; P.quadro = 0; }
       if (TR.x > W + 360) { TR.ativo = false; if (TR.levar) { TR.levar = false; P.partindo = false; P.est = 'fora'; P.plat = null; proxVisita = t + entre(CFG.intervalo); } }
-    } else if (P.est === 'fora' && t >= proxVisita) { TR.ativo = true; TR.x = -300; TR.y = 92 + rnd() * 30; TR.levar = false; }
+    } else if (P.est === 'fora' && t >= proxVisita) { partirTreno(false); }
     if (P.est === 'paraquedas') {
       var y0 = P.y; P.y += 70 * dt; if (P.alvo) P.x += Math.max(-40, Math.min(40, (P.alvo.x1 + P.alvo.x2) / 2 - P.x)) * dt; P.x += Math.sin(t * 2) * 10 * dt;
       var q = pousar(y0, P.y); if (q) { P.y = q.y; P.plat = q; P.est = 'acena'; P.ativ = 'acena'; P.tempo = 2; P.visita = t + entre(CFG.visita); P.saco = true; }
@@ -322,6 +347,7 @@
     // trenó
     if (TR.ativo) {
       var kT = Math.floor(t * 14); if (kT !== chaveT) { chaveT = kT; ctx = cT; cT.clearRect(0, 0, TW, TH); var gx = TR.x, gy = TR.y; TR.x = TOX; TR.y = TOY; desenharTreno(); TR.x = gx; TR.y = gy; }
+      recortarTreno();
       if (cvT.style.display !== 'block') cvT.style.display = 'block'; mover(cvT, TR.x - TOX, TR.y - TOY);
     } else if (cvT.style.display !== 'none') cvT.style.display = 'none';
     // Papai Noel

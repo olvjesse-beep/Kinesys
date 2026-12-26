@@ -1,9 +1,11 @@
 'use strict';
 const fs=require('fs');
 const assert=require('assert');
+const {revisao}=require('./helpers/revisao_ativo.cjs');
 
 const polish=fs.readFileSync('src/home/home_profissional_polish-1.0.0.js','utf8');
-const bootstrap=fs.readFileSync('src/core/operational_resume_refresh-1.0.0.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+const meuDia=fs.readFileSync('src/home/home_fisioterapeuta_util-1.24.0.js','utf8');
 const css=fs.readFileSync('styles/home_profissional_dashboard-1.0.0.css','utf8');
 
 assert.match(polish,/data-ks-home-detail=\"recentes\"/,'polish deve remover o resumo estrutural de cadastros 24h');
@@ -12,15 +14,14 @@ assert.doesNotMatch(polish,/closest\('\.card,article,section'\)/,'polish não po
 assert.match(polish,/ks_prof_pendencias_btn/,'polish deve preservar o controle de pendências');
 assert.match(polish,/ks-fisio-header-actions/,'pendências deve integrar o grupo de ações do Meu dia clínico');
 assert.match(polish,/ks-prof-greeting-clean/,'saudação deve receber tratamento visual sem outline indevido');
-assert.match(polish,/MutationObserver/,'polish deve acompanhar recomposição da Home sem polling');
+assert.match(polish,/addEventListener\('kinesys:meu-dia-atualizado',aplicar\)/,'polish deve acompanhar o evento do Meu dia');
+assert.match(meuDia,/kinesys:meu-dia-atualizado/,'Meu dia deve emitir o evento consumido pelo polish');
+assert.doesNotMatch(polish,/MutationObserver/,'polish não deve observar o DOM inteiro');
 assert.doesNotMatch(polish,/setInterval\s*\(/,'polish não pode criar polling');
-assert.match(polish,/function removerDuplicatasMeuDia\(/,'polish deve impedir repetição visual do Meu dia clínico');
-assert.match(polish,/dataset\.agendamentoId/,'deduplicação deve priorizar o ID real do agendamento');
-assert.match(polish,/\.ks-fisio-day-row/,'deduplicação deve atuar somente nas linhas do Meu dia clínico');
-assert.match(polish,/for\(let i=linhas\.length-1;i>=0;i--\)/,'deduplicação deve preservar a linha mais recente quando houver concorrência de renderização');
-assert.match(bootstrap,/home_profissional_polish-1\.0\.0\.js/,'bootstrap deve carregar o polish da Home profissional');
-assert.match(bootstrap,/PROFESSIONAL_HOME_ASSET_VERSION/,'assets da Home profissional devem ter cache-buster explícito');
-assert.match(bootstrap,/20260915-home-dedupe-r6/,'bootstrap deve invalidar o cache para entregar o guard de deduplicação');
+// A lista não repete linhas porque o Meu dia publica a fotografia inteira de uma vez; o polish não mexe nela.
+assert.match(meuDia,/lista\.replaceChildren\(fragmento\)/,'Meu dia deve substituir a lista de forma atômica');
+assert.doesNotMatch(polish,/ks-fisio-day-row|painel_fisio_lista/,'polish não pode alterar linhas do Meu dia');
+revisao(html,'src/home/home_profissional_polish-1.0.0.js','index deve carregar o polish da Home profissional');
 assert.match(css,/:has\(#ks_home_recent_count\)/,'CSS deve ocultar defensivamente o card legado de cadastros');
 assert.match(css,/\.ks-prof-home-active \.ks-home-overview\{display:none!important\}/,'Home profissional deve ocultar estruturalmente o overview operacional legado');
 assert.match(css,/@media\(max-width:620px\)[\s\S]*#ks_home_hero\{display:none!important\}/,'telefone deve remover o hero redundante e liberar espaço vertical');

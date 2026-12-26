@@ -40,4 +40,4 @@ jobs:
           node --check src/core/operational_resume_refresh-1.0.0.js
           node --check tests/runtime_asset_cache.contract.js
           node tests/runtime_asset_cache.contract.js
-          git diff --check
+          git -c safe.directory='*' diff --check

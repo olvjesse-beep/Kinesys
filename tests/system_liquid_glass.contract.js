@@ -1,5 +1,6 @@
 const fs = require('fs');
 const assert = require('assert');
+const {revisao}=require('./helpers/revisao_ativo.cjs');
 
 const css = fs.readFileSync('styles/design_liquid_glass-1.0.0.css', 'utf8');
 const htaccess = fs.readFileSync('.htaccess', 'utf8');
@@ -22,10 +23,10 @@ assert(css.includes('@supports not ((backdrop-filter:blur(1px))'),
 
 assert(htaccess.includes('design_liquid_glass-1\\.0\\.0\\.css'),
   'servidor deve revalidar a folha sistêmica');
-assert(htaccess.includes('styles/design_liquid_glass-1.0.0.css?v=20260913-system-glass-r12'),
-  'HTML entregue deve carregar uma revisão inequívoca do tema sistêmico');
-assert(htaccess.includes('kinesys_delivery_system_glass_r12_seen=1') && htaccess.includes('env=!kinesys_delivery_system_glass_r12_seen'),
-  'limpeza de cache deve ocorrer apenas uma vez nesta revisão');
+revisao(fs.readFileSync('index.html','utf8'),'styles/navigation_glass-1.0.0.css','HTML entregue deve carregar a folha que importa o tema sistêmico');
+revisao(fs.readFileSync('styles/navigation_glass-1.0.0.css','utf8'),'./design_liquid_glass-1.0.0.css','tema sistêmico deve ser importado com revisão explícita');
+assert.doesNotMatch(htaccess.replace(/^\s*#.*$/gm,''),/Substitute|Clear-Site-Data/i,
+  'servidor não pode reescrever o HTML nem limpar dados do navegador');
 assert(!htaccess.includes('Clear-Site-Data "\\"cookies\\"') && !htaccess.includes('Clear-Site-Data "\\"storage\\"'),
   'entrega não pode limpar sessão, cookies ou armazenamento local');
 
