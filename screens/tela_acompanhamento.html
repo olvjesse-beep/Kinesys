@@ -1,0 +1,39 @@
+<!-- KineSys · Acompanhamento remoto (fragmento carregado sob demanda pelo screen_loader). Sem scripts. -->
+<section class="card aco-lista" id="aco_vista_lista" aria-labelledby="aco_lista_t">
+    <div class="aco-topo">
+        <div>
+            <h2 id="aco_lista_t" tabindex="-1">Pacientes em acompanhamento</h2>
+            <p class="aco-sub" id="aco_resumo" role="status"></p>
+        </div>
+        <button type="button" class="btn-secondary" id="aco_atualizar">Atualizar</button>
+    </div>
+    <div class="aco-ferramentas">
+        <input type="search" id="aco_busca" placeholder="Buscar paciente" autocomplete="off" aria-label="Buscar paciente em acompanhamento">
+        <div class="aco-filtros" id="aco_filtros" role="group" aria-label="Filtrar pacientes">
+            <button type="button" data-aco-filtro="todos" aria-pressed="true">Todos</button>
+            <button type="button" data-aco-filtro="mensagens" aria-pressed="false">Mensagens novas</button>
+            <button type="button" data-aco-filtro="parados" aria-pressed="false">Sem treino em 7 dias</button>
+        </div>
+    </div>
+    <div class="aco-linhas" id="aco_linhas"></div>
+</section>
+
+<section class="card aco-detalhe" id="aco_vista_detalhe" aria-labelledby="aco_prog_t" hidden>
+    <div class="aco-detalhe-nav">
+        <button type="button" class="btn-link-compacto aco-voltar" id="aco_voltar">Todos os pacientes</button>
+        <label class="aco-programa" id="aco_programa_rotulo" for="aco_programa" hidden><span>Programa</span><select id="aco_programa"></select></label>
+    </div>
+    <div class="aco-topo">
+        <div>
+            <h2 id="aco_prog_t" tabindex="-1">Programa</h2>
+            <p class="aco-sub" id="aco_prog_sub"></p>
+        </div>
+        <div class="aco-acoes" id="aco_acoes"></div>
+    </div>
+    <div class="aco-abas" id="aco_abas" role="tablist" aria-label="Acompanhamento do programa" hidden>
+        <button type="button" role="tab" id="aco_aba_evolucao" data-aco-aba="evolucao" aria-controls="aco_painel" aria-selected="true">Evolução</button>
+        <button type="button" role="tab" id="aco_aba_conversa" data-aco-aba="conversa" aria-controls="aco_painel" aria-selected="false">Conversa<span class="aco-selo" id="aco_novas" hidden></span></button>
+        <button type="button" role="tab" id="aco_aba_programa" data-aco-aba="programa" aria-controls="aco_painel" aria-selected="false">Exercícios</button>
+    </div>
+    <div class="aco-painel" id="aco_painel" role="tabpanel" aria-labelledby="aco_aba_evolucao"></div>
+</section>

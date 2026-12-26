@@ -180,9 +180,9 @@ function persistirSessao(usuario) {
 const PERMISSOES_POR_PERFIL = {
     // Agenda é operacional: MASTER, fisioterapeutas e secretaria podem acessá-la.
     // Perfis exclusivamente consultivos continuam sem permissão de edição da agenda.
-    MASTER:           ['tela_home', 'tela_home_atendimentos', 'tela_home_pendencias', 'tela_home_recentes', 'tela_cadastro', 'tela_avaliacao', 'tela_buscar', 'tela_midias', 'tela_evolucao', 'tela_exercicios', 'tela_relatorio', 'tela_agenda', 'tela_financeiro', 'tela_equipe', 'tela_configuracoes'],
-    MASTER_FEM:       ['tela_home', 'tela_home_atendimentos', 'tela_home_pendencias', 'tela_home_recentes', 'tela_cadastro', 'tela_avaliacao', 'tela_buscar', 'tela_midias', 'tela_evolucao', 'tela_exercicios', 'tela_relatorio', 'tela_agenda', 'tela_financeiro', 'tela_equipe', 'tela_configuracoes'],
-    FISIOTERAPEUTA:   ['tela_home', 'tela_home_atendimentos', 'tela_home_pendencias', 'tela_home_recentes', 'tela_cadastro', 'tela_avaliacao', 'tela_buscar', 'tela_midias', 'tela_evolucao', 'tela_exercicios', 'tela_relatorio', 'tela_agenda'],
+    MASTER:           ['tela_home', 'tela_home_atendimentos', 'tela_home_pendencias', 'tela_home_recentes', 'tela_cadastro', 'tela_avaliacao', 'tela_buscar', 'tela_midias', 'tela_evolucao', 'tela_exercicios', 'tela_acompanhamento', 'tela_relatorio', 'tela_agenda', 'tela_financeiro', 'tela_equipe', 'tela_configuracoes'],
+    MASTER_FEM:       ['tela_home', 'tela_home_atendimentos', 'tela_home_pendencias', 'tela_home_recentes', 'tela_cadastro', 'tela_avaliacao', 'tela_buscar', 'tela_midias', 'tela_evolucao', 'tela_exercicios', 'tela_acompanhamento', 'tela_relatorio', 'tela_agenda', 'tela_financeiro', 'tela_equipe', 'tela_configuracoes'],
+    FISIOTERAPEUTA:   ['tela_home', 'tela_home_atendimentos', 'tela_home_pendencias', 'tela_home_recentes', 'tela_cadastro', 'tela_avaliacao', 'tela_buscar', 'tela_midias', 'tela_evolucao', 'tela_exercicios', 'tela_acompanhamento', 'tela_relatorio', 'tela_agenda'],
     // Profissões futuras ficam armazenadas, mas aguardam seus módulos próprios.
     MEDICO:           [],
     NUTRICIONISTA:    [],
@@ -191,7 +191,7 @@ const PERMISSOES_POR_PERFIL = {
     // Secretaria pode acessar apenas rotinas operacionais; dados financeiros são administrativos.
     SECRETARIA:       ['tela_home', 'tela_cadastro', 'tela_home_atendimentos', 'tela_home_recentes', 'tela_buscar', 'tela_midias', 'tela_agenda'],
     // Compatibilidade com registros antigos da v1.x.
-    PROFISSIONAL:     ['tela_home', 'tela_home_atendimentos', 'tela_home_pendencias', 'tela_home_recentes', 'tela_cadastro', 'tela_avaliacao', 'tela_buscar', 'tela_midias', 'tela_evolucao', 'tela_exercicios', 'tela_relatorio', 'tela_agenda']
+    PROFISSIONAL:     ['tela_home', 'tela_home_atendimentos', 'tela_home_pendencias', 'tela_home_recentes', 'tela_cadastro', 'tela_avaliacao', 'tela_buscar', 'tela_midias', 'tela_evolucao', 'tela_exercicios', 'tela_acompanhamento', 'tela_relatorio', 'tela_agenda']
 };
 
 function perfilDoUsuario() {

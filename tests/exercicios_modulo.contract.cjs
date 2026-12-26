@@ -77,3 +77,20 @@ modelos.forEach((m) => {
 ['exe_niveis', 'exe_modelos_btn', 'exe_modelos', 'exe_whats'].forEach((id) => assert.match(frag, new RegExp(`id="${id}"`), `fragmento tem ${id}`));
 
 console.log('Exercícios: menu, permissões e isolamento do link do paciente OK');
+
+// ---------- Aba Acompanhamento remoto, separada de Exercícios ----------
+assert.match(index, /<li data-tela-menu="tela_acompanhamento"><a href="#tela_acompanhamento"/, 'Acompanhamento tem item próprio no menu');
+assert.match(index, /<section id="tela_acompanhamento" class="tela"[^>]*><\/section>/, 'seção do acompanhamento é montada sob demanda');
+assert.match(ds, /'dumbbell'\],\['tela_acompanhamento','Acompanhamento','remote'\]/, 'Acompanhamento fica logo depois de Exercícios');
+assert.match(ds, /remote:'<rect /, 'ícone SVG do item Acompanhamento');
+['MASTER', 'MASTER_FEM', 'FISIOTERAPEUTA', 'PROFISSIONAL'].forEach((p) => assert.ok(perm(p).includes("'tela_acompanhamento'"), `${p} deve ver Acompanhamento`));
+['SECRETARIA', 'MEDICO', 'NUTRICIONISTA'].forEach((p) => assert.ok(!perm(p).includes('tela_acompanhamento'), `${p} não deve ver Acompanhamento`));
+const fragAco = ler('screens/tela_acompanhamento.html');
+assert.ok(!/<script/i.test(fragAco) && !/id="tela_acompanhamento"/.test(fragAco), 'fragmento sem scripts e sem duplicar o ID da tela');
+assert.ok(!/exe_acomp/.test(frag), 'Exercícios não volta a abrigar a janela de acompanhamento');
+assert.match(frag, /id="exe_ver_acomp"/, 'Exercícios mantém só o atalho para a aba');
+const urlsExe = [...loader.matchAll(/'(src\/exercicios\/exercicios_tela-1\.0\.0\.js[^']*)'/g)].map((m) => m[1]);
+assert.ok(urlsExe.length === 2 && urlsExe[0] === urlsExe[1], 'as duas abas carregam o mesmo endereço do módulo, sem execução dupla');
+const avisos = ler('src/agenda/agenda_notificacoes_core-1.20.1.js');
+assert.match(avisos, /telaPermitida\('tela_acompanhamento'\)[\s\S]{0,300}KineSysAcompanhamento\?\.abrirNotificacao/, 'aviso de treino concluído abre a aba nova, com permissão');
+console.log('Acompanhamento remoto: menu, permissões e separação de Exercícios OK');

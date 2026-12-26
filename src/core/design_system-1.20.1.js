@@ -17,7 +17,8 @@
         tela_agenda: ['Agenda','Semana de atendimento e disponibilidade'],
         tela_avaliacao: ['Avaliação fisioterapêutica','Anamnese, mapeamento e síntese clínica'],
         tela_evolucao: ['Evolução fisioterapêutica','Registro da sessão e resposta ao tratamento'],
-        tela_exercicios: ['Exercícios','Programas em casa com vídeo, adesão e conversa com o paciente'],
+        tela_exercicios: ['Exercícios','Monte e envie programas em casa com vídeo'],
+        tela_acompanhamento: ['Acompanhamento remoto','Treinos, dor e conversa com quem se exercita em casa'],
         tela_midias: ['Documentos','Fotos, documentos e anexos do prontuário'],
         tela_relatorio: ['Relatórios','Relatórios clínicos e declarações'],
         tela_financeiro: ['Financeiro','Caixa, pacientes, despesas e relatórios'],
@@ -30,6 +31,7 @@
         'tela_avaliacao',
         'tela_evolucao',
         'tela_exercicios',
+        'tela_acompanhamento',
         'tela_midias',
         'tela_relatorio'
     ]);
@@ -61,10 +63,14 @@
         if(resumo){resumo.hidden=true;resumo.replaceChildren();}
         const barra=document.getElementById('ks_patient_context');
         if(barra){barra.hidden=true;delete barra.dataset.exePaciente;}
-        window.KineSysExercicios?.sincronizarAtalho();
+        sincronizarExercicios();
         document.body.classList.remove('ks-has-patient-context');
         document.querySelectorAll('.ks-patient-card.active').forEach(el=>el.classList.remove('active'));
         document.querySelectorAll('.ks-context-selector-hidden').forEach(el=>el.classList.remove('ks-context-selector-hidden'));
+    }
+    function sincronizarExercicios(){
+        window.KineSysExercicios?.sincronizarPaciente();
+        window.KineSysAcompanhamento?.sincronizarContexto(pacienteContextoId);
     }
     function sincronizarIdentidadeContexto(){
         const atual=identidadePaciente();
@@ -84,6 +90,7 @@
             clinical:'<path d="M4 12h4l2-6 4 12 2-6h4"/>',
             edit:'<path d="M12 20h9"/><path d="m16.5 3.5 4 4L8 20l-5 1 1-5z"/>',
             dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+            remote:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 18.5h4M9.5 11h1.5l1-2.5 1.5 4 .8-1.5h.7"/>',
             files:'<path d="M14 2H6a2 2 0 0 0-2 2v16h16V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
             report:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/>',
             money:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
@@ -218,7 +225,7 @@
             ['tela_home','Início','home'],['tela_buscar','Pacientes','user'],['tela_cadastro','Novo paciente','plus'],['tela_agenda','Agenda','calendar']
         ]],
         ['ATENDIMENTO',[
-            ['tela_avaliacao','Avaliação','clinical'],['tela_evolucao','Evolução','edit'],['tela_exercicios','Exercícios','dumbbell'],['tela_midias','Documentos','files'],['tela_relatorio','Relatórios','report']
+            ['tela_avaliacao','Avaliação','clinical'],['tela_evolucao','Evolução','edit'],['tela_exercicios','Exercícios','dumbbell'],['tela_acompanhamento','Acompanhamento','remote'],['tela_midias','Documentos','files'],['tela_relatorio','Relatórios','report']
         ]],
         ['GESTÃO',[
             ['tela_financeiro','Financeiro','money'],['tela_equipe','Equipe','team'],['tela_configuracoes','Configurações','settings']
@@ -245,7 +252,7 @@
         const top=document.createElement('div');top.id='ks_topbar';top.className='ks-topbar';
         top.innerHTML=`<div class="ks-page-heading"><span id="ks_page_kicker">KINESYS</span><h1 id="ks_page_title">Visão geral</h1><p id="ks_page_subtitle"></p></div><div class="ks-topbar-actions"><div class="ks-notificacoes" id="ks_notificacoes_wrapper" hidden><button type="button" class="ks-notificacoes-btn" id="ks_notificacoes_btn" aria-label="Notificações" title="Notificações" onclick="alternarPainelNotificacoes()">${icon('bell')}<span id="ks_notificacoes_badge" class="ks-notificacoes-badge" hidden>0</span></button><div id="ks_notificacoes_painel" class="ks-notificacoes-painel" hidden><div class="ks-notificacoes-head"><strong>Notificações</strong><button type="button" onclick="marcarTodasNotificacoesAgendaLidas()">Marcar como lidas</button></div><p id="ks_notificacoes_periodo" class="ks-notificacoes-periodo"></p><button type="button" id="ks_notificacoes_historico" class="ks-notificacoes-history" onclick="alternarHistoricoAvisosAgenda()">Ver histórico de avisos</button><div id="ks_notificacoes_lista" class="ks-notificacao-lista"><div class="ks-notificacao-vazia">Nenhum aviso novo.</div></div></div></div><button type="button" class="ks-mobile-menu" id="ks_mobile_menu" aria-label="Abrir menu">${icon('menu')}</button><span class="ks-version">v${APP_VERSION}</span></div>`;
         const ctx=document.createElement('div');ctx.id='ks_patient_context';ctx.className='ks-patient-context';ctx.hidden=true;
-        ctx.innerHTML=`<div class="ks-patient-main"><span class="ks-patient-avatar">P</span><div><strong id="ks_patient_name"></strong><span id="ks_patient_meta"></span></div></div><nav class="ks-patient-tabs" aria-label="Atalhos do prontuário"><button data-patient-target="tela_buscar">Resumo</button><button data-patient-target="tela_avaliacao">Avaliação</button><button data-patient-target="tela_evolucao">Evolução</button><button data-patient-target="tela_exercicios">Exercícios</button><button data-patient-target="tela_midias">Documentos</button><button data-patient-target="tela_relatorio">Relatórios</button><button data-patient-target="tela_financeiro">Financeiro</button></nav><div class="ks-patient-actions"><button type="button" class="ks-patient-change" aria-label="Trocar paciente">${icon('user')}<span>Trocar paciente</span></button><button type="button" class="ks-patient-clear" aria-label="Fechar prontuário e ficar sem paciente selecionado" title="Fechar prontuário">${icon('close')}</button></div>`;
+        ctx.innerHTML=`<div class="ks-patient-main"><span class="ks-patient-avatar">P</span><div><strong id="ks_patient_name"></strong><span id="ks_patient_meta"></span></div></div><nav class="ks-patient-tabs" aria-label="Atalhos do prontuário"><button data-patient-target="tela_buscar">Resumo</button><button data-patient-target="tela_avaliacao">Avaliação</button><button data-patient-target="tela_evolucao">Evolução</button><button data-patient-target="tela_exercicios">Exercícios</button><button data-patient-target="tela_acompanhamento">Acompanhamento</button><button data-patient-target="tela_midias">Documentos</button><button data-patient-target="tela_relatorio">Relatórios</button><button data-patient-target="tela_financeiro">Financeiro</button></nav><div class="ks-patient-actions"><button type="button" class="ks-patient-change" aria-label="Trocar paciente">${icon('user')}<span>Trocar paciente</span></button><button type="button" class="ks-patient-clear" aria-label="Fechar prontuário e ficar sem paciente selecionado" title="Fechar prontuário">${icon('close')}</button></div>`;
         container.insertBefore(ctx,container.firstChild);container.insertBefore(top,ctx);
 
         /* Navegação móvel robusta: backdrop clicável, Escape, aria-expanded e
@@ -368,13 +375,15 @@
         else delete ctx.dataset.exePaciente;
         if(!p||!telaAtendimento){
             ctx.hidden=true;
-            window.KineSysExercicios?.sincronizarAtalho();
+            sincronizarExercicios();
             return;
         }
         ctx.hidden=false;ctx.querySelector('#ks_patient_name').textContent=p.nome||'Paciente';
         const meta=[]; const idade=(typeof window.idadeNumericaPaciente==='function'?window.idadeNumericaPaciente(p):p.idade)||''; if(idade)meta.push(String(idade).replace(/\s*anos?/i,'')+' anos');if(p.profissao)meta.push(p.profissao);const avs=typeof window.obterAvaliacoes==='function'?window.obterAvaliacoes(p):(p.avaliacoes||[]);if(avs.length)meta.push(`${avs.length} ${avs.length===1?'avaliação':'avaliações'}`);ctx.querySelector('#ks_patient_meta').textContent=meta.join(' · ')||'Prontuário ativo';ctx.querySelector('.ks-patient-avatar').textContent=(p.nome||'P').trim().charAt(0).toUpperCase();
-        ctx.querySelectorAll('[data-patient-target]').forEach(b=>{b.hidden=typeof window.telaPermitida==='function'&&!window.telaPermitida(b.dataset.patientTarget);});
-        window.KineSysExercicios?.sincronizarAtalho();
+        ctx.querySelectorAll('[data-patient-target]').forEach(b=>{b.hidden=(typeof window.telaPermitida==='function'&&!window.telaPermitida(b.dataset.patientTarget))
+            // Atalho só nas telas do programa em casa; as demais mantêm a barra como era.
+            ||(b.dataset.patientTarget==='tela_acompanhamento'&&!['tela_exercicios','tela_acompanhamento'].includes(tela));});
+        sincronizarExercicios();
     }
     async function selecionarPacienteControle(idControle, pacienteId, disparar=true, aindaAtual=()=>true){
         if(!idControle||!pacienteId)return false;

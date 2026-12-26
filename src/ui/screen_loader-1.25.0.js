@@ -80,17 +80,30 @@
         }),
         tela_exercicios:Object.freeze({
             id:'exercicios',
-            fragment:'screens/tela_exercicios.html?v=20261210-confirma-r1',
+            fragment:'screens/tela_exercicios.html?v=20261226-acompanhamento-r1',
             styles:Object.freeze([
-                'styles/exercicios_tela-1.0.0.css?v=20261210-confirma-r1'
+                'styles/exercicios_tela-1.0.0.css?v=20261226-acompanhamento-r1'
             ]),
             scripts:Object.freeze([
                 'exercicios/icones.js?v=20261208-aba-r4',
-                'src/exercicios/exercicios_tela-1.0.0.js?v=20261210-confirma-r1'
+                'src/exercicios/exercicios_tela-1.0.0.js?v=20261226-acompanhamento-r1'
             ]),
             afterLoad(){
                 window.KineSysExercicios?.iniciar();
             }
+        }),
+        tela_acompanhamento:Object.freeze({
+            id:'acompanhamento',
+            fragment:'screens/tela_acompanhamento.html?v=20261226-r1',
+            styles:Object.freeze([
+                'styles/acompanhamento_tela-1.0.0.css?v=20261226-r1'
+            ]),
+            // Usa as regras compartilhadas de Exercícios, sem montar o editor.
+            scripts:Object.freeze([
+                'exercicios/icones.js?v=20261208-aba-r4',
+                'src/exercicios/exercicios_tela-1.0.0.js?v=20261226-acompanhamento-r1',
+                'src/exercicios/acompanhamento_tela-1.0.0.js?v=20261226-r1'
+            ])
         }),
         tela_agenda:Object.freeze({
             id:'agenda',
