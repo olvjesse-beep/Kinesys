@@ -393,3 +393,12 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 - Particularidades (etapa 1, `clinicaEstruturada.particularidades`) são opcionais e nunca bloqueiam. Orientam o cuidado no exame, sugerem atividade e objetivo e entram no relatório somente quando preenchidas.
 - Texto de tela é escrito para fisioterapeuta: título curto, sem explicação dentro do título, sem frase de ressalva repetida, sem o nome do sistema na interface clínica. A ressalva de apoio à decisão aparece uma vez, no Radar.
 - Visual da Avaliação: superfícies planas, títulos em caixa normal, linhas no lugar de caixas. Não recolocar anel de porcentagem (parecia probabilidade diagnóstica), rótulos em caixa alta espaçada, degradês ou numeração decorativa.
+
+## Teste de quebra da entrevista — 26/12/2026
+
+- Encaminhar é propriedade da condição: `encaminhar` (id → destino) em `database/entrevista_clinica-1.0.0.js` define a conduta da entrevista e a indicação no relatório. Não voltar a deduzir pela palavra usada no alerta, nem escrever "(encaminhar)" no nome da condição.
+- "Nenhuma destas" não é negativa. Se nenhuma resposta caracterizou a hipótese principal, as condições de `encaminhar`/`descartar` que aquela pergunta distinguiria continuam listadas a descartar e chegam ao exame.
+- Toda condição apontada na entrevista (principal, diferencial ou a descartar) precisa existir entre as hipóteses do exame, inclusive pós-operatórios.
+- Condição ou cirurgia negada por escrito nunca aumenta a prioridade dela; o texto digitado não muda. "Não descartou", "não nega" e "sem melhora após cirurgia" não são negativas da condição.
+- Sinal de alerta não apaga do relatório a suspeita levantada por teste positivo. Cirurgia ou fratura tratada é "quadro", não "suspeita".
+- Casos permanentes em `tests/entrevista_cobertura.test.cjs` e `tests/evaluation_report_integration.test.cjs`.

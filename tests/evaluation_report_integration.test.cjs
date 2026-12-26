@@ -68,4 +68,15 @@ if(process.env.KINESYS_REPORT_EXAMPLE==='1')console.log(text);
  assert(!/não investigado/i.test(caso.render().texto),'não investigado não equivale à negativa');
  console.log('Entrevista → História clínica → Laudo: origem, isolamento e ausência não presumida OK');
 }
+// Sinal de alerta não apaga a suspeita que o exame levantou, e o nome não vira "hipótese de suspeita de".
+{const a=fixture();a.c.window.KineSysEntrevistaClinica={encaminhar:{mielopatia_cervical_suspeita:'avaliação médica'}};
+ a.c.window.KineSysMotorClinico3.ultimoPlano.hipoteses=[{id:'mielopatia_cervical_suspeita',nome:'Suspeita de Mielopatia Cervical',regiaoId:'cervical',limiar:2}];
+ const achados=resultado=>[{regiaoId:'cervical',regiao:'Coluna cervical',id:'mielopatia_cervical_suspeita',nome:'Suspeita de Mielopatia Cervical',achados:[{texto:'Hoffmann',resultado},{texto:'Clônus',resultado}]}];
+ const nivel=n=>{a.c.gerarSinteseMapeamento=()=>({resumoPorRegiao:[{regiao:'Coluna cervical',codigoHipotese:'mielopatia_cervical_suspeita',nomeHipotese:'Suspeita de Mielopatia Cervical',nivel:n,redFlags:[]}],segurancaGlobal:{pistasGlobais:[]}});};
+ nivel('alerta');a.tests=achados('positivo');let x=a.render().texto;
+ assert(/levantam suspeita de mielopatia cervical, com indicação de avaliação médica\./.test(x));assert(/permanece condicionada/.test(x));
+ a.tests=achados('negativo');x=a.render().texto;assert(!/levantam suspeita/.test(x),'teste negativo não levanta suspeita');
+ nivel('positivo');a.tests=achados('positivo');x=a.render().texto;assert(!/hipótese de suspeita|suspeita de suspeita/i.test(x));assert(/indicação de avaliação médica/.test(x));
+ const h=a.c.window.KineSysMotorClinico3.ultimoPlano.hipoteses[0];h.nome='Pós-operatório Cervical';a.c.gerarSinteseMapeamento=()=>({resumoPorRegiao:[{regiao:'Coluna cervical',codigoHipotese:h.id,nomeHipotese:h.nome,nivel:'positivo',redFlags:[]}],segurancaGlobal:{pistasGlobais:[]}});
+ x=a.render().texto;assert(/pós-operatório cervical/i.test(x));assert(!/suspeita de pós-operatório/i.test(x),'cirurgia realizada não é suspeita');}
 module.exports={fixture};

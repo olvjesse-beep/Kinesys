@@ -176,7 +176,7 @@
     cotovelo: {
       inicio: [['puxao', 'Tração súbita do braço', 'após tração súbita do braço', { pronacao_dolorosa: 2.4, tendinopatia_lateral_cotovelo: -.8 }, { perfil: { idade: [0, 7] } }]],
       ramo_trauma_cot: [['trava_crepita', 'Dor nos extremos do movimento, com crepitação ou bloqueio', 'Há dor nos extremos do movimento, com crepitação ou bloqueio.', { osteoartrite_cotovelo: 2, rigidez_cotovelo_pos_traumatica: .3 }]],
-      ramo_lateral_cot: [['arremesso_lateral', 'Arremesso ou ginástica, com bloqueio', 'A dor lateral surge no arremesso ou no apoio, com bloqueio.', { osteocondrite_capitulo: 2, tendinopatia_lateral_cotovelo: -.6 }, { perfil: { idade: [8, 25] } }]]
+      ramo_lateral_cot: [['arremesso_lateral', 'Arremesso ou ginástica, com bloqueio', 'A dor lateral surge no arremesso ou no apoio, com bloqueio.', { osteocondrite_capitulo: 2, tendinopatia_lateral_cotovelo: -.6 }, { perfil: { idade: [8, 25] }, alerta: 'Dor lateral com bloqueio em jovem que arremessa ou apoia: suspeita de osteocondrite do capítulo — ' + ENC + ' e imagem.' }]]
     },
     punho_mao: {
       inicio: [['agarre_dedo', 'Extensão forçada do dedo durante a preensão', 'após extensão forçada do dedo durante a preensão', { avulsao_flexor_profundo: 1.4, lesao_polia_flexora: 1 }]],
@@ -290,6 +290,19 @@
   }
   // Mesma condição cadastrada duas vezes no banco histórico: a entrevista usa um id só.
   const EQUIVALENTES = Object.freeze({ patologia_tendoes_fibulares: 'tendinopatia_fibulares', dor_sinus_tarsi: 'sindrome_seio_tarso' });
-  root.KineSysEntrevistaClinica = Object.freeze({ versao: '1.0.0', instalar, equivalentes: EQUIVALENTES, textos: TEXTOS });
+  // Condições cuja suspeita pede encaminhamento, com o destino. A conduta e o relatório leem daqui.
+  const NEURO = 'avaliação neurológica';
+  const ENCAMINHAR = Object.freeze({
+    artrite_inflamatoria_joelho: ENC, dor_visceral_lombar: ENC, fratura_insuficiencia_sacral: ENC, osteocondrite_capitulo: ENC, punho_escafoide: ENC,
+    avulsao_flexor_profundo: ENC, doenca_kienbock: ENC, lesao_lisfranc: ENC, fratura_estresse_navicular: ENC, gota_halux: ENC, neuroartropatia_charcot: ENC,
+    herpes_zoster_suspeita: ENC, distonia_cervical: NEURO, cefaleia_em_salvas: NEURO, origem_dentaria_otologica: 'avaliação odontológica ou médica',
+    mielopatia_cervical_suspeita: ENC, dor_visceral_toracica: ENC, epifisiolise_perthes_alerta: ENC, osteonecrose_cabeca_femoral: ENC,
+    fratura_estresse_colo_femur: ENC, ruptura_aquiles: ENC, instabilidade_craniocervical: ENC,
+    ruptura_mecanismo_extensor: ENC, ruptura_peitoral_maior: ENC, ruptura_biceps_distal: ENC, polimialgia_reumatica_rastreamento: ENC,
+    fratura_compressao_vertebral: ENC, fratura_toracica_compressao: ENC, fratura_compressao_toracica_diferencial: ENC
+  });
+  // Não pedem encaminhamento pela suspeita, mas não podem sumir quando a entrevista não esclareceu.
+  const DESCARTAR = Object.freeze(['espondilolise_espondilolistese', 'sindrome_compartimental_esforco', 'fratura_quinto_metatarso', 'fratura_costela_reabilitacao', 'fratura_cotovelo_pos_operatorio']);
+  root.KineSysEntrevistaClinica = Object.freeze({ versao: '1.0.0', instalar, equivalentes: EQUIVALENTES, encaminhar: ENCAMINHAR, descartar: DESCARTAR, textos: TEXTOS });
   instalar(root.KineSysPerguntasCheck, root.KineSysPerguntasRedacao);
 })(typeof window !== 'undefined' ? window : globalThis);

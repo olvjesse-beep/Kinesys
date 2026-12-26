@@ -163,13 +163,18 @@
     function limparTextoClinico(value){return String(value||'').replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').trim();}
     function fraseClinica(value){const texto=limparTextoClinico(value);if(!texto)return'';return texto.charAt(0).toUpperCase()+texto.slice(1).replace(/[.;:,\s]+$/,'')+'.';}
     // Rodadas 20/12/2026: epônimos e nomes de teste em Title Case não são rebaixados no meio da frase.
-    const EPONIMOS_KINESYS=/^(?:Hawkins|Neer|Jobe|Speed|Yergason|Patte|Gerber|Phalen|Tinel|Durkan|Finkelstein|Cozen|Mill|Maudsley|Spurling|Lachman|McMurray|Thessaly|Apley|Ober|Thomas|Ely|Noble|Renne|Hoffa|Clarke|Thompson|Kleiger|Ottawa|Windlass|Mulder|Kemp|Lasègue|Slump|Gaenslen|Patrick|Trendelenburg|Hoffmann|Babinski|Romberg|Drehmann|Froment|Wartenberg|Watson|Allen|Adson|Roos|Wright|Valsalva|FABER|FADIR|Stinchfield|Craig|O'Brien|Hornblower|Paxinos|Kibler|Osgood|Schlatter|Sever|Perthes|Morton|Haglund|Quervain|Dupuytren|Kienböck|Guyon|Bankart|Hill|Sachs|Baker|Sinding|Larsen|Johansson|Freiberg|Köhler|Legg|Calvé|Scheuermann|Paget|Raynaud)$/u;
+    const EPONIMOS_KINESYS=/^(?:Hawkins|Neer|Jobe|Speed|Yergason|Patte|Gerber|Phalen|Tinel|Durkan|Finkelstein|Cozen|Mill|Maudsley|Spurling|Lachman|McMurray|Thessaly|Apley|Ober|Thomas|Ely|Noble|Renne|Hoffa|Clarke|Thompson|Kleiger|Ottawa|Windlass|Mulder|Kemp|Lasègue|Slump|Gaenslen|Patrick|Trendelenburg|Hoffmann|Babinski|Romberg|Drehmann|Froment|Wartenberg|Watson|Allen|Adson|Roos|Wright|Valsalva|FABER|FADIR|Stinchfield|Craig|O'Brien|Hornblower|Paxinos|Kibler|Osgood|Schlatter|Sever|Perthes|Morton|Haglund|Quervain|Dupuytren|Kienböck|Guyon|Bankart|Hill|Sachs|Baker|Sinding|Larsen|Johansson|Freiberg|Köhler|Legg|Calvé|Scheuermann|Paget|Raynaud|Aquiles|Charcot|Lisfranc)$/u;
     function minusculaInicial(value){const texto=limparTextoClinico(value);return /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]{2,}(?:\s|\b)/u.test(texto)||EPONIMOS_KINESYS.test(texto.split(/[\s-]/)[0])||/^[A-ZÁÉÍÓÚ][a-záéíóúâêôãõç]+[-\s][A-ZÁÉÍÓÚ][a-záéíóúâêôãõç]+/u.test(texto)?texto:texto?texto.charAt(0).toLowerCase()+texto.slice(1):'';}
     function valorCampo(d,id){return limparTextoClinico(d.campos?.[id]||'');}
     function primeiroCampo(d,ids){for(const id of ids){const valor=valorCampo(d,id);if(valor)return valor;}return'';}
     function unirNatural(itens){const lista=itens.map(limparTextoClinico).filter(Boolean);if(!lista.length)return'';if(lista.length===1)return lista[0];return lista.slice(0,-1).join(', ')+' e '+lista.at(-1);}
     function nomeClinico(value){return limparTextoClinico(nomeLimpo(value)).replace(/\bNervo\b/g,'nervo').replace(/\bnervo (Supraescapular|Mediano|Ulnar|Radial|Ciático|Tibial|Fibular|Trigêmeo)\b/g,termo=>termo.toLowerCase()).replace(/\s+[—–-]\s+(?:cluster(?: de exame)?|padrão clínico|suspeita|investigação causal|hipótese(?: clínica| funcional)?|diferencial(?: neurovascular| neurológico| médico)?|rastreamento).*$/i,'').trim();}
     function nomeEmFrase(value){const rotulo=nomeClinico(value),editoriais={'dor lateral do cotovelo / tendinopatia extensora':'dor lateral do cotovelo (tendinopatia extensora)'};if(editoriais[normalizar(rotulo)])return editoriais[normalizar(rotulo)];const nome=rotulo.replace(/(^|[\s(\/—-])([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõçà]+)(?=[\s),\/—-]|$)/gu,(m,sep,palavra,pos)=>pos===0||EPONIMOS_KINESYS.test(palavra)?m:sep+palavra.toLowerCase());if(!nome)return'';return /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]{2,}(?:\s|$)/.test(nome)?nome:nome.charAt(0).toLowerCase()+nome.slice(1);}
+    // "hipótese de suspeita de X" → "hipótese de X".
+    function nomeSemPrefixo(value){return nomeEmFrase(value).replace(/^(?:(?:suspeita|possível) de |suspeita \/ (?:pós-)?)/iu,'');}
+    // Cirurgia ou fratura já tratada é condição conhecida, não suspeita.
+    const condicaoTratada=nome=>/^pós-(?:operatório|fratura|reparo)/iu.test(nome);
+    const estadoRestrito=c=>['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado);
     function fatorEmFrase(value){const fator=limparTextoClinico(value).toLowerCase();return ({'em pé':'a permanência em pé','sentado':'a permanência sentada','noturno':'o período noturno','movimento':'o movimento','repouso':'o repouso','carga':'a aplicação de carga'})[fator]||fator;}
     function fatorJaDescrito(hma,fator){
         const texto=normalizar(hma),chave=normalizar(fator);
@@ -823,9 +828,10 @@
         const conclusaoAutomatica=()=>{
             if(conflitos.length||historiaDivergente||ladoDivergente)return'';
             const validas=correlacoes.filter(c=>!c.semVinculo&&c.nivel!=='alerta'&&c.hipoteseAnamnese&&!['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado));
-            const semPrefixo=c=>nomeEmFrase(c.hipoteseAnamnese).replace(/^(?:suspeita|possível) de /iu,'');
+            const semPrefixo=c=>nomeSemPrefixo(c.hipoteseAnamnese);
             const suspeitas=[...new Set(validas.filter(c=>estadoDoCriterio(c)===true).map(semPrefixo))];
-            if(suspeitas.length)return `Diante dos achados da anamnese e do exame físico, há suspeita de ${unirNatural(suspeitas)}`+'.';
+            const conhecidas=suspeitas.filter(condicaoTratada),novas=suspeitas.filter(x=>!condicaoTratada(x));
+            if(suspeitas.length)return 'Diante dos achados da anamnese e do exame físico, '+[conhecidas.length?`o quadro é compatível com ${unirNatural(conhecidas)}`:'',novas.length?`há suspeita de ${unirNatural(novas)}`:''].filter(Boolean).join('; ')+'.';
             // Critério ainda não atingido: a síntese do exame já diz isso; a conclusão não repete.
             return'';
         };
@@ -1304,18 +1310,25 @@
         const conflitos=conflitosDoExame(d);
         if(conflitos.length)return fraseClinica(`A interpretação permanece inconclusiva porque ${unirNatural(conflitos)} possui resultados divergentes no exame registrado; revise esses achados antes de definir a impressão fisioterapêutica`);
         return avaliadas.map(c=>{
-            const hipotese=nomeEmFrase(c.hipoteseAnamnese);
+            const hipotese=nomeSemPrefixo(c.hipoteseAnamnese);
             const positivos=c.contagem.positivo||0,negativos=c.contagem.negativo||0,inconclusivos=c.contagem.inconclusivo||0;
-            const alvo=hipotese?`a hipótese de ${hipotese}`:'a hipótese em análise';
-            const alvoIndireto=hipotese?`à hipótese de ${hipotese}`:'à hipótese em análise';
+            const destino=window.KineSysEntrevistaClinica?.encaminhar?.[c.hipoteseId]||'',indicacao=destino?`, com indicação de ${destino}`:'';
+            const tratada=condicaoTratada(hipotese);
+            const alvo=tratada?`o quadro de ${hipotese}`:hipotese?`a hipótese de ${hipotese}`:'a hipótese em análise';
+            const alvoIndireto=tratada?`ao quadro de ${hipotese}`:hipotese?`à hipótese de ${hipotese}`:'à hipótese em análise';
             if(c.semVinculo)return `Há resultados de exame na região, mas sem vínculo registrado com ${alvo}.`;
-            if(c.nivel==='alerta')return'A interpretação clínico-funcional permanece condicionada à análise dos sinais de alerta identificados na avaliação.';
+            if(c.nivel==='alerta'){
+                const ressalva='A interpretação clínico-funcional permanece condicionada à análise dos sinais de alerta identificados na avaliação.';
+                if(!positivos||!hipotese||estadoRestrito(c))return ressalva;
+                return `Os achados do exame físico levantam suspeita de ${hipotese}${destino?`, com indicação de ${destino}`:''}. ${ressalva}`;
+            }
             const criterio=estadoDoCriterio(c);
             if(positivos&&['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado))return `Há resultados positivos relacionados ${alvoIndireto}, mas a localização ou a história relatada não é concordante e precisa ser esclarecida.`;
             // A ressalva de diagnóstico fica na conclusão final, sem repetir aqui (20/12/2026).
-            if(criterio===true)return `Os achados do exame físico dão suporte ${alvoIndireto}.`;
+            if(criterio===true)return `Os achados do exame físico dão suporte ${alvoIndireto}${indicacao}.`;
             if(positivos&&criterio===false)return `Há achados favoráveis ${alvoIndireto}, mas os resultados ainda não atendem ao critério.`;
-            if(positivos)return`Esses achados são compatíveis com ${alvo}, sem confirmá-la.`;
+            if(positivos)return`Esses achados são compatíveis com ${alvo}${tratada?'':', sem confirmá-la'}${indicacao}.`;
+            if(tratada&&negativos&&!inconclusivos)return `Os testes registrados não dão suporte ${alvoIndireto}.`;
             if(negativos&&!inconclusivos)return fraseVariada(c.hipoteseAnamnese,[
                 `Os testes registrados não dão suporte ${alvoIndireto}, sem excluí-la.`,
                 `Os testes registrados reduzem o suporte ${alvoIndireto}, sem afastá-la.`
