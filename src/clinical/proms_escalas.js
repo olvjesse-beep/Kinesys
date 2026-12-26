@@ -307,6 +307,8 @@ function obterDadosLinhaProm(rowId) {
 function receberResultadoEscalaKineSys(resultado={}) {
     const key=resultado.instrumento;
     if(!KINESYS_PROM_DEFS[key] || !Number.isFinite(Number(resultado.valor))) return false;
+    // Aba aberta para outra pessoa ou outra avaliação não entra neste prontuário.
+    if(window.KineSysFuncionalPlano)return window.KineSysFuncionalPlano.receberEscala(resultado);
     const targetId=resultado.targetRowId||'';
     if(targetId){const antiga=document.querySelector(`.outcome-row[data-id="${CSS.escape(String(targetId))}"]`);if(antiga) antiga.remove();}
     adicionarOutcome({...resultado,fonte:'calculadora'});
@@ -324,7 +326,7 @@ function abrirEscalaPROM(key, targetRowId='') {
     const respostas=Array.isArray(existente.respostas)?existente.respostas:[];
     const nova=window.open('', '_blank');
     if(!nova){alert('O navegador bloqueou a nova aba. Autorize pop-ups para o KineSys e tente novamente.');return;}
-    const payload={def,defKey:key,paciente,respostas,targetRowId};
+    const payload={def,defKey:key,paciente,respostas,targetRowId,contexto:window.KineSysFuncionalPlano?.contexto?.()||''};
     const json=JSON.stringify(payload).replace(/</g,'\\u003c');
     nova.document.open();
     nova.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHTML(def.key)} — KineSys</title><style>
@@ -362,7 +364,7 @@ function abrirEscalaPROM(key, targetRowId='') {
         return{valor:round1(valor),sub,obs,classificacao};
     }
     function renderSub(sub){if(!sub)return'';return Object.entries(sub).map(([k,v])=>{if(v&&typeof v==='object')return '<span>'+k+': '+v.value+'/'+v.max+'</span>';return '<span>'+k+': '+v+'</span>'}).join('')}
-    document.getElementById('finish').addEventListener('click',()=>{const r=respostas();if(r.some(v=>v===null))return;const c=calc(r);document.getElementById('score').textContent=c.valor+' / '+D.faixa.split('–').pop();document.getElementById('resultText').textContent=(D.direcao==='maior_melhor'?'Quanto maior a pontuação, melhor o desfecho funcional/avaliado.':'Quanto menor a pontuação, melhor o desfecho funcional/avaliado, salvo quando o instrumento representa risco/sintomas.');document.getElementById('sub').innerHTML=renderSub(c.sub);const cl=document.getElementById('classif');if(c.classificacao){cl.style.display='inline-flex';cl.textContent=c.classificacao}else cl.style.display='none';document.getElementById('result').classList.add('show');const result={instrumento:P.defKey||'${key}',nome:D.nome,valor:c.valor,faixa:D.faixa,direcao:D.direcao,observacao:c.obs+(c.classificacao?' Classificação: '+c.classificacao+'.':''),respostas:r,subescalas:c.sub,respondidoEm:new Date().toISOString(),targetRowId:P.targetRowId||''};try{if(window.opener&&!window.opener.closed&&typeof window.opener.receberResultadoEscalaKineSys==='function'){window.opener.receberResultadoEscalaKineSys(result);document.getElementById('finish').textContent='Resultado enviado ao KineSys ✓';document.getElementById('finish').disabled=true}else{document.getElementById('resultText').textContent+=' Não foi possível localizar a aba principal do KineSys; mantenha este resultado aberto para registro manual.'}}catch(e){console.error(e)}document.getElementById('result').scrollIntoView({behavior:'smooth',block:'center'})});
+    document.getElementById('finish').addEventListener('click',()=>{const r=respostas();if(r.some(v=>v===null))return;const c=calc(r);document.getElementById('score').textContent=c.valor+' / '+D.faixa.split('–').pop();document.getElementById('resultText').textContent=(D.direcao==='maior_melhor'?'Quanto maior a pontuação, melhor o desfecho funcional/avaliado.':'Quanto menor a pontuação, melhor o desfecho funcional/avaliado, salvo quando o instrumento representa risco/sintomas.');document.getElementById('sub').innerHTML=renderSub(c.sub);const cl=document.getElementById('classif');if(c.classificacao){cl.style.display='inline-flex';cl.textContent=c.classificacao}else cl.style.display='none';document.getElementById('result').classList.add('show');const result={instrumento:P.defKey||'${key}',nome:D.nome,valor:c.valor,faixa:D.faixa,direcao:D.direcao,observacao:c.obs+(c.classificacao?' Classificação: '+c.classificacao+'.':''),respostas:r,subescalas:c.sub,respondidoEm:new Date().toISOString(),targetRowId:P.targetRowId||'',contexto:P.contexto||''};try{if(window.opener&&!window.opener.closed&&typeof window.opener.receberResultadoEscalaKineSys==='function'){const aceito=window.opener.receberResultadoEscalaKineSys(result)!==false;document.getElementById('finish').textContent=aceito?'Resultado enviado ao KineSys ✓':'Resultado não enviado';if(!aceito)document.getElementById('resultText').textContent+=' O KineSys está em outra avaliação; abra a escala novamente pela avaliação correta.';document.getElementById('finish').disabled=true}else{document.getElementById('resultText').textContent+=' Não foi possível localizar a aba principal do KineSys; mantenha este resultado aberto para registro manual.'}}catch(e){console.error(e)}document.getElementById('result').scrollIntoView({behavior:'smooth',block:'center'})});
     <\/script></body></html>`);
     nova.document.close();
 }

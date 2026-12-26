@@ -81,6 +81,21 @@ const EXCLUIR_CONTEUDO = new Set([
     'profissionalId','profissional_id','profissionalNome','profissional_nome','profissionalRegistro','profissional_registro','realizadoPor','realizado_por','profissional',
     'ultimaEdicaoEm','ultima_edicao_em','ultimaEdicaoPorId','ultima_edicao_por_id','ultimaEdicaoPorNome','ultima_edicao_por_nome','dataAvaliacao','data_avaliacao','data'
 ]);
+// Uma linha por medida, atividade, questionário ou objetivo; formato desconhecido segue o achatamento integral.
+function linhasFuncionais(k,v){
+    const num=n=>String(n).replace('.',','),junta=(...p)=>p.filter(x=>x!==''&&x!=null).join(' · ');
+    const conhecidas={medidasObjetivas:['nome','valor','unidade','observacao','lado'],outcomes:['instrumento','nome','valor','faixa','direcao','observacao','respondidos','total','calculadoEm','fonte'],psfs:['atividade','valor'],objetivos:['objetivo','baseline','meta','prazo','status']};
+    const simples=(l,c)=>Array.isArray(l)&&l.every(x=>x&&typeof x==='object'&&Object.keys(x).every(p=>conhecidas[c].includes(p)));
+    const status={em_progresso:'Em progresso',atingido:'Atingido',nao_atingido:'Não atingido',reformulado:'Reformulado'};
+    if(k==='medidasObjetivas'&&simples(v,k))return v.map(m=>[m.nome||'Medida',junta(m.valor==null||m.valor===''?'Sem valor registrado':num(m.valor)+(m.unidade?' '+m.unidade:''),m.lado?'Lado '+m.lado:'',m.observacao)]);
+    if(k==='outcomes'&&simples(v,k))return v.map(o=>[o.nome||o.instrumento||'Questionário',junta(o.valor==null||o.valor===''?'Sem valor registrado':num(o.valor),o.faixa?'Faixa '+o.faixa:'',o.observacao)]);
+    if(k==='psfs'&&simples(v?.itens,k)&&Object.keys(v).every(x=>['itens','media'].includes(x)))return [...v.itens.map(i=>[i.atividade||'Atividade',i.valor==null||i.valor===''?'Sem nota registrada':num(i.valor)+'/10']),...(v.media==null?[]:[['Média',num(v.media)+'/10']])];
+    if(k==='objetivosPlano'&&v&&!Array.isArray(v)&&simples(v.objetivos||[],'objetivos')){
+        const {objetivos=[],...resto}=v;
+        return [...objetivos.map(o=>[o.objetivo||'Objetivo',junta(o.baseline?'Condição inicial: '+o.baseline:'',o.meta?'Meta: '+o.meta:'',o.prazo?'Prazo: '+o.prazo:'',status[o.status]||'')||'Registrado']),...achatar(resto)];
+    }
+    return achatar(v);
+}
 function achatar(obj, prefix='', linhas=[], depth=0){
     if(depth>8) { if(!vazio(obj)) linhas.push([prefix, valorCurto(obj)]); return linhas; }
     if(vazio(obj)) return linhas;
@@ -216,7 +231,7 @@ function conteudoClinicoAvaliacao(av,pacienteId=''){
         html+=textoClinico(reg.regiao||'Síntese do exame',sinteseRegionalParaDocumento(reg));
         html+=textoClinico('Sinais de alerta',itensClinicos(reg.redFlags))+textoClinico('Conduta e justificativa de segurança',[reg.redflagConduta,reg.redflagJustificativa].filter(Boolean).join('\n'));
     });
-    ['medidasObjetivas','psfs','outcomes','objetivosPlano'].forEach(k=>{if(!vazio(c[k]))html+=`<div class="clinical-block"><h4>${esc(chaveBonita(k))}</h4>${tabelaCampos(achatar(c[k]))}</div>`;});
+    ['medidasObjetivas','psfs','outcomes','objetivosPlano'].forEach(k=>{if(!vazio(c[k]))html+=`<div class="clinical-block"><h4>${esc(chaveBonita(k))}</h4>${tabelaCampos(linhasFuncionais(k,c[k]))}</div>`;});
     html+=textoClinico('Relatório salvo pelo profissional',l.texto);
     if(l.validacao?.ok===false||l.revisado===false)html+='<p class="warning">O relatório salvo requer revisão profissional. O texto acima foi preservado sem alterações.</p>';
     if(laudoOutroPaciente)html+='<p class="warning">Relatório com vínculo divergente não exibido. Revise a avaliação original.</p>';

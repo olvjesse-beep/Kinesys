@@ -846,6 +846,22 @@
         }
         atualizarLiderRadar(cartao,secao);
     }
+    // Etapa 2: o fio da teia continua no exame — o que testar (com a situação de cada hipótese) e o caminho pergunta → resposta.
+    function painelDoExame(){
+        const ativa=window.definirRegiaoAtivaAvaliacaoKineSys?.()||'',teias=teia(ultimoPlano),t=teias.find(x=>x.regiaoId===ativa)||teias[0];
+        if(!t)return'';
+        const d=t.direcionamento,ordem=uniq([d?.principal?.id,...arr(d?.diferenciais).map(h=>h.id),...t.ranking.filter(h=>h.score>0).map(h=>h.id)].filter(Boolean)).slice(0,4);
+        const itens=ordem.map(id=>{
+            const h=arr(ultimoPlano?.hipoteses).find(x=>x.regiaoId===t.regiaoId&&x.id===id),e=h?.exameAtual;
+            return {id,nome:h?.nome||nomeCondicao(t.regiaoId,id),respondidos:Number(e?.respondidos||0),situacao:e?.respondidos?e.rotulo+' · '+e.respondidos+'/'+e.total:'Falta examinar'};
+        });
+        const proxima=itens.find(i=>!i.respondidos);
+        const urgente=/encaminhamento/i.test(d?.conduta||'');
+        return (itens.length?'<p class="ks30-exame-rotulo">O que testar</p>'+(urgente?'<p class="ks30-exame-aviso">'+esc(d.conduta)+'</p>':'')+
+            '<ul class="ks30-exame-alvos">'+itens.map(i=>'<li><button type="button" data-ks-examinar="'+esc(i.id)+'" data-regiao="'+esc(t.regiaoId)+'"'+(i===proxima?' class="is-proxima"':i.respondidos?' class="is-feita"':'')+'><span>'+esc(i.nome)+'</span><small>'+esc(i===proxima&&itens.some(x=>x.respondidos)?'Próxima a examinar':i.situacao)+'</small></button></li>').join('')+'</ul>':'')+
+            (t.caminho.length?'<p class="ks30-exame-rotulo">Caminho da anamnese</p><ol class="ks30-exame-caminho">'+t.caminho.map(c=>'<li><span><small>'+esc(c.pergunta)+'</small>'+esc(c.respostas.join('; '))+'</span></li>').join('')+'</ol>':'');
+    }
+    function atualizarPainelExame(){const fio=document.querySelector('#ks30_exame_hipotese .ks30-exame-fio');if(fio)fio.innerHTML=painelDoExame();}
     // Opção 9: hipótese que lidera a teia em destaque no topo do painel (anel com a força relativa).
     function atualizarLiderRadar(cartao,secao){
         if(!cartao)return;
@@ -869,9 +885,7 @@
         if(apoio){
             let espelho=document.getElementById('ks30_exame_hipotese');
             if(!espelho){espelho=document.createElement('div');espelho.id='ks30_exame_hipotese';espelho.className='ks30-exame-hipotese';apoio.prepend(espelho);}
-            const caminho=[...(secao?.querySelectorAll('.ks30-teia-caminho li')||[])].map(li=>(li.querySelector('.ks30-teia-r')?.textContent||'').replace(/QP$/,'').trim()).filter(Boolean);
-            espelho.innerHTML='<div class="ks30-radar-lider" style="--pct:'+pct+'"><span class="ks30-radar-anel" aria-hidden="true"><b>'+pct+'%</b></span><span><small>Hipótese em teste</small><strong>'+esc(nome)+'</strong></span></div>'+
-                (caminho.length?'<p class="ks30-exame-rotulo">Caminho da anamnese</p><ol class="ks30-exame-caminho">'+caminho.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ol>':'');
+            espelho.innerHTML='<div class="ks30-radar-lider" style="--pct:'+pct+'"><span class="ks30-radar-anel" aria-hidden="true"><b>'+pct+'%</b></span><span><small>Hipótese em teste</small><strong>'+esc(nome)+'</strong></span></div><div class="ks30-exame-fio">'+painelDoExame()+'</div>';
         }
     }
 
@@ -1020,6 +1034,25 @@
                 alertas:q.opcoes.filter(o=>o.alerta&&marcadas.includes(o.id)).map(o=>o.alerta),
                 opcoes:q.opcoes.map(o=>({id:o.id,rotulo:o.rotulo,exclusiva:!!o.exclusiva,marcada:marcadas.includes(o.id),daQP:daQP.includes(o.id),efeitos:o.efeitos||{}}))};
         });
+    }
+    // Respostas que pertencem ao caminho atual: as de um ramo que se fechou (a escolha que o abria mudou) ficam guardadas, mas não valem.
+    function respostasDoCaminho(){
+        const abertas=new Map();
+        return respostasEntrevista().filter(r=>{
+            const m=/^check:([^:]+):(.+)$/.exec(String(r.id||''));if(!m)return true;
+            const q=arr(bancoCheck()[m[1]]).find(x=>x.id===m[2]);if(!q||!arr(q.requer).length)return true;
+            if(!abertas.has(m[1]))abertas.set(m[1],new Set(candidatasCheckRegiao(ultimoPlano,{id:m[1]}).map(x=>x.id)));
+            return abertas.get(m[1]).has(r.id);
+        });
+    }
+    // O que a teia já disse sobre uma hipótese: respostas que pesaram a favor e contra (somente leitura; não marca critério).
+    function evidenciasDaTeia(regiaoId,hipoteseId){
+        const favor=[],contra=[];
+        candidatasCheckRegiao(ultimoPlano,{id:regiaoId}).forEach(q=>q.opcoes.filter(o=>o.marcada).forEach(o=>{
+            const w=Number(o.efeitos?.[hipoteseId]||0);if(Math.abs(w)<.3)return;
+            (w>0?favor:contra).push({pergunta:q.texto,resposta:o.rotulo});
+        }));
+        return {favor,contra};
     }
     function perguntasCheck(plano){
         const B=bancoCheck(),perfil=plano?.perfilPaciente||{},saida=[];
@@ -1605,6 +1638,10 @@
         tela.addEventListener('change',e=>{
             if(e.target?.matches('#grupo_regioes_mapeamento input,.fatores-piora-compactos input,input[name*="comorb"],input[name*="anteced"],.teste-resultado-select')) agendarAtualizacao();
         });
+        document.getElementById('ks_radar_exam_host')?.addEventListener('click',e=>{
+            const alvo=e.target?.closest?.('[data-ks-examinar]');
+            if(alvo)window.examinarHipoteseKineSys?.(alvo.dataset.regiao,alvo.dataset.ksExaminar);
+        });
         // Captura antes de o seletor ser removido pela rerenderização; inclui testes em modal.
         document.addEventListener('change',e=>{
             if(e.target?.matches?.('.teste-resultado-select'))agendarAtualizacao(80);
@@ -1657,7 +1694,7 @@
 
     window.KineSysMotorClinico3={version:VERSION,ultimoPlano:null,gerarPlano,atualizar,auditoria,agendar:agendarAtualizacao,
         naturezaVerificacao,rotulosNatureza:ROTULOS_NATUREZA,
-        respostasAtivas:respostasEntrevista,
+        respostasAtivas:respostasEntrevista,respostasDoCaminho,evidenciasDaTeia,atualizarPainelExame,
         perguntasCheck,teia,
         perguntasDisponiveis:perguntasEntrevista,
         listarHipotesesDisponiveis,adicionarHipotese,descartarHipotese,chaveHipotese,hipotesesManuais};

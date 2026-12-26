@@ -828,6 +828,19 @@
             const btn=document.createElement('button');btn.type='button';btn.className='cluster-info-link ks-expand-tests';btn.textContent=expanded?`Mostrar somente achados prioritários`:`Mostrar todos os ${fisicos.length} achados`;
             btn.addEventListener('click',()=>{estado.testesExpandidos[expandKey]=!expanded;renderizarMapeamentoRegioes();});div.appendChild(btn);
         }
+        // O que a entrevista já respondeu sobre esta hipótese: apoio à leitura; nenhum critério é marcado sozinho.
+        const daTeia=motor?.evidenciasDaTeia?.(idRegiao,item.id);
+        if(daTeia&&(daTeia.favor.length||daTeia.contra.length)){
+            const fio=document.createElement('div');fio.className='ks-fio-anamnese';
+            [['A favor na anamnese',daTeia.favor,'favor'],['Contra na anamnese',daTeia.contra,'contra']].forEach(([titulo,lista,tipo])=>{
+                if(!lista.length)return;
+                const bloco=document.createElement('div');bloco.className='is-'+tipo;
+                const rotulo=document.createElement('strong');rotulo.textContent=titulo;const ul=document.createElement('ul');
+                lista.forEach(r=>{const li=document.createElement('li');li.textContent=r.resposta;li.title=r.pergunta;ul.appendChild(li);});
+                bloco.append(rotulo,ul);fio.appendChild(bloco);
+            });
+            div.insertBefore(fio,sub.nextSibling);
+        }
         if(contextuais.length)div.appendChild(gruposContextuais);
         const ver=document.createElement('div');ver.className='cluster-veredito '+status;
         ver.textContent=status==='positivo'?'Achados compatíveis com esta ferramenta de investigação; não estabelece diagnóstico.':status==='negativo'?'Achados não sustentam esta ferramenta de investigação.':status==='inconclusivo'?'Inconclusivo com os dados atuais.':'Sem dados suficientes para orientar este eixo.';
@@ -1006,10 +1019,14 @@
         if(!candidatos.length){
             const vazio=document.createElement('div');vazio.className='ks-exam-empty';vazio.innerHTML='<strong>Nenhuma hipótese automática disponível</strong><span>Adicione uma hipótese do banco clínico para continuar a investigação.</span>';secao.appendChild(vazio);
         }
+        // A hipótese que lidera a teia já chega aberta; recolher continua sendo escolha do profissional.
+        const lider=window.KineSysMotorClinico3?.teia?.(window.KineSysMotorClinico3.ultimoPlano)?.find(t=>t.regiaoId===idRegiao)?.ranking?.[0]?.id;
+        const abrir=!Object.keys(estado.testesExpandidos).some(k=>k.startsWith('hipotese::'))&&candidatos.find(c=>c.item.id===lider);
+        if(abrir)estado.testesExpandidos[`hipotese::${chaveHipoteseKineSys(abrir)}`]=true;
         candidatos.forEach(candidato=>{
             const chave=chaveHipoteseKineSys(candidato),status=statusHipoteseKineSys(idRegiao,candidato);
             const expandKey=`hipotese::${chave}`,expandida=!!estado.testesExpandidos[expandKey],aprovada=estado.modoDirecao==='hipotese'&&estado.hipotesePrincipalAtiva===chave;
-            const envoltorio=document.createElement('article');envoltorio.className='differential-active ks-hypothesis-container'+(expandida?' is-expanded':'')+(aprovada?' is-approved':'');
+            const envoltorio=document.createElement('article');envoltorio.className='differential-active ks-hypothesis-container'+(expandida?' is-expanded':'')+(aprovada?' is-approved':'');envoltorio.dataset.hipotese=candidato.item.id;
             const cabeca=document.createElement('div');cabeca.className='ks-hypothesis-summary';cabeca.setAttribute('role','group');
             const identidade=document.createElement('div');identidade.className='ks-hypothesis-identity';
             const nome=document.createElement('strong');nome.textContent=String(candidato.item.nome||'').replace(/\s*[\u2014-]\s*cluster de exame\s*$/i,'');
@@ -1045,6 +1062,20 @@
         return card;
     };
 
+    // Painel da etapa 2 → cartão da hipótese: abre os testes dela sem aprovar nem marcar nada.
+    window.examinarHipoteseKineSys=function(idRegiao,idHipotese){
+        const estado=window.obterEstadoRegiao(idRegiao),candidato=catalogoRegiao232(idRegiao).find(c=>c.item.id===idHipotese);
+        if(!estado||!candidato)return false;
+        window.definirRegiaoAtivaAvaliacaoKineSys?.(idRegiao);
+        estado.testesExpandidos[`hipotese::${chaveHipoteseKineSys(candidato)}`]=true;
+        renderizarMapeamentoRegioes();
+        const cartao=Array.from(document.querySelectorAll('#container_clusters_regioes .ks-hypothesis-container')).find(c=>c.dataset.hipotese===idHipotese);
+        if(!cartao){abrirModalInvestigacao232(idRegiao,'catalogo',document.activeElement);return false;}
+        cartao.scrollIntoView?.({block:'start',behavior:'smooth'});
+        cartao.querySelector('.ks-hypothesis-chevron')?.focus({preventScroll:true});
+        return true;
+    };
+
     function selecionarDirecaoFenotipoSilencioso(estado,fen){
         estado.modoDirecao='fenotipo';estado.fenotipoOperacional=fen;estado.incertezaEspecifica=true;estado.incertezaClinicaAceita=false;estado.incertezaClinicaMotivo='rota_pos_operatoria';estado.hipotesePrincipalAtiva=null;estado.idClusterSuspeitaEscolhido=null;estado.diferencialAtivo=null;
     }
@@ -1069,6 +1100,8 @@
         // A revisão permanece obrigatória, mas sua ação pertence ao Relatório, não à etapa 2.
         atualizarRevisaoSegurancaNoRelatorio(contexto);
         window.KineSysExameLivre?.atualizarOpcoes();
+        window.KineSysMotorClinico3?.atualizarPainelExame?.();
+        window.KineSysFuncionalPlano?.renderizar?.();
         regioes.forEach(id=>{window.obterEstadoRegiao(id).ferramentaScrollPendente='';});
     };
 

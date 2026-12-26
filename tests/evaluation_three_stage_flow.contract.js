@@ -60,10 +60,14 @@ vm.runInNewContext(recuperarAchados+'\n'+unirRegioes,reportContext);
 assert.deepStrictEqual(Array.from(reportContext.regioesParaSintese()),['lombar'],'somente achados pertencentes à HMA atual devem seguir para o relatório; resultados antigos não podem contaminar a nova avaliação');
 
 assert.match(screen,/id="subtela_diagnostico"[\s\S]*id="ks-laudo-card"/,'a etapa 3 deve manter o relatório editável');
-assert.match(screen,/id="ks-laudo-card"[\s\S]*Finalizar e salvar avaliação[\s\S]*id="card_restricoes_posop"/,'a finalização deve permanecer disponível dentro do relatório');
+assert.match(screen,/id="ks-laudo-card"[\s\S]*Finalizar e salvar avaliação/,'a finalização deve permanecer disponível dentro do relatório');
 assert.match(screen,/id="card_alertas_consolidados" hidden style="display:none !important"/,'painéis auxiliares devem ficar ocultos na etapa 3');
-assert.match(screen,/id="card_restricoes_posop" hidden style="display:none !important"/,'restrições devem continuar persistíveis sem aparecer como item da etapa 3');
-const etapa3=screen.slice(screen.indexOf('id="subtela_diagnostico"'),screen.indexOf('id="card_restricoes_posop"'));
+// Decisão do usuário (26/12/2026): restrições pós-operatórias são registradas na etapa 1, junto de Cirurgias.
+const etapa1=screen.slice(screen.indexOf('id="subtela_triagem"'),screen.indexOf('id="subtela_mapeamento"'));
+assert.match(etapa1,/data-context-key="cirurgias"[\s\S]*id="card_restricoes_posop"[\s\S]*id="posop_ativo"/,'restrições ficam na pergunta de cirurgias');
+assert.doesNotMatch(etapa1,/id="card_restricoes_posop"[^>]*(?:hidden|display:none)/,'e ficam acessíveis');
+const etapa3=screen.slice(screen.indexOf('id="subtela_diagnostico"'));
+assert.doesNotMatch(etapa3,/posop_/,'restrições não aparecem como item da etapa 3');
 assert.match(screen,/id="step_indicador_3"[^>]*><span[^>]*>3<\/span><span>Finalização<\/span>/);
 assert.match(etapa3,/id="avaliacao_diagnostico_profissional"/,'o diagnóstico profissional deve ser registrado junto do relatório');
 assert.equal((screen.match(/id="avaliacao_diagnostico_profissional"/g)||[]).length,1);
