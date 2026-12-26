@@ -67,6 +67,7 @@ const KineSysLogin = (() => {
         if(usuarioLogado?.id===profile.id && usuarioLogado.tipo===normalize(profile.tipo))return entradaPendente;
         if(usuarioLogado){location.reload();return;}
         usuarioLogado={...profile,tipo:normalize(profile.tipo)};persistirSessao(usuarioLogado);clearPending();
+        if(typeof window!=='undefined')window.KineSysBloqueio?.conferir();
         mostrarFeedbackLogin('');entradaPendente=Promise.resolve(liberarAcessoSistema());return entradaPendente;
     }
     async function activate(profile) {
@@ -86,6 +87,8 @@ const KineSysLogin = (() => {
         if(active)await enter(active);
         else {if(usuarioLogado){location.reload();return;}usuarioLogado=null;sincronizarEstadoAutenticacaoVisual();navegarPara('tela_login');}
     }
+    // Quem acabou de digitar a senha não é bloqueado pelo prazo da visita anterior.
+    function entradaComSenha(){if(typeof window!=='undefined')window.KineSysBloqueio?.entrou();}
     async function login() {
         if(busy || recovery)return;
         if(!pending.length && !el('login_form').reportValidity())return;
@@ -99,7 +102,7 @@ const KineSysLogin = (() => {
                 const chosen=pending.find(p=>String(p.id)===el('login_perfil').value);
                 const {data,error}=await _supabase.auth.getUser();
                 if(error || data?.user?.id!==pendingUser || !chosen)throw new Error('Sua sessão mudou. Entre novamente.');
-                await activate(chosen);record('entrada','sucesso',started);return;
+                entradaComSenha();await activate(chosen);record('entrada','sucesso',started);return;
             }
             const email=el('login_email').value.trim().toLowerCase(),password=el('login_senha').value;
             if(!_supabase)throw new Error('Serviço de autenticação indisponível.');
@@ -109,7 +112,7 @@ const KineSysLogin = (() => {
             record('credenciais','sucesso',started);stage='perfis';
             const profiles=(await rpc('kinesys_meus_perfis') || []).filter(p=>known(p.tipo));
             if(!profiles.length){await _supabase.auth.signOut({scope:'local'});throw new Error('Esta conta não possui nenhum perfil ativo no KineSys. Procure o administrador da clínica.');}
-            if(profiles.length===1){stage='ativacao';await activate(profiles[0]);record('entrada','sucesso',started);return;}
+            if(profiles.length===1){stage='ativacao';entradaComSenha();await activate(profiles[0]);record('entrada','sucesso',started);return;}
             pending=profiles.slice().sort((a,b)=>profileLabel(a).localeCompare(profileLabel(b),'pt-BR',{sensitivity:'base'}));
             loginPerfisDisponiveis=[...pending];pendingUser=data.user.id;
             el('login_perfil').replaceChildren(new Option('Selecione seu perfil',''),...pending.map(p=>new Option(profileLabel(p),String(p.id))));

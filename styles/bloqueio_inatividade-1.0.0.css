@@ -1,0 +1,14 @@
+/* Tela de bloqueio por inatividade: opaca, para não deixar dado de paciente visível. */
+.ks-bloqueio { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: var(--ks-bg, #F4F7F6); color: #173B45; overflow: auto; }
+.ks-bloqueio[open] { display: grid; place-items: center; }
+.ks-bloqueio::backdrop { background: #F4F7F6; }
+.ks-bloqueio-cartao { width: 100%; max-width: 380px; display: grid; gap: 14px; padding: 28px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #D9E4E1; border-radius: 12px; }
+.ks-bloqueio-cartao h2 { margin: 0; font-size: 21px; line-height: 1.25; }
+.ks-bloqueio-cartao p { margin: 0; color: #345158; }
+.ks-bloqueio-cartao .ks-bloqueio-conta { font-weight: 700; color: #173B45; }
+.ks-bloqueio-cartao .input-group { margin: 0; }
+.ks-bloqueio-cartao input { width: 100%; box-sizing: border-box; }
+.ks-bloqueio-cartao .btn-primary { width: 100%; margin: 0; }
+.ks-bloqueio-cartao .ks-bloqueio-aviso { min-height: 24px; color: #A53B33; }
+.ks-bloqueio-sair { min-height: 44px; border: 0; background: none; color: #1E756F; font: inherit; font-weight: 700; cursor: pointer; }
+.ks-bloqueio-sair:focus-visible { outline: 2px solid #1E756F; outline-offset: 2px; border-radius: 8px; }
