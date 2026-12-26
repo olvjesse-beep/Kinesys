@@ -409,3 +409,11 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 - Não recolocar “houve resposta positiva”, “critério registrado”, “Na avaliação de…”, siglas de catálogo ou barras no texto. A ausência não confirmada não vira presença. A gramática anterior permanece para textos sem redação cadastrada.
 - A suspeita aparece uma vez: na conclusão, com a conduta, quando o critério foi atingido; junto do exame, com a ressalva, quando não foi. Diagnóstico do profissional prevalece e texto manual ou revisado não muda.
 - Frase reunida guarda a origem de todas as respostas e a auditoria exige a frase inteira. Executar `evaluation_report_prose.test.cjs` na barreira hospedada.
+
+## Aba Relatórios — 26/12/2026
+
+- Conforme pedido do usuário, os relatórios da aba são montados com o que está no prontuário por `src/reports/relatorio_prontuario-1.0.0.js`, sem serviço externo. Parte sem registro não aparece; nada é completado. O gerador externo fica recolhido, é opcional e não recebe o nome do paciente.
+- O texto da avaliação vem do laudo salvo: separado por assunto quando não foi editado; inteiro e literal quando o profissional editou. Laudo de outro paciente é ignorado. Suspeita aparece como “Conclusão da avaliação”; “Diagnóstico fisioterapêutico” só com o diagnóstico escrito pelo profissional.
+- Evolução e alta comparam a avaliação inicial com a reavaliação e a última medida, sempre com data. Zero é medida; ausência é “Não medido”. O sistema não declara melhora clínica, alta nem recomendação: isso é texto do profissional.
+- Empresa ou convênio começa só com o acompanhamento; diagnóstico, atividades e plano entram por escolha. História, exame, medicação e intercorrências não são oferecidos nesse documento.
+- Trocar de paciente, conta ou clínica apaga imediatamente texto, observações e prévia. Texto editado só é descartado após confirmação. Executar `relatorio_prontuario.test.cjs` na barreira hospedada.

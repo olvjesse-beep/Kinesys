@@ -91,6 +91,18 @@
                 'src/finance/financeiro_lancamentos-1.20.0.js?v=20260904-integracao-r1&audit=20261026-completa-r1'
             ])
         }),
+        tela_relatorio:Object.freeze({
+            id:'relatorio',
+            styles:Object.freeze([
+                'styles/relatorio_prontuario-1.0.0.css?v=20261226-r1'
+            ]),
+            scripts:Object.freeze([
+                'src/reports/relatorio_prontuario-1.0.0.js?v=20261226-r1'
+            ]),
+            afterLoad(){
+                window.KineSysRelatorioProntuario?.iniciar();
+            }
+        }),
         tela_exercicios:Object.freeze({
             id:'exercicios',
             fragment:'screens/tela_exercicios.html?v=20261221-atm-r1',

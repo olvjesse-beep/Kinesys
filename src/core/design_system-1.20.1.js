@@ -744,14 +744,9 @@
     function prepararRelatorio(){
         const tela=document.getElementById('tela_relatorio');if(!tela||document.getElementById('ks_report_workspace'))return;const card=tela.querySelector(':scope > .card');if(!card)return;
         card.classList.add('ks-report-shell');const oldHead=card.querySelector(':scope > .card-header');if(oldHead)oldHead.remove();
-        const workspace=document.createElement('div');workspace.id='ks_report_workspace';workspace.className='ks-report-workspace';const left=document.createElement('div');left.className='ks-report-config';const right=document.createElement('div');right.className='ks-report-editor';right.innerHTML='<div class="ks-report-placeholder"><span class="ks-eyebrow">DOCUMENTO</span><h3>A prévia do documento aparecerá aqui</h3><p>Escolha o paciente e o tipo de documento. Para relatórios, gere ou edite o texto antes de montar para impressão.</p></div>';
+        const workspace=document.createElement('div');workspace.id='ks_report_workspace';workspace.className='ks-report-workspace';const left=document.createElement('div');left.className='ks-report-config';const right=document.createElement('div');right.className='ks-report-editor';right.innerHTML='<div class="ks-report-placeholder"><h3>Nenhum documento gerado</h3><p>Escolha o documento e o que ele deve conter.</p></div>';
         const official=document.getElementById('bloco_relatorio_oficial');if(official){right.appendChild(official);official.classList.add('ks-report-official');}
         [...card.children].forEach(ch=>{if(ch!==workspace && ch!==official)left.appendChild(ch);});workspace.append(left,right);card.appendChild(workspace);
-        const bloco=document.getElementById('bloco_ia');if(bloco&&!bloco.querySelector('.ks-report-advanced')){
-            const opts=bloco.querySelector('.ai-options-grid'),checks=bloco.querySelector('.checkbox-group');
-            if(opts&&checks){const adv=document.createElement('details');adv.className='ks-report-advanced';adv.innerHTML='<summary>Opções do relatório</summary><div class="ks-report-advanced-body"></div>';const body=adv.querySelector('.ks-report-advanced-body');body.append(opts,checks);bloco.insertBefore(adv,bloco.firstChild);}
-        }
-        const observer=new MutationObserver(()=>{const ph=right.querySelector('.ks-report-placeholder');if(ph&&official&&getComputedStyle(official).display!=='none')ph.style.display='none';});if(official)observer.observe(official,{attributes:true,attributeFilter:['style','class']});
         if(typeof window.onTipoDocumentoChange==='function')setTimeout(()=>window.onTipoDocumentoChange(),0);
     }
 
