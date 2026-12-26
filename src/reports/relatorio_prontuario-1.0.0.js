@@ -200,7 +200,6 @@
         pedido++;doc=null;editado=false;esconderPrevia();
         const campo=node('rel_documento_oficial');if(campo){campo.value='';delete campo.dataset.origemDocumento;}
         const v=node('painel_validacao_ia');if(v){v.style.display='none';v.innerHTML='';}
-        const s=node('status_gemini');if(s){s.style.display='none';s.textContent='';}
         window.__kinesysUltimoContextoRelatorio=null;desenharDocumento();
     }
     async function podeDescartar(){
@@ -261,15 +260,6 @@
         window.__kinesysUltimoContextoRelatorio={contexto:{linhas:linear().split('\n'),meta:r.meta},rascunho:opcoes().nota};
         sincronizar();desenharDocumento();avisarMudanca();
         if(window.matchMedia?.('(max-width:1100px)').matches)node('bloco_relatorio_oficial')?.scrollIntoView({behavior:'smooth',block:'start'});
-    }
-    /* Texto vindo do gerador externo: separa pelos títulos e entra no mesmo editor. */
-    function receberTexto(t,idPaciente){
-        if(String(idPaciente)!==pacienteId())return false;
-        const secoes=[];let s=null;
-        texto(t).split('\n').forEach(l=>{const titulo=typeof normalizarTituloSecaoRelatorio==='function'?normalizarTituloSecaoRelatorio(l):null;if(titulo){s={id:'externo',titulo,texto:'',tabela:null};secoes.push(s);}else{if(!s){if(!l.trim())return;s={id:'externo',titulo:'',texto:'',tabela:null};secoes.push(s);}s.texto+=l+'\n';}});
-        secoes.forEach(x=>{x.texto=x.texto.trim();});
-        const r=paciente?compor(paciente,opcoes()):{meta:{},pendencias:[]};
-        doc={...r,secoes:secoes.filter(x=>x.texto),pendencias:[],origem:'ia'};dono=donoAtual();editado=false;esconderPrevia();sincronizar();desenharDocumento();avisarMudanca();return true;
     }
     const linear=()=>arr(doc?.secoes).map(s=>[s.titulo,arr(s.tabela?.linhas).map(l=>l.join(' | ')).join('\n'),s.texto].filter(Boolean).join('\n')).join('\n\n');
     function sincronizar(){const c=node('rel_documento_oficial');if(c){c.value=linear();c.dataset.origemDocumento=doc?.origem+(editado?'_editado':'');}}
@@ -334,5 +324,5 @@
         if(!node('rel_modelos')||node('rel_modelos').dataset.pronto)return;node('rel_modelos').dataset.pronto='1';
         desenharModelos();node('rel_avaliacao_base')?.addEventListener('change',desenharOpcoes);node('rel_evolucoes_qtd')?.addEventListener('change',desenharOpcoes);
     }
-    window.KineSysRelatorioProntuario=Object.freeze({compor,html,modelos:()=>MODELOS.map(m=>({id:m.id,nome:m.nome})),conclusao:p=>conclusaoDe(avaliacoesDe(p).pop(),p?.id)?.texto||'',iniciar,gerar,montar,novaSecao,receberTexto,sincronizarPaciente});
+    window.KineSysRelatorioProntuario=Object.freeze({compor,html,modelos:()=>MODELOS.map(m=>({id:m.id,nome:m.nome})),conclusao:p=>conclusaoDe(avaliacoesDe(p).pop(),p?.id)?.texto||'',iniciar,gerar,montar,novaSecao,sincronizarPaciente});
 })();

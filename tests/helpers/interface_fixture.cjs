@@ -29,7 +29,7 @@ function fecharMenu(){} function idadeNumericaPaciente(p){return p.idade;} funct
 function obterPacientesSalvos(){return Promise.resolve([]);} function obterAvaliacoes(p){return p?.avaliacoes||[];} function obterAvaliacaoMaisRecente(){return null;}
 function carregarHistoricoEvolucao(){} function renderizarLinhaTempoClinicaCompleta(){} function onTipoDocumentoChange(){document.getElementById('campos_comparecimento').style.display='block';document.getElementById('bloco_ia').style.display='none';}
 function sincronizarPacienteRelatorio(){return Promise.resolve('qa1');}
-${core.slice(core.indexOf('function formatarDataPorExtenso('),core.indexOf('function normalizarTituloSecaoRelatorio('))}
+${core.slice(core.indexOf('function formatarDataPorExtenso('),core.indexOf('async function montarDocumentoComparecimento('))}
 ${core.slice(core.indexOf('async function montarDocumentoComparecimento('),core.indexOf('const PROMPT_SISTEMA_RELATORIO_FISIOTERAPEUTICO'))}
 function renderizarPainelAgenda(){} function atualizarIndicadorEscopoAgenda(){} function atualizarMarcadorAgoraAgenda(){}
 function obterContextoAvaliacaoKineSys(){return {pacienteId:'qa1',clinicaId:'qa-clinica',usuarioId:'qa-admin',avaliacaoId:'',revisao:1};} function agendarAutosaveKineSys(){}

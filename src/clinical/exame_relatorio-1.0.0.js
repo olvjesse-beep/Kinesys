@@ -9,7 +9,7 @@
     let indice=null,nomes=null;
     function modelo(texto){
         const banco=window.KineSysExameRedacao;if(!banco)return null;
-        if(!indice)indice=new Map(Object.entries(banco.testes).map(([t,m])=>[chave(t),m]));
+        if(!indice)indice=new Map(Object.entries({...banco.testes,...window.KineSysExamePartes?.redacao}).map(([t,m])=>[chave(t),m]));
         return indice.get(chave(texto))||null;
     }
     function nomeDaCondicao(nome){

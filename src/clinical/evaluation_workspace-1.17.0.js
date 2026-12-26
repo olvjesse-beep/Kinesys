@@ -777,7 +777,7 @@
         ['cirurgias','medicamentos'].forEach(tipo=>{const itens=d.complementos[tipo+'Itens']||[];if(itens.length)fontes.push({campo:'tags_'+tipo,valor:itens,tratamento:'regra_documental'});});
         Object.entries(d.contextoAnamnese?.estados||{}).forEach(([grupo,valor])=>fontes.push({campo:'contextoAnamnese.estados.'+grupo,valor,tratamento:'estado_documental'}));
         Object.entries(d.contextoAnamnese?.campos||{}).filter(([id,v])=>v&&!d.campos[id]).forEach(([campo,valor])=>fontes.push({campo,valor,tratamento:'conferir_integracao'}));
-        d.achados.forEach(e=>(e.achados||[]).forEach((a,indice)=>{
+        examesNarrados(d).forEach(e=>(e.achados||[]).forEach((a,indice)=>{
             if(!RESULTADO_LAUDO[a.resultado])return;
             const id=`exame:${fatos.length}`;
             fatos.push({id,tipo:'exame',categoria:'exame',teste:a.texto,resultado:a.resultado,regiao:e.regiao,regiaoId:e.regiaoId,eixoId:e.id||'',origens:[{campo:'mapeamento',eixoId:e.id||'',indice}],redacao:fraseDoResultadoRegistrado(a.texto,a.resultado),equivalentes:[a.texto,descricaoDocumentalDoAchado(a.texto)]});
@@ -1203,9 +1203,12 @@
     }
     function regioesSemResultados(d){return (d.regioesSelecionadas||[]).filter(r=>!d.achados.some(a=>(a.regiaoId===r.id||normalizar(a.regiao)===normalizar(r.nome))&&(a.achados||[]).some(x=>RESULTADO_LAUDO[x.resultado]))&&!(d.exameLivre||[]).some(a=>documentarExameLivreNoLaudo(a).trechos.some(t=>t.realizado&&!t.localizacaoDivergente&&t.regiaoId===r.id)));}
 
+    // Teste que reúne achados: o texto e a auditoria usam o resultado de cada achado; o critério continua um só na correlação.
+    const achadosNarrados=itens=>(itens||[]).flatMap(a=>a.partes?.length?a.partes.map(p=>({...a,partes:undefined,texto:p.texto,resultado:p.resultado,testeReunido:a.texto})):[a]);
+    const examesNarrados=d=>(d.achados||[]).map(i=>({...i,achados:achadosNarrados(i.achados)}));
     function oracoesDoExame(d,regiao){
         const resultados=[];
-        d.achados.filter(i=>normalizar(i.regiao)===normalizar(regiao)).forEach(i=>(i.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]&&!(a.resultado==='positivo'&&/^atrofia\b.*\bou contexto de\b/i.test(a.texto))).forEach(a=>{
+        examesNarrados(d).filter(i=>normalizar(i.regiao)===normalizar(regiao)).forEach(i=>(i.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]&&!(a.resultado==='positivo'&&/^atrofia\b.*\bou contexto de\b/i.test(a.texto))).forEach(a=>{
             const fato={teste:limparTextoClinico(a.texto),resultado:a.resultado};
             if(!resultados.some(x=>normalizar(x.teste)===normalizar(fato.teste)&&x.resultado===fato.resultado))resultados.push(fato);
         }));
@@ -1223,7 +1226,7 @@
     }
     function secaoExame(d,regiaoFiltro,separarAmbiguidades=false){
         const porRegiao=new Map();
-        d.achados.forEach(item=>{
+        examesNarrados(d).forEach(item=>{
             if(regiaoFiltro&&normalizar(item.regiao)!==normalizar(regiaoFiltro))return;
             const feitos=(item.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]&&!(separarAmbiguidades&&a.resultado==='positivo'&&/^atrofia\b.*\bou contexto de\b/i.test(a.texto)));
             if(!feitos.length)return;
@@ -1243,7 +1246,7 @@
         return blocos.join('\n\n');
     }
     function secaoAmbiguidadesDoExame(d,regiaoFiltro){
-        const itens=d.achados.filter(item=>!regiaoFiltro||normalizar(item.regiao)===normalizar(regiaoFiltro))
+        const itens=examesNarrados(d).filter(item=>!regiaoFiltro||normalizar(item.regiao)===normalizar(regiaoFiltro))
             .flatMap(item=>(item.achados||[]).filter(a=>a.resultado==='positivo'&&/^atrofia\b.*\bou contexto de\b/i.test(a.texto)).map(a=>descricaoDocumentalDoAchado(a.texto)));
         return valoresUnicos(itens).map(descricao=>fraseClinica(`O registro referente à ${minusculaInicial(descricao)} não distingue qual dessas situações foi identificada. Essa informação precisa ser especificada antes de integrar a conclusão clínica`)).join(' ');
     }
@@ -1338,7 +1341,7 @@
     }
     function conflitosDoExame(d){
         const resultados=new Map();
-        d.achados.forEach(item=>(item.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]).forEach(a=>{
+        examesNarrados(d).forEach(item=>(item.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]).forEach(a=>{
             const chave=`${normalizar(item.regiao)}|${normalizar(a.lado||item.lado)}|${normalizar(a.texto)}`;
             if(!resultados.has(chave))resultados.set(chave,{teste:limparTextoClinico(a.texto),valores:new Set()});
             resultados.get(chave).valores.add(a.resultado);
@@ -1424,7 +1427,7 @@
         if((d.exameLivre||[]).some(r=>documentarExameLivreNoLaudo(r).trechos.some(t=>t.localizacaoDivergente)))exameLivrePendente.push('Confira a região selecionada e a localização dos testes digitados; a classificação original foi preservada.');
         if((d.exameLivre||[]).some(r=>documentarExameLivreNoLaudo(r).trechos.some(t=>t.tipoDocumental==='exame_livre'&&!t.regiaoId)))exameLivrePendente.push('Há achados digitados sem localização esclarecida. Confira a origem; nenhuma região foi presumida no relatório.');
         (d.exameLivre||[]).filter(r=>String(r.texto||'').trim()).forEach(r=>{documentarExameLivreNoLaudo(r).trechos.forEach(t=>{if(!normalizar(texto).includes(normalizar(t.texto)))testesAusentes.push(t.textoOriginal);});});
-        d.achados.forEach(item=>(item.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]).forEach(a=>{if(!normalizar(texto).includes(normalizar(a.texto))&&!normalizar(texto).includes(normalizar(descricaoDocumentalDoAchado(a.texto)))&&!normalizar(texto).includes(normalizar(fraseDoResultadoRegistrado(a.texto,a.resultado)))&&!oracoesDoExame(d,item.regiao).some(o=>normalizar(texto).includes(normalizar(o.texto))&&o.testes.some(t=>normalizar(t.teste)===normalizar(limparTextoClinico(a.texto))&&t.resultado===a.resultado)))testesAusentes.push(limparTextoClinico(a.texto));}));
+        examesNarrados(d).forEach(item=>(item.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]).forEach(a=>{if(!normalizar(texto).includes(normalizar(a.texto))&&!normalizar(texto).includes(normalizar(descricaoDocumentalDoAchado(a.texto)))&&!normalizar(texto).includes(normalizar(fraseDoResultadoRegistrado(a.texto,a.resultado)))&&!oracoesDoExame(d,item.regiao).some(o=>normalizar(texto).includes(normalizar(o.texto))&&o.testes.some(t=>normalizar(t.teste)===normalizar(limparTextoClinico(a.texto))&&t.resultado===a.resultado)))testesAusentes.push(limparTextoClinico(a.texto));}));
         const conflitos=conflitosDoExame(d);
         const relato=extrairFatosDoRelato(primeiroCampo(d,['paciente_hma','hma']));planejarRelato(relato);
         const relatoAusente=relato.fatos.filter(f=>![f.redacao,coordenarRelatoMesmoSujeito(f.redacao),...(f.realizacoes||[])].some(t=>normalizar(texto).includes(normalizar(t)))).map(f=>f.redacao);
@@ -1435,7 +1438,7 @@
         const regioesPendentes=regioesSemResultados(d).map(r=>r.nome);
         const hipotesesSemVinculo=construirCorrelacoes(d).filter(c=>c.semVinculo).map(c=>c.hipoteseAnamnese||c.regiao);
         const trechosParaConferir=frasesDoRelato(primeiroCampo(d,['paciente_hma','hma'])).filter(frase=>/\bao dor\b/i.test(frase));
-        const ambiguidades=d.achados.flatMap(item=>(item.achados||[]).filter(a=>a.resultado==='positivo'&&/^atrofia\b.*\bou contexto de\b/i.test(a.texto)).map(a=>limparTextoClinico(a.texto)));
+        const ambiguidades=examesNarrados(d).flatMap(item=>(item.achados||[]).filter(a=>a.resultado==='positivo'&&/^atrofia\b.*\bou contexto de\b/i.test(a.texto)).map(a=>limparTextoClinico(a.texto)));
         return {ok:!pendencias.length&&!testesAusentes.length&&!conflitos.length&&!relatoAusente.length&&!ambiguidades.length&&!contextoAusente.length&&!listasAusentes.length&&!contextoPendente.length&&!regioesPendentes.length&&!trechosParaConferir.length&&!hipotesesSemVinculo.length&&!exameLivrePendente.length,pendencias,testesAusentes:valoresUnicos(testesAusentes),relatoAusente,conflitos,ambiguidades,contextoAusente,listasAusentes,contextoPendente,regioesPendentes,trechosParaConferir,hipotesesSemVinculo,exameLivrePendente};
     }
     function textoBase(d){

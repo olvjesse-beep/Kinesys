@@ -152,6 +152,7 @@ jobs:
           node tests/radar_teia.test.cjs
           node tests/entrevista_cobertura.test.cjs
           node tests/evaluation_report_prose.test.cjs
+          node tests/exame_partes.test.cjs
           node tests/relatorio_prontuario.test.cjs
           node tests/radar_armadilhas.test.cjs
           node tests/radar_rodadas_dez2026.test.cjs

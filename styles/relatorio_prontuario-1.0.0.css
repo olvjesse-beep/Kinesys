@@ -12,10 +12,6 @@
 #tela_relatorio .rel-secao-opcao{display:flex;align-items:center;gap:10px;margin:0;padding:6px 2px;cursor:pointer;font-size:var(--kds-font-ui);font-weight:500;color:var(--kds-text)}
 #tela_relatorio .rel-vazio{margin:4px 0;color:var(--kds-muted);font-size:var(--kds-font-label)}
 #tela_relatorio .rel-acoes{margin-top:14px;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-#tela_relatorio .rel-externo{margin-top:16px;padding-top:10px;border-top:1px solid var(--kds-line-soft)}
-#tela_relatorio .rel-externo>summary{cursor:pointer;padding:4px 0;font-size:var(--kds-font-label);font-weight:600;color:var(--kds-muted)}
-#tela_relatorio .rel-externo .actions{gap:8px;flex-wrap:wrap}
-#tela_relatorio #status_gemini{margin-top:10px;font-size:var(--kds-font-label);color:var(--kds-muted)}
 #tela_relatorio .rel-doc-nome{margin:0 0 4px;font-size:var(--kds-font-heading-sm);color:var(--kds-text)}
 #tela_relatorio .rel-pendencias{margin:10px 0 0;padding:10px 12px 10px 28px;border-left:3px solid var(--kds-warning);background:var(--kds-warning-soft);font-size:var(--kds-font-label);color:var(--kds-text)}
 #tela_relatorio .rel-doc-secao{padding:16px 0 12px;border-bottom:1px solid var(--kds-line-soft)}

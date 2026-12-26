@@ -153,7 +153,7 @@
             const atual=eixo.achados[t.indice];
             if(atual&&resultadoValido(atual.resultado)&&atual.resultado!==r.resultado){
                 eixo.divergenciaExameLivre=true;
-                eixo.achados[t.indice]={...atual,resultado:'inconclusivo',origensLivres:[...(atual.origensLivres||[]),r.id]};
+                eixo.achados[t.indice]={...atual,partes:undefined,resultado:'inconclusivo',origensLivres:[...(atual.origensLivres||[]),r.id]};
             }else if(atual&&!eixo.divergenciaExameLivre)eixo.achados[t.indice]={...atual,resultado:r.resultado,origensLivres:[...(atual.origensLivres||[]),r.id]};
         });return saida;
     }

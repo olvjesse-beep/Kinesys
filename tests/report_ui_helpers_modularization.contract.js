@@ -10,7 +10,6 @@ const mod = fs.readFileSync('src/reports/report_ui_helpers_core-1.0.0.js','utf8'
 
 const funcoes = [
   'montarDocumentoComTimbrado',
-  'endpointGemini',
   'minutosEntreHoras',
   'atualizarDuracaoComparecimento',
   'formatarDataBR'
@@ -77,8 +76,7 @@ assert.equal(context.minutosEntreHoras('09:30','08:00'), null);
 assert.equal(context.minutosEntreHoras('','09:00'), null);
 assert.equal(context.formatarDataBR('2026-09-11'), '11/09/2026');
 assert.equal(context.formatarDataBR('texto'), 'texto');
-assert.equal(context.endpointGemini('gemini 2.5/flash'),
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini%202.5%2Fflash:generateContent');
+assert.equal(context.endpointGemini,undefined,'nenhum relatório é enviado a serviço externo');
 
 context.atualizarDuracaoComparecimento();
 assert.equal(duracao.value, '1h 30min');

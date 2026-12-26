@@ -673,3 +673,11 @@
 @media (max-width:560px){#tela_avaliacao#tela_avaliacao .ks-part-linha{grid-template-columns:minmax(0,1fr)}#tela_avaliacao#tela_avaliacao .ks-part-linha input{font-size:16px}#tela_avaliacao#tela_avaliacao .ks-part-opcoes button{min-height:44px}#tela_avaliacao#tela_avaliacao .ks-particularidades{padding:16px!important}}
 
 #tela_avaliacao#tela_avaliacao #subtela_triagem #ks30_entrevista .ks30-teia-caminho button>*:last-child{color:#fff!important}
+
+/* Teste que reúne achados: título do teste e um resultado por achado. */
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha.ks-achado-conjunto{border-bottom:0!important;padding-bottom:2px!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha.ks-achado-conjunto>span:only-child{grid-column:1 / -1}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha.ks-achado-parte{padding:5px 0 5px 14px!important;border-bottom:0!important;font-weight:400!important}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha.ks-achado-parte:has(+ :not(.ks-achado-parte)){border-bottom:1px dashed var(--a9-linha)!important;padding-bottom:10px!important}
+.ks-modal-test-row.ks-achado-conjunto>span:only-child{grid-column:1 / -1}
+.ks-modal-test-row.ks-achado-parte{margin-left:14px}

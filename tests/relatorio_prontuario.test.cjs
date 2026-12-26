@@ -33,6 +33,12 @@ assert.match(sec(evo,'evolucao').texto,/de 7\/10 na avaliação para 0\/10 na se
 assert.match(sec(evo,'evolucao').texto,/registrado como melhor; a dor foi 0\/10 durante os exercícios\./);
 assert.deepEqual(plano(sec(evo,'medidas').tabela.linhas),[['Dor (EVA)','7/10','0/10 (15/12/2026)'],['Flexão do joelho, lado direito','95 graus','130 graus'],['Subir escadas (PSFS)','0/10','8/10']]);
 assert.match(sec(evo,'ocorrencias').texto,/^12\/11\/2026, nova intercorrência: queda em casa\.$/);
+/* Os quatro relatos da evolução chegam ao relatório com o detalhe registrado. */
+{
+    const q=JSON.parse(JSON.stringify(p));q.evolucoes[1].dadosEstruturados.mudancasDetalhes={novoExame:'radiografia do joelho',novaIntercorrencia:'queda em casa',mudancaMedicacao:'suspendeu o anti-inflamatório',novoAlerta:'febre'};
+    const t=sec(R.compor(q,{modelo:'evolucao',registros:3}),'ocorrencias').texto;
+    for(const x of ['radiografia do joelho','queda em casa','suspendeu o anti-inflamatório','febre'])assert(t.includes(x),x);
+}
 assert.equal(sec(evo,'registros').texto,'12/11/2026: Bicicleta.\n\n15/12/2026: Leg press 40 kg.');
 assert.doesNotMatch(tudo(evo),/outro episódio|9\/10|undefined|null|NaN/);
 
@@ -68,8 +74,7 @@ const h=R.html({...evo,secoes:[{titulo:'<b>T</b>',texto:'a<script>\n\nb',tabela:
 assert.doesNotMatch(h,/<script|<b>|<i>/);assert.match(h,/Avaliação<\/span><span>10\/11\/2026/);assert.match(h,/Reavaliação<\/span><span>10\/12\/2026/);
 assert.equal(JSON.stringify(p),antes,'montar relatório não altera o prontuário');
 
-const core=fs.readFileSync(path.join(root,'src/core/script-1.18.0.js'),'utf8'),ext=core.slice(core.indexOf('async function gerarDocumentoComIA('),core.indexOf('/* ================= 1.6'));
-assert.doesNotMatch(ext,/nome:p\.nome/,'o gerador externo não recebe o nome');assert.match(ext,/receberTexto\(resultado\.texto, pacienteId\)\) return;/);
+assert.doesNotMatch(src,/fetch\(|functions\.invoke|receberTexto/,'a montagem não chama serviço externo');
 
 (async()=>{
     if(!process.env.JSDOM_MODULE){console.log('relatorio_prontuario: composição OK (tela na etapa DOM)');return;}
@@ -93,7 +98,6 @@ assert.doesNotMatch(ext,/nome:p\.nome/,'o gerador externo não recebe o nome');a
     ativo='p2';await K.montar();assert.equal(montados.length,1,'não monta texto de uma pessoa com o nome de outra');
     K.sincronizarPaciente(null);assert.equal($('rel_documento_oficial').value,'');assert.equal($('rel_rascunho_rapido').value,'');assert.equal($('rel_doc_secoes').children.length,0);
     K.sincronizarPaciente(banco.p1);assert.equal($('rel_secoes').querySelectorAll('input').length,0,'resposta atrasada da pessoa anterior é ignorada');
-    assert.equal(K.receberTexto('Contexto clínico\nTexto','p1'),false);
     // Troca durante a consulta.
     ativo='p1';K.sincronizarPaciente(banco.p1);let solta;espera=new Promise(r=>{solta=r;});const g=K.gerar();ativo='p2';K.sincronizarPaciente(banco.p2);solta();await g;espera=null;
     assert.equal($('rel_doc_secoes').children.length,0);

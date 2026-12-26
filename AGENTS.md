@@ -412,8 +412,15 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 
 ## Aba Relatórios — 26/12/2026
 
-- Conforme pedido do usuário, os relatórios da aba são montados com o que está no prontuário por `src/reports/relatorio_prontuario-1.0.0.js`, sem serviço externo. Parte sem registro não aparece; nada é completado. O gerador externo fica recolhido, é opcional e não recebe o nome do paciente.
+- Conforme pedido do usuário, os relatórios da aba são montados com o que está no prontuário por `src/reports/relatorio_prontuario-1.0.0.js`, sem serviço externo. Parte sem registro não aparece; nada é completado. O gerador externo (Gemini) foi retirado por decisão do usuário; não recolocar provedor externo nesta aba.
 - O texto da avaliação vem do laudo salvo: separado por assunto quando não foi editado; inteiro e literal quando o profissional editou. Laudo de outro paciente é ignorado. Suspeita aparece como “Conclusão da avaliação”; “Diagnóstico fisioterapêutico” só com o diagnóstico escrito pelo profissional.
 - Evolução e alta comparam a avaliação inicial com a reavaliação e a última medida, sempre com data. Zero é medida; ausência é “Não medido”. O sistema não declara melhora clínica, alta nem recomendação: isso é texto do profissional.
 - Empresa ou convênio começa só com o acompanhamento; diagnóstico, atividades e plano entram por escolha. História, exame, medicação e intercorrências não são oferecidos nesse documento.
 - Trocar de paciente, conta ou clínica apaga imediatamente texto, observações e prévia. Texto editado só é descartado após confirmação. Executar `relatorio_prontuario.test.cjs` na barreira hospedada.
+
+## Testes que reúnem achados — 26/12/2026
+
+- Conforme pedido do usuário, na etapa 2 um teste que junta achados mostra uma linha por achado, cada uma com resultado próprio (`database/exame_partes-1.0.0.js`). O relatório e o prontuário descrevem o resultado de cada achado.
+- O teste continua sendo um critério só: não virar dois testes no banco nem somar dois pontos, para não alterar limiares. O resultado do critério vem dos achados: texto com alternativa ("ou", barra) é atendido por um deles; em critério com número mínimo, "e" exige todos. Achado sem resposta não vira negativo.
+- A chave do teste não muda. Avaliação salva antes conserva o resultado do conjunto, exibido como estava, sem distribuir o resultado entre os achados; responder a um achado substitui o conjunto.
+- Teste novo que reúna achados exige os achados e a redação de cada um. Executar `exame_partes.test.cjs` na barreira hospedada.

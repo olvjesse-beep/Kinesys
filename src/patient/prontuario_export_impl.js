@@ -223,7 +223,7 @@ function conteudoClinicoAvaliacao(av,pacienteId=''){
     const r=c.restricoesPosOperatorias||{};
     if(r.ativo)html+=`<div class="clinical-block"><h4>Restrições pós-operatórias registradas</h4>${tabelaCampos(achatar(r).filter(([k])=>k!=='ativo'))}</div>`;
     const achados=Array.isArray(fonte.achados)?fonte.achados:[];
-    const testes=achados.flatMap(a=>(a.achados||[]).filter(t=>t.resultado&&t.resultado!=='nao_avaliado').map(t=>[`${a.regiao||a.regiaoId||'Exame'} - ${t.texto||t.nome||'Teste'}`,chaveBonita(t.resultado)]));
+    const testes=achados.flatMap(a=>(a.achados||[]).flatMap(t=>t.partes?.length?t.partes:[t]).filter(t=>t.resultado&&t.resultado!=='nao_avaliado').map(t=>[`${a.regiao||a.regiaoId||'Exame'} - ${t.texto||t.nome||'Teste'}`,chaveBonita(t.resultado)]));
     if(!testes.length)(m.resumoPorRegiao||[]).forEach(reg=>{
         (reg.sinteseClinica?.hipoteses||[]).forEach(h=>(h.proveniencia?.exame||[]).filter(t=>t.resultado&&t.resultado!=='nao_avaliado').forEach(t=>{
             const linha=[`${reg.regiao||'Exame'} - ${t.teste||t.texto||'Teste'}`,chaveBonita(t.resultado)];
