@@ -8,11 +8,11 @@
     const VERSION='1.0.0';
     const DIALOG_ID='ks_access_admin_dialog';
     const ONLINE_CONFIG_SCRIPT='src/admin/configuracoes_agendamento_online-1.0.0.js';
-    const ONLINE_CONFIG_REVISION='20261130-agendamento-assistido-r1';
+    const ONLINE_CONFIG_REVISION='20261226-polimento-r1';
     const ONLINE_PROFILE_CONFIG_SCRIPT='src/admin/configuracoes_agendamento_online_perfil_publico-1.0.0.js';
-    const ONLINE_PROFILE_CONFIG_REVISION='20261029-intervalo-r4';
+    const ONLINE_PROFILE_CONFIG_REVISION='20261226-polimento-r1';
     const ONLINE_LAYOUT_SCRIPT='src/admin/configuracoes_agendamento_online_layout-1.0.0.js';
-    const ONLINE_LAYOUT_REVISION='20261109-arquivamento-r1';
+    const ONLINE_LAYOUT_REVISION='20261226-polimento-r1';
     let alvoAtual=null;
     let busy=false;
 
@@ -45,7 +45,7 @@
                     <div><span class="eyebrow">ACESSO DO FUNCIONÁRIO</span><h2 id="ks_access_admin_title">Definir nova senha</h2></div>
                     <button type="button" class="ks-access-admin-close" aria-label="Fechar">×</button>
                 </div>
-                <p class="ks-access-admin-intro">A nova senha será gravada no Supabase Auth. Ela não é armazenada no cadastro da equipe.</p>
+                
                 <div class="ks-access-admin-person" aria-live="polite">
                     <strong id="ks_access_admin_nome">Funcionário</strong>
                     <span id="ks_access_admin_email"></span>
@@ -310,7 +310,7 @@
         if(!ehMaster())return;
         let d=document.getElementById('ks_access_log_dialog');
         if(!d){d=document.createElement('dialog');d.id='ks_access_log_dialog';d.className='ks-access-log-dialog';d.setAttribute('aria-labelledby','ks_access_log_title');
-            d.innerHTML='<h2 id="ks_access_log_title">Diagnósticos de acesso</h2><p>Últimos 14 dias · Horário de Brasília. A conta informada antes do login não comprova a identidade. Falhas sem conexão chegam quando o computador volta a se conectar.</p><label for="ks_access_log_search">Buscar conta ou código de atendimento</label><input id="ks_access_log_search" type="search"><p role="status" data-log-state></p><div class="ks-access-log-scroll" data-log-content></div><div class="actions"><button type="button" class="btn-secondary" data-log-close>Fechar</button></div>';
+            d.innerHTML='<h2 id="ks_access_log_title">Diagnósticos de acesso</h2><p>Últimos 14 dias · Horário de Brasília. Falhas sem conexão aparecem quando o computador reconecta.</p><label for="ks_access_log_search">Buscar conta ou código de atendimento</label><input id="ks_access_log_search" type="search"><p role="status" data-log-state></p><div class="ks-access-log-scroll" data-log-content></div><div class="actions"><button type="button" class="btn-secondary" data-log-close>Fechar</button></div>';
             document.body.appendChild(d);d.querySelector('[data-log-close]').onclick=()=>d.close();
         }
         if(!d.open)d.showModal();
@@ -321,7 +321,7 @@
             if(!d.open||!ehMaster()||profile!==String(usuarioLogado?.id||'')){content.replaceChildren();d.close();return;}
             const rows=Array.isArray(data)?data:[];
             const render=()=>{const q=d.querySelector('input').value.trim().toLowerCase();const filtered=rows.filter(r=>[r.conta_informada,r.tentativa].join(' ').toLowerCase().includes(q));
-                state.textContent=filtered.length+' registro(s). Sem senhas, tokens ou dados clínicos. A causa de uma falha de rede pode exigir análise do computador.';
+                state.textContent=filtered.length+(filtered.length===1?' registro':' registros');
                 content.replaceChildren();const table=document.createElement('table'),head=table.createTHead().insertRow();['Horário','Conta informada','Etapa e resultado','Código'].forEach(text=>{const th=document.createElement('th');th.scope='col';th.textContent=text;head.appendChild(th);});
                 const body=table.createTBody();filtered.forEach(r=>{const row=body.insertRow();[new Date(r.ocorrido_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}),r.conta_informada||'Não identificada',r.etapa+' · '+(labels[r.motivo]||'Causa não determinada')+(r.status?' · HTTP '+r.status:''),r.tentativa].forEach(value=>{const cell=row.insertCell();cell.textContent=String(value);});});content.appendChild(table);
             };d.querySelector('input').value='';d.querySelector('input').oninput=render;render();

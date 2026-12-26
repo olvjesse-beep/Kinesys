@@ -17,26 +17,26 @@
     <!-- KineSys Design System — ordem oficial de produção -->
     <link rel="stylesheet" href="styles/design_tokens.css">
     <link rel="stylesheet" href="styles/iphone_camera-1.0.0.css?v=20261019-camera-r1">
-    <link rel="stylesheet" href="styles/design_base.css?relatorios=20261226-r2&avisos=20261029-r1&v=20261103-documento-a4-r2&limpeza=20261212-r1&cobertura=20261226-r3">
+    <link rel="stylesheet" href="styles/design_base.css?relatorios=20261226-r2&avisos=20261029-r1&v=20261103-documento-a4-r2&limpeza=20261212-r1&cobertura=20261226-r3&polimento=20261226-r1">
     <link rel="stylesheet" href="styles/design_responsive.css">
     <link rel="stylesheet" href="styles/design_foundation.css?v=20261026-inicializacao-r1">
-    <link rel="stylesheet" href="styles/design_features.css">
+    <link rel="stylesheet" href="styles/design_features.css?polimento=20261226-r1">
     <link rel="stylesheet" href="styles/design_components.css">
     <link rel="stylesheet" href="styles/design_screens.css?v=20261019-midias-picker-r1&audit=20261026-completa-r1&edicao=20261030-r1&limpeza=20261212-r1">
-    <link rel="stylesheet" href="styles/evolucao_modelo1.css?v=20261021-evolucao-modelo1-r1&audit=20261026-completa-r1">
-    <link rel="stylesheet" href="styles/interface_audit-1.0.0.css?v=20261025-interface-audit-r1&audit=20261026-completa-r1">
+    <link rel="stylesheet" href="styles/evolucao_modelo1.css?v=20261021-evolucao-modelo1-r1&audit=20261026-completa-r1&polimento=20261226-r1">
+    <link rel="stylesheet" href="styles/interface_audit-1.0.0.css?v=20261025-interface-audit-r1&audit=20261026-completa-r1&polimento=20261226-r1">
     <link rel="stylesheet" href="styles/documentos_modelo2.css?v=20261020-r1">
     <link rel="stylesheet" href="styles/design_typography.css?limpeza=20261212-r1">
-    <link rel="stylesheet" href="styles/design_navigation.css?v=20261011-notification-r1">
-    <link rel="stylesheet" href="styles/navigation_glass-1.0.0.css?v=20260913-glass-r3">
-    <link rel="stylesheet" href="styles/design_agenda.css?v=20261104-intervalo-icone-r2">
+    <link rel="stylesheet" href="styles/design_navigation.css?v=20261011-notification-r1&polimento=20261226-r1">
+    <link rel="stylesheet" href="styles/navigation_glass-1.0.0.css?v=20260913-glass-r3&polimento=20261226-r1">
+    <link rel="stylesheet" href="styles/design_agenda.css?v=20261104-intervalo-icone-r2&polimento=20261226-r1">
     <link rel="stylesheet" data-kinesys-lazy-href="styles/design_clinical.css?v=20261012-visual-harmony-r4">
     <link rel="stylesheet" data-kinesys-lazy-href="styles/design_clinical_direction-1.17.0.css">
     <link rel="stylesheet" href="styles/design_utilities.css?v=20261221-botoes-r1">
     <link rel="stylesheet" href="styles/login_access-1.18.0.css?v=20261029-acesso-r1">
     <link rel="stylesheet" href="styles/access_admin-1.0.0.css?v=20260911-access-r1">
     <link rel="stylesheet" href="styles/design_patient_selection-1.18.1.css">
-    <link rel="stylesheet" href="styles/design_home_activity-1.18.5.css?v=20261017-admin-panorama-r1&audit=20261026-completa-r1&limpeza=20261212-r1">
+    <link rel="stylesheet" href="styles/design_home_activity-1.18.5.css?v=20261017-admin-panorama-r1&audit=20261026-completa-r1&limpeza=20261212-r1&polimento=20261226-r1">
 <link rel="stylesheet" href="styles/financeiro_agendamento-1.21.0.css?v=20261019-pagamento-contexto-r1">
     <link rel="stylesheet" href="styles/design_polish.css?v=20260909-clean-r2">
     <link rel="stylesheet" href="styles/design_experience.css?v=20260909-ux-r1">
@@ -44,9 +44,9 @@
     <link rel="stylesheet" href="styles/lightglass_pearl-1.0.1.css?v=20260915-petrol-r2">
     <link rel="stylesheet" href="styles/home_profissional_dashboard-1.0.0.css?v=20261029-avisos-r1&crm_busca=20261019-r1&cancelados=20261109-r1&limpeza=20261212-r1&home-copy=20261214-r2">
     <!-- Estrutura de Configurações: carregar antes dos módulos e da restauração da sessão. -->
-    <link rel="stylesheet" href="styles/configuracoes_agendamento_online-1.0.0.css?v=20261029-intervalo-r4">
-    <link rel="stylesheet" href="styles/configuracoes_agendamento_online_layout-1.0.0.css?v=20261029-intervalo-r4">
-    <link rel="stylesheet" href="styles/ks_motion-1.0.0.css?v=20261110-motion-r8">
+    <link rel="stylesheet" href="styles/configuracoes_agendamento_online-1.0.0.css?v=20261226-polimento-r1">
+    <link rel="stylesheet" href="styles/configuracoes_agendamento_online_layout-1.0.0.css?v=20261226-polimento-r1">
+    <link rel="stylesheet" href="styles/ks_motion-1.0.0.css?v=20261110-motion-r8&polimento=20261226-r1">
 </head>
 <body data-ks-startup="pending">
     <div id="ks_startup" role="status" aria-live="polite">
@@ -61,7 +61,7 @@
         <div class="header-left">
             <a class="header-brand" href="#tela_home" onclick="navegarPara('tela_home'); return false;" aria-label="Ir para o início do KineSys">
                 <h1>KINE<span>SYS</span></h1>
-                <p>Gestão clínica e apoio à decisão</p>
+                <p>Gestão clínica</p>
             </a>
             <div class="header-welcome" id="header_welcome" hidden>
                 Bem-vindo(a), <span id="lbl_usuario_logado"></span>
@@ -98,9 +98,9 @@
                 <aside class="ks-access-intro">
                     <div class="ks-access-brand">KINE<span>SYS</span></div>
 
-                    <h1>Cuidado e gestão,<br>cada um no seu espaço.</h1>
+                    <h1>Prontuário, agenda<br>e financeiro da clínica</h1>
                     <p>Entre com o e-mail vinculado ao seu perfil.</p>
-                    <div class="ks-access-note">Se sua conta possui mais de um vínculo, você escolhe o perfil depois que o e-mail e a senha forem confirmados.</div>
+                    <div class="ks-access-note">Com mais de um perfil, você escolhe qual usar depois de entrar.</div>
                 </aside>
                 <div class="ks-access-panel">
                     <div id="login_acesso_normal">
@@ -109,7 +109,7 @@
                             <button type="button" role="tab" id="login_tab_profissional" aria-selected="false" aria-controls="login_form_panel" data-access-area="profissional" tabindex="-1"><strong>Profissional</strong><span>Fisioterapeuta</span></button>
                         </div>
                         <div role="region" id="login_form_panel" aria-labelledby="login_acesso_titulo">
-                            <h2 id="login_acesso_titulo">Acesso ao KineSys</h2><p id="login_acesso_descricao">Informe seu e-mail e senha. Seu perfil autorizado será identificado automaticamente.</p>
+                            <h2 id="login_acesso_titulo">Acesso ao KineSys</h2><p id="login_acesso_descricao">Entre com seu e-mail e senha.</p>
                             <form id="login_form">
                                 <div class="input-group" hidden><label for="login_funcao">Entrar como</label><select id="login_funcao" required><option value="MASTER">Administrador(a)</option><option value="SECRETARIA">Secretaria</option></select></div>
                                 <div class="input-group"><label for="login_email">E-mail da sua conta</label><input type="email" id="login_email" autocomplete="username" inputmode="email" required placeholder="voce@exemplo.com" maxlength="254"></div>
@@ -173,14 +173,14 @@
         </section>
 
         <section id="tela_home_pendencias" class="tela ks-home-detail-screen">
-            <div class="ks-home-detail-hero"><div><h2>Pendências clínicas</h2><p>Abra a pendência para ir direto ao prontuário.</p></div><button type="button" class="btn-secondary" onclick="navegarPara('tela_home')">Voltar ao início</button></div>
+            <div class="ks-home-detail-hero"><div><h2>Pendências clínicas</h2></div><button type="button" class="btn-secondary" onclick="navegarPara('tela_home')">Voltar ao início</button></div>
             <div class="card ks-home-detail-toolbar"><div class="input-group"><label for="home_det_pend_busca">Buscar paciente ou pendência</label><input id="home_det_pend_busca" type="search" placeholder="Nome, pendência..." oninput="renderizarPendenciasClinicasDetalhes()"></div><div class="input-group"><label for="home_det_pend_nivel">Prioridade</label><select id="home_det_pend_nivel" onchange="renderizarPendenciasClinicasDetalhes()"><option value="">Todas</option><option value="alto">Alta</option><option value="medio">Média</option><option value="baixo">Acompanhamento</option></select></div><button type="button" class="btn-secondary" onclick="carregarPendenciasClinicasDetalhes(true)">Atualizar</button></div>
             <div id="home_det_pend_resumo" class="ks-home-detail-summary"></div>
             <div id="home_det_pend_lista" class="ks-home-detail-list"><div class="ks-home-empty">Carregando pendências…</div></div>
         </section>
 
         <section id="tela_home_recentes" class="tela ks-home-detail-screen">
-            <div class="ks-home-detail-hero"><div><h2>Pacientes recentes</h2><p>Últimos cadastros da clínica, em ordem do mais recente para o mais antigo.</p></div><button type="button" class="btn-secondary" onclick="navegarPara('tela_home')">← Voltar ao início</button></div>
+            <div class="ks-home-detail-hero"><div><h2>Pacientes recentes</h2></div><button type="button" class="btn-secondary" onclick="navegarPara('tela_home')">Voltar ao início</button></div>
             <div class="card ks-home-detail-toolbar"><div class="input-group"><label for="home_det_recent_busca">Buscar paciente</label><input id="home_det_recent_busca" type="search" placeholder="Nome, telefone ou CPF" oninput="renderizarPacientesRecentesDetalhes()"></div><button type="button" class="btn-secondary" onclick="carregarPacientesRecentesDetalhes(true)">Atualizar</button></div>
             <div id="home_det_recent_resumo" class="ks-home-detail-summary"></div>
             <div id="home_det_recent_lista" class="ks-home-detail-list"><div class="ks-home-empty">Carregando pacientes recentes…</div></div>
@@ -245,7 +245,7 @@
                     </div>
 
                     <div class="input-group patient-registration-wide" id="cad_contatos_adicionais">
-                        <span>Outros telefones de contato <small>(opcional)</small></span>
+                        <span class="patient-phones-title">Outros telefones de contato <small>(opcional)</small></span>
                         <small>O telefone principal continua sendo usado nas mensagens.</small>
                         <div id="cad_telefones_lista"></div>
                         <button type="button" class="btn-secondary" id="cad_adicionar_telefone" onclick="adicionarTelefoneCadastro()">Adicionar telefone</button>
@@ -417,14 +417,14 @@
                     <div id="midia_compare_b" class="midia-compare-slot">Selecione uma foto como <strong>Atual</strong>.</div>
                 </div>
                 <div id="midia_galeria" class="midia-gallery">
-                    <p class="midia-empty">Selecione um paciente para visualizar os registros.</p>
+                    <p class="midia-empty">Selecione um paciente.</p>
                 </div>
             </div>
 
             <details class="card midia-settings-card" id="camera_settings">
                 <summary>iPhone, pasta dos originais e backup</summary>
                 <div class="camera-workspace">
-                    <div><h2>Câmera do iPhone por QR code</h2><p>Original na pasta autorizada deste computador. Somente a miniatura e os dados do registro ficam no Supabase.</p></div>
+                    <div><h2>Câmera do iPhone por QR code</h2><p>Original na pasta autorizada deste computador. Na nuvem ficam só a miniatura e os dados do registro.</p></div>
                     <div class="camera-grid">
                         <section class="camera-setting"><h3>1. Pasta dos originais</h3><p id="camera_folder">Nenhuma pasta selecionada neste navegador</p><button type="button" class="btn-secondary" id="camera_choose">Escolher pasta dos originais</button><p class="helper-text">Use Chrome ou Edge no computador. A permissão vale para este navegador e perfil. Trocar a pasta não move nem apaga arquivos anteriores.</p></section>
                         <section class="camera-setting"><h3>2. Conectar o iPhone</h3><label for="camera_tipo">Tipo da fotografia</label><select id="camera_tipo"><option value="avaliacao">Avaliação</option><option value="evolucao">Evolução</option><option value="postura">Postura</option><option value="ferida">Ferida / cicatriz</option><option value="edema">Edema</option><option value="exame">Exame / laudo</option><option value="documento">Documento</option><option value="termo">Termo / autorização</option></select><button type="button" class="btn-primary" id="camera_start">Gerar QR code</button><p class="helper-text">Leia o QR code no iPhone para abrir a câmera, sem login. Os dois aparelhos precisam de internet. Uma foto por conexão; validade de 10 minutos.</p></section>
@@ -447,7 +447,7 @@
                             <button class="btn-secondary" type="button" onclick="executarBackupLocal()">Executar backup pendente</button>
                         </div>
                     </div>
-                    <p class="helper-text">Na captura atual, o Supabase guarda a miniatura e os dados do registro; os originais ficam na pasta selecionada neste navegador. Registros do serviço anterior continuam acessíveis com o serviço local e seus arquivos de origem.</p>
+                    <p class="helper-text">A nuvem guarda a miniatura e os dados do registro; os originais ficam na pasta selecionada neste navegador. Registros do serviço anterior continuam acessíveis com o serviço local e seus arquivos de origem.</p>
                 </div>
                 </details>
             </details>
@@ -470,7 +470,7 @@
                         <label for="evo_realizado_em">Data e hora do atendimento *</label>
                         <input type="datetime-local" id="evo_realizado_em">
                         <input type="date" id="evo_data" style="display:none" aria-hidden="true" tabindex="-1">
-                        <small class="kds-u-text-muted kds-u-fs-meta">O horário de salvamento é registrado separadamente. A edição fica disponível por até 24 h da realização.</small>
+                        <small class="kds-u-text-muted kds-u-fs-meta">A edição fica aberta por 24 h após o atendimento.</small>
                     </div>
                 </div>
 
@@ -483,7 +483,7 @@
                     <div class="input-group kds-u-mt-8px"><label for="evo_justificativa_excecao">Justificativa obrigatória da exceção</label><textarea id="evo_justificativa_excecao" rows="2" placeholder="Ex: atendimento avulso/urgência; avaliação completa programada para próxima sessão."></textarea></div>
                 </div>
                 <div class="actions kds-u-jc-start kds-u-m-12px-0-0">
-                    <button class="btn-secondary" type="button" onclick="duplicarUltimaEvolucao()">⧉ Duplicar última sessão</button>
+                    <button class="btn-secondary" type="button" onclick="duplicarUltimaEvolucao()">Duplicar última sessão</button>
                 </div>
 
                 <div class="card card--nested kds-u-mt-15px">
@@ -777,7 +777,7 @@
             <div id="agenda_lista_espera" class="subtela">
                 <div class="card">
                     <div class="card-header"><h2>Lista de espera</h2><button class="btn-primary kds-u-p-10px-18px" onclick="abrirModalListaEspera()"> Adicionar Paciente</button></div>
-                    <p class="field-help kds-u-mb-15px">Quando um horário compatível é liberado (por cancelamento), o painel do dia mostra um aviso  no horário livre para oferecer a vaga ao próximo da fila.</p>
+                    <p class="field-help kds-u-mb-15px">Vaga aberta por cancelamento aparece na Agenda com o próximo da fila.</p>
                     <div class="lista-config" id="lista_lista_espera">
                         <div class="agenda-vazio">Ninguém na lista de espera no momento.</div>
                     </div>
@@ -801,7 +801,7 @@
             </div>
             <div id="financeiro_painel_lancamentos" hidden>
                 <div class="finance-ledger-head">
-                    <div><h2>Livro-caixa</h2><p>Todos os valores recebidos e pagos, organizados por dia.</p></div>
+                    <div><h2>Livro-caixa</h2><p>Recebimentos e despesas por dia.</p></div>
                     <div class="finance-ledger-actions"><button type="button" class="btn-secondary" onclick="KineSysFinanceiroLancamentos.novaSaida()">Registrar despesa</button><button type="button" class="btn-primary" onclick="KineSysFinanceiroLancamentos.novaEntrada()">Registrar recebimento</button></div>
                 </div>
                 <div class="finance-ledger-toolbar">
@@ -872,7 +872,7 @@
                     <button type="button" class="finance-pending-filter" data-fin-pen-filter="sem_horario" onclick="filtrarPendenciasFinanceiras('sem_horario')">Sem próximo horário</button>
                     <button type="button" class="finance-pending-filter" data-fin-pen-filter="em_dia" onclick="filtrarPendenciasFinanceiras('em_dia')">Ativos em dia</button>
                 </div>
-                <div class="finance-pending-note"><strong>Leitura da lista:</strong> “A cobrar” mostra dinheiro ainda devido pelo paciente; “Clínica deve atender” mostra sessões que já estão financeiramente cobertas e ainda precisam ser realizadas. Um paciente pode aparecer nas duas situações ao mesmo tempo quando há pagamento parcial.</div>
+                <div class="finance-pending-note"><strong>A cobrar:</strong> o paciente ainda deve. <strong>Clínica deve atender:</strong> sessões pagas que faltam realizar.</div>
                 <div id="financeiro_pendencias_feedback" class="finance-feedback" role="status" aria-live="polite"></div>
                 <div id="financeiro_pendencias_lista" class="finance-pending-list"><div class="finance-empty">Abra esta aba para carregar as pendências.</div></div>
             </div>
@@ -898,7 +898,7 @@
                     <div class="input-group"><label for="fin_gastos_mes">Mês</label><input type="month" id="fin_gastos_mes" onchange="carregarLancamentosGastos(true)"></div>
                     <div class="input-group"><label for="fin_gastos_categoria_filtro">Categoria</label><select id="fin_gastos_categoria_filtro" onchange="renderizarLancamentosGastos()"><option value="">Todas as categorias</option><option>Contas fixas</option><option>Despesas variáveis</option><option>Manutenção</option><option>Investimento</option><option>Marketing</option><option>Multas</option><option>Outros</option></select></div>
                     <div class="input-group"><label for="fin_gastos_busca">Buscar</label><input id="fin_gastos_busca" type="search" placeholder="Descrição, tipo, forma de pagamento..." oninput="renderizarLancamentosGastos()"></div>
-                    <button type="button" class="btn-primary" onclick="abrirModalDespesaFinanceira()">+ Novo gasto</button>
+                    <button type="button" class="btn-primary" onclick="abrirModalDespesaFinanceira()">Nova despesa</button>
                 </div>
                 <div class="finance-expense-admin-stats">
                     <div class="finance-expense-admin-stat total"><span>Total gasto no filtro</span><strong id="fin_gastos_total">R$ 0,00</strong></div>
@@ -916,7 +916,7 @@
                     <div class="input-group"><label for="fin_bal_mes">Mês analisado</label><input type="month" id="fin_bal_mes" onchange="carregarBalancoFinanceiroMensal(true)"></div>
                     <div id="fin_bal_periodo" class="finance-balance-period">—</div>
                     <button type="button" class="btn-secondary" onclick="carregarBalancoFinanceiroMensal(true)">Atualizar</button>
-                    <button type="button" class="btn-primary" onclick="abrirModalDespesaFinanceira()">+ Registrar despesa</button>
+                    <button type="button" class="btn-primary" onclick="abrirModalDespesaFinanceira()">Nova despesa</button>
                 </div>
                 <div class="finance-balance-stats">
                     <div class="finance-balance-stat receita"><span>Recebido no mês</span><strong id="fin_bal_receita">R$ 0,00</strong></div>
@@ -944,13 +944,13 @@
                     </div>
                 </div>
                 <div class="card finance-balance-card kds-u-mt-12px">
-                    <div class="card-header"><div><h2>Gastos registrados no mês</h2><p class="field-help">A exclusão fica restrita aos administradores e recalcula o balanço imediatamente.</p></div><button type="button" class="btn-secondary" onclick="abrirModalDespesaFinanceira()">+ Nova despesa</button></div>
+                    <div class="card-header"><div><h2>Gastos registrados no mês</h2><p class="field-help">Só administradores podem excluir.</p></div><button type="button" class="btn-secondary" onclick="abrirModalDespesaFinanceira()">Nova despesa</button></div>
                     <div id="fin_bal_despesas_lista"><div class="finance-balance-empty">Nenhuma despesa registrada neste mês.</div></div>
                 </div>
             </div>
 
             <div id="financeiro_painel_analise" hidden>
-                <div class="finance-report-head"><div><h2>Indicadores anuais</h2><p>Crescimento, atendimentos e qualidade operacional.</p></div><button type="button" class="btn-secondary" onclick="alternarAbaFinanceiro('balanco')">Voltar ao resultado mensal</button></div>
+                <div class="finance-report-head"><div><h2>Indicadores anuais</h2></div><button type="button" class="btn-secondary" onclick="alternarAbaFinanceiro('balanco')">Voltar ao resultado mensal</button></div>
                 <details class="finance-help"><summary>Como os indicadores são calculados</summary><p>Aniversariantes usam o mês atual. Os demais indicadores usam o ano selecionado.</p></details>
                 <div class="card finance-analysis-toolbar">
                     <div class="input-group"><label for="fin_ana_ano">Ano analisado</label><input type="number" id="fin_ana_ano" min="2020" max="2099" onchange="carregarAnaliseAdmin(true)"></div>
@@ -974,32 +974,32 @@
         <section id="tela_configuracoes" class="tela">
 <div class="ks-config-communication">
                 <p class="ks-config-breadcrumb">Comunicação <span aria-hidden="true"> / </span> <strong>WhatsApp</strong></p>
-                <div class="ks-config-communication-heading"><h2>Comunicação com o paciente</h2><p>Organize os textos e saiba como cada mensagem é enviada.</p></div>
-                <div class="ks-config-manual"><strong>Envio manual disponível</strong><span>Mensagens abertas no WhatsApp para revisão antes de enviar.</span></div>
+                <div class="ks-config-communication-heading"><h2>Comunicação com o paciente</h2><p>Texto usado ao abrir a conversa com o paciente.</p></div>
+                <div class="ks-config-manual"><strong>Envio manual disponível</strong><span>A mensagem abre no WhatsApp e você envia.</span></div>
                 <div id="cfg_msg_status" class="ks-msg-status">Carregando configurações da clínica…</div>
                 <div class="ks-config-communication-grid">
                     <section class="ks-config-message-panel" aria-labelledby="ks_config_message_heading">
                         <h3 id="ks_config_message_heading">Mensagens padrão</h3><p>Crie e personalize os textos que serão usados pela equipe.</p>
                         <div id="cfg_msg_lista" class="ks-msg-template-list"></div>
                         <div class="ks-config-message-editor">
-                            <div class="ks-config-editor-label"><div><label for="cfg_msg_texto">Texto da mensagem</label><p>Use as variáveis para personalizar a mensagem.</p></div><details class="ks-config-variable-menu"><summary>Inserir variável</summary><div id="cfg_msg_variaveis" class="ks-msg-vars"></div></details></div>
+                            <div class="ks-config-editor-label"><div><label for="cfg_msg_texto">Texto da mensagem</label></div><details class="ks-config-variable-menu"><summary>Inserir variável</summary><div id="cfg_msg_variaveis" class="ks-msg-vars"></div></details></div>
                             <div class="input-group"><textarea id="cfg_msg_texto" maxlength="4000" oninput="atualizarPreviewMensagemConfiguracao()" aria-describedby="cfg_msg_descricao"></textarea></div>
                             <div class="ks-config-editor-meta"><span>Vale para toda a equipe.</span><details class="ks-config-message-details"><summary>Outros modelos e detalhes</summary><div id="cfg_msg_outros" class="ks-msg-template-list"></div><div class="input-group"><label for="cfg_msg_titulo">Nome interno da mensagem</label><input id="cfg_msg_titulo" type="text" maxlength="120"></div><p id="cfg_msg_descricao" class="field-help"></p><p id="cfg_msg_meta" class="ks-msg-meta"></p></details><output id="cfg_msg_contador" for="cfg_msg_texto"></output></div>
                         </div>
                     </section>
                     <div class="ks-config-message-aside">
-                        <section class="ks-config-preview-panel" aria-labelledby="ks_config_preview_heading"><div class="ks-config-preview-title"><h3 id="ks_config_preview_heading">Prévia da mensagem</h3><span>Exemplo fictício</span></div><p>Veja como a mensagem será exibida para o paciente.</p><div class="ks-config-preview-canvas"><div id="cfg_msg_preview" class="ks-msg-preview"></div></div></section>
+                        <section class="ks-config-preview-panel" aria-labelledby="ks_config_preview_heading"><div class="ks-config-preview-title"><h3 id="ks_config_preview_heading">Prévia da mensagem</h3><span>Exemplo fictício</span></div><div class="ks-config-preview-canvas"><div id="cfg_msg_preview" class="ks-msg-preview"></div></div></section>
                         <section id="ks_config_integracoes_resumo" class="ks-config-integrations-panel"><h3>Integrações propostas</h3><p>Conexões futuras para facilitar a comunicação.</p></section>
                     </div>
                 </div>
-                <section class="ks-config-communication-rules"><h3>Regras da comunicação</h3><p>Mensagens da clínica e quem usa cada uma.</p><div><section><strong>Revisar antes de enviar</strong><p>Envio manual: a mensagem abre no WhatsApp para revisão.</p></section><section><strong>Escopo das alterações</strong><p>Clínica inteira. O texto salvo vale para toda a equipe.</p></section></div></section>
+                
                 <div class="ks-config-message-actions"><button type="button" class="btn-secondary" onclick="restaurarMensagemPadraoAtual()">Restaurar texto original</button><button type="button" class="btn-primary" id="cfg_msg_salvar" onclick="salvarMensagemConfiguracaoAtual()">Salvar mensagem</button></div>
             </div>
             <div class="card ks-data-governance-card">
                 <div class="card-header">
                     <div>
                         <h2>Backup e restauração</h2>
-                        <p class="field-help">O Supabase é a fonte principal. Esta área mostra qualquer cópia que ainda exista neste navegador e permite migrá-la com validação, sem apagar nada automaticamente.</p>
+                        <p class="field-help">Os dados ficam na nuvem. Esta área mostra qualquer cópia que ainda exista neste navegador e permite migrá-la com validação, sem apagar nada automaticamente.</p>
                     </div>
                 </div>
                 <div class="ks-data-governance-summary" id="ks_dados_summary">Verificando armazenamento local…</div>
@@ -1038,12 +1038,12 @@
                     <div class="input-group">
                         <label for="eq_email">E-mail de Acesso *</label>
                         <input type="email" id="eq_email" placeholder="usuario@clinica.com">
-                        <small class="kds-u-text-muted">O mesmo e-mail/CPF pode ser usado em funções diferentes, como Administrador e Fisioterapeuta.</small>
+                        <small class="kds-u-text-muted">Pode se repetir em perfis diferentes da mesma pessoa.</small>
                     </div>
                     <div class="input-group" id="grp_eq_senha">
                         <label for="eq_senha">Senha de acesso *</label>
                         <input type="password" id="eq_senha" placeholder="Mínimo de 8 caracteres" minlength="8" autocomplete="new-password">
-                        <small class="kds-u-text-muted">Defina a senha inicial do profissional. Ela é enviada com segurança ao Supabase Auth e não é armazenada pelo KineSys.</small>
+                        <small class="kds-u-text-muted">Defina a senha inicial do profissional. </small>
                     </div>
                     <div class="input-group" id="grp_eq_confirmar_senha">
                         <label for="eq_confirmar_senha">Confirmar senha *</label>
@@ -1099,7 +1099,7 @@
                             <input type="checkbox" id="eq_aparece_na_agenda" class="kds-u-w-17px kds-u-h-17px kds-u-mt-1px kds-u-accent-petrol kds-u-flex-0-0-auto">
                             <span>
                                 <strong class="kds-u-fs-meta kds-u-d-block">Pode aparecer como profissional na Agenda</strong>
-                                <small class="kds-u-mt-3px kds-u-text-muted kds-u-fw-500 kds-u-lh-1p4 kds-u-d-block">Fisioterapeutas ativos já possuem agenda própria automaticamente. Use esta opção para incluir outros perfis que também realizam atendimentos, como administradores. Desativar o usuário remove seu acesso.</small>
+                                <small class="kds-u-mt-3px kds-u-text-muted kds-u-fw-500 kds-u-lh-1p4 kds-u-d-block">Fisioterapeutas ativos já aparecem na Agenda. Marque para outros perfis que também atendem.</small>
                             </span>
                         </label>
                     </div>
@@ -1107,7 +1107,7 @@
                 <div class="actions">
                     <button class="btn-primary" id="eq_btn_salvar" type="button" onclick="cadastrarNovoFuncionario()">Cadastrar funcionário</button>
                 </div>
-                <p class="field-help"><strong>Acesso:</strong> editar nome, e-mail ou função não troca a senha da conta. Para recuperar a credencial real do Supabase Auth, use <strong>Definir nova senha</strong> na lista abaixo. Perfis inativos permanecem visíveis e podem ser reativados pelo KineSys.</p>
+                <p class="field-help">Para trocar a senha, use <strong>Definir nova senha</strong> na lista. Perfis inativos podem ser reativados.</p>
             </div>
 
             <div class="card">
@@ -1145,13 +1145,13 @@
                     <input type="hidden" id="ag_paciente_select" value="">
                     <div id="ag_paciente_sugestoes" class="agenda-patient-suggestions" role="listbox" aria-label="Sugestões de pacientes" hidden></div>
                 </div>
-                <small id="ag_paciente_busca_status" class="field-help" aria-live="polite">Digite parte do nome para localizar um paciente cadastrado.</small>
+                <small id="ag_paciente_busca_status" class="field-help" aria-live="polite"></small>
             </div>
             <div class="grid-2">
                 <div class="input-group">
                     <label for="ag_profissional_select">Profissional responsável *</label>
                     <select id="ag_profissional_select" required onchange="atualizarHorariosDisponiveisModal()"><option value="">-- Selecione o profissional --</option></select>
-                    <small class="field-help">A agenda e os horários disponíveis serão calculados para o profissional escolhido.</small>
+                    
                 </div>
                 <div class="input-group">
                     <label for="ag_procedimento_select">Procedimento</label>
@@ -1171,7 +1171,7 @@
             <div class="input-group kds-u-mt-2px">
                 <label class="agenda-extra-toggle" for="ag_horario_extra_toggle">
                     <input type="checkbox" id="ag_horario_extra_toggle" onchange="aoAlternarHorarioExtraordinario()">
-                    <span><strong>Agendar fora do horário padrão</strong><br><small>Use para encaixes fora do dia ou horário habitual do profissional. O KineSys pedirá confirmação antes de salvar e avisará o profissional responsável.</small></span>
+                    <span><strong>Agendar fora do horário padrão</strong><br><small>Encaixe fora do horário do profissional. Ele recebe um aviso.</small></span>
                 </label>
                 <div id="ag_horario_extra_bloco" class="agenda-extra-time" hidden>
                     <div class="grid-2">
@@ -1241,12 +1241,12 @@
                     <option value="agendado">Agendado</option>
                     <option value="pre_agendado">Pré-agendado · reserva de horário sem cobertura confirmada</option>
                 </select>
-                <small class="field-help">Use Pré-agendado para segurar o horário antes da renovação do pacote. Se um pacote for escolhido, somente as sessões que couberem nele serão vinculadas; o excedente vira Pré-agendado automaticamente.</small>
+                <small class="field-help">Pré-agendado segura o horário até a renovação do pacote. O que passar do saldo do pacote também fica pré-agendado.</small>
             </div>
             <div class="input-group agenda-finance-link">
                 <label for="ag_plano_select">Plano ou atendimento unitário <span class="optional-label">(opcional)</span></label>
                 <select id="ag_plano_select" onchange="atualizarResumoPacoteAgendamento(); atualizarResumoRecorrencia()"><option value="">Selecione um paciente para ver os pacotes</option></select>
-                <small id="ag_plano_status" class="field-help">Selecione o paciente para carregar automaticamente os planos/pacotes ativos.</small>
+                <small id="ag_plano_status" class="field-help">Selecione o paciente para ver os pacotes ativos.</small>
                 <div id="ag_plano_resumo" class="agenda-package-summary" hidden></div><button type="button" class="btn-secondary" onclick="abrirCriarAtendimento('agenda')">+ Criar atendimento unitário</button>
             </div>
             <div class="input-group">
@@ -1280,7 +1280,7 @@
         <div class="modal-box agenda-audit-modal" role="dialog" aria-modal="true" aria-labelledby="modal_historico_status_agenda_titulo">
             <button class="modal-fechar" onclick="fecharModal('modal_historico_status_agenda')" type="button" aria-label="Fechar diálogo">✕</button>
             <h2 id="modal_historico_status_agenda_titulo">Histórico de alterações de status</h2>
-            <p class="agenda-audit-note"><strong>Auditoria administrativa.</strong> Registra quem alterou, quando alterou e a mudança realizada. Este painel é exibido somente para perfis de Administrador.</p>
+            <p class="agenda-audit-note">Quem alterou, quando e o que mudou. Visível só para administradores.</p>
             <div id="agenda_historico_status_lista" class="agenda-audit-list"><div class="agenda-audit-empty">Carregando histórico…</div></div>
             <div class="actions"><button type="button" class="btn-secondary" onclick="fecharModal('modal_historico_status_agenda')">Fechar</button></div>
         </div>
@@ -1588,33 +1588,33 @@
     <script defer src="src/core/operation_guard-1.0.0.js?v=20260911-phase4b-r1"></script>
     <script defer src="src/core/html_escape-1.0.0.js?v=20260911-phase4c-r1"></script>
     <script defer src="src/core/cadastro_validacoes_core-1.0.0.js?v=20260911-phase4e-r1"></script>
-    <script defer src="src/patient/patient_form_helpers_core-1.0.0.js?v=20261028-contatos-online-r1&textos=20261226-r1"></script>
+    <script defer src="src/patient/patient_form_helpers_core-1.0.0.js?v=20261028-contatos-online-r1&textos=20261226-r1&polimento=20261226-r1"></script>
     <script defer src="src/ui/input_helpers_core-1.0.0.js?v=20261025-interface-audit-r1&anterior=20261024-medicamentos-individuais-r1&eva=20261026-lightglass-r1&doses=20261027-relatorio-dosagens-r1"></script>
-    <script defer src="src/patient/patient_pre_registration_core-1.0.0.js?v=20261021-relatorio-isolado-r2&edicao=20261030-r1"></script>
+    <script defer src="src/patient/patient_pre_registration_core-1.0.0.js?v=20261021-relatorio-isolado-r2&edicao=20261030-r1&polimento=20261226-r1"></script>
     <script defer src="src/patient/patient_records_browse_core-1.0.0.js?v=20261017-agenda-paciente-r1&audit=20261026-completa-r1&edicao=20261030-r1"></script>
     <script defer src="src/core/crm_relationship_core-1.0.0.js?v=20261026-inicializacao-r1"></script>
     <script defer src="src/core/document_timeline_core-1.0.0.js?v=20261103-impressao-r2"></script>
-    <script defer src="src/core/midias_core-1.0.0.js?v=20261026-inicializacao-r1"></script>
+    <script defer src="src/core/midias_core-1.0.0.js?v=20261026-inicializacao-r1&polimento=20261226-r1"></script>
     <script defer src="assets/vendor/qrcode-generator-1.4.4.js"></script>
     <script defer src="src/core/camera_transport-1.0.0.js?v=20261020-camera-r2"></script>
     <script defer src="src/core/iphone_camera-1.0.0.js?v=20261020-camera-r2"></script>
-    <script defer src="src/admin/team_management_core-1.0.0.js?v=20261026-inicializacao-r1"></script>
+    <script defer src="src/admin/team_management_core-1.0.0.js?v=20261026-inicializacao-r1&polimento=20261226-r1"></script>
     <script defer src="src/auth/login_ui_helpers_core-1.0.0.js?v=20260911-phase4r-r1"></script>
-    <script defer src="src/reports/report_ui_helpers_core-1.0.0.js?v=20261103-documento-a4-r2&relatorios=20261226-r2"></script>
-    <script defer src="src/core/script-1.18.0.js?rodadas=20261221-quebra-r1&resumo=20261220-r1&relatorio=20261220-r1&desempenho=20261219-r1&v=20261106-rascunho-validade-r1&login=20261104-login-rota-r1&cadastro=20261028-contatos-online-r1&anterior=20261022-meudia-cuidados-r1&exame=20261023-exame-livre-r1&overlay_focus=20261012-r2&patient_self_service=20260910-r1&access_admin=20260910-r1&data_cache=20260911-r1&core_mod=20260911-phase4s-r1&meudia=20260915-owner-r1&radar=20261011-funil-r1&audit=20261026-completa-r1&eva=20261026-lightglass-r1&doses=20261027-relatorio-dosagens-r1&condicoes=20261027-radar-condicoes-r1&edicao=20261030-r1&cpf=20261105-r1&conta=20261106-r1&queixas=20261127-r1&validacao=20261130-r1&exercicios=20261208-aba-r4&acompanhamento=20261212-r1&radar_entrevista=20261219-r1&cadastro=20261219-r1&fio=20261226-fio-r1&relatorios=20261226-r2"></script>
+    <script defer src="src/reports/report_ui_helpers_core-1.0.0.js?v=20261103-documento-a4-r2&relatorios=20261226-r2&polimento=20261226-r1"></script>
+    <script defer src="src/core/script-1.18.0.js?rodadas=20261221-quebra-r1&resumo=20261220-r1&relatorio=20261220-r1&desempenho=20261219-r1&v=20261106-rascunho-validade-r1&login=20261104-login-rota-r1&cadastro=20261028-contatos-online-r1&anterior=20261022-meudia-cuidados-r1&exame=20261023-exame-livre-r1&overlay_focus=20261012-r2&patient_self_service=20260910-r1&access_admin=20260910-r1&data_cache=20260911-r1&core_mod=20260911-phase4s-r1&meudia=20260915-owner-r1&radar=20261011-funil-r1&audit=20261026-completa-r1&eva=20261026-lightglass-r1&doses=20261027-relatorio-dosagens-r1&condicoes=20261027-radar-condicoes-r1&edicao=20261030-r1&cpf=20261105-r1&conta=20261106-r1&queixas=20261127-r1&validacao=20261130-r1&exercicios=20261208-aba-r4&acompanhamento=20261212-r1&radar_entrevista=20261219-r1&cadastro=20261219-r1&fio=20261226-fio-r1&relatorios=20261226-r2&polimento=20261226-r1"></script>
     <script defer src="src/patient/patient_deletion_core-1.0.0.js?v=20261026-inicializacao-r1"></script>
     <script defer src="src/patient/patient_chart_read_core-1.0.0.js?v=20261026-inicializacao-r1"></script>
     <script defer src="src/patient/patient_registration_core-1.0.0.js?v=20261028-contatos-online-r1&audit=20261026-completa-r1"></script>
-    <script defer src="src/ui/screen_loader-1.25.0.js?v=20261106-diagnostico-relatorio-r1&aprovacao=20261106-aprovacao-hipotese-r1&webkit=20261105-avaliacao-webkit-r1&prev=20261028-contatos-online-r1&anterior=20261024-linguagem-contextual-r2&meudia=20260915-owner-r1&condicoes=20261027-radar-condicoes-r1&edicao=20261030-r1&conta=20261106-r1&desvinculo=20261106-r1&confirmacao=20261107-r2&queixas=20261127-lado-r1&sintese=20261130-r1&finalizacao=20261130-r1&validacao=20261130-r1&aviso=20261209-r1&exercicios=20261210-confirma-r1&acompanhamento=20261212-r1&exercicios-polimento=20261212-r4&biblioteca-layout=20261214-r1&agenda-bloqueios=20261214-r1&agenda-hoje=20261214-r1&agenda-cores=20261214-r1&modelos=20261215-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1&fio=20261226-fio-r1&cobertura=20261226-r3&relatorios=20261226-r2"></script>
-    <script defer src="src/finance/financeiro-1.19.0.js?v=20261025-interface-audit-r1&audit=20261026-completa-r1&cancelamento=20261105-r1&conta=20261106-r1&desvinculo=20261106-r1"></script>
+    <script defer src="src/ui/screen_loader-1.25.0.js?v=20261226-polimento-r1&aprovacao=20261106-aprovacao-hipotese-r1&webkit=20261105-avaliacao-webkit-r1&prev=20261028-contatos-online-r1&anterior=20261024-linguagem-contextual-r2&meudia=20260915-owner-r1&condicoes=20261027-radar-condicoes-r1&edicao=20261030-r1&conta=20261106-r1&desvinculo=20261106-r1&confirmacao=20261107-r2&queixas=20261127-lado-r1&sintese=20261130-r1&finalizacao=20261130-r1&validacao=20261130-r1&aviso=20261209-r1&exercicios=20261210-confirma-r1&acompanhamento=20261212-r1&exercicios-polimento=20261212-r4&biblioteca-layout=20261214-r1&agenda-bloqueios=20261214-r1&agenda-hoje=20261214-r1&agenda-cores=20261214-r1&modelos=20261215-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1&fio=20261226-fio-r1&cobertura=20261226-r3&relatorios=20261226-r2"></script>
+    <script defer src="src/finance/financeiro-1.19.0.js?v=20261025-interface-audit-r1&audit=20261026-completa-r1&cancelamento=20261105-r1&conta=20261106-r1&desvinculo=20261106-r1&polimento=20261226-r1"></script>
     <script defer src="src/finance/credito_cliente-1.19.0.js?v=20261019-pagamento-contexto-r1"></script>
-    <script defer src="src/core/mensagens_config.js?v=20261026-inicializacao-r1"></script>
-    <script defer src="src/agenda/agenda_notificacoes_core-1.20.1.js?v=20261029-avisos-r1&arquivamento=20261109-r1&retorno=20261208-r1&acompanhamento=20261212-r1"></script>
-    <script defer src="src/patient/prontuario_export.js?achados=20261226-r1&v=20261026-inicializacao-r1&eva=20261026-lightglass-r1&contexto=20261026-conteudo-r2&doses=20261027-relatorio-dosagens-r1&fio=20261226-fio-r1"></script>
+    <script defer src="src/core/mensagens_config.js?v=20261026-inicializacao-r1&polimento=20261226-r1"></script>
+    <script defer src="src/agenda/agenda_notificacoes_core-1.20.1.js?v=20261029-avisos-r1&arquivamento=20261109-r1&retorno=20261208-r1&acompanhamento=20261212-r1&polimento=20261226-r1"></script>
+    <script defer src="src/patient/prontuario_export.js?achados=20261226-r1&v=20261026-inicializacao-r1&eva=20261026-lightglass-r1&contexto=20261026-conteudo-r2&doses=20261027-relatorio-dosagens-r1&fio=20261226-fio-r1&polimento=20261226-r1"></script>
     <script defer src="src/core/design_system-1.20.1.js?v=20261026-inicializacao-r1&exercicios=20261208-retorno-r1&acesso=20261029-r1&cadastro=20261023-editar-cadastro-resumo-r1&meudia=20260915-owner-r1&config=20261029-aprovadas-r1&audit=20261026-completa-r1&edicao=20261030-r1&conta=20261106-r1&confirmacao=20261107-r2&acompanhamento=20261212-r1&limpeza=20261212-r1&exercicios-polimento=20261212-r4&home-copy=20261214-r1&relatorios=20261226-r2"></script>
     <script defer src="src/ui/ui_refinement.js"></script>
-    <script defer src="src/home/home_detalhes-1.18.5.js?v=20261026-inicializacao-r1&meudia=20260915-owner-r1"></script>
-    <script defer src="src/core/data_governance.js?v=1.17.0-evaluation"></script>
+    <script defer src="src/home/home_detalhes-1.18.5.js?v=20261026-inicializacao-r1&meudia=20260915-owner-r1&polimento=20261226-r1"></script>
+    <script defer src="src/core/data_governance.js?v=1.17.0-evaluation&polimento=20261226-r1"></script>
 
     <div id="engine_info_modal" class="engine-info-modal" hidden onclick="if(event.target===this) fecharInfoMotorClinico()">
         <div class="engine-info-card" role="dialog" aria-modal="true" aria-labelledby="engine_info_title">
@@ -1623,18 +1623,18 @@
             <div class="actions"><button type="button" class="btn-primary" onclick="fecharInfoMotorClinico()">Entendi</button></div>
         </div>
     </div>
-    <script defer src="src/auth/login_access-1.18.0.js?v=20261029-acesso-r1&textos=20261226-r1"></script>
-    <script defer src="src/admin/access_admin-1.0.0.js?v=20261029-intervalo-r4&arquivamento=20261109-r1&assistido=20261130-r1"></script>
-    <script defer src="src/finance/financeiro_agendamento-1.21.0.js?v=20261019-pagamento-contexto-r1&audit=20261026-completa-r1&cancelamento=20261105-r1&conta=20261106-r1&desvinculo=20261106-r1"></script>
+    <script defer src="src/auth/login_access-1.18.0.js?v=20261029-acesso-r1&textos=20261226-r1&polimento=20261226-r1"></script>
+    <script defer src="src/admin/access_admin-1.0.0.js?v=20261029-intervalo-r4&arquivamento=20261109-r1&assistido=20261130-r1&polimento=20261226-r1"></script>
+    <script defer src="src/finance/financeiro_agendamento-1.21.0.js?v=20261019-pagamento-contexto-r1&audit=20261026-completa-r1&cancelamento=20261105-r1&conta=20261106-r1&desvinculo=20261106-r1&polimento=20261226-r1"></script>
     <script defer src="src/ui/ui_experience.js?v=20261025-interface-audit-r1&limpeza=20261212-r1"></script>
-    <script defer src="src/home/home_profissional_dashboard-1.0.0.js?v=20261029-avisos-r1&meudia=20260915-owner-r1&crm_busca=20261019-r1&arquivamento=20261109-r1&limpeza=20261212-r1&home-copy=20261214-r2"></script>
+    <script defer src="src/home/home_profissional_dashboard-1.0.0.js?v=20261029-avisos-r1&meudia=20260915-owner-r1&crm_busca=20261019-r1&arquivamento=20261109-r1&limpeza=20261212-r1&home-copy=20261214-r2&polimento=20261226-r1"></script>
     <script defer src="src/home/home_profissional_polish-1.0.0.js?v=20260915-meudia-owner-r1&meudia=20260915-owner-r1&limpeza=20261212-r1"></script>
-    <script defer src="src/home/home_fisioterapeuta_util-1.24.0.js?v=20261022-meudia-cuidados-r1&fisio_home=20260910-r1&home4h=20260910-r1&meudia=20260915-owner-r1&audit=20261026-completa-r1&eva=20261026-lightglass-r1&edicao=20261030-r1&sessoes=20261104-pacote-r1&cancelados=20261109-r2&auto=20261109-r1&limpeza=20261212-r1&home-copy=20261214-r1&textos=20261226-r1"></script>
+    <script defer src="src/home/home_fisioterapeuta_util-1.24.0.js?v=20261022-meudia-cuidados-r1&fisio_home=20260910-r1&home4h=20260910-r1&meudia=20260915-owner-r1&audit=20261026-completa-r1&eva=20261026-lightglass-r1&edicao=20261030-r1&sessoes=20261104-pacote-r1&cancelados=20261109-r2&auto=20261109-r1&limpeza=20261212-r1&home-copy=20261214-r1&textos=20261226-r1&polimento=20261226-r1"></script>
     <script defer src="src/agenda/agenda_atualizacao_automatica-1.0.0.js?v=20261109-r1"></script>
     <script defer src="src/core/operational_resume_refresh-1.0.0.js?v=20260912-home-mobile-r5&meudia=20260915-owner-r1"></script>
-    <script defer src="src/ui/documentos_modelo2.js?v=20261020-r1"></script>
-    <script defer src="src/ui/ks_motion-1.0.0.js?v=20261110-motion-r8"></script>
-    <script defer src="src/ui/ks_natal-1.3.0.js?v=20261124-natal-r4"></script>
+    <script defer src="src/ui/documentos_modelo2.js?v=20261020-r1&polimento=20261226-r1"></script>
+    <script defer src="src/ui/ks_motion-1.0.0.js?v=20261110-motion-r8&polimento=20261226-r1"></script>
+    <script defer src="src/ui/ks_natal-1.3.0.js?v=20261124-natal-r4&polimento=20261226-r1"></script>
 </body>
 </html>
 

@@ -102,7 +102,7 @@ button.ks-motion-salvo::after{
     white-space:nowrap;text-align:inherit;font-variant-numeric:tabular-nums;pointer-events:none;
 }
 /* Fluxo do mês: o gráfico aparece da esquerda para a direita */
-#ks_admin_chart.ks-motion-revelar{animation:ksMotionRevelar .9s var(--ks-motion-ease) 1}
+#ks_admin_chart.ks-motion-revelar{animation:ksMotionRevelar .6s var(--ks-motion-ease) .35s 1 backwards}
 /* Panorama: a entrada em sequência também é feita em JS (Web Animations). */
 
 /* 15. Login: indicador de carregamento enquanto "Verificando acesso…" */

@@ -88,7 +88,7 @@ function filtrarPacientesPreCadastro() {
     resultados.hidden = encontrados.length === 0;
     busca.setAttribute('aria-expanded', String(encontrados.length > 0));
     status.textContent = encontrados.length
-        ? `${encontrados.length} paciente(s) encontrado(s). ${encontrados.length > 8 ? 'Mostrando os 8 primeiros; refine o nome. ' : ''}Selecione o paciente para carregar os dados.`
+        ? `${encontrados.length} paciente${encontrados.length===1?'':'s'} encontrado${encontrados.length===1?'':'s'}. ${encontrados.length > 8 ? 'Mostrando os 8 primeiros; refine o nome. ' : ''}Selecione o paciente para carregar os dados.`
         : `Nenhum paciente encontrado${exibindoTodosPreCadastros ? '.' : ' neste filtro. Use “Buscar em todos”.'}`;
 }
 

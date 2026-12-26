@@ -59,11 +59,12 @@
         .finance-analysis-chart{padding:4px 2px 8px}
         .ana-legend{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px;padding:0;list-style:none}
         .ana-legend li{display:inline-flex;align-items:center;gap:6px;font-size:var(--kds-font-metadata);color:#5b7278}
-        .ana-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+        .ana-legend i{width:12px;height:12px;border-radius:4px;display:inline-block;background:var(--kds-muted)}
+        .ana-legend i.receita{background:var(--kds-brand-teal)}.ana-legend i:is(.despesa,.falta){background:var(--kds-warning)}.ana-legend i.resultado{background:var(--kds-accent)}.ana-legend i.atendido{background:var(--kds-success)}.ana-legend i.selecionado{background:var(--kds-accent-hover)}
         .ana-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(36px,1fr));gap:8px;align-items:end;min-height:190px;padding:12px 4px 0;border-top:1px dashed rgba(17,76,86,.12)}
         .ana-group{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
         .ana-bar-stack{height:150px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px}
-        .ana-bar{width:14px;min-height:4px;border-radius:999px 999px 4px 4px;position:relative;box-shadow:0 8px 18px rgba(17,76,86,.14)}
+        .ana-bar{width:14px;border-radius:999px 999px 4px 4px;position:relative;box-shadow:0 8px 18px rgba(17,76,86,.14)}
         .ana-bar:hover::after{content:attr(data-label);position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 6px);white-space:nowrap;background:#16363b;color:#fff;font-size:var(--kds-font-metadata);padding:5px 7px;border-radius:8px;box-shadow:0 10px 18px rgba(0,0,0,.18)}
         .ana-bar.receita{background:var(--kds-brand-teal)}
         .ana-bar.despesa{background:var(--kds-warning)}
@@ -73,8 +74,10 @@
         .ana-bar.cancelado{background:var(--kds-muted)}
         .ana-bar.selecionado{background:var(--kds-accent-hover)}
         .ana-group label{font-size:var(--kds-font-metadata);color:#667d84;text-align:center;line-height:var(--kds-leading-ui)}
-        .ana-hbars{display:flex;flex-direction:column;gap:10px;padding-top:4px}
-        .ana-hbar-row{display:grid;grid-template-columns:minmax(120px,1.2fr) 1fr auto;gap:10px;align-items:center}
+        .ana-hbars{display:grid;grid-template-columns:max-content minmax(60px,1fr) max-content;gap:10px 12px;padding-top:4px}
+        .ana-hbar-row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
+        .ana-hbar-row b{text-align:right;font-variant-numeric:tabular-nums}
+        .ana-hbar-row span{max-width:220px;overflow-wrap:anywhere}
         .ana-hbar-row .track{height:12px;border-radius:999px;background:#edf3f5;overflow:hidden;position:relative}
         .ana-hbar-row .fill{height:100%;border-radius:999px;background:var(--kds-accent)}
         .ana-hbar-row .fill.orange{background:var(--kds-warning)}
@@ -122,3 +125,14 @@
   background:var(--kds-accent);
   box-shadow:none;
 }
+/* Telas de detalhe da Home: o título está no topo da página; campos e botão na mesma linha. */
+body.ks-design-ready .ks-home-detail-screen .ks-home-detail-hero h2{display:none}
+body.ks-design-ready .ks-home-detail-hero{align-items:center}
+body.ks-design-ready .ks-home-detail-hero p:empty{display:none}
+body.ks-design-ready .ks-home-detail-toolbar .input-group{margin:0!important}
+body.ks-design-ready .ks-home-detail-toolbar>button{flex:0 0 auto;height:44px}
+@media(max-width:700px){
+  body.ks-design-ready .ks-home-detail-toolbar{flex-direction:column;align-items:stretch}
+  body.ks-design-ready .ks-home-detail-toolbar .input-group{min-width:0;width:100%}
+}
+.patient-registration-subtitle:empty{display:none}

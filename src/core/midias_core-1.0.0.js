@@ -147,7 +147,7 @@ async function abrirMidiasPaciente(pacienteId = '') {
     if (pacienteAtivo) await carregarMidiasPacienteSelecionado();
     else {
         const gal = document.getElementById('midia_galeria');
-        if (gal) gal.innerHTML = '<p class="midia-empty">Selecione um paciente para visualizar os registros.</p>';
+        if (gal) gal.innerHTML = '<p class="midia-empty">Selecione um paciente.</p>';
     }
 }
 
@@ -234,7 +234,7 @@ async function importarDocumentosComputador(input) {
             }catch(err){falhas.push(`${f.name}: ${err.message||'falha no envio'}`);}
         }
         await atualizarGaleriaMidias(true);
-        if(msg)msg.textContent=falhas.length?`✓ ${ok} arquivo(s) importado(s); ${falhas.length} falha(s).`:`✓ ${ok} arquivo(s) importado(s) e vinculado(s) ao prontuário.`;
+        if(msg)msg.textContent=falhas.length?`✓ ${ok} arquivo${Number(ok)===1?'':'s'} importado${Number(ok)===1?'':'s'}; ${falhas.length} falha${falhas.length===1?'':'s'}.`:`✓ ${ok} arquivo${Number(ok)===1?'':'s'} importado${Number(ok)===1?'':'s'} e vinculado${Number(ok)===1?'':'s'} ao prontuário.`;
         if(falhas.length)alert('Alguns arquivos não puderam ser importados:\n\n'+falhas.join('\n'));
     } finally {
         if(btn)btn.disabled=false;
@@ -343,7 +343,7 @@ async function sincronizarMetadadosMidiasSupabase(items) {
 async function atualizarGaleriaMidias(silencioso=false) {
     const pacienteId=await sincronizarPacienteMidias(false);
     const gal=document.getElementById('midia_galeria');
-    if(!pacienteId){if(gal)gal.innerHTML='<p class="midia-empty">Selecione um paciente para visualizar os registros.</p>';return;}
+    if(!pacienteId){if(gal)gal.innerHTML='<p class="midia-empty">Selecione um paciente.</p>';return;}
     if(!silencioso && gal) gal.innerHTML='<p class="midia-empty">Atualizando registros…</p>';
     await verificarKinesysLocal(false);
     const [locais,nuvem,miniaturas]=await Promise.all([obterMidiasLocais(pacienteId),obterMidiasSupabase(pacienteId),window.KineSysCamera?window.KineSysCamera.list(pacienteId):[]]);
@@ -375,7 +375,7 @@ function rotuloDataMidia(value){
 function renderizarGaleriaMidias(){
     const gal=document.getElementById('midia_galeria'); if(!gal)return;
     const selecao=document.getElementById('midia_paciente_select');
-    if(selecao&&!selecao.value){gal.innerHTML='<p class="midia-empty">Selecione um paciente para visualizar os registros.</p>';return;}
+    if(selecao&&!selecao.value){gal.innerHTML='<p class="midia-empty">Selecione um paciente.</p>';return;}
     const filtro=document.getElementById('midia_filtro_tipo')?.value||'';
     const permitidos=tiposMidiaPermitidosParaPerfil();
     const categoria=document.getElementById('tela_midias')?.dataset.mediaCategory||'all';
@@ -415,5 +415,5 @@ async function salvarConfiguracaoBackupLocal(){
     try{const r=await kinesysLocalFetch('/api/config',{method:'POST',body:{backup_root:path}},4000);await verificarKinesysLocal(false);alert(path?'✓ Pasta de backup configurada.':'✓ Backup automático desativado.');}
     catch(err){alert('Não foi possível salvar a configuração de backup.\n'+err.message, 'erro');}
 }
-async function executarBackupLocal(){try{const r=await kinesysLocalFetch('/api/backup/run',{method:'POST',body:{}},15000);await atualizarGaleriaMidias(true);alert(`✓ Backup concluído. ${r.copied||0} arquivo(s) copiado(s); ${r.failed||0} falha(s).`);}catch(err){alert('Falha no backup local.\n'+err.message, 'erro');}}
+async function executarBackupLocal(){try{const r=await kinesysLocalFetch('/api/backup/run',{method:'POST',body:{}},15000);await atualizarGaleriaMidias(true);alert(`✓ Backup concluído. ${r.copied||0} copiados; ${r.failed||0} falhas.`);}catch(err){alert('Falha no backup local.\n'+err.message, 'erro');}}
 

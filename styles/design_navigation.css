@@ -144,7 +144,7 @@ body.ks-design-ready>.container{
   overflow-x:hidden;
   overflow-y:auto;
   overscroll-behavior:contain;
-  scrollbar-gutter:stable;
+  scrollbar-gutter:auto;
   list-style:none;
   background:transparent;
   border:0;
@@ -153,7 +153,7 @@ body.ks-design-ready>.container{
   backdrop-filter:none;
 }
 #ks_sidebar .dropdown-content li{width:100%;flex:0 0 auto;margin:0;padding:0}
-#ks_sidebar .ks-nav-label{
+#ks_sidebar .dropdown-content li.ks-nav-label{
   padding:14px 10px 4px;
   color:#698A8E;
   /* Prioridade temporária: .ks-nav-label é um <li> e a base tipográfica ainda tem regra prioritária. */
@@ -162,7 +162,7 @@ body.ks-design-ready>.container{
   letter-spacing:0;
   font-weight:760;
 }
-#ks_sidebar .ks-nav-label:first-child{padding-top:2px}
+#ks_sidebar .dropdown-content li.ks-nav-label:first-child{padding-top:2px}
 #ks_sidebar .dropdown-content a{
   width:100%;
   min-height:var(--kds-nav-item-height);
@@ -423,7 +423,7 @@ body.ks-design-ready[data-tela="tela_login"]>.container{margin-left:0}
   #ks_sidebar .header-brand p{display:none}
   #ks_sidebar .header-welcome{padding:8px 10px}
   #ks_sidebar .dropdown-content a{min-height:38px;padding-top:7px;padding-bottom:7px}
-  #ks_sidebar .ks-nav-label{padding-top:8px;padding-bottom:3px}
+  #ks_sidebar .dropdown-content li.ks-nav-label{padding-top:8px;padding-bottom:3px}
 }
 @media(max-height:560px){
   #ks_sidebar .header-welcome{display:none}

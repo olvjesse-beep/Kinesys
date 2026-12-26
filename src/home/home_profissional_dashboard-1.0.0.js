@@ -253,7 +253,7 @@
         const pacientes=[...grupos.values()].sort((a,b)=>b.total-a.total||a.nome.localeCompare(b.nome,'pt-BR'));
         const total=(r.data||[]).length;
         if(totalEl)totalEl.textContent=String(total);
-        if(sub)sub.textContent=`${pacientes.length} paciente(s) atendido(s) em ${nomeMesAtual()}. Clique para ver a distribuição.`;
+        if(sub)sub.textContent=`${pacientes.length} paciente${pacientes.length===1?'':'s'} atendido${pacientes.length===1?'':'s'} em ${nomeMesAtual()}. Clique para ver a distribuição.`;
         if(det)det.innerHTML=pacientes.length?pacientes.map(p=>`<div class="ks-prof-month-row"><span>${escapar(p.nome)}</span><strong aria-label="${p.total} atendimentos">${p.total}</strong></div>`).join(''):'<p class="ks-prof-empty">Nenhum atendimento realizado neste mês.</p>';
     }
 

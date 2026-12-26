@@ -653,3 +653,6 @@ body[data-tela="tela_exercicios"] #ks_patient_context .ks-patient-tabs button.ac
 @keyframes exe-zoom-caixa{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 #tela_exercicios #exe_bib .exe-ex-zoom,#tela_exercicios .exe-esc-thumb .exe-ex-zoom{top:auto!important;right:35px!important;bottom:5px!important;left:auto!important;width:26px!important;height:26px!important;min-height:0!important;padding:0;border-radius:50%;border:2px solid #fff;background:rgba(23,40,45,.86)}
 @media print{.exe-zoom{display:none}}
+/* Vídeo: um botão em cada canto da miniatura, sem se sobrepor. */
+#tela_exercicios #exe_bib .exe-ex-mid .exe-ex-zoom{left:4px;right:auto}
+#tela_exercicios #exe_bib .exe-ex-mid .exe-ex-play{right:4px;left:auto}

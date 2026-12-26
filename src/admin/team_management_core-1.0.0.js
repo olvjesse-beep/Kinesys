@@ -312,8 +312,8 @@ async function carregarListaEquipe() {
         <td>${escapeHTML(f.registro || (conselhoFuncionarioEquipe(f) === 'SECRETARIA' ? 'Administrativo' : 'Sem registro clínico'))}</td>
         <td>${status}</td>
         <td>${funcionarioPodeAparecerNaAgenda(f)
-            ? '<span class="kds-u-ai-center kds-u-gap-5px kds-u-p-3px-7px kds-u-br-999px kds-u-bg-success-soft kds-u-text-success-text kds-u-fs-meta kds-u-fw-800 kds-u-d-inline-flex">✓ Aparece</span>'
-            : '<span class="kds-u-ai-center kds-u-gap-5px kds-u-p-3px-7px kds-u-br-999px kds-u-bg-neutral-soft kds-u-text-neutral-text kds-u-fs-meta kds-u-fw-800 kds-u-d-inline-flex">Não aparece</span>'}</td>
+            ? '<span class="kds-u-ai-center kds-u-gap-5px kds-u-p-3px-7px kds-u-br-999px kds-u-bg-success-soft kds-u-text-success-text kds-u-fs-meta kds-u-fw-800 kds-u-d-inline-flex">Sim</span>'
+            : '<span class="kds-u-ai-center kds-u-gap-5px kds-u-p-3px-7px kds-u-br-999px kds-u-bg-neutral-soft kds-u-text-neutral-text kds-u-fs-meta kds-u-fw-800 kds-u-d-inline-flex">Não</span>'}</td>
         <td><div class="kds-u-gap-6px kds-u-wrap-wrap kds-u-d-flex">
             <button type="button" class="ks-team-action btn-secondary btn-compact" data-equipe-editar="${escapeHTML(f.id)}">Editar</button>
             ${reativar}

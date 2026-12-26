@@ -187,7 +187,7 @@ async function carregarDadosPendenciasFinanceiras() {
     financeiroPendenciasAvisoParcial='';
 
     if (!_supabase) {
-        financeiroPendenciasAvisoParcial='Sem conexão com o Supabase: a lista usa somente dados preservados neste computador e pode estar incompleta.';
+        financeiroPendenciasAvisoParcial='Sem conexão: a lista usa só os dados deste computador e pode estar incompleta.';
         return {pacientes, ...locais};
     }
 

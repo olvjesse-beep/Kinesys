@@ -3,7 +3,7 @@
     'use strict';
 
     const VERSION = '1.0.0';
-    const ASSET_REVISION = '20261029-intervalo-r4';
+    const ASSET_REVISION = '20261226-polimento-r1';
     const STYLE_PATH = 'styles/configuracoes_agendamento_online-1.0.0.css';
     const CONFIG_AREAS = Object.freeze([
         ['clinica', 'Clínica'], ['online', 'Agenda e serviços'], ['equipe', 'Equipe'],
@@ -256,7 +256,7 @@
         const local = obterClinicaIdLocal();
         if (local) return local;
         const client = sb();
-        if (!client) throw new Error('Supabase indisponível.');
+        if (!client) throw new Error('Sem conexão com a nuvem.');
         const { data, error } = await client.rpc('kinesys_current_clinica_id');
         if (error) throw error;
         const id = String(data || '').trim();
@@ -396,7 +396,7 @@
         state.montado = true;
         // Reutiliza os ícones do próprio produto, sem outro pacote ou desenhos paralelos.
         const decorarAbas = () => {
-            const origem = {clinica:'tela_home',online:'tela_agenda',equipe:'tela_equipe',mensagens:'tela_evolucao',documentos:'tela_relatorio',integracoes:'tela_configuracoes',dados:'tela_midias'};
+            const origem = {clinica:'tela_home',online:'tela_agenda',equipe:'tela_equipe',secretaria:'tela_buscar',mensagens:'tela_evolucao',documentos:'tela_relatorio',integracoes:'tela_configuracoes',dados:'tela_midias'};
             CONFIG_AREAS.forEach(([id]) => {
                 const icon = document.querySelector(`[data-tela-menu="${origem[id]}"] .ks-nav-icon`);
                 const tab = document.getElementById(`ks_config_tab_${id}`);
@@ -410,7 +410,7 @@
 
     function markupSecretaria() {
         return `<h2>Agendamento via secretaria</h2>
-            <p>Os pacientes desta lista são encaminhados à secretaria quando tentam reservar pelo site ou pelo Atende CRM. A equipe pode continuar agendando pela Agenda.</p>
+            <p>Estes pacientes não reservam pelo site nem pelo Atende CRM: são encaminhados à secretaria.</p>
             <form id="ks_secretaria_form">
                 <div class="input-group">
                     <label for="ks_secretaria_cpf">CPF do paciente</label>
@@ -418,9 +418,9 @@
                 </div>
                 <button type="submit" class="btn-secondary">Buscar paciente</button>
             </form>
-            <p id="ks_secretaria_status" role="status"></p>
             <div id="ks_secretaria_encontrado"></div>
-            <h3>Pacientes com agendamento via secretaria</h3>
+            <h3>Pacientes na lista</h3>
+            <p id="ks_secretaria_status" role="status"></p>
             <ul id="ks_secretaria_lista"></ul>`;
     }
 
@@ -1086,7 +1086,7 @@
         if (state.salvando || !state.carregado) return;
         if (!capturarHorariosProfissionalAtual()) return;
         const client = sb();
-        if (!client) return setStatus('Supabase indisponível.', 'erro');
+        if (!client) return setStatus('Sem conexão com a nuvem.', 'erro');
         const cfg = lerConfigDoFormulario();
         const validacao = validarPublicacao(cfg);
         if (!validacao.ok) {

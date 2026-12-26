@@ -286,7 +286,7 @@ function filtrarPacientesAgendamento(termo = '', preservarPacienteId = '') {
     const preservarId = String(preservarPacienteId || '').trim();
     if (!termoNormalizado) {
         fecharSugestoesPacienteAgenda();
-        if (status) status.textContent = 'Digite parte do nome para localizar um paciente cadastrado.';
+        if (status) status.textContent = '';
         return [];
     }
 
@@ -309,7 +309,7 @@ function filtrarPacientesAgendamento(termo = '', preservarPacienteId = '') {
 
     if (status) {
         status.textContent = resultados.length
-            ? `${resultados.length} paciente(s) encontrado(s). Selecione uma sugestão.`
+            ? `${resultados.length} paciente${resultados.length===1?'':'s'} encontrado${resultados.length===1?'':'s'}. Selecione uma sugestão.`
             : 'Nenhum paciente encontrado com esse trecho do nome.';
     }
     return resultados;
@@ -323,7 +323,7 @@ function limparDependenciasPacienteAgendamento() {
         plano.innerHTML = '<option value="">Selecione um paciente para ver os pacotes</option>';
         plano.disabled = false;
     }
-    if (statusPlano) statusPlano.textContent = 'Selecione o paciente para carregar automaticamente os planos/pacotes ativos.';
+    if (statusPlano) statusPlano.textContent = 'Selecione o paciente para ver os pacotes ativos.';
     if (resumoPlano) {
         resumoPlano.hidden = true;
         resumoPlano.textContent = '';
@@ -401,7 +401,7 @@ function prepararBuscaPacienteAgendamento(pacientes = [], pacienteSelecionadoId 
     if (selecionado) selecionado.value = paciente?.id ? String(paciente.id) : '';
     if (busca) busca.value = paciente?.nome || '';
     fecharSugestoesPacienteAgenda();
-    if (status) status.textContent = paciente ? 'Paciente selecionado.' : 'Digite parte do nome para localizar um paciente cadastrado.';
+    if (status) status.textContent = paciente ? 'Paciente selecionado.' : '';
     return paciente;
 }
 
@@ -603,7 +603,7 @@ function rotuloPerfilAuditoriaAgenda(tipo) {
 
 async function consultarHistoricoStatusAgenda({ agendamentoId = null, limite = 100 } = {}) {
     if (!usuarioEhAdministradorAgenda()) throw new Error('A auditoria de status é exclusiva dos administradores.');
-    if (!_supabase) throw new Error('Supabase indisponível.');
+    if (!_supabase) throw new Error('Sem conexão com a nuvem.');
     const args = {
         p_solicitante_id: String(usuarioLogado?.id || ''),
         p_solicitante_tipo: String(usuarioLogado?.tipo || ''),
@@ -1018,9 +1018,9 @@ async function sincronizarAgendamentosPendentes({ silencioso = true, renderizar 
     }
 
     if (!silencioso) {
-        if (conflitos) mostrarFeedbackAgenda(`${conflitos} agendamento(s) pendente(s) não puderam sincronizar porque o horário ficou ocupado. Revise a Agenda.`, 'erro');
-        else if (falhas) mostrarFeedbackAgenda('Ainda existem agendamentos aguardando sincronização. O KineSys tentará novamente automaticamente.', 'aviso');
-        else if (sincronizados) mostrarFeedbackAgenda(`${sincronizados} agendamento(s) sincronizado(s) com a nuvem.`, 'sucesso');
+        if (conflitos) mostrarFeedbackAgenda(`${conflitos} agendamento${Number(conflitos)===1?'':'s'} pendente${Number(conflitos)===1?'':'s'} não sincronizou: horário ocupado. Revise a Agenda.`, 'erro');
+        else if (falhas) mostrarFeedbackAgenda('Há agendamentos aguardando envio. Nova tentativa automática em instantes.', 'aviso');
+        else if (sincronizados) mostrarFeedbackAgenda(`${sincronizados} agendamento${Number(sincronizados)===1?'':'s'} sincronizado${Number(sincronizados)===1?'':'s'} com a nuvem.`, 'sucesso');
     } else if (conflitos && document.getElementById('tela_agenda')?.classList.contains('ativa')) {
         mostrarFeedbackAgenda('Há um agendamento salvo localmente que entrou em conflito durante a sincronização. Revise o horário antes de continuar.', 'erro');
     }
@@ -1058,7 +1058,7 @@ async function inicializarAgenda() {
     configurarSincronizacaoConfiavelAgenda();
     if (!_supabase) {
         const linha = document.getElementById('agenda_semana_grade');
-        if (linha) linha.innerHTML = '<div class="agenda-vazio">Agenda indisponível: conexão com o Supabase não inicializada.</div>';
+        if (linha) linha.innerHTML = '<div class="agenda-vazio">Agenda indisponível: sem conexão com a nuvem.</div>';
         return;
     }
 
@@ -1446,7 +1446,7 @@ function renderizarEditorGradeSemanal(containerId, profissionalId = '') {
         const itens = horariosExatosDoEditor(dia, profissionalId);
         const p1 = itens[0] || {};
         const p2 = itens[1] || {};
-        const extra = itens.length > 2 ? `<small title="Ao salvar, a grade será substituída pelos dois períodos exibidos">+${itens.length-2} registro(s) antigo(s)</small>` : '';
+        const extra = itens.length > 2 ? `<small title="Ao salvar, a grade será substituída pelos dois períodos exibidos">+${itens.length-2} em registros antigos</small>` : '';
         return `<div class="ks-week-row" data-dia="${dia}">
             <div class="ks-week-day">${nome}${extra}</div>
             <input type="time" data-grade="inicio1" value="${horaCurta(p1.hora_inicio || '')}" aria-label="${nome}: início do primeiro período">
@@ -2350,7 +2350,7 @@ function renderizarGradeSemanal(inicio, fim, profissionalFiltro) {
             bloco.style.gridRow = `${Math.floor((inicioVisivel - limites.inicio) / passo) + 2} / span ${Math.max(1, Math.ceil((fimVisivel - inicioVisivel) / passo))}`;
             const rotulo = `Intervalo · ${minutosParaHora(intervalo.inicio)}–${minutosParaHora(intervalo.fim)}`;
             bloco.title = `${rotulo}. Não oferecer para pacientes.`;
-            bloco.innerHTML = `<span class="agenda-intervalo-icone" aria-hidden="true"></span><span>${escapeHTML(rotulo.toUpperCase())}</span>`;
+            bloco.innerHTML = `<span class="agenda-intervalo-icone" aria-hidden="true"></span><span>${escapeHTML(rotulo)}</span>`;
             container.appendChild(bloco);
         });
     });
@@ -2459,7 +2459,7 @@ async function renderizarPainelAgenda({ pularSync = false } = {}) {
     // A apresentação diária nunca mantém uma fotografia anterior enquanto a grade consulta.
     window.KineSysAgendaLifecycle?.limparResumoDiario?.();
     if (!_supabase) {
-        if (container) container.innerHTML = '<div class="agenda-grade-aviso">Agenda indisponível: conexão com o Supabase não inicializada.</div>';
+        if (container) container.innerHTML = '<div class="agenda-grade-aviso">Agenda indisponível: sem conexão com a nuvem.</div>';
         mostrarFeedbackAgenda('Não foi possível conectar a agenda ao banco de dados.', 'erro');
         window.KineSysAgendaLifecycle?.concluirConsultaVisual?.();
         return;
@@ -2511,7 +2511,7 @@ async function renderizarPainelAgenda({ pularSync = false } = {}) {
         if (!aindaAtual()) return;
         console.error('Erro ao carregar agenda semanal:', err);
         if (container) container.innerHTML = `<div class="agenda-grade-aviso">Não foi possível carregar a agenda semanal.<br><small>${escapeHTML(err?.message || String(err))}</small></div>`;
-        mostrarFeedbackAgenda('Erro ao carregar a agenda. Verifique a conexão e a estrutura do Supabase.', 'erro');
+        mostrarFeedbackAgenda('Erro ao carregar a agenda. Verifique a conexão.', 'erro');
     } finally {
         if (aindaAtual()) window.KineSysAgendaLifecycle?.concluirConsultaVisual?.();
     }
@@ -2706,9 +2706,9 @@ function atualizarResumoRecorrencia() {
     const planoOpt = document.getElementById('ag_plano_select')?.selectedOptions?.[0];
     const cobertura = Number(planoOpt?.dataset?.disponiveis || 0);
     let complemento = statusInicial === 'pre_agendado' ? ' A série será criada como Pré-agendada enquanto não houver cobertura de pacote.' : '';
-    if (document.getElementById('ag_plano_select')?.value && datas.length > cobertura) complemento = ` ${Math.min(datas.length,cobertura)} ocorrência(s) cabem no pacote; ${Math.max(0,datas.length-cobertura)} excedente(s) ficarão Pré-agendadas sem cobertura até a renovação.`;
+    if (document.getElementById('ag_plano_select')?.value && datas.length > cobertura) complemento = ` ${Math.min(datas.length,cobertura)} no pacote; ${Math.max(0,datas.length-cobertura)} pré-agendados até a renovação.`;
     resumo.hidden = false;
-    resumo.textContent = `${datas.length} agendamento(s) previsto(s). Primeiro agendamento: ${mostrar}${datas.length>5?' · …':''}. O mesmo profissional, horário e procedimento serão usados em toda a série.${horarioExtraordinarioAtivoModal() ? ' Horário extraordinário habilitado: as ocorrências fora da jornada padrão exigirão confirmação e gerarão aviso ao profissional.' : ''}${complemento}`;
+    resumo.textContent = `${datas.length} agendamento${datas.length===1?'':'s'} previsto${datas.length===1?'':'s'}. Primeiro agendamento: ${mostrar}${datas.length>5?' · …':''}. O mesmo profissional, horário e procedimento serão usados em toda a série.${horarioExtraordinarioAtivoModal() ? ' Horário extraordinário habilitado: as ocorrências fora da jornada padrão exigirão confirmação e gerarão aviso ao profissional.' : ''}${complemento}`;
 }
 
 function horarioExtraordinarioAtivoModal() {
@@ -2919,10 +2919,10 @@ async function abrirModalAgendamento(profissionalPre, dataPre, horaPre, opcoes =
         const dataCustomRec = document.getElementById('ag_recorrencia_data_custom'); if (dataCustomRec) dataCustomRec.min = dataBaseRec;
         atualizarResumoRecorrencia();
         document.getElementById('ag_procedimento_select').value = atendimentoEdicao?.procedimento_id || '';
-        document.getElementById('ag_horario_select').innerHTML = '<option value="">-- Escolha profissional e procedimento --</option>';
+        document.getElementById('ag_horario_select').innerHTML = '<option value="">-- Selecione --</option>';
         const selPlano = document.getElementById('ag_plano_select');
         if (selPlano) { selPlano.innerHTML = '<option value="">Selecione um paciente para ver os pacotes</option>'; selPlano.disabled = false; }
-        const statusPlano = document.getElementById('ag_plano_status'); if (statusPlano) statusPlano.textContent = 'Selecione o paciente para carregar automaticamente os planos/pacotes ativos.';
+        const statusPlano = document.getElementById('ag_plano_status'); if (statusPlano) statusPlano.textContent = 'Selecione o paciente para ver os pacotes ativos.';
         const resumoPlano = document.getElementById('ag_plano_resumo'); if (resumoPlano) { resumoPlano.hidden = true; resumoPlano.textContent = ''; }
         if (atendimentoEdicao) {
             selPaciente.value = atendimentoEdicao.paciente_id || '';
@@ -3155,7 +3155,7 @@ async function confirmarExcecoesAgenda(profissionalId,dataISO,horaInicio,horaFim
 async function confirmarExcecoesConsultadasAgenda(data,dataISO,horaInicio,horaFim) {
     if (!data) return {ok:true,extraordinario:false,confirmacao:null};
     const avisos=[];
-    if(data.conflitos.length)avisos.push(`O profissional já possui ${data.conflitos.length} atendimento(s) nesse horário. Os atendimentos serão simultâneos.`);
+    if(data.conflitos.length)avisos.push(`O profissional já possui ${data.conflitos.length} atendimento${data.conflitos.length===1?'':'s'} nesse horário. Os atendimentos serão simultâneos.`);
     if(data.bloqueios.length)avisos.push('O horário está em um período de ausência ou bloqueio.');
     if(data.feriado)avisos.push(`A data é feriado: ${data.feriado}.`);
     if(avisos.length){
@@ -3401,7 +3401,7 @@ async function salvarAgendamento() {
     const statusInicialSolicitado = usuarioPodeVerAgendaClinicaToda() && document.getElementById('ag_status_inicial')?.value === 'pre_agendado' ? 'pre_agendado' : 'agendado';
 
     if (!_supabase) {
-        mostrarFeedbackAgendaModal('Conexão com o Supabase não inicializada. Recarregue o sistema e tente novamente.', 'erro');
+        mostrarFeedbackAgendaModal('Sem conexão com a nuvem. Recarregue o sistema e tente novamente.', 'erro');
         return;
     }
     const faltantes = [];
@@ -3464,7 +3464,7 @@ async function salvarAgendamento() {
         }
         if (analise.indisponiveis.length) {
             const seguir = await confirmarKineSys(
-                `${analise.indisponiveis.length} data(s) da série não estão disponíveis e serão ignoradas:\n\n${textoDatasIndisponiveisRecorrencia(analise.indisponiveis)}\n\nCriar os ${analise.validas.length} agendamentos disponíveis?`,
+                `${analise.indisponiveis.length} data${analise.indisponiveis.length===1?'':'s'} da série sem horário livre:\n\n${textoDatasIndisponiveisRecorrencia(analise.indisponiveis)}\n\nCriar os ${analise.validas.length} agendamentos disponíveis?`,
                 { titulo:'Conflitos na série', confirmar:'Criar datas disponíveis' }
             );
             if (!seguir || !formularioAtual()) return;
@@ -3537,7 +3537,7 @@ Deseja realmente realizar esse agendamento?`,
         if (planoId && datasSolicitadas.length > capacidadePacote) {
             const excedentes = Math.max(0, datasSolicitadas.length - capacidadePacote);
             const continuar = await confirmarKineSys(
-                `Esta série possui ${datasSolicitadas.length} horário(s), mas o pacote tem cobertura disponível para ${capacidadePacote}.\n\nOs primeiros ${Math.min(capacidadePacote,datasSolicitadas.length)} serão vinculados ao pacote e ${excedentes} ficarão como Pré-agendado sem cobertura financeira, preservando o horário para uma possível renovação.\n\nDeseja continuar?`,
+                `Esta série possui ${datasSolicitadas.length} horário${datasSolicitadas.length===1?'':'s'}, mas o pacote tem cobertura disponível para ${capacidadePacote}.\n\nOs primeiros ${Math.min(capacidadePacote,datasSolicitadas.length)} serão vinculados ao pacote e ${excedentes} ficarão como Pré-agendado sem cobertura financeira, preservando o horário para uma possível renovação.\n\nDeseja continuar?`,
                 { titulo:'Pré-agendamentos além do pacote', confirmar:'Criar série' }
             );
             if (!continuar) return;
@@ -3628,19 +3628,19 @@ Deseja realmente realizar esse agendamento?`,
             fecharModal('modal_agendamento');
         }
 
-        const partes = [`${salvos} agendamento(s) criado(s)`];
-        if (sincronizados) partes.push(`${sincronizados} sincronizado(s)`);
+        const partes = [`${salvos} agendamento${Number(salvos)===1?'':'s'} criado${Number(salvos)===1?'':'s'}`];
+        if (sincronizados) partes.push(`${sincronizados} sincronizado${Number(sincronizados)===1?'':'s'}`);
         if (pendentes) partes.push(`${pendentes} aguardando sincronização`);
-        if (analise.indisponiveis.length) partes.push(`${analise.indisponiveis.length} data(s) indisponível(is) ignorada(s)`);
-        if (conflitosTardios) partes.push(`${conflitosTardios} conflito(s) detectado(s) no salvamento`);
-        if (preAgendadosSemCobertura) partes.push(`${preAgendadosSemCobertura} pré-agendado(s) sem cobertura financeira`);
+        if (analise.indisponiveis.length) partes.push(`${analise.indisponiveis.length} data${analise.indisponiveis.length===1?'':'s'} indisponíve${analise.indisponiveis.length===1?'l':'is'} ignorada${analise.indisponiveis.length===1?'':'s'}`);
+        if (conflitosTardios) partes.push(`${conflitosTardios} conflito${Number(conflitosTardios)===1?'':'s'} detectado${Number(conflitosTardios)===1?'':'s'} no salvamento`);
+        if (preAgendadosSemCobertura) partes.push(`${preAgendadosSemCobertura} pré-agendado${Number(preAgendadosSemCobertura)===1?'':'s'} sem cobertura financeira`);
         const qtdExtra = datasSolicitadas.filter(d => !intervaloDentroDaJornadaPadrao(profissionalId, d, horaInicio, horaFim)).length;
-        if (qtdExtra) partes.push(`${qtdExtra} horário(s) extraordinário(s)`);
-        if (avisosProfissionalEnviados) partes.push(`${avisosProfissionalEnviados} aviso(s) entregue(s) ao profissional`);
-        if (avisosProfissionalPendentes) partes.push(`${avisosProfissionalPendentes} aviso(s) aguardando sincronização`);
-        if (falhas) partes.push(`${falhas} falha(s)`);
+        if (qtdExtra) partes.push(`${qtdExtra} horário${Number(qtdExtra)===1?'':'s'} extraordinário${Number(qtdExtra)===1?'':'s'}`);
+        if (avisosProfissionalEnviados) partes.push(`${avisosProfissionalEnviados} aviso${Number(avisosProfissionalEnviados)===1?'':'s'} entregue${Number(avisosProfissionalEnviados)===1?'':'s'} ao profissional`);
+        if (avisosProfissionalPendentes) partes.push(`${avisosProfissionalPendentes} aviso${Number(avisosProfissionalPendentes)===1?'':'s'} aguardando sincronização`);
+        if (falhas) partes.push(`${falhas} falha${Number(falhas)===1?'':'s'}`);
         const interrompidos = datasSolicitadas.length - salvos - conflitosTardios - falhas;
-        if (interrompidos) partes.push(`${interrompidos} data(s) restantes sem tentativa de gravação`);
+        if (interrompidos) partes.push(`${interrompidos} data${Number(interrompidos)===1?'':'s'} restantes sem tentativa de gravação`);
         const resumo = partes.join(' · ') + '.';
         const tipo = falhas || interrompidos ? 'aviso' : 'sucesso';
         const atualizacao = renderizarPainelAgenda({ pularSync: pendentes > 0 });
@@ -3677,7 +3677,7 @@ async function abrirDetalheAgendamento(id) {
     const atualPresente = a.plano_id && planosVinculaveis.some(p=>String(p.id)===String(a.plano_id));
     const optionsPlano = `<option value="">Sem pacote vinculado</option>` +
         (a.plano_id && !atualPresente ? `<option value="${escapeHTML(a.plano_id)}" selected>Cobrança atual</option>` : '') +
-        planosVinculaveis.map(p=>`<option value="${escapeHTML(p.id)}" ${String(p.id)===String(a.plano_id||'')?'selected':''}>${escapeHTML(p.nome)} · ${p.sessoes_restantes ?? p.sessoes_contratadas} restante(s)</option>`).join('');
+        planosVinculaveis.map(p=>`<option value="${escapeHTML(p.id)}" ${String(p.id)===String(a.plano_id||'')?'selected':''}>${escapeHTML(p.nome)} · ${p.sessoes_restantes ?? p.sessoes_contratadas} restantes</option>`).join('');
     const statusCfg = configStatusAgenda(a.status);
     const pacoteDesvinculado = Boolean(a.pacote_desvinculado_id);
     const permiteObs = statusAgendaPermiteObservacao(a.status);
@@ -3992,7 +3992,7 @@ async function marcarStatusAgendamento(novoStatus, observacaoStatus = '') {
     }
 
     if (realocacao?.promovidos?.length) {
-        mostrarFeedbackAgenda(`${realocacao.promovidos.length} pré-agendamento(s) futuro(s) recebeu(ram) automaticamente a cobertura liberada do pacote.`, 'info');
+        mostrarFeedbackAgenda(`${realocacao.promovidos.length} pré-agendamento${realocacao.promovidos.length===1?'':'s'} futuro${realocacao.promovidos.length===1?'':'s'} com cobertura liberada do pacote.`, 'info');
     }
 
     if (statusAgendaPermiteReagendamento(novoStatus)) {

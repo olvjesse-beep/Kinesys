@@ -3,7 +3,7 @@
     'use strict';
 
     const VERSION = '1.0.0';
-    const ASSET_REVISION = '20261029-intervalo-r4';
+    const ASSET_REVISION = '20261226-polimento-r1';
     const STYLE_PATH = 'styles/configuracoes_agendamento_online_perfil_publico-1.0.0.css';
 
     const state = {
@@ -79,11 +79,11 @@
                 </div>
 
                 <div class="ks-online-v2-link-grid">
-                    <label class="ks-online-field ks-online-v2-span-4"><span>Nome da clínica</span><input id="ks_online_v2_nome_interno" type="text" readonly aria-readonly="true"><small class="ks-online-v2-help">Identificação interna. O nome de exibição pode ser editado ao lado.</small></label>
+                    <label class="ks-online-field ks-online-v2-span-4"><span>Nome da clínica</span><input id="ks_online_v2_nome_interno" type="text" readonly aria-readonly="true"><small class="ks-online-v2-help">Nome interno. Não aparece para o paciente.</small></label>
                     <label class="ks-online-field ks-online-v2-span-4">
                         <span>Nome de exibição</span>
                         <input id="ks_online_v2_nome_publico" type="text" maxlength="120" autocomplete="organization" placeholder="Ex.: FisioFix Fisioterapia">
-                        <small class="ks-online-v2-help">Este nome aparece para o paciente sem alterar o nome interno da clínica.</small>
+                        <small class="ks-online-v2-help">Aparece no agendamento online.</small>
                     </label>
                     <label class="ks-online-field ks-online-v2-span-4">
                         <span>Nome no link</span>
@@ -105,7 +105,7 @@
                         <span>Telefone público</span>
                         <input id="ks_online_v2_telefone" type="text" maxlength="80" autocomplete="tel" placeholder="(38) 0000-0000">
                     </label>
-                    <label class="ks-online-field ks-online-v2-span-4"><span>E-mail comercial</span><input id="ks_online_v2_email" type="email" maxlength="254" autocomplete="email" placeholder="contato@clinica.com.br"><small class="ks-online-v2-help">Opcional. Use apenas o contato comercial da clínica.</small></label>
+                    <label class="ks-online-field ks-online-v2-span-4"><span>E-mail comercial</span><input id="ks_online_v2_email" type="email" maxlength="254" autocomplete="email" placeholder="contato@clinica.com.br"><small class="ks-online-v2-help">Opcional.</small></label>
                     <label class="ks-online-field ks-online-v2-span-12">
                         <span>Mensagem após confirmar o agendamento</span>
                         <textarea id="ks_online_v2_mensagem_confirmacao" rows="5" maxlength="2000"></textarea>

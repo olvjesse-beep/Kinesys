@@ -6,7 +6,7 @@
     'use strict';
 
     const VERSION='1.25.29-diagnostico-relatorio-r1';
-    const ASSET_REVISION='20261106-diagnostico-relatorio-r1';
+    const ASSET_REVISION='20261226-polimento-r1';
     const TEMPO_ESPERA_AVALIACAO=20000;
     const carregamentos=new Map();
     const estilos=new Map();
@@ -79,15 +79,15 @@
         tela_financeiro:Object.freeze({
             id:'financeiro',
             styles:Object.freeze([
-                'styles/financeiro_workspace-1.20.1.css?v=20260901-r1',
+                'styles/financeiro_workspace-1.20.1.css?v=20260901-r1&polimento=20261226-r1',
                 'styles/financeiro_lancamentos-1.20.0.css?v=20260901-r2',
-                'styles/financeiro_alignment.css?v=20260909-align-r4&audit=20261026-completa-r1'
+                'styles/financeiro_alignment.css?v=20260909-align-r4&audit=20261026-completa-r1&polimento=20261226-r1'
             ]),
             scripts:Object.freeze([
-                'src/finance/pendencias_financeiras-1.19.0.js?v=20260901-r2&audit=20261026-completa-r1',
-                'src/finance/descontos_financeiros-1.20.0.js?v=20260909-r2',
-                'src/finance/balanco_financeiro_admin-1.19.0.js?v=20260904-integracao-r1',
-                'src/admin/analise_admin-1.19.0.js?v=20260901-r2&audit=20261026-completa-r1',
+                'src/finance/pendencias_financeiras-1.19.0.js?v=20260901-r2&audit=20261026-completa-r1&polimento=20261226-r1',
+                'src/finance/descontos_financeiros-1.20.0.js?v=20260909-r2&polimento=20261226-r1',
+                'src/finance/balanco_financeiro_admin-1.19.0.js?v=20260904-integracao-r1&polimento=20261226-r1',
+                'src/admin/analise_admin-1.19.0.js?v=20260901-r2&audit=20261026-completa-r1&polimento=20261226-r1',
                 'src/finance/financeiro_workspace-1.20.1.js?v=20260901-r1&paciente=20261106-r1',
                 'src/finance/financeiro_lancamentos-1.20.0.js?v=20260904-integracao-r1&audit=20261026-completa-r1'
             ])
@@ -108,7 +108,7 @@
             id:'exercicios',
             fragment:'screens/tela_exercicios.html?v=20261221-atm-r1',
             styles:Object.freeze([
-                'styles/exercicios_tela-1.0.0.css?v=20261221-zoom-r2'
+                'styles/exercicios_tela-1.0.0.css?v=20261221-zoom-r2&polimento=20261226-r1'
             ]),
             scripts:Object.freeze([
                 'exercicios/icones.js?v=20261221-zoom-r1',
@@ -143,7 +143,7 @@
                 'styles/agenda_new_appointment_clean-1.0.0.css?v=20260914-r44'
             ]),
             scripts:Object.freeze([
-                'src/agenda/agenda-1.20.0.js?v=20261104-mobile-dia-r1&compact_time=20260910-r2&data_cache=20260911-r2&patient_autocomplete=20260911-r1&audit=20261026-completa-r1&desvinculo=20261106-r1&confirmacao=20261107-r2&bloqueio-visual=20261214-r1&hoje=20261214-r1',
+                'src/agenda/agenda-1.20.0.js?v=20261104-mobile-dia-r1&compact_time=20260910-r2&data_cache=20260911-r2&patient_autocomplete=20260911-r1&audit=20261026-completa-r1&desvinculo=20261106-r1&confirmacao=20261107-r2&bloqueio-visual=20261214-r1&hoje=20261214-r1&polimento=20261226-r1',
                 'src/agenda/agenda_profissional_picker-1.0.0.js?v=20260914-r42',
                 'src/agenda/agenda_new_appointment_clean-1.0.0.js?v=20260914-r43',
                 'src/agenda/agenda_lifecycle-1.0.0.js?v=20261214-sem-cores-r1'
