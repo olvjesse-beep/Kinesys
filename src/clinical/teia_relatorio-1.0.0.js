@@ -44,6 +44,22 @@
         const j=pai?banco.findIndex(x=>x.id===pai):-1;
         return [1,j>=0?j:i,j>=0?i+1:0];
     }
+    // Frases vizinhas que tratam do mesmo assunto viram uma só, com as origens das duas. Nenhum trecho é retirado.
+    const PERCEBE=/^(Descreve(?: ainda)?|Percebe|Associa ao quadro|Observa também) /;
+    function reunir(frases){
+        const saida=[];
+        frases.forEach(f=>{
+            const ant=saida[saida.length-1];let texto='';
+            if(ant&&!ant.reunida){
+                const local=/^((?:A dor|O sintoma) localiza-se .+)\.$/.exec(ant.texto),piora=/^Os sintomas (pioram ao .+)\.$/.exec(f.texto);
+                if(local&&piora)texto=`${local[1]}${/,| e | ou /.test(local[1])?',':''} e ${piora[1].replace(/^pioram/,'piora')}.`;
+                else if(PERCEBE.test(ant.texto)&&PERCEBE.test(f.texto)&&!/[;.]/.test(ant.texto.slice(0,-1)))texto=`${ant.texto.slice(0,-1)}, e ${minuscula(f.texto)}`;
+            }
+            if(texto)saida[saida.length-1]={texto,origens:[...ant.origens,...f.origens],reunida:true};
+            else saida.push(f);
+        });
+        return saida.map(({texto,origens})=>({texto,origens}));
+    }
     const comparar=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2];
     function redigir(respostas){
         const grupos=new Map();
@@ -66,7 +82,7 @@
                 const junta={texto:'Nega '+unir(negativas.map(f=>f.texto.slice(5,-1)))+'.',origens:negativas.flatMap(f=>f.origens)};
                 frases=[...frases.slice(0,frases.indexOf(negativas[0])).filter(f=>!simples(f)),junta,...frases.slice(frases.indexOf(negativas[0])).filter(f=>!simples(f))];
             }
-            return {regiaoId,frases};
+            return {regiaoId,frases:reunir(frases)};
         }).filter(g=>g.frases.length);
         // Mais de uma região: cada parágrafo diz de qual delas trata.
         if(saida.filter(g=>g.regiaoId).length>1)saida.forEach(g=>{
