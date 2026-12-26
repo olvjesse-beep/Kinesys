@@ -102,7 +102,6 @@ jobs:
           node tests/evolution_model1_roundtrip.test.cjs
           node tests/interface_audit_regression.test.cjs
           node tests/interface_audit_full.test.cjs
-          node tests/admin_polimento.test.cjs
           node --check src/auth/login_access-1.18.0.js
           node tests/access_management.contract.js
           node --check src/clinical/evaluation_workspace-1.17.0.js
@@ -189,6 +188,7 @@ jobs:
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/report_print_fidelity.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/interface_audit_regression.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/ks_motion.test.cjs
+          JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/admin_polimento.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/evaluation_fio_tres_etapas.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/relatorio_prontuario.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/agenda_atualizacao_automatica.test.cjs
