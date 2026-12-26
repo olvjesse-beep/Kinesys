@@ -28,7 +28,7 @@ const ler=arquivo=>fs.readFileSync(arquivo,'utf8').replace(/\r\n/g,'\n');
   const qp=page.locator('#ks_queixa_principal_linha [data-queixa-texto]');
   const entrevista=page.locator('#ks30_entrevista');
   const n=await page.evaluate(async()=>{const el=document.getElementById('subtela_mapeamento');let k=0;const mo=new MutationObserver(m=>k+=m.length);mo.observe(document.getElementById('tela_avaliacao'),{attributes:true,childList:true,subtree:true});await new Promise(r=>setTimeout(r,2000));mo.disconnect();return k;});
-  const t0=Date.now();await qp.fill('Dor no ombro');let ok=true;try{await page.waitForFunction(()=>/Passo/.test(document.querySelector('#ks30_entrevista')?.innerText||''),null,{timeout:6000,polling:20});}catch(e){ok=false}
+  const t0=Date.now();await qp.fill('Dor no ombro');let ok=true;try{await page.waitForFunction(()=>/Pergunta \d/.test(document.querySelector('#ks30_entrevista')?.innerText||''),null,{timeout:6000,polling:20});}catch(e){ok=false}
   const t1=Date.now();await qp.fill('Dor na escápula');let ok2=true;try{await page.waitForFunction(()=>/escápula/.test(document.querySelector('#ks30_entrevista')?.innerText||''),null,{timeout:6000,polling:20});}catch(e){ok2=false}
   assert(n<200,'tela da Avaliação em laço de mutações: '+n+' em 2s parado');
   assert(ok,'Radar não apareceu após digitar a queixa');assert(ok2,'Radar não atualizou ao trocar a queixa');

@@ -63,7 +63,7 @@ function chaveBonita(k){
         estadoClinico:'Estado clínico', estado_clinico:'Estado clínico', relatoLivre:'Relato livre', relato_livre:'Relato livre',
         respostaCarga:'Resposta à carga', resposta_carga:'Resposta à carga', dadosEstruturados:'Dados estruturados', dados_estruturados:'Dados estruturados',
         mapeamento:'Exame direcionado', comorbidades:'Comorbidades', cirurgias:'Cirurgias', medicamentos:'Medicamentos', esporte:'Esporte / atividade',
-        medidasObjetivas:'Medidas objetivas', objetivosPlano:'Objetivos / plano', outcomes:'PROMs / desfechos', psfs:'PSFS',
+        medidasObjetivas:'Medidas objetivas', objetivosPlano:'Objetivos / plano', outcomes:'PROMs / desfechos', psfs:'PSFS', particularidades:'Particularidades',
         novoAlerta:'Novo alerta', novaIntercorrencia:'Nova intercorrência', mudancaMedicacao:'Mudança de medicação', novoExame:'Novo exame',
         dorDurante:'Dor durante', dor24h:'Dor em 24 h', rpe:'RPE', duracaoMin:'Duração (min)', resposta24h:'Resposta em 24 h', edema:'Edema',
         tipo:'Tipo', status:'Status', profissao:'Profissão', idade:'Idade', sexo:'Sexo', nascimento:'Data de nascimento', telefone:'Telefone',
@@ -86,6 +86,11 @@ function linhasFuncionais(k,v){
     const num=n=>String(n).replace('.',','),junta=(...p)=>p.filter(x=>x!==''&&x!=null).join(' · ');
     const conhecidas={medidasObjetivas:['nome','valor','unidade','observacao','lado'],outcomes:['instrumento','nome','valor','faixa','direcao','observacao','respondidos','total','calculadoEm','fonte'],psfs:['atividade','valor'],objetivos:['objetivo','baseline','meta','prazo','status']};
     const simples=(l,c)=>Array.isArray(l)&&l.every(x=>x&&typeof x==='object'&&Object.keys(x).every(p=>conhecidas[c].includes(p)));
+    if(k==='particularidades'&&v&&typeof v==='object'&&!Array.isArray(v)){
+        const rotulos={irritabilidade:'Dor após provocação',episodio:'Episódios anteriores',tratamento:'Tratamento anterior',resposta:'Resposta ao tratamento',retomar:'Quer voltar a fazer',preocupacao:'Preocupação',cuidado:'A considerar no exame e no tratamento'};
+        const valores={minutos:'Cede em minutos',horas:'Leva horas para ceder',dia_seguinte:'Só cede no dia seguinte',primeiro:'Primeiro episódio',resolveu:'Episódio anterior resolvido',recorrente:'Recorrente',melhorou:'Melhorou',sem_efeito:'Sem efeito',piorou:'Piorou'};
+        return Object.entries(v).filter(([,x])=>String(x??'').trim()).map(([c,x])=>[rotulos[c]||chaveBonita(c),['irritabilidade','episodio','resposta'].includes(c)?valores[x]||String(x):String(x)]);
+    }
     const status={em_progresso:'Em progresso',atingido:'Atingido',nao_atingido:'Não atingido',reformulado:'Reformulado'};
     if(k==='medidasObjetivas'&&simples(v,k))return v.map(m=>[m.nome||'Medida',junta(m.valor==null||m.valor===''?'Sem valor registrado':num(m.valor)+(m.unidade?' '+m.unidade:''),m.lado?'Lado '+m.lado:'',m.observacao)]);
     if(k==='outcomes'&&simples(v,k))return v.map(o=>[o.nome||o.instrumento||'Questionário',junta(o.valor==null||o.valor===''?'Sem valor registrado':num(o.valor),o.faixa?'Faixa '+o.faixa:'',o.observacao)]);
@@ -231,7 +236,7 @@ function conteudoClinicoAvaliacao(av,pacienteId=''){
         html+=textoClinico(reg.regiao||'Síntese do exame',sinteseRegionalParaDocumento(reg));
         html+=textoClinico('Sinais de alerta',itensClinicos(reg.redFlags))+textoClinico('Conduta e justificativa de segurança',[reg.redflagConduta,reg.redflagJustificativa].filter(Boolean).join('\n'));
     });
-    ['medidasObjetivas','psfs','outcomes','objetivosPlano'].forEach(k=>{if(!vazio(c[k]))html+=`<div class="clinical-block"><h4>${esc(chaveBonita(k))}</h4>${tabelaCampos(linhasFuncionais(k,c[k]))}</div>`;});
+    ['particularidades','medidasObjetivas','psfs','outcomes','objetivosPlano'].forEach(k=>{if(!vazio(c[k]))html+=`<div class="clinical-block"><h4>${esc(chaveBonita(k))}</h4>${tabelaCampos(linhasFuncionais(k,c[k]))}</div>`;});
     html+=textoClinico('Relatório salvo pelo profissional',l.texto);
     if(l.validacao?.ok===false||l.revisado===false)html+='<p class="warning">O relatório salvo requer revisão profissional. O texto acima foi preservado sem alterações.</p>';
     if(laudoOutroPaciente)html+='<p class="warning">Relatório com vínculo divergente não exibido. Revise a avaliação original.</p>';

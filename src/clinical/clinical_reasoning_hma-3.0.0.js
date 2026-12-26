@@ -779,10 +779,11 @@
             ['A dor ocorre junto com pressão ou aperto no peito?','seguranca'],
             ['O sintoma familiar se modifica ao girar o tronco?','semiologia']]
     });
+    const nomeCurto=x=>String(x||'').replace(/\s+[—-]\s+(?:hipótese clínica|padrão clínico|cluster de exame)\s*$/i,'');
     function perguntasEntrevista(plano){
         const exam=plano?.exame||{},lista=[];
         const incluir=(p,origem,regiaoId='')=>{
-            const texto=String(typeof p==='string'?p:p?.texto||'').trim();
+            const texto=String(typeof p==='string'?p:p?.texto||'').trim().replace(/^Quando começou a queixa em .+ e como evoluiu\?$/,'Há quanto tempo e como evoluiu?');
             if(!texto||!texto.includes('?'))return;
             // Regiões com perguntas de check: localização e semiologia já são marcadas no check.
             const regiaoDaPergunta=String(p?.regiaoId||regiaoId||(arr(plano?.regioes).length===1?plano.regioes[0].id:''));
@@ -800,9 +801,12 @@
         const regiaoIds=uniq(arr(plano?.regioes).map(r=>r?.id).filter(Boolean));
         // Perguntas de trauma só quando cabem: trauma relatado, ou nem negado nem queixa crônica (19/12/2026).
         const perfil=plano?.perfilPaciente||{};
-        const cabe=p=>!p[2]||(p[2]==='trauma'?(perfil.afirmaTrauma||(!perfil.negaTrauma&&(!perfil.curso||perfil.curso==='agudo'))):p[2]==='sem_trauma'?!perfil.afirmaTrauma:true);
+        // Início já respondido como não traumático: não se pergunta de trauma de novo.
+        const INICIO_TRAUMA=/entorse|pancada|luxacao|painel|queda|fratura|chicote|estalo|bolada|polegar_aberto|agarre|puxao|pedrada|repetidas|pos_|cirurgia|imobiliz|fisgada|esforco|acordou/;
+        const semTraumaNaRegiao=id=>{const o=marcadasCheck(id,'inicio');return o.length>0&&!o.some(x=>INICIO_TRAUMA.test(x)&&x!=='pos_avc');};
+        const cabe=(p,regiaoId)=>p[2]==='trauma'&&semTraumaNaRegiao(regiaoId)?false:!p[2]||(p[2]==='trauma'?(perfil.afirmaTrauma||(!perfil.negaTrauma&&(!perfil.curso||perfil.curso==='agudo'))):p[2]==='sem_trauma'?!perfil.afirmaTrauma:true);
         regiaoIds.forEach(regiaoId=>arr(PERGUNTAS_REGIONAIS[regiaoId])
-            .filter(p=>p[1]==='seguranca'&&cabe(p)).forEach(p=>incluir({texto:p[0],regiaoId},'seguranca')));
+            .filter(p=>p[1]==='seguranca'&&cabe(p,regiaoId)).forEach(p=>incluir({texto:p[0],regiaoId},'seguranca')));
         arr(plano?.perguntasEntrevista).forEach(p=>incluir(p,'raciocinio'));
         ['Cervical','Ombro','Cotovelo','Punho'].forEach(regiao=>
             arr(exam['perguntasDirigidas'+regiao]).forEach(p=>incluir(p,'motor_regional',regiao==='Punho'?'punho_mao':n(regiao))));
@@ -810,7 +814,7 @@
             arr(exam[chave]).forEach(f=>arr(f.perguntas).forEach(p=>incluir(p,'motor_regional',chave==='familiasPunho'?'punho_mao':n(chave.replace('familias',''))))));
         arr(plano?.lacunas).forEach(p=>incluir(p,'lacuna'));
         regiaoIds.forEach(regiaoId=>arr(PERGUNTAS_REGIONAIS[regiaoId])
-            .filter(p=>p[1]==='semiologia'&&cabe(p)).forEach(p=>incluir({texto:p[0],regiaoId},'semiologia')));
+            .filter(p=>p[1]==='semiologia'&&cabe(p,regiaoId)).forEach(p=>incluir({texto:p[0],regiaoId},'semiologia')));
         return lista;
     }
     function posicionarModelo03(secao=document.getElementById('ks30_entrevista')){
@@ -853,7 +857,7 @@
         const d=t.direcionamento,ordem=uniq([d?.principal?.id,...arr(d?.diferenciais).map(h=>h.id),...t.ranking.filter(h=>h.score>0).map(h=>h.id)].filter(Boolean)).slice(0,4);
         const itens=ordem.map(id=>{
             const h=arr(ultimoPlano?.hipoteses).find(x=>x.regiaoId===t.regiaoId&&x.id===id),e=h?.exameAtual;
-            return {id,nome:h?.nome||nomeCondicao(t.regiaoId,id),respondidos:Number(e?.respondidos||0),situacao:e?.respondidos?e.rotulo+' · '+e.respondidos+'/'+e.total:'Falta examinar'};
+            return {id,nome:nomeCurto(h?.nome||nomeCondicao(t.regiaoId,id)),respondidos:Number(e?.respondidos||0),situacao:e?.respondidos?e.rotulo+' · '+e.respondidos+'/'+e.total:'Falta examinar'};
         });
         const proxima=itens.find(i=>!i.respondidos);
         const urgente=/encaminhamento/i.test(d?.conduta||'');
@@ -868,24 +872,22 @@
         let bloco=document.getElementById('ks30_radar_lider');
         const li=secao?.querySelector('.ks30-teia-ranking li.is-lider'),meter=li?.querySelector('meter');
         if(!li||!meter){bloco?.remove();return;}
-        const total=[...secao.querySelectorAll('.ks30-teia-ranking meter')].reduce((a,m)=>a+(Number(m.value)||0),0),pct=Math.round(100*(Number(meter.value)||0)/(total||1)),nome=(li.querySelector('span')?.textContent||li.textContent||'').trim();
+        const nome=(li.querySelector('span')?.textContent||li.textContent||'').trim(),cartaoLider=rotulo=>'<div class="ks30-radar-lider"><small>'+rotulo+'</small><strong>'+esc(nome)+'</strong></div>';
         if(!bloco){bloco=document.createElement('div');bloco.id='ks30_radar_lider';bloco.className='ks30-radar-lider';bloco.setAttribute('aria-live','polite');}
         const cab=cartao.querySelector(':scope > .hma-card-header');if(cab&&bloco.previousElementSibling!==cab)cab.after(bloco);
-        const antes=bloco.dataset.nome===nome?Number(bloco.dataset.pct):null,delta=antes==null?0:pct-antes;
-        bloco.dataset.nome=nome;bloco.dataset.pct=String(pct);
-        bloco.style.setProperty('--pct',pct);
-        bloco.innerHTML='<span class="ks30-radar-anel" aria-hidden="true"><b>'+pct+'%</b></span><span><small>Hipótese principal'+(delta?' <em class="ks30-radar-delta '+(delta>0?'is-sobe':'is-desce')+'">'+(delta>0?'▲ ':'▼ ')+Math.abs(delta)+'%</em>':'')+'</small><strong>'+esc(nome)+'</strong></span>';
-        if(delta){bloco.classList.remove('is-mudou');void bloco.offsetWidth;bloco.classList.add('is-mudou');}
+        const mudou=!!bloco.dataset.nome&&bloco.dataset.nome!==nome;
+        if(bloco.dataset.nome!==nome){bloco.dataset.nome=nome;bloco.innerHTML='<small>Hipótese principal</small><strong>'+esc(nome)+'</strong>';}
+        if(mudou){bloco.classList.remove('is-mudou');void bloco.offsetWidth;bloco.classList.add('is-mudou');}
         // Etapa 2: a mesma hipótese e o caminho da anamnese aparecem no painel do exame (somente leitura).
         // Etapa 3: cartão de direção clínica no topo da finalização (somente leitura).
         const laudo=document.getElementById('ks-laudo-card');
         if(laudo){let dir=document.getElementById('ks30_laudo_direcao');if(!dir){dir=document.createElement('div');dir.id='ks30_laudo_direcao';dir.className='ks30-laudo-direcao';laudo.prepend(dir);}
-            dir.innerHTML='<div class="ks30-radar-lider" style="--pct:'+pct+'"><span class="ks30-radar-anel" aria-hidden="true"><b>'+pct+'%</b></span><span><small>Direção clínica</small><strong>'+esc(nome)+'</strong></span></div>';}
+            dir.innerHTML=cartaoLider('Hipótese principal');}
         const apoio=document.getElementById('ks_radar_exam_host');
         if(apoio){
             let espelho=document.getElementById('ks30_exame_hipotese');
             if(!espelho){espelho=document.createElement('div');espelho.id='ks30_exame_hipotese';espelho.className='ks30-exame-hipotese';apoio.prepend(espelho);}
-            espelho.innerHTML='<div class="ks30-radar-lider" style="--pct:'+pct+'"><span class="ks30-radar-anel" aria-hidden="true"><b>'+pct+'%</b></span><span><small>Hipótese em teste</small><strong>'+esc(nome)+'</strong></span></div><div class="ks30-exame-fio">'+painelDoExame()+'</div>';
+            espelho.innerHTML=cartaoLider('Hipótese em teste')+'<div class="ks30-exame-fio">'+painelDoExame()+'</div>';
         }
     }
 
@@ -1014,6 +1016,13 @@
         if(!arr(q.requer).length)return true;
         return arr(q.requer).some(chave=>{const [pid,oid]=String(chave).split(':');return arr(marcadasPorPergunta.get(pid)).includes(oid);});
     }
+    // Opção restrita a uma faixa de idade ou sexo só some quando o cadastro diz o contrário; já marcada, continua visível.
+    function opcaoCabe(o,perfil){
+        const p=o.perfil;if(!p)return true;
+        const idade=Number(perfil?.idade),sexo=perfil?.sexo;
+        if(perfil?.idade!=null&&perfil.idade!==''&&Number.isFinite(idade)&&p.idade&&(idade<p.idade[0]||idade>p.idade[1]))return false;
+        return !(p.sexo&&sexo&&sexo!==p.sexo);
+    }
     function candidatasCheckRegiao(plano,r){
         const B=bancoCheck(),perfil=plano?.perfilPaciente||{};
         const lista=arr(B[r.id]);if(!lista.length)return [];
@@ -1032,7 +1041,7 @@
             return {id,perguntaId:q.id,regiaoId:r.id,regiaoNome:r.nome||r.id,texto:q.texto,tipo:q.tipo,ordem:lista.indexOf(q),relevancia,ramo:arr(q.requer).length>0,
                 respondida:!!salva,preenchidaPelaQP:!salva&&daQP.length>0,
                 alertas:q.opcoes.filter(o=>o.alerta&&marcadas.includes(o.id)).map(o=>o.alerta),
-                opcoes:q.opcoes.map(o=>({id:o.id,rotulo:o.rotulo,exclusiva:!!o.exclusiva,marcada:marcadas.includes(o.id),daQP:daQP.includes(o.id),efeitos:o.efeitos||{}}))};
+                opcoes:q.opcoes.filter(o=>marcadas.includes(o.id)||opcaoCabe(o,perfil)).map(o=>({id:o.id,rotulo:o.rotulo,exclusiva:!!o.exclusiva,marcada:marcadas.includes(o.id),daQP:daQP.includes(o.id),efeitos:o.efeitos||{}}))};
         });
     }
     // Respostas que pertencem ao caminho atual: as de um ramo que se fechou (a escolha que o abria mudou) ficam guardadas, mas não valem.
@@ -1107,6 +1116,10 @@
         let explora=0;arr(q.opcoes).forEach(o=>Object.entries(o.efeitos||{}).forEach(([h,w])=>{if(!candidatas.includes(h)&&w>0)explora=Math.max(explora,w);}));
         return total/Math.max(1,Math.sqrt(arr(q.opcoes).length))+explora*.35;
     }
+    // Resposta que caracteriza uma condição (maior efeito da opção, a partir de TEIA_DECISIVA, numa pergunta de detalhe).
+    // Vale mais que a soma de respostas genéricas e mantém a condição entre as finalistas.
+    const TEIA_DECISIVA=1.2,TEIA_REFORCO=.6;
+    function condicoesDecisivas(o){const ef=Object.entries(o?.efeitos||{}).map(([h,w])=>[h,Number(w)||0]),max=Math.max(0,...ef.map(x=>x[1]));return max>=TEIA_DECISIVA?ef.filter(x=>x[1]===max).map(x=>x[0]):[];}
     function teiaRegiao(plano,r){
         const todas=candidatasCheckRegiao(plano,r);if(!todas.length)return null;
         // Pontuação própria da teia: TODAS as condições que as perguntas da região movem (não só as que passaram do limiar do plano):
@@ -1117,7 +1130,9 @@
         todas.forEach(q=>q.opcoes.forEach(o=>Object.keys(o.efeitos).forEach(id=>{if(!pool.has(id))pool.set(id,0);})));
         hipReg.forEach((h,id)=>somar(id,Math.min(3,Number(h.prioridadeOrdenacao||0))*.6));
         todas.filter(q=>q.respondida||q.preenchidaPelaQP).forEach(q=>q.opcoes.filter(o=>o.marcada).forEach(o=>Object.entries(o.efeitos).forEach(([id,w])=>somar(id,Number(w)*(q.respondida?1:.5)))));
-        const ranking=[...pool.entries()].map(([id,score])=>{const h=hipReg.get(id);return {id,nome:h?.nome||nomeCondicao(r.id,id),score,testes:h?arr(h.testes):testesCondicao(r.id,id)};})
+        const decisivas=new Set();
+        todas.filter(q=>q.ramo&&q.respondida).forEach(q=>q.opcoes.filter(o=>o.marcada).forEach(o=>condicoesDecisivas(o).forEach(id=>{somar(id,Number(o.efeitos[id])*TEIA_REFORCO);decisivas.add(id);})));
+        const ranking=[...pool.entries()].map(([id,score])=>{const h=hipReg.get(id);return {id,nome:nomeCurto(h?.nome||nomeCondicao(r.id,id)),score,testes:h?arr(h.testes):testesCondicao(r.id,id)};})
             .sort((a,b)=>b.score-a.score);
         const emDisputa=ranking.slice(0,4).map(h=>h.id);
         // ordem do caminho = ordem em que as respostas foram registradas; marcações da QP entram antes como ponto de partida
@@ -1147,10 +1162,11 @@
         const descartadas=uniq(caminho.flatMap(p=>p.enfraqueceu)).filter(id=>!ranking.slice(0,2).some(h=>h.id===id)).map(id=>({id,nome:nomeCondicao(r.id,id)}));
         let direcionamento=null;
         if(fechada&&lider&&lider.score>=TEIA_MIN_EVIDENCIA){
-            const finais=ranking.filter((h,i)=>i===0||lider.score-h.score<TEIA_MARGEM).slice(0,3);
+            const finais=uniq([lider,...ranking.filter(h=>h!==lider&&h.score>0&&decisivas.has(h.id)),...ranking.filter(h=>h!==lider&&lider.score-h.score<TEIA_MARGEM)]).slice(0,3).sort((a,b)=>b.score-a.score);
             const seg=arr(plano?.exame?.seguranca);
             const alertasCaminho=uniq(caminho.flatMap(p=>arr(p.alertas)));
-            const testes=uniq(finais.flatMap(h=>h.testes)).slice(0,8);
+            // Critério de exclusão não é algo a examinar.
+            const testes=uniq(finais.flatMap(h=>h.testes)).filter(t=>!/^ausencia de outr/.test(n(t))).slice(0,8);
             const urgente=seg.some(x=>/urgente/i.test(x.titulo))||alertasCaminho.some(a=>/urgente|encaminh|imediat/i.test(a));
             direcionamento={
                 motivo:destacada?'hipótese destacada':passos>=TEIA_MAX_PASSOS?'limite de perguntas':'perguntas restantes não diferenciam',
@@ -1158,13 +1174,13 @@
                 diferenciais:finais.slice(1).map(h=>({id:h.id,nome:h.nome})),
                 testes,
                 alertas:[...seg.map(x=>x.titulo),...alertasCaminho],
-                conduta:urgente?'Prioridade: encaminhamento/avaliação médica antes dos testes provocativos.':
-                    finais.length>1?'Realizar os testes que diferenciam '+finais.map(h=>h.nome).join(' × ')+'; o resultado define o direcionamento.':
-                    'Confirmar '+lider.nome+' com os testes do cluster; negativos reabrem os diferenciais.'};
+                conduta:urgente?'Encaminhar para avaliação médica antes de testes provocativos.':
+                    finais.length>1?'Começar pelos testes que separam '+finais.map(h=>h.nome).join(' e ')+'.':
+                    'Se os testes forem negativos, voltar aos diferenciais.'};
         }else if(fechada){
             // Respostas vagas ("não sei") não autorizam apontar uma condição: triagem geral com as hipóteses que ainda pontuam.
             const triagem=ranking.filter(h=>h.score>0).slice(0,3);
-            direcionamento={motivo:'sem hipótese suficiente',principal:null,diferenciais:triagem.map(h=>({id:h.id,nome:h.nome})),testes:uniq(triagem.flatMap(h=>arr(h.testes).slice(0,2))).slice(0,6),alertas:arr(plano?.exame?.seguranca).map(x=>x.titulo),conduta:'História insuficiente para direcionar: complementar a HMA (local exato, início, fatores de piora) e fazer a triagem geral da região'+(triagem.length?' (considerar '+triagem.map(h=>h.nome).join(', ')+')':'')+'.'};
+            direcionamento={motivo:'sem hipótese suficiente',principal:null,diferenciais:triagem.map(h=>({id:h.id,nome:h.nome})),testes:uniq(triagem.flatMap(h=>arr(h.testes).slice(0,2))).slice(0,6),alertas:arr(plano?.exame?.seguranca).map(x=>x.titulo),conduta:'Completar local exato, início e fatores de piora, ou fazer a triagem da região.'};
         }
         return {regiaoId:r.id,regiaoNome:r.nome||r.id,estado:fechada?'fechada':'aberta',caminho,atual:proxima,
             restantes:pontuadas.filter(x=>x.sep>=TEIA_MIN_SEPARACAO).length,
@@ -1220,7 +1236,7 @@
         const multiRegiao=uniq(checks.map(q=>q.regiaoId)).length>1;
         const teias=teia(plano);
         const fieldset=(q,extraClasse)=>'<fieldset class="ks30-check-pergunta'+(q.respondida?' is-respondida':'')+(extraClasse?' '+extraClasse:'')+'" data-check="'+esc(q.id)+'">'+
-                '<legend>'+esc(q.texto)+(multiRegiao?' <span class="ks30-check-regiao">'+esc(q.regiaoNome)+'</span>':'')+(q.tipo==='multipla'?' <small>pode marcar mais de uma</small>':'')+'</legend>'+
+                '<legend>'+esc(q.texto)+(multiRegiao?' <span class="ks30-check-regiao">'+esc(q.regiaoNome)+'</span>':'')+(q.tipo==='multipla'?' <small>mais de uma</small>':'')+'</legend>'+
                 '<div class="ks30-check-opcoes" role="group">'+q.opcoes.map(o=>
                     '<button type="button" class="ks30-check-opcao'+(o.daQP&&!q.respondida?' is-qp':'')+'" data-opcao="'+esc(o.id)+'" aria-pressed="'+(o.marcada?'true':'false')+'">'+
                     esc(o.rotulo)+(o.daQP&&!q.respondida?'<span class="ks30-check-tag">QP</span>':'')+'</button>').join('')+'</div>'+
@@ -1233,27 +1249,27 @@
             const atual=editar||t.atual;
             const max=Math.max(1,...t.ranking.map(h=>h.score));
             return '<section class="ks30-teia-regiao" data-teia-regiao="'+esc(t.regiaoId)+'">'+
-                '<header class="ks30-teia-cab"><strong>Caminho'+(multiRegiao?' — '+esc(t.regiaoNome):'')+'</strong><span class="ks30-teia-estado is-'+t.estado+'">'+(t.estado==='fechada'?'Direcionamento fechado':'Passo '+(t.caminho.length+1))+'</span></header>'+
+                '<header class="ks30-teia-cab"><strong>Respostas'+(multiRegiao?' — '+esc(t.regiaoNome):'')+'</strong><span class="ks30-teia-estado is-'+t.estado+'">'+(t.estado==='fechada'?'Concluída':'Pergunta '+(t.caminho.length+1))+'</span></header>'+
                 (t.caminho.length?'<ol class="ks30-teia-caminho" aria-label="Escolhas feitas">'+t.caminho.map(p=>
                     '<li class="'+(p.id===teiaEditando?'is-editando':'')+'"><button type="button" data-teia-voltar="'+esc(p.id)+'" title="Reabrir esta pergunta">'+
                     '<span class="ks30-teia-q">'+esc(p.pergunta)+'</span><span class="ks30-teia-r">'+esc(p.respostas.join(', ')||'—')+(p.origem==='queixa'?' <span class="ks30-check-tag">QP</span>':'')+'</span></button></li>').join('')+'</ol>':'')+
                 (t.ranking.some(h=>h.score>0)?'<ul class="ks30-teia-ranking" aria-label="Hipóteses em disputa">'+t.ranking.filter(h=>h.score>0).slice(0,4).map((h,i)=>
                     '<li class="'+(i===0?'is-lider':'')+'"><span>'+esc(h.nome)+'</span><meter min="0" max="'+max.toFixed(2)+'" value="'+Math.max(0,h.score).toFixed(2)+'"></meter></li>').join('')+'</ul>':'')+
-                (t.descartadas.length?'<p class="ks30-teia-descartadas">Ramos descartados: '+t.descartadas.slice(0,6).map(d=>'<s>'+esc(d.nome)+'</s>').join(' · ')+'</p>':'')+
+                (t.descartadas.length?'<p class="ks30-teia-descartadas">Menos prováveis: '+t.descartadas.slice(0,6).map(d=>'<s>'+esc(d.nome)+'</s>').join(' · ')+'</p>':'')+
                 (atual?fieldset(atual,'is-atual'):'')+(editar?'<button type="button" class="btn-secondary ks30-teia-pronto" data-teia-pronto>Concluir correção</button>':'')+
                 (t.estado==='fechada'&&t.direcionamento&&!editar?(()=>{const d=t.direcionamento;return '<div class="ks30-teia-direcao" role="status">'+
-                    '<h4>Direcionamento</h4>'+
+                    '<h4>Direção do exame</h4>'+
                     (d.principal?'<p class="ks30-teia-principal">'+esc(d.principal.nome)+'</p>':'')+
-                    (!d.principal?'<p class="ks30-teia-principal">História insuficiente</p>':'')+(d.diferenciais.length?'<p class="ks30-teia-dif">'+(d.principal?'Diferenciar de: ':'Considerar na triagem: ')+d.diferenciais.map(x=>esc(x.nome)).join(' · ')+'</p>':'')+
+                    (!d.principal?'<p class="ks30-teia-principal">História insuficiente para direcionar</p>':'')+(d.diferenciais.length?'<p class="ks30-teia-dif">'+(d.principal?'Diferenciais: ':'Considerar: ')+d.diferenciais.map(x=>esc(x.nome)).join(' · ')+'</p>':'')+
                     (d.alertas.length?d.alertas.map(a=>'<p class="ks30-check-alerta" role="alert">'+esc(a)+'</p>').join(''):'')+
-                    (d.testes.length?'<p class="ks30-teia-sub">'+(d.principal?'Testes ortopédicos':'Triagem geral da região')+'</p><ol class="ks30-teia-testes">'+d.testes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+
-                    '<p class="ks30-teia-conduta">'+esc(d.conduta)+'</p><small>'+esc('Fechado por: '+d.motivo)+'. Direcionamento orienta o exame; não é diagnóstico.</small></div>';})():'')+
-                (t.outras.length?'<details class="ks30-teia-outras"><summary>Responder fora de ordem ('+t.outras.length+')</summary>'+t.outras.map(q=>fieldset(q)).join('')+'</details>':'')+
+                    (d.testes.length?'<p class="ks30-teia-sub">'+(d.principal?'Examinar':'Triagem da região')+'</p><ol class="ks30-teia-testes">'+d.testes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+
+                    '<p class="ks30-teia-conduta">'+esc(d.conduta)+'</p></div>';})():'')+
+                (t.outras.length?'<details class="ks30-teia-outras"><summary>Outras perguntas da região ('+t.outras.length+')</summary>'+t.outras.map(q=>fieldset(q)).join('')+'</details>':'')+
             '</section>';}).join('')+'</div>':'';
         const blocoCheck=(!teias.length&&checks.length)?'<div class="ks30-check" aria-label="Perguntas dirigidas">'+
             (checks.some(q=>q.preenchidaPelaQP)?'<p class="ks30-check-legenda"><span class="ks30-check-tag">QP</span> marcado a partir da queixa. Toque para corrigir.</p>':'')+
             checks.map(q=>'<fieldset class="ks30-check-pergunta'+(q.respondida?' is-respondida':'')+'" data-check="'+esc(q.id)+'">'+
-                '<legend>'+esc(q.texto)+(multiRegiao?' <span class="ks30-check-regiao">'+esc(q.regiaoNome)+'</span>':'')+(q.tipo==='multipla'?' <small>pode marcar mais de uma</small>':'')+'</legend>'+
+                '<legend>'+esc(q.texto)+(multiRegiao?' <span class="ks30-check-regiao">'+esc(q.regiaoNome)+'</span>':'')+(q.tipo==='multipla'?' <small>mais de uma</small>':'')+'</legend>'+
                 '<div class="ks30-check-opcoes" role="group">'+q.opcoes.map(o=>
                     '<button type="button" class="ks30-check-opcao'+(o.daQP&&!q.respondida?' is-qp':'')+'" data-opcao="'+esc(o.id)+'" aria-pressed="'+(o.marcada?'true':'false')+'">'+
                     esc(o.rotulo)+(o.daQP&&!q.respondida?'<span class="ks30-check-tag">QP</span>':'')+'</button>').join('')+'</div>'+
@@ -1274,15 +1290,15 @@
             '<div><strong>'+esc(r.pergunta)+'</strong><p>'+esc(r.resposta)+'</p><button type="button" data-radar-excluir="'+registros.indexOf(r)+'" class="btn-link-compacto">Revisar</button></div>').join('')+'</div></details>':'';
         secao.innerHTML='<div class="ks30-entrevista-cabecalho"><h3>Entrevista clínica</h3><span>'+concluidas+' de '+totalPerguntas+'</span></div>'+
             '<progress class="ks30-entrevista-progresso" aria-label="Perguntas registradas" max="'+Math.max(1,totalPerguntas)+'" value="'+concluidas+'"></progress>'+
-            (pendentesSeguranca.length?'<p role="alert">Triagem de segurança: '+pendentesSeguranca.length+' resposta(s) exigem revisão profissional.</p>':'')+
+            (pendentesSeguranca.length?'<p role="alert">'+pendentesSeguranca.length+(pendentesSeguranca.length===1?' resposta de segurança a revisar':' respostas de segurança a revisar')+'</p>':'')+
             blocoTeia+blocoCheck+
-            (atual?(checks.length?'<p class="ks30-check-subtitulo">Outras perguntas</p>':'')+'<label for="ks30_resposta_radar"><strong>'+esc(atual.texto)+'</strong></label>'+
+            (atual?(checks.length?'<p class="ks30-check-subtitulo">Complementares</p>':'')+'<label for="ks30_resposta_radar"><strong>'+esc(atual.texto)+'</strong></label>'+
             (atual.origem==='seguranca'?'<div class="ks30-entrevista-opcoes" aria-label="Respostas rápidas de segurança"><button type="button" data-radar-opcao="Sim.">Sim</button><button type="button" data-radar-opcao="Não.">Não</button><button type="button" data-radar-opcao="Não sei">Não sei</button></div>':'')+
-            '<textarea id="ks30_resposta_radar" rows="2" placeholder="Registre o relato específico do paciente"></textarea>'+
+            '<textarea id="ks30_resposta_radar" rows="2" placeholder="Resposta do paciente"></textarea>'+
             '<div class="ks30-entrevista-acoes"><button type="button" class="btn-primary" data-radar-registrar>Registrar resposta</button>'+
             '<button type="button" class="btn-secondary" data-radar-pular>Não investigado</button></div>'+
-            '<small>Relatos orientam a investigação; respostas isoladas não confirmam diagnóstico.</small>':
-            (checks.length?'':'<p>Sem novas perguntas prioritárias nesta avaliação.</p>'))+historico;
+            '':
+            (checks.length?'':''))+historico;
         host.prepend(secao);
         posicionarModelo03(secao);
         if(atual){
@@ -1487,7 +1503,7 @@
                 return {...q,regiaoNome:indiceRegioes()[q.regiaoId]?.nome||'',hipoteses,
                     testes:itens.filter(texto=>eVerificacaoFisica({natureza:naturezaVerificacao(texto)})),
                     criterios:itens.filter(texto=>!eVerificacaoFisica({natureza:naturezaVerificacao(texto)})),
-                    pendencia:!q.regiaoId?'Esclareça a localização da queixa.':!temHistoriaDaQueixa(q)?'Descreva na HMA o início, o comportamento dos sintomas e as limitações desta queixa.':''};
+                    pendencia:!q.regiaoId?'Esclareça a localização da queixa.':!temHistoriaDaQueixa(q)?'Informe início, comportamento e limitações na HMA.':''};
             });
             planoGerado.hmaOriginal=historiaOriginal;
         }
@@ -1546,14 +1562,14 @@
         const condicoes=arr(plano.condicoesInformadas);
         host.hidden=false;
         host.innerHTML=`
-            <div class="ks30-bridge-head"><div><strong>Direção para o exame</strong><span>História + contexto clínico</span></div><span class="ks30-count">${plano.exame.testesPrioritarios.length} itens priorizados</span></div>
-            <div class="ks30-bridge-regions">${regioes?`<span>Regiões orientadas: <strong>${esc(regioes)}</strong></span>`:'<span>Região ainda não definida com segurança pela história.</span>'}</div>
+            <div class="ks30-bridge-head"><div><strong>Direção para o exame</strong></div><span class="ks30-count">${plano.exame.testesPrioritarios.length} itens priorizados</span></div>
+            <div class="ks30-bridge-regions">${regioes?`<span>Regiões: <strong>${esc(regioes)}</strong></span>`:'<span>Região não definida pela história.</span>'}</div>
             ${condicoes.length?`<details><summary>Condições já informadas (${condicoes.length})</summary><ul>${condicoes.map(c=>`<li><strong>${esc(c.nome)}</strong> — ${esc(c.fase==='pos_operatorio_informado'?'pós-operatório informado':c.temporalidade==='antecedente_informado'?'antecedente informado':'registro da entrevista')}. ${esc(c.limite)}</li>`).join('')}</ul><small>Conferir diagnóstico de origem e orientações individualizadas. Estas condições não representam novos diagnósticos confirmados pelo Radar.</small></details>`:''}
             <div class="ks30-bridge-hypotheses">${top.map(h=>chip(`${h.regiaoNome||h.regiaoId} · ${h.nome}${h.exameAtual?.respondidos?' · '+h.exameAtual.rotulo:''}`,'is-primary')).join('')}</div>
-            ${outras.length?`<details><summary>Outras hipóteses em investigação (${outras.length})</summary><div class="ks30-bridge-hypotheses">${outras.map(h=>chip(`${h.regiaoNome||h.regiaoId} · ${h.nome}`)).join('')}</div></details>`:''}
+            ${outras.length?`<details><summary>Outras hipóteses (${outras.length})</summary><div class="ks30-bridge-hypotheses">${outras.map(h=>chip(`${h.regiaoNome||h.regiaoId} · ${h.nome}`)).join('')}</div></details>`:''}
             ${mod.length?`<div class="ks30-bridge-modifiers"><strong>Modificadores</strong><span>${mod.map(x=>esc(x.titulo)).join(' · ')}</span></div>`:''}
             ${['anamnese','criterio'].map(natureza=>{const itens=arr(plano.exame.criteriosPrioritarios).filter(t=>t.natureza===natureza);return itens.length?`<details><summary>${esc(ROTULOS_NATUREZA[natureza])} (${itens.length})</summary><ul>${itens.map(t=>`<li>${esc(t.texto)}</li>`).join('')}</ul></details>`:'';}).join('')}
-            <small>O exame deve confirmar, enfraquecer ou manter abertas essas hipóteses. Nenhuma hipótese é fechada apenas pela HMA.</small>`;
+            `;
         renderEntrevista(plano,host,rascunho);
         // Direção para o exame fica recolhida enquanto houver pergunta da teia pendente (20/12/2026).
         const teiaAberta=!!document.querySelector('#ks30_entrevista .is-atual');

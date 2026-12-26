@@ -148,7 +148,7 @@
             const id=el.dataset.regiao;return {id,nome:(typeof BANCO_MAPEAMENTO_CLINICO!=='undefined'?BANCO_MAPEAMENTO_CLINICO[id]?.nome:'')||el.labels?.[0]?.textContent||id};
         }).filter(r=>r.id);
         // Reutiliza dados da avaliação carregada; não consulta outras sessões nem introduz questionários.
-        const funcional=clone(window.KineSysFuncionalPlano?.coletar()||{medidasObjetivas:preservado.medidasObjetivas||[],psfs:preservado.psfs||null,outcomes:preservado.outcomes||[],objetivosPlano:preservado.objetivosPlano||null});
+        const funcional=clone(window.KineSysFuncionalPlano?.coletar()||{medidasObjetivas:preservado.medidasObjetivas||[],psfs:preservado.psfs||null,outcomes:preservado.outcomes||[],objetivosPlano:preservado.objetivosPlano||null,particularidades:preservado.particularidades||null});
         const respostasEntrevista=clone(respostasDaEntrevista());
         const profissional=profissionalDoLaudo();
         // Diagnóstico digitado pelo profissional após os testes (mesmo campo salvo em
@@ -825,10 +825,8 @@
             const validas=correlacoes.filter(c=>!c.semVinculo&&c.nivel!=='alerta'&&c.hipoteseAnamnese&&!['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado));
             const semPrefixo=c=>nomeEmFrase(c.hipoteseAnamnese).replace(/^(?:suspeita|possível) de /iu,'');
             const suspeitas=[...new Set(validas.filter(c=>estadoDoCriterio(c)===true).map(semPrefixo))];
-            if(suspeitas.length)return `Diante dos achados da anamnese e do exame físico, há suspeita de ${unirNatural(suspeitas)}, sem que isso estabeleça diagnóstico definitivo.`;
-            const possiveis=[...new Set(validas.filter(c=>(c.contagem.positivo||0)>0).map(semPrefixo))];
-            // A síntese do exame já nomeia a hipótese como possibilidade; aqui fica só o que falta.
-            if(possiveis.length)return `Os achados atuais ainda não são suficientes para sustentar a suspeita de ${unirNatural(possiveis)}, que segue em investigação.`;
+            if(suspeitas.length)return `Diante dos achados da anamnese e do exame físico, há suspeita de ${unirNatural(suspeitas)}`+'.';
+            // Critério ainda não atingido: a síntese do exame já diz isso; a conclusão não repete.
             return'';
         };
         adicionar('diagnostico',d.diagnosticoProfissional?'Diante do exposto, o diagnóstico fisioterapêutico é: '+fraseClinica(d.diagnosticoProfissional):conclusaoAutomatica(),[{campo:d.diagnosticoProfissional?'clinicaEstruturada.diagnosticoProfissional':'mapeamento'}]);
@@ -1061,10 +1059,10 @@
         const frases=[];
         if(r.procedimento)frases.push(fraseClinica(`Há registro de ${r.procedimento}${r.dataCirurgia?`, realizado em ${dataDocumental(r.dataCirurgia)}`:''}`));
         else if(r.dataCirurgia)frases.push(fraseClinica(`O procedimento cirúrgico foi registrado em ${dataDocumental(r.dataCirurgia)}`));
-        if(r.statusCarga)frases.push(fraseClinica(`Quanto à carga, está registrado ${termoDocumental('carga',r.statusCarga)}`));
+        if(r.statusCarga)frases.push(fraseClinica(`Carga: ${termoDocumental('carga',r.statusCarga)}`));
         if(r.ortese)frases.push(fraseClinica(`A órtese indicada é ${r.ortese}`));
         if(r.restricaoADM)frases.push(fraseClinica(`As restrições de amplitude de movimento são ${r.restricaoADM}`));
-        if(r.proibicoes)frases.push(fraseClinica(`Permanecem as seguintes proibições registradas: ${r.proibicoes}`));
+        if(r.proibicoes)frases.push(fraseClinica(`Restrições: ${r.proibicoes}`));
         if(r.orientacoesCirurgiao)frases.push(fraseClinica(`As orientações da equipe cirúrgica são ${r.orientacoesCirurgiao}`));
         if(r.retornoMedico)frases.push(fraseClinica(`Há retorno médico previsto para ${dataDocumental(r.retornoMedico)}`));
         if(r.protocoloDisponivel&&r.protocoloDisponivel!=='nao_informado')frases.push(fraseClinica(`A disponibilidade do protocolo pós-operatório foi registrada como ${r.protocoloDisponivel==='sim'?'disponível':r.protocoloDisponivel==='nao'?'não disponível':r.protocoloDisponivel}`));
@@ -1080,10 +1078,10 @@
             if(!valor&&!limparTextoClinico(m.observacao))return; // medida sem resultado não entra no documento
             frases.push(fraseClinica(`${m.nome}${m.lado?`, lado ${m.lado}`:''}${valor?`: ${valor}${m.unidade?` ${m.unidade}`:''}`:''}${m.observacao?` (${limparTextoClinico(m.observacao)})`:''}`));
         });
-        const atividades=(f.psfs?.itens||[]).filter(item=>item.atividade&&Number.isFinite(item.valor)).map(item=>`${item.atividade}: ${numeroDocumental(item.valor)}/10`);
-        if(atividades.length)frases.push(fraseClinica(`Na Escala Funcional Específica do Paciente (PSFS), foram registradas as seguintes capacidades: ${atividades.join('; ')}`));
-        (f.outcomes||[]).forEach(o=>{if(o.nome&&o.valor!==null&&o.valor!==undefined&&o.valor!=='')frases.push(fraseClinica(`${o.nome}: ${numeroDocumental(o.valor)}${o.faixa?`, na faixa registrada de ${o.faixa}`:''}${o.observacao?`; ${o.observacao}`:''}`));});
-        return frases.length?`Na caracterização funcional e quantitativa, ${minusculaInicial(valoresUnicos(frases).join(' '))}`:'';
+        const atividades=(f.psfs?.itens||[]).filter(item=>item.atividade&&Number.isFinite(item.valor)).map(item=>`${minusculaInicial(item.atividade)}, ${numeroDocumental(item.valor)}/10`);
+        if(atividades.length)frases.push(fraseClinica(`Na Escala Funcional Específica do Paciente (PSFS): ${atividades.join('; ')}`));
+        (f.outcomes||[]).forEach(o=>{if(o.nome&&o.valor!==null&&o.valor!==undefined&&o.valor!=='')frases.push(fraseClinica(`${(typeof KINESYS_PROM_DEFS!=='undefined'&&KINESYS_PROM_DEFS[o.instrumento]?.key)||o.nome}: ${numeroDocumental(o.valor)}${o.faixa?` (faixa ${o.faixa})`:''}${o.observacao?`; ${o.observacao}`:''}`));});
+        return frases.length?valoresUnicos(frases).join(' '):'';
     }
     function secaoPlanoRegistrado(d){
         const p=d.funcional?.objetivosPlano;if(!p)return'';
@@ -1126,6 +1124,7 @@
         }
         if(f.contexto.psicossociais.length)add('antecedentes',fraseClinica(`Também há registro de ${unirNatural(f.contexto.psicossociais.map(x=>termoDocumental('contexto',x))).toLowerCase()}`));
         if(f.contexto.observacao)add('antecedentes',narrativaDoRelato(f.contexto.observacao));
+        window.KineSysFuncionalPlano?.redigirParticularidades?.(d.funcional?.particularidades).forEach(x=>add('antecedentes',fraseClinica(x.texto),[{campo:'particularidades.'+x.campo}]));
         if(f.ocupacao.exposicoes.length)add('trabalho',fraseClinica(`A atividade profissional envolve ${unirNatural(f.ocupacao.exposicoes.map(descreverExposicao))}`));
         const a=f.atividade;
         if(a.nome&&/^(n[aã]o|nenhum|sedent)/i.test(a.nome))add('atividade','Não pratica atividade física.');
@@ -1309,17 +1308,17 @@
             const positivos=c.contagem.positivo||0,negativos=c.contagem.negativo||0,inconclusivos=c.contagem.inconclusivo||0;
             const alvo=hipotese?`a hipótese de ${hipotese}`:'a hipótese em análise';
             const alvoIndireto=hipotese?`à hipótese de ${hipotese}`:'à hipótese em análise';
-            if(c.semVinculo)return `Há resultados de exame na região, mas sem vínculo registrado com ${alvo}; não foi produzida conclusão automática para essa hipótese.`;
+            if(c.semVinculo)return `Há resultados de exame na região, mas sem vínculo registrado com ${alvo}.`;
             if(c.nivel==='alerta')return'A interpretação clínico-funcional permanece condicionada à análise dos sinais de alerta identificados na avaliação.';
             const criterio=estadoDoCriterio(c);
-            if(positivos&&['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado))return `Há resultados positivos relacionados ${alvoIndireto}, mas a localização ou a história relatada ainda não é concordante. É necessário esclarecer esses dados antes de integrá-los a uma conclusão clínica.`;
+            if(positivos&&['menos_compativel','localizacao_pendente','lateralidade_pendente','cronologia_pendente','dados_divergentes'].includes(c.evidenciasCompartilhadas?.estado))return `Há resultados positivos relacionados ${alvoIndireto}, mas a localização ou a história relatada não é concordante e precisa ser esclarecida.`;
             // A ressalva de diagnóstico fica na conclusão final, sem repetir aqui (20/12/2026).
             if(criterio===true)return `Os achados do exame físico dão suporte ${alvoIndireto}.`;
-            if(positivos&&criterio===false)return `Há achados favoráveis ${alvoIndireto}, mas a combinação de resultados ainda é insuficiente para sustentá-la com maior segurança.`;
-            if(positivos)return`Esses achados mantêm ${alvo} como possibilidade de investigação, sem estabelecer diagnóstico definitivo.`;
+            if(positivos&&criterio===false)return `Há achados favoráveis ${alvoIndireto}, mas os resultados ainda não atendem ao critério.`;
+            if(positivos)return`Esses achados são compatíveis com ${alvo}, sem confirmá-la.`;
             if(negativos&&!inconclusivos)return fraseVariada(c.hipoteseAnamnese,[
-                `A correlação realizada não ofereceu suporte ${alvoIndireto}. Os resultados negativos, isoladamente, não permitem excluí-la.`,
-                `Os testes registrados reduziram o suporte ${alvoIndireto}, mas esse resultado, por si só, não permite afastá-la.`
+                `Os testes registrados não dão suporte ${alvoIndireto}, sem excluí-la.`,
+                `Os testes registrados reduzem o suporte ${alvoIndireto}, sem afastá-la.`
             ]);
             if(negativos&&inconclusivos)return`Os resultados disponíveis não sustentam ${alvo}; parte do exame permaneceu inconclusiva.`;
             return`O exame foi inconclusivo e não permitiu esclarecer ${alvo}.`;
@@ -1492,7 +1491,7 @@
         if(sv?.correlacoesDivergentes?.length)avisos.push('Há hipótese examinada com localização ou história ainda não concordante; confira as evidências do Radar');
         if(laudo.semantica?.pendenciasInterpretacao?.length)avisos.push('Há localizações ou referências no relato que precisam ser esclarecidas antes de associá-las a uma hipótese');
         const motorAnterior=laudo.versaoTexto!==22||laudo.revisaoSemantica!==REVISAO_SEMANTICA_LAUDO;
-        document.getElementById('ks-laudo-status').textContent=mudou||motorAnterior?'A avaliação mudou ou há uma nova base semântica. Seu texto foi preservado: use Atualizar base da avaliação ou revise as diferenças antes de finalizar.':laudo.modo==='incompleto'?`Para gerar o relatório, falta ${unirNatural(laudo.pendencias||[])}.`:v.ambiguidades?.length?'O relatório requer revisão: um item positivo reúne achados alternativos. Especifique no texto qual achado foi observado.':(laudo.modo==='revisao'||sv&&!sv.ok)?`O relatório requer revisão. ${avisos.length?avisos.map(a=>String(a).replace(/[.\s]+$/,'')).join('. ')+'.':'Confira os achados divergentes ou os trechos do relato que precisam de revisão.'}`:'Relatório correlacionado à anamnese e ao exame. Revise a conclusão antes de finalizar.';
+        document.getElementById('ks-laudo-status').textContent=mudou||motorAnterior?'A avaliação mudou ou há uma nova base semântica. Seu texto foi preservado: use Atualizar base da avaliação ou revise as diferenças antes de finalizar.':laudo.modo==='incompleto'?`Para gerar o relatório, falta ${unirNatural(laudo.pendencias||[])}.`:v.ambiguidades?.length?'O relatório requer revisão: um item positivo reúne achados alternativos. Especifique no texto qual achado foi observado.':(laudo.modo==='revisao'||sv&&!sv.ok)?`O relatório requer revisão. ${avisos.length?avisos.map(a=>String(a).replace(/[.\s]+$/,'')).join('. ')+'.':'Confira os achados divergentes ou os trechos do relato que precisam de revisão.'}`:'Relatório pronto para revisão.';
         const avisoLado=conferirLadoDoDiagnostico(d);
         if(avisoLado)document.getElementById('ks-laudo-status').textContent=avisoLado+' '+document.getElementById('ks-laudo-status').textContent;
         const analiseRevisao=mudou||motorAnterior?construirPlanoNarrativo(d).analiseDocumental:laudo.semantica?.analiseDocumental;

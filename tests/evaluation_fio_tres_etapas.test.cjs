@@ -7,7 +7,7 @@ const ler=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
 /* 1. Toda opção da teia tem redação clínica própria. */
 {
  const c={window:{},console};vm.createContext(c);
- ['database/perguntas_check-1.0.0.js','database/perguntas_teia-1.0.0.js','database/perguntas_redacao-1.0.0.js','src/clinical/teia_relatorio-1.0.0.js'].forEach(f=>vm.runInContext(ler(f),c));
+ ['database/perguntas_check-1.0.0.js','database/perguntas_teia-1.0.0.js','database/perguntas_redacao-1.0.0.js','database/entrevista_clinica-1.0.0.js','src/clinical/teia_relatorio-1.0.0.js'].forEach(f=>vm.runInContext(ler(f),c));
  const banco=c.window.KineSysPerguntasCheck,red=c.window.KineSysPerguntasRedacao;let total=0;
  for(const [regiao,perguntas] of Object.entries(banco))for(const q of perguntas)for(const o of q.opcoes){
   const id=Array.isArray(o)?o[0]:o.id;if(id==='nao_sabe')continue;total++;
@@ -35,7 +35,7 @@ function montar(){
 const json=v=>JSON.parse(JSON.stringify(v));
 {
  const t=montar(),vazio=json(t.m.coletar());
- assert.deepEqual(vazio,{medidasObjetivas:[],psfs:null,outcomes:[],objetivosPlano:null},'nada preenchido não cria registro');
+ assert.deepEqual(vazio,{medidasObjetivas:[],psfs:null,outcomes:[],particularidades:null,objetivosPlano:null},'nada preenchido não cria registro');
  t.d.getElementById('paciente_hma').value='Tem dificuldade para subir escadas, com dor no joelho direito.';t.eva(6);t.m.renderizar();
  assert(json(t.m.sugestoes().atividades).includes('Subir escadas'),'atividade parte do relato');
  assert.deepEqual(json(t.m.sugestoes().objetivos),[{objetivo:'Reduzir a dor',baseline:'EVA 6/10'}],'objetivo parte só do que foi medido');
@@ -74,6 +74,17 @@ const json=v=>JSON.parse(JSON.stringify(v));
  r={ativo:true,procedimento:'reconstrução ligamentar',proibicoes:'evitar pivô'};t.m.renderizar();
  assert.equal(host.hidden,false);assert(/evitar pivô/.test(host.textContent));assert(!/Carga/.test(host.textContent),'campo vazio não aparece');
  const ids=[...t.d.querySelectorAll('[id]')].map(e=>e.id);assert.equal(new Set(ids).size,ids.length,'IDs duplicados: '+ids.filter((x,i)=>ids.indexOf(x)!==i));
+}
+
+/* Particularidades: opcionais, só o que foi informado, orientam o exame e não passam para outra pessoa. */
+{
+ const t=montar();t.m.renderizar();const host=t.d.getElementById('ks_particularidades_exame');assert.equal(host.hidden,true);
+ t.m.preencher({particularidades:{irritabilidade:'horas',retomar:'dirigir',preocupacao:'não melhorar'}});
+ const s=json(t.m.coletar()).particularidades;assert.equal(s.retomar,'dirigir');
+ const frases=t.m.redigirParticularidades(s).map(x=>x.texto).join(' ');assert(/leva horas/.test(frases)&&/dirigir/.test(frases)&&/não melhorar/.test(frases));
+ assert(!/tratamento anterior|episódio/i.test(frases),'o que não foi informado não aparece');
+ t.m.renderizar();assert.equal(host.hidden,false);assert(/irritável/i.test(host.textContent));
+ t.trocar({pacienteId:'p2'});assert.equal(json(t.m.coletar()).particularidades,null,'não passa para outro paciente');
 }
 
 /* 4. Relatório: só seleções finalizam; exame, função e plano entram em prosa. */

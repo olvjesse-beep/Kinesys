@@ -56,6 +56,6 @@ for (const reg of ['joelho', 'quadril']) {
   }
   assert.equal(t.estado, 'fechada', reg + ': não fechou');
   assert.equal(t.direcionamento.principal, null, reg + ': respostas vagas não podem apontar condição');
-  assert.match(t.direcionamento.conduta, /insuficiente/);
+  assert.match(t.direcionamento.conduta, /Completar local exato|triagem da região/);
 }
 console.log(`Teia: ${ok}/${tot} condições alcançadas, máx ${maxPassos} passos; alertas de ATM só com critérios combinados; "não sei" não vira diagnóstico OK.`);

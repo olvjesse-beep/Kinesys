@@ -75,7 +75,7 @@ const ler=arquivo=>fs.readFileSync(arquivo,'utf8').replace(/\r\n/g,'\n');
   await page.waitForFunction(()=>document.querySelector('#ks30_entrevista label')?.innerText.includes('trauma'));
   await entrevista.locator('[data-radar-opcao="Não sei"]').click();
   await entrevista.locator('[role="alert"]').waitFor();
-  assert.match(await entrevista.locator('[role="alert"]').innerText(),/exigem revisão profissional/);
+  assert.match(await entrevista.locator('[role="alert"]').innerText(),/segurança a revisar/);
   assert.deepEqual(errors,[]);
   console.log('Radar móvel: QP sem HMA, entrevista antes do relato, resposta persistida, desktop e retorno móvel, sem duplicação ou perda do rascunho OK.');
  }finally{await browser.close();}

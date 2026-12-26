@@ -1142,6 +1142,8 @@ body.ks-design-ready{font-size:var(--kds-font-content);line-height:1.55;backgrou
             .ks-prontuario-actions{min-width:0}.ks-prontuario-actions .btn-primary, .ks-prontuario-actions .btn-secondary{white-space:nowrap;max-width:100%}
             .ks-patient-card-main, .ks-patient-card-copy, .ks-patient-card-actions{min-width:0}.ks-patient-card-copy strong, .ks-patient-card-copy small, .ks-patient-card-copy em{overflow-wrap:anywhere}.ks-patient-card-actions{flex-wrap:wrap;justify-content:flex-end}.ks-patient-card-actions button{max-width:100%;white-space:nowrap}
 
+            /* As oito abas do paciente cabem inteiras: abaixo de 1500px ocupam uma linha própria. */
+            @media(max-width:1500px){.ks-patient-context{flex-wrap:wrap}.ks-patient-tabs{order:3;flex-basis:100%;width:100%;overflow-x:auto}.ks-patient-actions{margin-left:auto}}
             @media(max-width:1280px){
                 .ks-prontuario-resumo{grid-template-columns:minmax(0,1fr) auto;gap:14px 18px}.ks-prontuario-actions{grid-column:1/-1;justify-content:flex-start}
                 .ks-patient-context{flex-wrap:wrap}.ks-patient-tabs{order:3;flex-basis:100%;width:100%;overflow-x:auto}.ks-patient-actions{margin-left:auto}

@@ -58,7 +58,7 @@ caso('duplicação de teste não aumenta a sustentação',()=>{
  const t=preparar('Refere dor cervical.');
  t.tests=[{regiaoId:'cervical',regiao:'Coluna cervical',id:'radiculopatia_cervical',nome:'Radiculopatia Cervical',achados:[{texto:'Teste único',resultado:'positivo'},{texto:'Teste único',resultado:'positivo'},{texto:'Teste único',resultado:'positivo'}]}];
  const r=t.render();assert.equal(r.semantica.correlacoes[0].resultados.length,1);assert.equal(r.semantica.correlacoes[0].criterioAtendido,false);
- assert(r.texto.includes('a combinação de resultados ainda é insuficiente'));
+ assert(r.texto.includes('os resultados ainda não atendem ao critério'));
 });
 caso('associação documental rastreável, nunca causalidade inventada',()=>{
  const r=preparar('Refere dor no pescoço. Usa telefone por muitas horas. Relata queimadura antiga na coxa.').render(),s=r.semantica;

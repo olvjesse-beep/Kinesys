@@ -13,7 +13,7 @@ function preparar(hma){
 caso('HMA e relatório preservam a mesma fonte, origens e limites',()=>{
  const t=preparar(exemplo),r=t.render();assert.equal(r.semantica.raciocinio.fonteId,api.analisar(exemplo).fonteId);
  assert.equal(r.semantica.correlacoes[0].evidenciasCompartilhadas.estado,'menos_compativel');assert.equal(r.semantica.correlacoes[0].fonteRaciocinio,r.semantica.raciocinio.fonteId);
- assert(r.texto.includes('a localização ou a história relatada ainda não é concordante'));assert(!r.texto.includes('dão suporte à hipótese de fasciopatia'));
+ assert(r.texto.includes('a localização ou a história relatada não é concordante'));assert(!r.texto.includes('dão suporte à hipótese de fasciopatia'));
  assert(r.semantica.validacao.correlacoesDivergentes.length);assert.equal(r.modo,'revisao');assert(t.nodes['ks-laudo-status'].textContent.includes('evidências do Radar'));
  assert.equal(t.fields[2].value,exemplo);
  const json=JSON.parse(JSON.stringify(r));t.c.window.preencherLaudoAvaliacaoKineSys(json);assert.equal(JSON.stringify(t.c.window.coletarLaudoAvaliacaoKineSys().semantica.raciocinio),JSON.stringify(json.semantica.raciocinio));
