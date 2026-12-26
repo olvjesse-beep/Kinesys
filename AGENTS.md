@@ -447,3 +447,14 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 - Conforme pedido do usuário, o Papai Noel é realista, anda pela tela e reage. O corpo é um boneco articulado (`boneco.webp`, uma parte por osso): não voltar a figura inteira girando. Agarrado ou jogado, cabeça, braços e pernas se movem por conta própria, os ossos não esticam e ele se levanta da posição em que caiu.
 - Na caminhada, o pé de apoio fica parado no chão: a tabela `MARCHA` e o avanço (`PASSADA`) mudam juntos.
 - Toque simples passa para o controle que estiver embaixo dele. Paradas longas só onde não cobrem texto. Executar `ks_natal.test.cjs` na barreira hospedada.
+
+## Confiabilidade da gravação e dos dados locais — 26/12/2026
+
+- Só dizer que salvou depois da resposta da nuvem. Cadastro, avaliação e evolução que falham ficam na tela; nada é guardado em silêncio neste navegador. Nova tentativa do mesmo cadastro reutiliza o ID.
+- Registrar ou editar uma evolução grava somente ela (`evolucaoAlvoId`). Prontuário com registro antigo só local sobe inteiro.
+- Data de hoje vem de `hojeBrasiliaISO()`; não usar `toISOString().slice(0,10)` para o dia atual.
+- Lista que pode passar de 1.000 linhas é lida com `consultarTudoKineSys`. Falha em uma parte é falha da consulta, nunca lista parcial.
+- Consulta que falhou não aparece como lista vazia (“Nenhum paciente”).
+- Texto da evolução pertence ao paciente: ao trocar, fica na memória e volta com ele. Sair do sistema, do cadastro ou fechar a aba com texto não salvo pede decisão.
+- Pendências locais levam a clínica que as criou e só são vistas e enviadas por ela. Sair do sistema limpa o paciente em contexto e os responsáveis já enviados; registros não enviados ficam.
+- Arquivo carregado sob demanda instala a própria trava de duplo clique. Executar `confiabilidade_dados.test.cjs` na barreira hospedada.

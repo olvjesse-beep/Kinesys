@@ -55,6 +55,20 @@ function salvarDadosResponsavelLocal(paciente) {
     } catch (err) { console.warn('KineSys: não foi possível preservar os dados do responsável localmente.', err); }
 }
 
+// Na saída, dados de pacientes que já estão na nuvem não ficam neste computador.
+// Ficam só registros antigos ainda não enviados e o rascunho da avaliação (48 horas, do próprio usuário).
+function limparDadosResponsavelEnviados() {
+    try { localStorage.removeItem('kinesys_paciente_contexto'); } catch (_) {}
+    try {
+        const locais = JSON.parse(localStorage.getItem('kinesys_prontuarios') || '[]');
+        const pendentes = new Set((Array.isArray(locais) ? locais : []).map(p => String(p?.id || '')));
+        const base = JSON.parse(localStorage.getItem(KINESYS_RESPONSAVEIS_KEY) || '{}');
+        const restante = Object.fromEntries(Object.entries(base).filter(([id]) => pendentes.has(id)));
+        if (Object.keys(restante).length) localStorage.setItem(KINESYS_RESPONSAVEIS_KEY, JSON.stringify(restante));
+        else localStorage.removeItem(KINESYS_RESPONSAVEIS_KEY);
+    } catch (_) {}
+}
+
 function pacienteEhDependente(paciente) {
     return !!(paciente?.dependente ?? paciente?.menor_dependente);
 }

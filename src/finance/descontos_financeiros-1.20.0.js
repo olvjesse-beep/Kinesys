@@ -66,7 +66,7 @@ function mesclarPlanosRelatorioDesconto(nuvem=[],locais=[]) {
 async function buscarPlanosDescontosPeriodo(inicio,fim) {
     let locais=[];
     try { locais=(lerFinanceiroLocal(FINANCEIRO_LOCAL_PLANOS)||[]).filter(p=>planoDentroPeriodoDesconto(p,inicio,fim)); } catch(_) {}
-    if(!_supabase) return {planos:locais,aviso:'Sem conexão com o Supabase: exibindo somente registros preservados neste computador.'};
+    if(!_supabase) return {planos:locais,aviso:'Sem conexão com a nuvem: exibindo somente registros deste computador.'};
 
     let nuvem=[];
     let aviso='';
@@ -74,16 +74,16 @@ async function buscarPlanosDescontosPeriodo(inicio,fim) {
         const inicioTs=`${inicio}T00:00:00`;
         const fimD=new Date(`${fim}T00:00:00`); fimD.setDate(fimD.getDate()+1);
         const fimTs=fimD.toISOString();
-        let r=await _supabase.from('planos_atendimento')
+        let r=await consultarTudoKineSys(()=>_supabase.from('planos_atendimento')
             .select('id,paciente_id,nome,desconto_valor,desconto_pacote,desconto_cortesia,criado_em,criado_por,status')
-            .gte('criado_em',inicioTs).lt('criado_em',fimTs).order('criado_em',{ascending:false});
+            .gte('criado_em',inicioTs).lt('criado_em',fimTs).order('criado_em',{ascending:false}));
         if(r.error && /desconto_pacote|desconto_cortesia|schema cache|column .* does not exist/i.test(String(r.error.message||''))) {
-            const fallback=await _supabase.from('planos_atendimento')
+            const fallback=await consultarTudoKineSys(()=>_supabase.from('planos_atendimento')
                 .select('id,paciente_id,nome,desconto_valor,criado_em,criado_por,status')
-                .gte('criado_em',inicioTs).lt('criado_em',fimTs).order('criado_em',{ascending:false});
+                .gte('criado_em',inicioTs).lt('criado_em',fimTs).order('criado_em',{ascending:false}));
             if(fallback.error) throw fallback.error;
             nuvem=fallback.data||[];
-            aviso='A migração que separa os tipos de desconto ainda não foi aplicada no Supabase. Os registros antigos aparecem como histórico não classificado.';
+            aviso='A separação por tipo de desconto não está disponível. Os registros aparecem sem classificação.';
         } else if(r.error) throw r.error;
         else nuvem=r.data||[];
     } catch(err) {

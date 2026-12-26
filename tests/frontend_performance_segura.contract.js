@@ -39,6 +39,7 @@ async function testarCoalescimentoClinico() {
         Date,
         Number,
         window: {},
+        pacientesConsultaFalhou: false,
         lerPacientesLocaisComSeguranca: () => [],
         normalizarPacienteDoBanco: value => value,
         _supabase: {
@@ -47,7 +48,8 @@ async function testarCoalescimentoClinico() {
                 return {
                     select() {
                         selects += 1;
-                        return new Promise(resolve => setTimeout(() => resolve({ data: [{ id:'p1', nome:'Paciente', avaliacoes:[], evolucoes:[] }], error:null }), 20));
+                        const consulta = { order: () => consulta, range: () => new Promise(resolve => setTimeout(() => resolve({ data: [{ id:'p1', nome:'Paciente', avaliacoes:[], evolucoes:[] }], error:null }), 20)) };
+                        return consulta;
                     }
                 };
             }
@@ -57,6 +59,8 @@ async function testarCoalescimentoClinico() {
     };
     context.globalThis = context;
     vm.createContext(context);
+    require('./helpers/dados_paginados.cjs')(context);
+    context.avisarFalhaPacientes = erro => { throw erro; };
     vm.runInContext(chartSource, context, { filename: chartPath });
 
     const primeira = context.window.obterPacientesSalvos();

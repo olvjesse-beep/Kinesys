@@ -98,11 +98,13 @@ async function obterPacientesSalvos() {
         const locais = lerPacientesLocaisComSeguranca();
         if (_supabase) {
             try {
-                const { data, error } = await _supabase
+                const { data, error } = await consultarTudoKineSys(() => _supabase
                     .from('pacientes')
-                    .select('*, avaliacoes(*), evolucoes(*)');
+                    .select('*, avaliacoes(*), evolucoes(*)'));
+                if (error) throw error;
 
-                if (!error && Array.isArray(data)) {
+                if (Array.isArray(data)) {
+                    pacientesConsultaFalhou = false;
                     const cloud = data.map(normalizarPacienteDoBanco);
                     const locaisPorId = new Map(locais.map(p => [String(p.id), p]));
                     const resultado = cloud.map(p => {
@@ -117,6 +119,7 @@ async function obterPacientesSalvos() {
                     return resultado;
                 }
             } catch (err) {
+                avisarFalhaPacientes(err);
                 console.warn("Conexão com a nuvem falhou. Carregando dados locais preservados...", err);
             }
         }

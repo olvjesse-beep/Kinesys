@@ -295,6 +295,7 @@ function rotuloPerfil(tipo) {
 }
 
 async function fazerLogout() {
+    if(!await confirmarSaidaEvolucaoKineSys())return false;
     if(window.confirmarSaidaAvaliacaoKineSys&&!window.confirmarSaidaAvaliacaoKineSys(()=>fazerLogout()))return false;
     if (typeof pararNotificacoesAgenda === 'function') pararNotificacoesAgenda();
     if (_supabase) {
@@ -309,6 +310,7 @@ async function fazerLogout() {
     usuarioLogado = null;
     pacienteAtualId = null;
     localStorage.removeItem('kinesys_sessao_logada');
+    limparDadosResponsavelEnviados();
     mostrarFeedbackLogin('', 'info');
     sincronizarEstadoAutenticacaoVisual();
     const menuAgenda = document.getElementById('menu_agenda');
@@ -547,7 +549,8 @@ async function salvarPacienteNaNuvem(pacienteObjeto, opcoes = {}) {
 
     if (_supabase) {
         try {
-            let { error: pacienteError } = await _supabase
+            // Registrar uma sessão não regrava o cadastro nem os outros registros do prontuário.
+            let { error: pacienteError } = opcoes.evolucaoAlvoId ? { error: null } : await _supabase
                 .from('pacientes')
                 .upsert([pacienteDataComResponsavel], { onConflict: 'id' });
 
@@ -565,7 +568,7 @@ async function salvarPacienteNaNuvem(pacienteObjeto, opcoes = {}) {
 
             // Cadastro administrativo não regrava o conteúdo clínico já existente.
             const podeGravarClinica = !opcoes.somenteCadastro && (usuarioEhMaster() || perfilDoUsuario() === 'FISIOTERAPEUTA' || perfilDoUsuario() === 'PROFISSIONAL');
-            for (const av of (podeGravarClinica ? avaliacoes.filter(a=>!opcoes.avaliacaoAlvoId||String(a.id)===String(opcoes.avaliacaoAlvoId)) : [])) {
+            for (const av of (podeGravarClinica && !opcoes.evolucaoAlvoId ? avaliacoes.filter(a=>!opcoes.avaliacaoAlvoId||String(a.id)===String(opcoes.avaliacaoAlvoId)) : [])) {
                 const avData = {
                     id: av.id || `av_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
                     paciente_id: id,
@@ -599,12 +602,12 @@ async function salvarPacienteNaNuvem(pacienteObjeto, opcoes = {}) {
                 if (avError) throw avError;
             }
 
-            for (const ev of (podeGravarClinica&&!opcoes.avaliacaoAlvoId ? evolucoes : [])) {
+            for (const ev of (podeGravarClinica&&!opcoes.avaliacaoAlvoId ? evolucoes.filter(e=>!opcoes.evolucaoAlvoId||String(e.id)===String(opcoes.evolucaoAlvoId)) : [])) {
                 const evData = {
                     id: ev.id || `ev_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
                     paciente_id: id,
                     agendamento_id: ev.agendamentoId || ev.agendamento_id || null,
-                    data: ev.data || String(ev.realizadoEm || '').slice(0,10) || new Date().toISOString().slice(0,10),
+                    data: ev.data || String(ev.realizadoEm || '').slice(0,10) || hojeBrasiliaISO(),
                     data_hora_iso: ev.dataHoraISO || ev.salvoEm || new Date().toISOString(),
                     realizado_em: ev.realizadoEm || ev.dataHoraISO || new Date().toISOString(),
                     eva: ev.eva ?? null,
@@ -634,37 +637,14 @@ async function salvarPacienteNaNuvem(pacienteObjeto, opcoes = {}) {
                 return false;
             }
             console.error("Erro ao salvar no Supabase:", err);
-            if (opcoes.somenteNuvem || opcoes.exigirRastreabilidadeClinica) {
-                const msg=String(err?.message||err||'');
-                const dica=/realizado_em|salvo_em|edicao_limite_em|profissional_nome|ultima_edicao/i.test(msg)
-                    ? '\n\nExecute primeiro a migration SUPABASE_SQL/SUPABASE_MIGRACAO_RASTREABILIDADE_CLINICA_24H_v1.11.2.sql no Supabase.' : '';
-                if (!opcoes.silenciarErro) alert('O registro clínico NÃO foi considerado salvo. A gravação na nuvem é obrigatória para manter o carimbo de rastreabilidade.'+dica+'\n\nDetalhe: '+msg, 'erro');
-                return false;
-            }
-            alert("Atenção: O prontuário foi salvo neste PC, mas houve falha ao enviar para a nuvem.", 'aviso');
-            salvarLocalStorage(pacienteObjeto);
-            return true;
-        }
-    } else {
-        if (opcoes.somenteNuvem || opcoes.exigirRastreabilidadeClinica) {
-            if (!opcoes.silenciarErro) alert('O registro clínico NÃO foi salvo. É preciso estar conectado para registrar data e hora.', 'erro');
+            const msg=String(err?.message||err||'');
+            const detalhe=/fetch|network|load failed/i.test(msg)?'':'\n\nDetalhe: '+msg;
+            if (!opcoes.silenciarErro) alert((opcoes.somenteCadastro?'O cadastro não foi salvo. Os dados':'O registro clínico não foi salvo. Os dados')+' continuam na tela. Confira a conexão e tente de novo.'+detalhe, 'erro');
             return false;
         }
-        salvarLocalStorage(pacienteObjeto);
-        return true;
     }
-}
-
-function salvarLocalStorage(pacienteObjeto) {
-    salvarDadosResponsavelLocal(pacienteObjeto);
-    let listaLocal = JSON.parse(localStorage.getItem('kinesys_prontuarios')) || [];
-    const index = listaLocal.findIndex(p => p.id === pacienteObjeto.id);
-    if (index >= 0) {
-        listaLocal[index] = pacienteObjeto;
-    } else {
-        listaLocal.push(pacienteObjeto);
-    }
-    localStorage.setItem('kinesys_prontuarios', JSON.stringify(listaLocal));
+    if (!opcoes.silenciarErro) alert('Sem conexão com a nuvem. Nada foi salvo e os dados continuam na tela.', 'erro');
+    return false;
 }
 
 /* ================= 9. CADASTRO E EDIÇÃO DO PACIENTE ================= */
@@ -776,7 +756,7 @@ async function carregarPacienteParaEdicao(id, avaliacaoIdEditar = null) {
     if (document.getElementById('container_clusters_regioes')) document.getElementById('container_clusters_regioes').innerHTML = '';
 
     document.getElementById('paciente_nome').value = p.nome || "";
-    if (p.idade) document.getElementById('paciente_idade').value = p.idade.replace(' anos', '').trim();
+    if (p.idade) document.getElementById('paciente_idade').value = String(p.idade).replace(' anos', '').trim();
     if (p.profissao) document.getElementById('paciente_ocupacao').value = p.profissao || "";
     // Sexo do cadastro entra no raciocínio clínico sem precisar ser repetido na QP (19/12/2026).
     window.sexoPacienteAvaliacaoKineSys = String(p.sexo || '');
@@ -921,6 +901,7 @@ async function atualizarSelectsPacientes() {
 
 async function salvarEvolucaoSessao() {
     const pacienteId=obterPacienteIdEvolucaoAtivo();if(!pacienteId){alert('Selecione um paciente para registrar a evolução.');return;}sincronizarSelectPacienteEvolucao(pacienteId);
+    if(donoFormularioEvolucao&&donoFormularioEvolucao!==String(pacienteId)){carregarHistoricoEvolucao();alert('O paciente selecionado mudou. Confira o nome antes de salvar.','aviso');return;}
     const edicaoNoInicio=evolucaoEdicaoId;
     const relatoLivre=document.getElementById('evo_relato').value.trim();if(!relatoLivre){alert('Preencha o relato/conduta da sessão.');return;}
     const realizadoInput=validarRealizacaoClinicaInput('evo_realizado_em');if(!realizadoInput)return;
@@ -962,15 +943,14 @@ async function salvarEvolucaoSessao() {
     if(!pacienteAtual)return;
     const evolucoesAtuais=pacienteAtual.evolucoes||[];
     const pacienteParaSalvar={...pacienteAtual,evolucoes:registroEmEdicao?evolucoesAtuais.map(e=>String(e.id)===String(registroEmEdicao.id)?registro:e):[...evolucoesAtuais,registro]};
-    const sucesso=await salvarPacienteNaNuvem(pacienteParaSalvar,{exigirRastreabilidadeClinica:true});if(!sucesso)return;
+    // Prontuário com registro só neste navegador precisa subir inteiro.
+    const prontuarioTemCopiaPendente=[pacienteAtual,...(pacienteAtual.avaliacoes||[]),...evolucoesAtuais].some(x=>x?.__dadosLocaisPendentes);
+    const sucesso=await salvarPacienteNaNuvem(pacienteParaSalvar,{exigirRastreabilidadeClinica:true,...(prontuarioTemCopiaPendente?{}:{evolucaoAlvoId:registro.id})});if(!sucesso)return;
     if(String(obterPacienteIdEvolucaoAtivo()||'')!==String(pacienteId)||evolucaoEdicaoId!==edicaoNoInicio){alert('A evolução foi salva no paciente original. O formulário atual foi preservado.');return;}
     if(registro.agendamentoId) limparAgendamentoClinicoContexto();
     alert(registroEmEdicao?'Evolução atualizada com rastreabilidade. O carimbo original de salvamento foi preservado.':'Evolução registrada com data, profissional e horário de salvamento.');
     cancelarEdicaoEvolucao(true);
-    const estadoVazio=document.querySelector('input[name="evo_estado"][value=""]');if(estadoVazio)estadoVazio.checked=true;
-    const evaAvaliada=document.getElementById('evo_eva_avaliada');if(evaAvaliada)evaAvaliada.checked=false;
-    window.atualizarEvaEvolucaoKineSys?.();
-    ['evo_relato','evo_novo_exame_texto','evo_intercorrencia_texto','evo_medicacao_texto','evo_alerta_texto','evo_dor_durante','evo_dor_24h','evo_rpe','evo_duracao'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});['evo_nova_intercorrencia','evo_mudanca_medicacao','evo_novo_exame','evo_novo_alerta'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=false;});window.KineSysEvolucaoUI?.atualizar();carregarHistoricoEvolucao();
+    limparFormularioEvolucao();rascunhosEvolucao.delete(String(pacienteId));carregarHistoricoEvolucao();
 }
 
 function valorNumeroOuNull(id){const v=document.getElementById(id)?.value;return(v===''||v==null)?null:Number(v);}
@@ -1057,6 +1037,7 @@ function cancelarEdicaoEvolucao(atualizarCampos=true){
 async function carregarHistoricoEvolucao() {
     const pacienteId = obterPacienteIdEvolucaoAtivo();
     sincronizarSelectPacienteEvolucao(pacienteId);
+    trocarDonoFormularioEvolucao(pacienteId);
     const container = document.getElementById('linha_tempo_evolucoes');
     if (!container) return;
 
@@ -2300,7 +2281,7 @@ async function salvarAvaliacaoAtual(finalizar=false) {
     }else{
         dadosAvaliacao.tipo=finalizadas.length===0?'Avaliação Inicial':'Reavaliação';
     }
-    const pacienteObjeto=pacienteExistente||{id:'pac_'+Date.now(),dataCadastroISO:agora.toISOString().slice(0,10),cadastradoPor:prof.profissionalNome,nome,profissao:dadosAvaliacao.profissao,evolucoes:[],avaliacoes:[]};
+    const pacienteObjeto=pacienteExistente||{id:'pac_'+Date.now(),dataCadastroISO:hojeBrasiliaISO(agora),cadastradoPor:prof.profissionalNome,nome,profissao:dadosAvaliacao.profissao,evolucoes:[],avaliacoes:[]};
     if(!window.contextoAvaliacaoContinuaKineSys(contextoSalvar))return;
     if(dadosAvaliacao.mapeamento.clinicaEstruturada.laudo)dadosAvaliacao.mapeamento.clinicaEstruturada.laudo.contextoPaciente={...window.obterContextoAvaliacaoKineSys(),pacienteId:String(pacienteObjeto.id)};
     pacienteObjeto.nome=nome;

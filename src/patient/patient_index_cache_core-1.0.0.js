@@ -4,10 +4,27 @@
  */
 'use strict';
 
+// Verdadeiro quando a última leitura de pacientes na nuvem falhou: lista vazia não é ausência confirmada.
+let pacientesConsultaFalhou = false;
+let pacientesFalhaAvisadaEm = 0;
+function avisarFalhaPacientes(err) {
+    pacientesConsultaFalhou = true;
+    if (Date.now() - pacientesFalhaAvisadaEm < 30000) return;
+    pacientesFalhaAvisadaEm = Date.now();
+    window.mostrarToastKineSys?.(/jwt|PGRST30/i.test(`${err?.code || ''} ${err?.message || ''}`)
+        ? 'Sua sessão expirou. Saia e entre de novo para ver os pacientes.'
+        : 'Não foi possível carregar os pacientes. Confira a conexão.', 'erro', 6500);
+}
+
+// Cópias deste navegador só aparecem para quem está logado e nunca para outra clínica.
+// Registros antigos sem clínica continuam visíveis até a migração assistida.
 function lerPacientesLocaisComSeguranca() {
+    if (!usuarioLogado) return [];
+    const clinica = String(usuarioLogado.clinica_id || '');
+    const daClinica = p => { const dona = String(p.clinica_id || p.clinicaId || ''); return !dona || dona === clinica; };
     try {
         const dados = JSON.parse(localStorage.getItem('kinesys_prontuarios') || '[]');
-        return Array.isArray(dados) ? dados.filter(p => p && String(p.id || '').trim()) : [];
+        return Array.isArray(dados) ? dados.filter(p => p && String(p.id || '').trim() && daClinica(p)) : [];
     } catch (err) {
         console.warn('KineSys: não foi possível ler os prontuários locais.', err);
         return [];
@@ -56,20 +73,22 @@ function mesclarPacienteBasicoCloudLocal(pacienteCloud, pacienteLocal) {
 }
 
 async function consultarPacientesBasicosNaNuvem() {
-    let resposta = await _supabase.from('pacientes').select(KINESYS_CAMPOS_PACIENTE_BASICO);
+    let resposta = await consultarTudoKineSys(() => _supabase.from('pacientes').select(KINESYS_CAMPOS_PACIENTE_BASICO));
     if (resposta.error && /dependente|responsavel_nome|responsavel_parentesco|responsavel_telefone|schema cache|column/i.test(String(resposta.error?.message || resposta.error || ''))) {
-        resposta = await _supabase.from('pacientes').select(KINESYS_CAMPOS_PACIENTE_BASICO_LEGADO);
+        resposta = await consultarTudoKineSys(() => _supabase.from('pacientes').select(KINESYS_CAMPOS_PACIENTE_BASICO_LEGADO));
     }
     if (resposta.error) throw resposta.error;
     return Array.isArray(resposta.data) ? resposta.data : [];
 }
 
 async function obterPacientesBasicos() {
+    if (!usuarioLogado) return [];
     const carregar = async () => {
         const locais = lerPacientesLocaisComSeguranca();
         if (_supabase) {
             try {
                 const dados = await consultarPacientesBasicosNaNuvem();
+                pacientesConsultaFalhou = false;
                 const locaisPorId = new Map(locais.map(p => [String(p.id), p]));
                 const resultado = dados.map(registro => {
                     const cloud = projetarPacienteBasico(registro);
@@ -80,6 +99,8 @@ async function obterPacientesBasicos() {
                 locaisPorId.forEach(local => resultado.push(projetarPacienteBasico({ ...local, __dadosLocaisPendentes: true })));
                 return resultado;
             } catch (err) {
+                avisarFalhaPacientes(err);
+                setTimeout(invalidarCachePacientesBasicos, 0); // falha não fica guardada
                 console.warn('KineSys: índice leve de pacientes indisponível; usando cadastros locais preservados.', err);
             }
         }

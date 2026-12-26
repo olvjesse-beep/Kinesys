@@ -30,8 +30,7 @@ function financeiroStatusConsomeSessao(status) { return FINANCEIRO_STATUS_CONSOM
 function financeiroStatusReservaAgenda(status) { return FINANCEIRO_STATUS_RESERVA_AGENDA.has(String(status || '')); }
 
 function financeiroHojeISO() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    return hojeBrasiliaISO();
 }
 
 function financeiroTodosAgendamentosPaciente() {
@@ -1009,7 +1008,7 @@ function abrirModalPagamento(planoId='') {
     if(planoId) sel.value=planoId;
     document.getElementById('fin_pag_operacao').value=gerarOperacaoFinanceiraId('pag');
     document.getElementById('fin_pag_valor').value='';
-    document.getElementById('fin_pag_data').value=new Date().toISOString().slice(0,10);
+    document.getElementById('fin_pag_data').value=hojeBrasiliaISO();
     definirFormasPagamentoSelecionadas('fin_pag_forma', ['PIX']);
     document.getElementById('fin_pag_observacoes').value='';
     const contexto=document.getElementById('fin_pag_contexto_agendamento');
@@ -1047,7 +1046,7 @@ async function salvarPagamentoFinanceiro() {
         valor,
         forma_pagamento:formas,
         composicao_formas:composicao.itens,
-        data_pagamento:document.getElementById('fin_pag_data')?.value||new Date().toISOString().slice(0,10),
+        data_pagamento:document.getElementById('fin_pag_data')?.value||hojeBrasiliaISO(),
         observacoes:document.getElementById('fin_pag_observacoes')?.value.trim()||null,
         criado_por:usuarioLogado?.nome||'Desconhecido',
         criado_em:new Date().toISOString(),

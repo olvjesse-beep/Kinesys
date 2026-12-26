@@ -63,11 +63,11 @@ class CampoCadastro{
   somenteDigitos:x=>String(x||'').replace(/\D/g,''),formatarTelefoneBR:x=>x,limparEstadoCampo(){},validarCPFInput:()=>true,validarCEPInput:()=>true,validarResponsavelCadastro:()=>true,
   validarTelefoneInput:id=>{const n=ctx.somenteDigitos(ctx.document.getElementById(id).value);return !n||[10,11].includes(n.length);},
   obterPacientesBasicos:async()=>Object.values(stored),obterPacienteCompletoPorId:async id=>stored[id],alert:(...a)=>alerts.push(a),
-  invalidarCachePacientesBasicos(){},salvarDadosResponsavelLocal(){},salvarLocalStorage(){throw Error('Não usar fallback local neste teste');},usuarioEhMaster:()=>true,perfilDoUsuario:()=>'FISIOTERAPEUTA',
+  invalidarCachePacientesBasicos(){},salvarDadosResponsavelLocal(){},salvarLocalStorage(){throw Error('Cadastro não pode ficar só neste navegador');},usuarioEhMaster:()=>true,perfilDoUsuario:()=>'FISIOTERAPEUTA',
   alternarCamposResponsavel(){},definirStatusCEP(){},definirUltimoCEPPesquisadoKineSys(){},atualizarAcoesCadastroPorPerfil(){},navegarPara:async()=>true,pacienteEhDependente:p=>!!p.dependente,
   _supabase:{from:table=>({upsert:async rows=>{writes.push(table);for(const row of rows)stored[row.id]={...(stored[row.id]||{}),...JSON.parse(JSON.stringify(row))};return {error:null};}})}};
  ctx.window=ctx;vm.createContext(ctx);vm.runInContext(reg,ctx);
- vm.runInContext(core.slice(core.indexOf('async function salvarPacienteNaNuvem('),core.indexOf('function salvarLocalStorage(')),ctx);
+ vm.runInContext(core.slice(core.indexOf('async function salvarPacienteNaNuvem('),core.indexOf('/* ================= 9. CADASTRO E EDIÇÃO')),ctx);
  field('cad_nome').value='Paciente sintético Alfa';field('cad_telefone').value='11999990000';field('cad_observacoes').value='Preferência administrativa de contato.';
  ctx.adicionarTelefoneCadastro('11999990001');ctx.adicionarTelefoneCadastro('(11) 99999-0001');ctx.adicionarTelefoneCadastro('11999990000');ctx.adicionarTelefoneCadastro('1133334444');
  const saved=await ctx.salvarCadastroSomente(false);assert(saved);const id=saved.id;

@@ -767,11 +767,11 @@ function gerarIdAgendamentoKineSys() {
     });
 }
 
-function lerAgendamentosPendentesSync() {
+function lerAgendamentosPendentesSync(todasClinicas = false) {
     try {
         const bruto = localStorage.getItem(AGENDA_SYNC_PENDENTES_KEY);
         const lista = bruto ? JSON.parse(bruto) : [];
-        return Array.isArray(lista) ? lista.filter(x => x && x.payload && x.payload.id) : [];
+        return Array.isArray(lista) ? lista.filter(x => x && x.payload && x.payload.id && (todasClinicas || pendenciaLocalDaClinica(x))) : [];
     } catch (err) {
         console.warn('Agenda: não foi possível ler a fila local de sincronização.', err);
         return [];
@@ -780,7 +780,8 @@ function lerAgendamentosPendentesSync() {
 
 function gravarAgendamentosPendentesSync(lista) {
     try {
-        localStorage.setItem(AGENDA_SYNC_PENDENTES_KEY, JSON.stringify(Array.isArray(lista) ? lista : []));
+        const outras = lerAgendamentosPendentesSync(true).filter(x => !pendenciaLocalDaClinica(x));
+        localStorage.setItem(AGENDA_SYNC_PENDENTES_KEY, JSON.stringify([...outras, ...(Array.isArray(lista) ? lista : [])]));
         return true;
     } catch (err) {
         console.error('Agenda: não foi possível preservar a fila local de sincronização.', err);
@@ -795,6 +796,7 @@ function salvarAgendamentoPendenteSync(payload, metadados = {}) {
     const anterior = idx >= 0 ? lista[idx] : {};
     const item = {
         ...anterior,
+        __clinica: anterior.__clinica || String(usuarioLogado?.clinica_id || ''),
         payload: { ...(anterior.payload || {}), ...payload },
         metadados: { ...(anterior.metadados || {}), ...(metadados || {}) },
         criado_em_local: anterior.criado_em_local || new Date().toISOString(),
@@ -885,7 +887,7 @@ async function inserirAgendamentoNuvemConfiavel(payload, { permitirFila = true, 
         if (permitirFila && salvarAgendamentoPendenteSync(payload, { ...metadados, ultimo_erro: 'Supabase indisponível' })) {
             return { ok: true, sincronizado: false, pendente: true, vinculoLocal: !payload.plano_id };
         }
-        return { ok: false, error: new Error('Conexão com o Supabase indisponível.') };
+        return { ok: false, error: new Error('Sem conexão com a nuvem.') };
     }
 
     let row = { ...payload };
@@ -1065,7 +1067,12 @@ async function inicializarAgenda() {
     // A equipe precisa ser carregada primeiro, pois procedimentos/horários exibem
     // nomes de profissionais a partir desse cache.
     const equipeCarregada = await carregarProfissionaisAgenda();
-    if (!equipeCarregada) { mostrarFeedbackAgenda('Não foi possível carregar sua agenda. Atualize e tente novamente.', 'erro'); return; }
+    if (!equipeCarregada) {
+        const grade = document.getElementById('agenda_semana_grade');
+        if (grade?.querySelector('.agenda-vazio')) grade.innerHTML = '<div class="agenda-vazio">Agenda não carregada.</div>';
+        mostrarFeedbackAgenda('Não foi possível carregar sua agenda. Atualize e tente novamente.', 'erro');
+        return;
+    }
     atualizarControlesAgendaPorPerfil();
     iniciarRelogioAgenda();
     await Promise.all([
@@ -1640,7 +1647,7 @@ async function carregarBloqueios() {
         return;
     }
     if (!_supabase) return;
-    const { data, error } = await _supabase.from('bloqueios_agenda').select('*').order('data');
+    const { data, error } = await consultarTudoKineSys(() => _supabase.from('bloqueios_agenda').select('*').order('data'));
     if (error) { console.warn('Erro ao carregar bloqueios:', error); return; }
     agendaBloqueiosCache = data || [];
     renderizarListaBloqueios();
@@ -2195,10 +2202,10 @@ async function carregarAgendamentosSemana(inicio, fim, profissionalEscopo = '') 
             if (profissionalEscopo) query = query.eq('profissional_id', profissionalEscopo);
             return query.order('data').order('hora_inicio');
         };
-        let resultado = await montarConsultaSemana(agendaContatoResponsavelDisponivel ? AGENDA_SELECT_SEMANA : AGENDA_SELECT_SEMANA_LEGADO);
+        let resultado = await consultarTudoKineSys(() => montarConsultaSemana(agendaContatoResponsavelDisponivel ? AGENDA_SELECT_SEMANA : AGENDA_SELECT_SEMANA_LEGADO));
         if (resultado.error && agendaContatoResponsavelDisponivel && /dependente|responsavel_nome|responsavel_parentesco|responsavel_telefone|schema cache|column .* does not exist/i.test(String(resultado.error?.message || resultado.error || ''))) {
             agendaContatoResponsavelDisponivel = false;
-            resultado = await montarConsultaSemana(AGENDA_SELECT_SEMANA_LEGADO);
+            resultado = await consultarTudoKineSys(() => montarConsultaSemana(AGENDA_SELECT_SEMANA_LEGADO));
         }
         if (resultado.error) throw resultado.error;
         return clonarAgendamentosAgenda(resultado.data || []);
@@ -4509,4 +4516,9 @@ async function irParaHorarioAtualAgenda() {
     else mostrarFeedbackAgenda('O horário atual está fora da faixa de horários exibida na grade de hoje.', 'info');
 }
 
-
+// Este arquivo entra sob demanda, depois da proteção geral do sistema: a trava é instalada aqui.
+if (typeof protegerFuncaoKineSys === 'function') [
+    ['salvarProcedimento','agenda-procedimento'],['salvarHorario','agenda-horario'],
+    ['salvarGradeSemanal','agenda-grade-semanal','#btn_salvar_grade_semanal'],['salvarBloqueio','agenda-bloqueio'],
+    ['salvarAgendamento','agenda-agendamento','#btn_salvar_agendamento'],['salvarListaEspera','agenda-lista-espera']
+].forEach(([nome,chave,botao]) => protegerFuncaoKineSys(nome, () => chave, botao || null, 'Salvando…'));

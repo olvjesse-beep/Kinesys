@@ -197,6 +197,7 @@ window.renderizarPacientesRecentesHome=()=>carregarAtendimentosHojeDetalhes();
 
 async function obterPendenciasClinicasHomeDetalhes(){
     const pacientes=typeof obterPacientesSalvos==='function'?await obterPacientesSalvos():[];
+    if(typeof pacientesConsultaFalhou!=='undefined'&&pacientesConsultaFalhou)throw new Error('Consulta de pacientes indisponível');
     const agora=Date.now(),itens=[];
     for(const p of pacientes){
         const avs=typeof obterAvaliacoes==='function'?obterAvaliacoes(p):(p.avaliacoes||[]);
@@ -222,8 +223,10 @@ async function carregarPendenciasClinicasDetalhes(forcar=false){
     await window.renderizarPendenciasClinicas();
     renderizarPendenciasClinicasDetalhes();
 }
+let homePendenciasIndisponiveis=false;
 function renderizarPendenciasClinicasDetalhes(){
     const lista=document.getElementById('home_det_pend_lista');if(!lista)return;
+    if(homePendenciasIndisponiveis){const resumo=document.getElementById('home_det_pend_resumo');if(resumo)resumo.innerHTML='';lista.innerHTML='<div class="ks-home-empty" role="status">Não foi possível atualizar as pendências. Tente novamente.</div>';return;}
     const busca=normalizarHomeDetalhes(document.getElementById('home_det_pend_busca')?.value||''),nivel=document.getElementById('home_det_pend_nivel')?.value||'';
     const itens=(homeDetalhesPendenciasCache||[]).filter(i=>!nivel||i.nivel===nivel).filter(i=>!busca||normalizarHomeDetalhes(`${i.n} ${i.p}`).includes(busca));
     const resumo=document.getElementById('home_det_pend_resumo');if(resumo){const alto=homeDetalhesPendenciasCache.filter(i=>i.nivel==='alto').length,medio=homeDetalhesPendenciasCache.filter(i=>i.nivel==='medio').length,baixo=homeDetalhesPendenciasCache.filter(i=>i.nivel==='baixo').length;resumo.innerHTML=`<div><span>Total de pendências</span><strong>${homeDetalhesPendenciasCache.length}</strong></div><div><span>Prioridade alta</span><strong>${alto}</strong></div><div><span>Prioridade média</span><strong>${medio}</strong></div><div><span>Acompanhamento</span><strong>${baixo}</strong></div>`;}
@@ -238,6 +241,7 @@ async function carregarPacientesRecentesDetalhes(forcar=false){
     try{
         const pacientes=typeof obterPacientesSalvos==='function'?await obterPacientesSalvos():[];
         if(revisao!==homeCadastrosRevisao||escopo!==escopoHomeAtual())return;
+        if(typeof pacientesConsultaFalhou!=='undefined'&&pacientesConsultaFalhou)throw new Error('Consulta de pacientes indisponível');
         homeCadastrosSemHorario=pacientes.filter(p=>!dataCadastroHomeDetalhes(p)).length;
         homeDetalhesRecentesCache=filtrarCadastros24hHome(pacientes);
         const count=document.getElementById('ks_home_recent_count');if(count)count.textContent=String(homeDetalhesRecentesCache.length);
@@ -309,12 +313,12 @@ window.renderizarPendenciasClinicas=async function(){
         const ordem={alto:0,medio:1,baixo:2};
         const itens=(await obterPendenciasClinicasHomeDetalhes()).sort((a,b)=>ordem[a.nivel]-ordem[b.nivel]);
         if(revisao!==homePendenciasRevisao||escopo!==escopoHomeAtual())return;
-        homeDetalhesPendenciasCache=itens;
+        homeDetalhesPendenciasCache=itens;homePendenciasIndisponiveis=false;
         const count=document.getElementById('home_pending_total');if(count)count.textContent=itens.length===1?'1 pendência':`${itens.length} pendências`;
         c.innerHTML=itens.length?itens.map(i=>`<button type="button" data-home-paciente="${escaparHomeDetalhes(i.id)}" data-home-target="${escaparHomeDetalhes(i.target)}" class="ks-home-pending-item"><span><strong>${escaparHomeDetalhes(i.n)}</strong><span>${escaparHomeDetalhes(i.p)}</span></span><span aria-hidden="true">→</span></button>`).join(''):'<p class="ks-home-empty">Nenhuma pendência automática encontrada.</p>';
     }catch(err){
         if(revisao!==homePendenciasRevisao||escopo!==escopoHomeAtual())return;
-        homeDetalhesPendenciasCache=[];
+        homeDetalhesPendenciasCache=[];homePendenciasIndisponiveis=true;
         const count=document.getElementById('home_pending_total');if(count)count.textContent='Indisponível';
         c.innerHTML='<p role="status">Não foi possível atualizar as pendências. Tente novamente.</p>';
     }

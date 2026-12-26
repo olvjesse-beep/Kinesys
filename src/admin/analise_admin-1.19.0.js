@@ -125,7 +125,7 @@ async function sincronizarFlagsAnalisePendentes() {
 
 async function buscarFlagsAnaliseAno(ano) {
     const locais = lerFlagsAnaliseLocal().filter(x => Number(x.ano_referencia || 0) === Number(ano));
-    if (!_supabase) return { flags: locais, aviso: 'Sem conexão com o Supabase: a seleção de novos pacientes usa somente este computador.' };
+    if (!_supabase) return { flags: locais, aviso: 'Sem conexão com a nuvem: a seleção de novos pacientes usa somente este computador.' };
     try {
         const r = await _supabase
             .from('analise_pacientes_flags')
@@ -194,31 +194,31 @@ async function carregarDadosAnaliseAdminAno(ano) {
     let pagamentos = [], planos = [], despesas = [], agendamentos = [];
 
     try {
-        const r = await _supabase.from('pagamentos').select('id,plano_id,paciente_id,valor,forma_pagamento,data_pagamento,criado_em,criado_por,observacoes').gte('data_pagamento', inicio).lte('data_pagamento', fim);
+        const r = await consultarTudoKineSys(()=>_supabase.from('pagamentos').select('id,plano_id,paciente_id,valor,forma_pagamento,data_pagamento,criado_em,criado_por,observacoes').gte('data_pagamento', inicio).lte('data_pagamento', fim));
         if (r.error) throw r.error;
         pagamentos = r.data || [];
     } catch(err) { avisos.push('Não foi possível confirmar todos os pagamentos do ano na nuvem.'); }
 
     try {
-        let r = await _supabase.from('planos_atendimento').select('id,paciente_id,nome,valor_final,desconto_valor,desconto_pacote,desconto_cortesia,sessoes_contratadas,status,criado_em,criado_por').gte('criado_em', inicioTs).lt('criado_em', fimTs);
+        let r = await consultarTudoKineSys(()=>_supabase.from('planos_atendimento').select('id,paciente_id,nome,valor_final,desconto_valor,desconto_pacote,desconto_cortesia,sessoes_contratadas,status,criado_em,criado_por').gte('criado_em', inicioTs).lt('criado_em', fimTs));
         if (r.error && /desconto_pacote|desconto_cortesia|column|schema cache/i.test(String(r.error.message||''))) {
-            r = await _supabase.from('planos_atendimento').select('id,paciente_id,nome,valor_final,desconto_valor,sessoes_contratadas,status,criado_em,criado_por').gte('criado_em', inicioTs).lt('criado_em', fimTs);
+            r = await consultarTudoKineSys(()=>_supabase.from('planos_atendimento').select('id,paciente_id,nome,valor_final,desconto_valor,sessoes_contratadas,status,criado_em,criado_por').gte('criado_em', inicioTs).lt('criado_em', fimTs));
         }
         if (r.error) throw r.error;
         planos = r.data || [];
     } catch(err) { avisos.push('Não foi possível confirmar todos os planos/descontos do ano na nuvem.'); }
 
     try {
-        const r = await _supabase.from('despesas_financeiras').select('id,descricao,categoria,subcategoria,valor,data_despesa,forma_pagamento,observacoes,criado_por,criado_em,operacao_id').gte('data_despesa', inicio).lte('data_despesa', fim);
+        const r = await consultarTudoKineSys(()=>_supabase.from('despesas_financeiras').select('id,descricao,categoria,subcategoria,valor,data_despesa,forma_pagamento,observacoes,criado_por,criado_em,operacao_id').gte('data_despesa', inicio).lte('data_despesa', fim));
         if (r.error) throw r.error;
         despesas = r.data || [];
     } catch(err) {
         const msg = String(err?.message || err || '');
-        avisos.push(/despesas_financeiras|does not exist|schema cache|relation/i.test(msg) ? 'A tabela de despesas financeiras ainda não existe no Supabase deste projeto.' : 'Não foi possível confirmar as despesas do ano na nuvem.');
+        avisos.push(/despesas_financeiras|does not exist|schema cache|relation/i.test(msg) ? 'As despesas ainda não estão disponíveis na nuvem.' : 'Não foi possível confirmar as despesas do ano na nuvem.');
     }
 
     try {
-        const r = await _supabase.from('agendamentos').select('id,paciente_id,profissional_id,data,hora_inicio,status,plano_id').gte('data', inicio).lte('data', fim);
+        const r = await consultarTudoKineSys(()=>_supabase.from('agendamentos').select('id,paciente_id,profissional_id,data,hora_inicio,status,plano_id').gte('data', inicio).lte('data', fim));
         if (r.error) throw r.error;
         agendamentos = r.data || [];
     } catch(err) { avisos.push('Não foi possível confirmar todos os agendamentos do ano na nuvem.'); }
@@ -352,7 +352,7 @@ function montarResumoAnaliseAdmin(dados) {
 
     const pacientesAtivos = new Set();
     planos.forEach(p => { if (String(p.status || 'ativo') !== 'cancelado') pacientesAtivos.add(String(p.paciente_id || '')); });
-    const hojeISO = new Date().toISOString().slice(0,10);
+    const hojeISO = hojeBrasiliaISO();
     agendamentos.forEach(a => {
         if (String(a.data || '') >= hojeISO && !analiseStatusCancelado(a.status)) pacientesAtivos.add(String(a.paciente_id || ''));
     });
