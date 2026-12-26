@@ -150,6 +150,6 @@ function startupHarness(options={}){
  assert.equal(api.classify({code:'invalid_credentials'}),'credenciais_invalidas');assert.equal(api.classify({message:'Failed to fetch'}),'rede_indisponivel');env.navigator.onLine=true;assert.equal(api.classify({message:'Failed to fetch'}),'falha_conexao');assert.equal(api.classify({status:429}),'limite_tentativas');assert.equal(api.classify({name:'TimeoutError'}),'tempo_esgotado');
  await api.flush();assert.equal(JSON.parse([...storage.values()][0]).length,1,'falha no envio não apaga fila');assert.equal(calls.length,1,'sem recursão ou loop de telemetria');fail=false;await api.flush();assert.equal(JSON.parse([...storage.values()][0]).length,0,'remove somente eventos confirmados pelo servidor');
  env.navigator.onLine=false;for(let i=0;i<40;i++)api.report('inicializacao','tempo_esgotado');assert.equal(JSON.parse([...storage.values()][0]).length,30,'armazenamento limitado');
- assert(index.indexOf('src/auth/access_diagnostics-1.0.0.js')<index.indexOf('https://cdn.jsdelivr.net/'),'diagnóstico inicia antes da dependência externa');
+ assert(index.indexOf('src/auth/access_diagnostics-1.0.0.js')<index.indexOf('assets/vendor/supabase-js-'),'diagnóstico inicia antes da biblioteca de conexão');
  console.log('Diagnóstico: hash de conta, proteção de dados, fila offline limitada, confirmação e causas finitas OK.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

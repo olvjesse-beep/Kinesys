@@ -38,3 +38,19 @@
 # alcançado pelo hosting compartilhado e foi a origem da interferência entre app/www.
 
 # Deploy trigger 2026-09-15 — frontend performance segura.
+
+# Arquivos de desenvolvimento não fazem parte do sistema publicado (26/12/2026).
+<IfModule mod_rewrite.c>
+  RewriteRule ^(?:\.github|\.agents|\.impeccable|supabase|SUPABASE_SQL|DESIGN_SYSTEM|tests|docs|tools)(?:/|$) - [F,L,NC]
+  RewriteRule ^(?:default\.php|[^/]+\.md)$ - [F,L,NC]
+</IfModule>
+
+# Proteções do navegador, somente no host do aplicativo.
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000" env=KINESYS_APP_HOST
+  Header always set X-Content-Type-Options "nosniff" env=KINESYS_APP_HOST
+  Header always set X-Frame-Options "SAMEORIGIN" env=KINESYS_APP_HOST
+  Header always set Referrer-Policy "strict-origin-when-cross-origin" env=KINESYS_APP_HOST
+  Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()" env=KINESYS_APP_HOST
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://viacep.com.br; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http://127.0.0.1:8765; media-src 'self' blob: https: http://127.0.0.1:8765; font-src 'self' data:; connect-src 'self' https://yulkylvkofeisbjwnxhe.supabase.co wss://yulkylvkofeisbjwnxhe.supabase.co https://viacep.com.br https://brasilapi.com.br https://pub-efd8f301781e4f25885aef0bf513da87.r2.dev http://127.0.0.1:8765; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests" env=KINESYS_APP_HOST
+</IfModule>

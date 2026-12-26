@@ -179,6 +179,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kinesys-db-regression" --ignore-scripts --no-audit --no-fund --package-lock=false @electric-sql/pglite@0.5.12
           PGLITE_MODULE="file://$RUNNER_TEMP/kinesys-db-regression/node_modules/@electric-sql/pglite/dist/index.js" node tests/pacotes_contrato_db.test.mjs
           PGLITE_MODULE="file://$RUNNER_TEMP/kinesys-db-regression/node_modules/@electric-sql/pglite/dist/index.js" node tests/evaluation_edit_db.test.mjs
+          PGLITE_MODULE="file://$RUNNER_TEMP/kinesys-db-regression/node_modules/@electric-sql/pglite/dist/index.js" node tests/seguranca_acesso_db.test.mjs
       - name: Isolated A4 preview and Chrome PDF fidelity regression
         shell: bash
         run: |
@@ -193,6 +194,7 @@ jobs:
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/evaluation_fio_tres_etapas.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/relatorio_prontuario.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/confiabilidade_dados.test.cjs
+          JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/seguranca_acesso.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/agenda_atualizacao_automatica.test.cjs
           PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" REPORT_PRINT_OUTPUT="$RUNNER_TEMP/kinesys-print-evidence" node tests/report_print_browser.test.cjs
           PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" node tests/radar_mobile_interview.test.cjs
