@@ -44,7 +44,7 @@ function obterTextoExibicao(item) {
 /* ================= CADASTRO DE PACIENTE — CAMADA VISUAL R47 ================= */
 (function prepararCadastroPacienteCleanKineSys(){
     const STYLE_ID='ks_patient_registration_clean_style';
-    const STYLE_SRC='styles/patient_registration_clean-1.0.0.css?v=20261028-contatos-r1';
+    const STYLE_SRC='styles/patient_registration_clean-1.0.0.css?v=20261028-contatos-r1&polimento=20261226-r1';
 
     function garantirEstilo(){
         if(document.getElementById(STYLE_ID))return;
@@ -123,11 +123,11 @@ function obterTextoExibicao(item) {
         if(header&&!header.querySelector('.patient-registration-subtitle')){
             const subtitulo=document.createElement('p');
             subtitulo.className='patient-registration-subtitle';
-            subtitulo.textContent='Dados essenciais primeiro; endereço e complementos abaixo.';
+            subtitulo.textContent='';
             titulo.insertAdjacentElement('afterend',subtitulo);
         }
 
-        const essenciais=criarSecao('1','Dados essenciais','Identificação e contato principal do paciente.','patient-registration-essential');
+        const essenciais=criarSecao('1','Dados essenciais','','patient-registration-essential');
         const nome=grupoDoCampo('cad_nome');
         const telefone=grupoDoCampo('cad_telefone');
         const nascimento=document.getElementById('cad_nascimento')?.closest('.grid-2')||grupoDoCampo('cad_nascimento');
@@ -135,17 +135,17 @@ function obterTextoExibicao(item) {
         nome?.classList.add('patient-registration-wide');
         [nome,telefone,document.getElementById('cad_contatos_adicionais'),nascimento,cpf,grupoDoCampo('cad_observacoes')].forEach(no=>{if(no)essenciais.campos.appendChild(no);});
 
-        const responsavel=criarSecao('2','Responsável e contato','Ative somente para menores de idade ou pacientes que dependem de outra pessoa para contato.','patient-registration-responsible');
+        const responsavel=criarSecao('2','Responsável e contato','Menor de idade ou quem depende de outra pessoa para contato.','patient-registration-responsible');
         const toggle=grupoDoCampo('cad_dependente');
         const blocoResponsavel=document.getElementById('cad_responsavel_bloco');
         if(toggle)responsavel.campos.appendChild(toggle);
         if(blocoResponsavel)responsavel.campos.appendChild(blocoResponsavel);
         responsavel.campos.classList.add('patient-registration-fields--responsible');
 
-        const complementares=criarDisclosure('Informações complementares','Sexo, estado civil e profissão — preencha quando forem úteis ao cadastro.','patient-registration-complementary');
+        const complementares=criarDisclosure('Informações complementares','Sexo, estado civil e profissão.','patient-registration-complementary');
         [grupoDoCampo('cad_sexo'),grupoDoCampo('cad_estado_civil'),grupoDoCampo('cad_profissao')].forEach(no=>{if(no)complementares.campos.appendChild(no);});
 
-        const endereco=criarDisclosure('Endereço','Busque pelo CEP e complete número e complemento quando necessário.','patient-registration-address');
+        const endereco=criarDisclosure('Endereço','','patient-registration-address');
         const cep=grupoDoCampo('cad_cep');
         const enderecoCompleto=grupoDoCampo('cad_endereco');
         if(cep)endereco.campos.appendChild(cep);

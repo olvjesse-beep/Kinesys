@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   if (window.__natalAtivo) return; window.__natalAtivo = true;
-  var CFG = Object.assign({ alvos: 'button', topo: 'body > header', forcar: false, manual: false, seed: 0, visita: [75, 170], intervalo: [30, 75], primeira: 4 }, window.NATAL_CFG || {});
+  var CFG = Object.assign({ alvos: 'button', topo: '', forcar: false, manual: false, seed: 0, visita: [75, 170], intervalo: [30, 75], primeira: 4 }, window.NATAL_CFG || {});
   function noPeriodo(d) { var m = d.getMonth(), dia = d.getDate(); return (m === 10 && dia >= 12) || m === 11; }
   if (!CFG.forcar && !noPeriodo(new Date())) return;
   try { if (localStorage.getItem('natal_off') === '1') return; } catch (e) { }
@@ -158,12 +158,12 @@
 
 
   /* ---------------- medição (só no ocioso) ---------------- */
-  var plats = [], GY = 4, LIVRES = [], CANTOS = [false, false], ENF = [], decorSujo = true, versaoMedida = 0;
+  var plats = [], GY = 4, LIVRES = [], VAOS = [], CANTOS = [false, false], ENF = [], decorSujo = true, versaoMedida = 0;
   var CLIC = 'button,a,input,select,textarea,label,img,svg,[role="button"],[tabindex]';
   function ocupado(x, y) {
     if (x < 0 || y < 0 || x >= W || y >= H) return false;
     var el = document.elementFromPoint(x, y); if (!el || el === document.body || el === document.documentElement) return false;
-    if (el.closest && el.closest(CLIC)) return true;
+    if (el.closest && el.closest(CLIC + ',#ks_sidebar')) return true;
     for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.textContent.trim()) return true;
     return false;
   }
@@ -175,6 +175,7 @@
       var els = document.querySelectorAll(CFG.alvos);
       for (var i = 0; i < els.length && lista.length < 60; i++) {
         var r = els[i].getBoundingClientRect();
+        if (els[i].closest('table,dialog,[role="dialog"],#ks_sidebar')) continue; // o Papai Noel não anda sobre tabela, janela nem menu
         if (r.width < 34 || r.height < 14 || r.top < 70 || r.bottom > H - 4 || r.left < 0 || r.right > W) continue;
         lista.push({ el: els[i], x1: r.left + 4, x2: r.right - 4, y: r.top });
       }
@@ -184,16 +185,19 @@
     plats = lista;
   }
   function filaEnfeites() { // lista de tarefas curtas; o resultado só entra em vigor no fim
-    var R = { GY: 4, LIVRES: [], CANTOS: [false, false], ENF: [] }, q = [], cands = [4], conta = {}, el = CFG.topo && document.querySelector(CFG.topo);
+    var R = { GY: 4, LIVRES: [], VAOS: [], CANTOS: [false, false], ENF: [] }, q = [], cands = [4], conta = {}, el = CFG.topo && document.querySelector(CFG.topo);
     if (el) { var r = el.getBoundingClientRect(); if (r.bottom > 20 && r.bottom < 160) cands.push(Math.round(r.bottom) - 2); }
     cands.forEach(function (c) { conta[c] = 0; for (var x = 14; x < W; x += 27) (function (x, c) { q.push(function () { for (var y = c + 2; y <= c + 24; y += 7) if (ocupado(x, y) || ocupado(x - 5, y) || ocupado(x + 5, y)) return; conta[c]++; }); })(x, c); });
     q.push(function () { var mv = -1; cands.forEach(function (c) { if (conta[c] > mv) { mv = conta[c]; R.GY = c; } }); var gy0 = GY; GY = R.GY;
       for (var kk = 0, xb = 14; xb < W; xb += 27, kk++) (function (kk, xb) { q.push(function () { var yb = guirlandaY(xb); R.LIVRES[kk] = livre(xb - 6, yb, xb + 6, yb + 16); }); })(kk, xb);
+      // A fita só é desenhada nos vãos livres: nunca passa por cima de título, data, busca ou botão.
+      for (var kv = 0; kv * 190 < W; kv++) (function (kv) { q.push(function () { for (var xv = kv * 190; xv <= Math.min(W - 1, kv * 190 + 190); xv += 10) { var yv = guirlandaY(xv); if (ocupado(xv, yv - 3) || ocupado(xv, yv + 5) || ocupado(xv, yv + 12)) { R.VAOS[kv] = false; return; } } R.VAOS[kv] = true; }); })(kv);
       q.push(function () { R.CANTOS = [livre(2, GY - 6, 44, GY + 30), livre(W - 44, GY - 6, W - 2, GY + 30)]; });
       var tipos = ['bola', 'bola', 'estrela', 'bengala', 'bola', 'sino'], cores = ['#d0152f', '#2f6fd6', '#f2c230', '#2c9a4d', '#8e3fd1', '#ffffff'];
-      for (var x2 = 40, k = 0; x2 < W - 30; x2 += 41, k++) (function (x2, k) { q.push(function () { var L = 16 + ((k * 37) % 5) * 9, tp = tipos[k % tipos.length], y0 = guirlandaY(x2), tam = tp === 'bengala' ? 16 : 11;
+      for (var x2 = 40, k = 0; x2 < W - 30; x2 += 41, k++) (function (x2, k) { q.push(function () { var L = 14 + ((k * 37) % 3) * 6, tp = tipos[k % tipos.length], y0 = guirlandaY(x2), tam = tp === 'bengala' ? 16 : 11;
+        if (!R.VAOS[Math.floor(x2 / 190)]) return;
         if (!livre(x2 - tam, y0 + 2, x2 + tam, y0 + L + tam * 2 + 4)) { L = 8; if (!livre(x2 - tam, y0 + 2, x2 + tam, y0 + L + tam * 2 + 4)) return; } R.ENF.push([x2, L, tp, cores[k % cores.length], k * 1.7]); }); })(x2, k);
-      q.push(function () { LIVRES = R.LIVRES; CANTOS = R.CANTOS; ENF = R.ENF; decorSujo = true; baseSuja = true; });
+      q.push(function () { LIVRES = R.LIVRES; VAOS = R.VAOS; CANTOS = R.CANTOS; ENF = R.ENF; decorSujo = true; baseSuja = true; });
       GY = gy0; q.push(function () { GY = R.GY; });
     });
     return q;
@@ -239,10 +243,10 @@
   function pintarBase() {
     var faixa = GY + 80; base.width = Math.round(W * DPR); base.height = Math.round(faixa * DPR); cB.setTransform(DPR, 0, 0, DPR, 0, 0); ctx = cB;
     ctx.lineCap = 'round'; ctx.strokeStyle = '#1b6b34'; ctx.lineWidth = 7; ctx.beginPath();
-    for (var x = 0; x <= W; x += 6) { var y = guirlandaY(x); if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
+    for (var v = 0; v * 190 < W; v++) { if (!VAOS[v]) continue; var xi = v * 190; ctx.moveTo(xi, GY); for (var x = xi + 5; x <= xi + 190; x += 5) ctx.lineTo(x, guirlandaY(x)); } ctx.stroke();
     ctx.strokeStyle = '#2fa352'; ctx.lineWidth = 2; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
-    for (var k = 0, x2 = 14; x2 < W; x2 += 27, k++) if (LIVRES[k] !== false) { ctx.fillStyle = '#555'; ctx.fillRect(Math.round(x2) - 2, Math.round(guirlandaY(x2) + 5) - 3, 4, 3); }
-    for (var p = 0; p <= W; p += 190) lacoFita(p, GY);
+    for (var k = 0, x2 = 14; x2 < W; x2 += 27, k++) if (LIVRES[k] !== false && VAOS[Math.floor(x2 / 190)]) { ctx.fillStyle = '#555'; ctx.fillRect(Math.round(x2) - 2, Math.round(guirlandaY(x2) + 5) - 3, 4, 3); }
+    for (var p = 0; p <= W; p += 190) if (VAOS[p / 190] || VAOS[p / 190 - 1]) lacoFita(p, GY);
     desenharEnfeites();
     if (CANTOS[0]) lacoCanto(16, GY + 4, false); if (CANTOS[1]) lacoCanto(W - 16, GY + 4, true);
     baseSuja = false;
@@ -255,7 +259,7 @@
     var faixa = Math.ceil(GY + 80); if (faixa !== faixaAnt || cvF.width !== Math.round(W * DPR)) { cvF.width = Math.round(W * DPR); cvF.height = Math.round(faixa * DPR); cvF.style.width = W + 'px'; cvF.style.height = faixa + 'px'; cvF.style.display = 'block'; faixaAnt = faixa; }
     cF.setTransform(DPR, 0, 0, DPR, 0, 0); cF.clearRect(0, 0, W, faixa);
     cF.drawImage(base, 0, 0, W, base.height / DPR);
-    for (var k = 0, x2 = 14; x2 < W; x2 += 27, k++) { if (LIVRES[k] === false) continue; lampada(x2, guirlandaY(x2) + 5, LUZES[k % 5], (pisca + k) % 3 !== 0); }
+    for (var k = 0, x2 = 14; x2 < W; x2 += 27, k++) { if (LIVRES[k] === false || !VAOS[Math.floor(x2 / 190)]) continue; lampada(x2, guirlandaY(x2) + 5, LUZES[k % 5], (pisca + k) % 3 !== 0); }
   }
 
   /* ---------------- personagens ---------------- */

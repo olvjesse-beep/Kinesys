@@ -9,10 +9,6 @@
 
 /* Panorama exclusivo do administrador. Nenhum seletor altera os demais perfis. */
 #tela_home.ks-admin-home-active{max-width:none;padding:0 0 20px}
-@media(min-width:821px){
- html body.ks-design-ready.ks-admin-home-route>.container{margin-left:240px!important;padding:0 12px 24px}
- html body.ks-design-ready.ks-admin-home-route #ks_sidebar{inset:0 auto 0 0!important;width:240px!important;height:100dvh!important;border-radius:0!important;margin:0;padding-top:24px}
-}
 #tela_home.ks-admin-home-active>:not(#ks_admin_home){display:none!important}
 .ks-admin-home-route .ks-topbar{display:none}
 #ks_admin_home{--admin-rail-width:300px;color:var(--kds-text);font-family:var(--kds-font-family-ui);font-size:var(--kds-font-ui);line-height:var(--kds-leading-text)}
@@ -238,4 +234,13 @@ body.ks-home-pending-open{overflow:hidden}
  .ks-home-activity-row{gap:10px;flex-wrap:wrap}
  .ks-home-activity-row>div{flex:1 1 180px}
  .ks-home-pending-body{padding:0 14px 16px}
+}
+#ks_admin_home .ks-admin-panorama{border-radius:var(--kds-radius-md);padding-bottom:0;overflow:hidden}
+#ks_admin_home .ks-admin-main{padding-bottom:12px}
+#ks_admin_home .ks-admin-messages>header>label>img{z-index:1}
+#ks_admin_home .ks-admin-messages>header>label:has(>img) input{padding-left:42px!important}
+#ks_admin_month_label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:1001px){
+ #ks_admin_home .ks-admin-glass{border-radius:0;height:100%}
+ #ks_admin_home .ks-admin-metrics strong{font-size:clamp(22px,2.05vw,32px)}
 }

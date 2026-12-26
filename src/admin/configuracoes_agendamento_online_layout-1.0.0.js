@@ -3,7 +3,7 @@
     'use strict';
 
     const VERSION = '1.0.0';
-    const ASSET_REVISION = '20261109-arquivamento-r1';
+    const ASSET_REVISION = '20261226-polimento-r1';
     const STYLE_PATH = 'styles/configuracoes_agendamento_online_layout-1.0.0.css';
     const GLASS_STYLE_PATH = 'styles/navigation_glass-1.0.0.css';
     const STORAGE_KEY = 'kinesys_online_config_stage';
@@ -122,12 +122,12 @@
         const identidade = document.getElementById('ks_online_sec_identidade_publica');
         if (!identidade) return;
         const portal=document.createElement('section');portal.id='ks_config_online_identidade';portal.className='ks-online-section ks-config-online-identity';
-        portal.innerHTML='<details><summary>Link e orientações avançadas da Agenda Online</summary><p>Edite o endereço do portal e a mensagem após a reserva.</p><div class="ks-online-v2-link-grid"></div><button type="button" class="btn-secondary" data-config-save-portal>Salvar link e orientações</button><output id="ks_config_portal_feedback" role="status"></output></details>';
+        portal.innerHTML='<details><summary>Link e orientações ao paciente</summary><p>Edite o endereço do portal e a mensagem após a reserva.</p><div class="ks-online-v2-link-grid"></div><button type="button" class="btn-secondary" data-config-save-portal>Salvar link e orientações</button><output id="ks_config_portal_feedback" role="status"></output></details>';
         ['ks_online_v2_slug','ks_online_v2_link','ks_online_v2_mensagem_confirmacao'].forEach(id=>{const input=document.getElementById(id);const field=id==='ks_online_v2_link'?input?.closest('.ks-online-v2-linkbox'):input?.closest('label');if(field)portal.querySelector('.ks-online-v2-link-grid').appendChild(field);});
         const linkbox=portal.querySelector('.ks-online-v2-linkbox');if(linkbox){linkbox.classList.add('ks-online-field-wide');document.querySelector('#ks_online_sec_publicacao .ks-online-fields')?.prepend(linkbox);}
         document.querySelector('#ks_config_panel_online .ks-online-surface')?.appendChild(portal);
         const preview=document.createElement('aside');preview.id='ks_config_portal_preview';preview.className='ks-config-portal-preview';preview.setAttribute('aria-label','Pré-visualização do portal');
-        preview.innerHTML='<h3>Pré-visualização do portal</h3><p>Como será apresentado ao paciente.</p><div class="ks-config-portal-paper"><strong data-portal-clinic></strong><h3 data-portal-title></h3><p data-portal-description></p><label>Procedimento<select data-portal-procedure aria-label="Procedimento na prévia" disabled><option>Conforme serviços publicados</option></select></label><p>O paciente escolhe o profissional e vê a disponibilidade real da agenda dele.</p><p class="field-help">Prévia ilustrativa. Nenhum horário é reservado aqui.</p></div><p>Valores editáveis em Serviços.</p>';
+        preview.innerHTML='<h3>Pré-visualização do portal</h3><p>Como será apresentado ao paciente.</p><div class="ks-config-portal-paper"><strong data-portal-clinic></strong><h3 data-portal-title></h3><p data-portal-description></p><label>Procedimento<select data-portal-procedure aria-label="Procedimento na prévia" disabled><option>Conforme serviços publicados</option></select></label><p>O paciente escolhe o profissional e um horário livre da Agenda.</p><p class="field-help">Prévia. Não reserva horário.</p></div><p>Valores editáveis em Serviços.</p>';
         document.querySelector('#ks_config_panel_online .ks-online-surface')?.appendChild(preview);
         Object.entries(AREAS).forEach(([id,area]) => {
             const panel = document.getElementById(`ks_config_panel_${id}`);
@@ -144,9 +144,9 @@
                 const actions = card?.querySelector('.ks-data-actions');
                 if (card && actions) {
                     const intro = card.querySelector('.card-header p');
-                    if (intro) intro.textContent='Exporte e restaure cópias locais deste navegador. Isso não substitui um backup do banco de dados da clínica.';
+                    if (intro) intro.textContent='Cópia dos dados deste navegador. Não substitui o backup da clínica.';
                     const backup = document.createElement('section'); backup.className='ks-config-data-section';
-                    backup.innerHTML='<h3>Exportar backup local</h3><p>Guarde o arquivo em local seguro: ele pode conter informações sensíveis.</p>';
+                    backup.innerHTML='<h3>Exportar backup local</h3><p>O arquivo pode conter dados de pacientes. Guarde em local seguro.</p>';
                     backup.appendChild(document.getElementById('ks_dados_backup_btn'));
                     const restore = document.createElement('section'); restore.className='ks-config-data-section';
                     restore.innerHTML='<h3>Restaurar backup</h3><p>Selecione um arquivo JSON para análise antes de confirmar a restauração.</p><p id="ks_config_backup_file">Nenhum arquivo selecionado.</p>';
@@ -171,28 +171,27 @@
             else if (id === 'integracoes') {
                 existentes.forEach(el => body.appendChild(el));
                 const heading = body.querySelector('h2'); const copy = body.querySelector('p');
-                if (heading && copy) { const header=document.createElement('header'); header.className='ks-config-page-heading'; heading.before(header); heading.textContent='Integrações da clínica'; copy.textContent='Veja o que está disponível e o que exige configuração adicional.'; header.append(heading,copy); }
+                if (heading && copy) { const header=document.createElement('header'); header.className='ks-config-page-heading'; heading.before(header); heading.textContent='Integrações da clínica'; copy.textContent='Serviços ligados à clínica.'; header.append(heading,copy); }
                 const logo = body.querySelector('details img')?.cloneNode(true);
                 const manual = document.createElement('section'); manual.className='ks-config-manual-integration';
-                manual.innerHTML='<div><h3>WhatsApp — envio manual</h3><p>Disponível · Abre a mensagem para revisão e envio pela equipe.</p></div><button type="button" class="btn-primary" data-config-open-messages>Configurar mensagens</button>';
+                manual.innerHTML='<div><h3>WhatsApp</h3><p>Disponível · Abre a mensagem para revisão e envio pela equipe.</p></div><button type="button" class="btn-primary" data-config-open-messages>Configurar mensagens</button>';
                 if (logo) manual.prepend(logo);
                 body.querySelector('.ks-config-integrations')?.before(manual);
-                body.insertAdjacentHTML('beforeend','<p class="ks-config-integration-note">Nenhuma conta externa é conectada sem autorização.</p>');
             }
             else existentes.forEach(el => el.remove());
             if (id === 'clinica') {
-                body.innerHTML = '<header class="ks-config-page-heading"><h2>Dados da clínica</h2><p>Identidade, contato e endereço em um só lugar.</p></header>';
+                body.innerHTML = '<header class="ks-config-page-heading"><h2>Dados da clínica</h2><p>Nome, contato e endereço que o paciente vê.</p></header>';
                 body.appendChild(identidade);
                 identidade.hidden = false;
                 body.insertAdjacentHTML('beforeend','<section class="ks-config-clinic-preview" id="ks_config_clinic_preview"><h3>Como será exibido para os pacientes</h3><strong id="ks_config_clinic_name"></strong><p id="ks_config_clinic_contact"></p></section>');
                 body.insertAdjacentHTML('beforeend','<div class="ks-config-page-footer"><output id="ks_clinica_feedback" role="status" aria-live="polite"></output><button class="btn-secondary" type="button" data-config-discard-clinic>Descartar alterações</button><button class="btn-primary" type="button" data-config-save-clinic>Salvar dados da clínica</button></div>');
             }
             if (id === 'equipe') {
-                body.innerHTML = '<header class="ks-config-page-heading ks-config-page-heading-actions"><div><h2>Profissionais da clínica</h2><p>Organize profissionais, registros e vínculos sem duplicar cadastros.</p></div><button class="btn-primary" type="button" data-config-add-team>Adicionar profissional</button></header><label class="ks-config-team-search">Buscar profissional<input type="search" id="ks_config_team_search" placeholder="Digite o nome do profissional"></label><div id="ks_config_team_form" hidden></div><div id="ks_config_team_list"></div><p class="field-help">As permissões são definidas por perfil. Revise os vínculos antes de salvar alterações.</p>';
+                body.innerHTML = '<header class="ks-config-page-heading ks-config-page-heading-actions"><div><h2>Profissionais da clínica</h2><p>Cadastro, registro no conselho e perfil de acesso.</p></div><button class="btn-primary" type="button" data-config-add-team>Adicionar profissional</button></header><label class="ks-config-team-search">Buscar profissional<input type="search" id="ks_config_team_search" placeholder="Digite o nome do profissional"></label><div id="ks_config_team_form" hidden></div><div id="ks_config_team_list"></div><p class="field-help">As permissões seguem o perfil.</p>';
                 body.querySelector('.ks-config-team-search').insertAdjacentHTML('afterend','<div class="ks-config-team-filters"><label>Perfil<select id="ks_config_team_role"><option value="">Todos os perfis</option></select></label><label>Situação<select id="ks_config_team_status"><option value="">Todas</option><option>Ativo</option><option>Inativo</option></select></label><button type="button" class="btn-secondary" data-config-diagnostics>Diagnósticos de acesso</button></div>');
             }
             if (id === 'documentos') {
-                body.innerHTML = '<header class="ks-config-page-heading"><h2>Identificação nos documentos</h2><p>Confira os dados da clínica e do profissional responsável.</p></header><div class="ks-config-document-grid"><div><label for="ks_config_doc_profissional">Profissional responsável</label><select id="ks_config_doc_profissional"><option value="">Carregando profissionais…</option></select><p id="ks_config_doc_registro" class="field-help"></p><button type="button" class="btn-secondary" data-config-open-team>Editar cadastro profissional</button><hr><h3>Clínica</h3><p id="ks_config_doc_clinica"></p><button type="button" class="btn-secondary" data-config-open-clinic>Editar dados da clínica</button></div><section class="ks-config-document-preview" aria-label="Prévia ilustrativa"><p>Prévia ilustrativa</p><p id="ks_config_doc_data"></p><div class="ks-config-document-example"><h4>Relatório fisioterapêutico</h4><hr><p>Exemplo de identificação do documento.</p><p>O nome da clínica e o registro do profissional responsável acompanham os documentos emitidos.</p><p>O conteúdo clínico é preenchido na avaliação e nos registros do prontuário.</p></div><div class="ks-config-signature"><p id="ks_config_doc_nome"></p><p id="ks_config_doc_registro_preview"></p></div></section></div><footer class="ks-config-page-footer"><p>O conteúdo clínico é definido na avaliação.</p><button type="button" class="btn-primary" data-config-open-reports>Abrir documentos e relatórios</button></footer>';
+                body.innerHTML = '<header class="ks-config-page-heading"><h2>Identificação nos documentos</h2><p>Dados impressos nos documentos.</p></header><div class="ks-config-document-grid"><div><label for="ks_config_doc_profissional">Profissional responsável</label><select id="ks_config_doc_profissional"><option value="">Carregando profissionais…</option></select><p id="ks_config_doc_registro" class="field-help"></p><button type="button" class="btn-secondary" data-config-open-team>Editar cadastro profissional</button><hr><h3>Clínica</h3><p id="ks_config_doc_clinica"></p><button type="button" class="btn-secondary" data-config-open-clinic>Editar dados da clínica</button></div><section class="ks-config-document-preview" aria-label="Prévia ilustrativa"><p>Prévia ilustrativa</p><p id="ks_config_doc_data"></p><div class="ks-config-document-example"><h4>Relatório fisioterapêutico</h4><hr><p>Exemplo de identificação do documento.</p><p>O nome da clínica e o registro do profissional responsável acompanham os documentos emitidos.</p><p>O conteúdo clínico é preenchido na avaliação e nos registros do prontuário.</p></div><div class="ks-config-signature"><p id="ks_config_doc_nome"></p><p id="ks_config_doc_registro_preview"></p></div></section></div><footer class="ks-config-page-footer"><p>O conteúdo clínico é definido na avaliação.</p><button type="button" class="btn-primary" data-config-open-reports>Abrir documentos e relatórios</button></footer>';
             }
         });
         // Mensagens: mantém todos os controles e handlers; muda apenas a composição.
@@ -334,7 +333,7 @@
 
     function showClinicSection(key='identidade') {
         if(key==='publico'){window.KineSysConfiguracoesAgendaOnline?.abrirAba('online');mostrarStage('geral');document.getElementById('ks_online_v2_slug')?.focus();return;}
-        const textos={identidade:['Dados da clínica','Identidade, contato e endereço em um só lugar.'],contato:['Contato e endereço','Mantenha o endereço e o telefone público da clínica atualizados.']};
+        const textos={identidade:['Dados da clínica','Nome, contato e endereço que o paciente vê.'],contato:['Contato e endereço','Mantenha o endereço e o telefone público da clínica atualizados.']};
         const [titulo,descricao]=textos[key] || textos.identidade;
         const header=document.querySelector('#ks_config_content_clinica .ks-config-page-heading');
         if (header) { header.querySelector('h2').textContent=titulo; header.querySelector('p').textContent=descricao; }
@@ -543,7 +542,7 @@
         const stage = STAGES.find(item => item.id === stageId) || STAGES[0];
         currentStage = stage.id;
         const textos = {
-            geral: ['Agenda Online', 'O paciente escolhe o profissional e vê a disponibilidade real da agenda dele.'],
+            geral: ['Agenda Online', 'O paciente escolhe o profissional e um horário livre da Agenda.'],
             profissional: ['Profissionais', 'Defina quem aparece no portal e revise o perfil público de cada profissional.'],
             servicos: ['Serviços e valores', 'Cadastre procedimentos, edite valores e escolha quais serviços aparecem no portal.'],
             horarios: ['Horários de atendimento', 'Defina a jornada da clínica e de cada profissional, preservando o vínculo com a Agenda Online.'],

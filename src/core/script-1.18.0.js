@@ -447,7 +447,7 @@ function navegarPara(idTela, contextoEdicao = false, pacienteFinanceiroId = '') 
             Promise.resolve(inicializarAgenda()).catch(err => {
                 console.error('KineSys Agenda: falha ao inicializar módulo.', err);
                 const linha = document.getElementById('agenda_linha_tempo');
-                if (linha) linha.innerHTML = '<div class="agenda-vazio">Não foi possível carregar a agenda. Verifique a conexão com o Supabase e se o complemento da agenda foi aplicado.</div>';
+                if (linha) linha.innerHTML = '<div class="agenda-vazio">Não foi possível carregar a agenda. Verifique a conexão.</div>';
             });
         } else {
             console.error('KineSys Agenda: agenda.js não foi carregado.');
@@ -647,7 +647,7 @@ async function salvarPacienteNaNuvem(pacienteObjeto, opcoes = {}) {
         }
     } else {
         if (opcoes.somenteNuvem || opcoes.exigirRastreabilidadeClinica) {
-            if (!opcoes.silenciarErro) alert('O registro clínico NÃO foi salvo. É necessária conexão com o Supabase para gerar o carimbo confiável de data/hora.', 'erro');
+            if (!opcoes.silenciarErro) alert('O registro clínico NÃO foi salvo. É preciso estar conectado para registrar data e hora.', 'erro');
             return false;
         }
         salvarLocalStorage(pacienteObjeto);
@@ -1022,7 +1022,7 @@ function renderResumoPaciente(idContainer, p) {
         <span class="resumo-item">CPF: ${escapeHTML(p.cpf || 'N/I')}</span>
         <span class="resumo-item">Profissão: ${escapeHTML(p.profissao || '-')}</span>
         <span class="resumo-status">${statusAvaliacao}</span>
-        <span class="resumo-status">${sessoesRealizadas} sessão(ões) realizada(s)</span>
+        <span class="resumo-status">${sessoesRealizadas} sess${Number(sessoesRealizadas)===1?'ão':'ões'} realizada${Number(sessoesRealizadas)===1?'':'s'}</span>
     `;
     el.style.display = 'flex';
 }
@@ -2186,7 +2186,7 @@ function coletarOutcomes(){return Array.from(document.querySelectorAll('.outcome
 
 function adicionarAtividadePSFS(dados={}){const c=document.getElementById('lista_psfs');if(!c)return;const row=document.createElement('div');row.className='psfs-grid psfs-row';row.dataset.id=++contadorPSFS;row.innerHTML=`<div><label>Atividade relevante</label><input class="psfs_atividade" placeholder="Ex.: subir escadas, correr 5 km, levantar o braço" value="${escapeHTML(dados.atividade||'')}"></div><div><label>Capacidade 0–10</label><input class="psfs_valor" type="number" min="0" max="10" step="0.5" value="${escapeHTML(dados.valor??'')}" oninput="atualizarPSFSMedia()"></div><button type="button" class="btn-secondary" onclick="this.closest('.psfs-row').remove();atualizarPSFSMedia()">✕</button>`;c.appendChild(row);atualizarPSFSMedia();}
 function coletarPSFS(){const itens=Array.from(document.querySelectorAll('.psfs-row')).map(r=>({atividade:r.querySelector('.psfs_atividade')?.value.trim()||'',valor:parseFloat(r.querySelector('.psfs_valor')?.value)})).filter(x=>x.atividade&&Number.isFinite(x.valor));const media=itens.length?itens.reduce((s,x)=>s+x.valor,0)/itens.length:null;return{itens,media:media===null?null:Math.round(media*100)/100};}
-function atualizarPSFSMedia(){const r=coletarPSFS(),el=document.getElementById('psfs_resumo');if(!el)return;el.textContent=r.media===null?'PSFS: sem atividades registradas.':`PSFS média: ${r.media.toFixed(1)}/10 (${r.itens.length} atividade(s)).`;}
+function atualizarPSFSMedia(){const r=coletarPSFS(),el=document.getElementById('psfs_resumo');if(!el)return;el.textContent=r.media===null?'PSFS: sem atividades registradas.':`PSFS média: ${r.media.toFixed(1)}/10 (${r.itens.length} atividade${r.itens.length===1?'':'s'}).`;}
 
 function adicionarObjetivoTerapeutico(dados={}){const c=document.getElementById('lista_objetivos_terapeuticos');if(!c)return;const row=document.createElement('div');row.className='clinical-row goal objetivo-row';row.dataset.id=++contadorObjetivos;const st=dados.status||'em_progresso';row.innerHTML=`<div><label>Objetivo funcional / clínico</label><input class="obj_texto" placeholder="Ex.: caminhar 30 min sem aumento sustentado da dor" value="${escapeHTML(dados.objetivo||'')}"></div><div><label>Baseline</label><input class="obj_base" placeholder="Ex.: 10 min / PSFS 3" value="${escapeHTML(dados.baseline||'')}"></div><div><label>Meta</label><input class="obj_meta" placeholder="Ex.: 30 min / PSFS 7" value="${escapeHTML(dados.meta||'')}"></div><div><label>Prazo</label><input class="obj_prazo" placeholder="Ex.: 4 semanas" value="${escapeHTML(dados.prazo||'')}"></div><div><label>Status</label><select class="obj_status"><option value="nao_iniciado" ${st==='nao_iniciado'?'selected':''}>Não iniciado</option><option value="em_progresso" ${st==='em_progresso'?'selected':''}>Em progresso</option><option value="atingido" ${st==='atingido'?'selected':''}>Atingido</option><option value="nao_atingido" ${st==='nao_atingido'?'selected':''}>Não atingido</option><option value="reformulado" ${st==='reformulado'?'selected':''}>Reformulado</option></select></div><button type="button" class="btn-secondary" onclick="this.closest('.objetivo-row').remove()">✕</button>`;c.appendChild(row);}
 function coletarObjetivosPlano(){return{objetivos:Array.from(document.querySelectorAll('.objetivo-row')).map(r=>({objetivo:r.querySelector('.obj_texto')?.value.trim()||'',baseline:r.querySelector('.obj_base')?.value.trim()||'',meta:r.querySelector('.obj_meta')?.value.trim()||'',prazo:r.querySelector('.obj_prazo')?.value.trim()||'',status:r.querySelector('.obj_status')?.value||'em_progresso'})).filter(x=>x.objetivo),plano:document.getElementById('plano_terapeutico')?.value.trim()||'',frequencia:document.getElementById('plano_frequencia')?.value.trim()||'',criterios:document.getElementById('plano_criterios')?.value.trim()||'',criteriosAlta:document.getElementById('criterios_alta')?.value.trim()||'',previsaoAlta:document.getElementById('previsao_alta')?.value.trim()||''};}
@@ -2243,7 +2243,7 @@ async function salvarAvaliacaoAtual(finalizar=false) {
     if(!realizadoInput)return;
     // A triagem segue visível, sem confirmação oculta obrigatória para salvar.
     let pacienteExistente=pacienteAtualId?await obterPacienteCompletoPorId(pacienteAtualId):null;
-    if(!pacienteExistente&&!pacienteAtualId){const listaBasica=await obterPacientesBasicos();const duplicados=listaBasica.filter(p=>(p.nome||'').toLowerCase()===nome.toLowerCase());if(duplicados.length&&!(await confirmarKineSys(`Já existe(m) ${duplicados.length} paciente(s) chamado(s) "${nome}".\n\nSalvar como NOVO cadastro?`, {titulo:'Paciente com nome semelhante', confirmar:'Salvar como novo'})))return;}
+    if(!pacienteExistente&&!pacienteAtualId){const listaBasica=await obterPacientesBasicos();const duplicados=listaBasica.filter(p=>(p.nome||'').toLowerCase()===nome.toLowerCase());if(duplicados.length&&!(await confirmarKineSys(`Já existe ${duplicados.length} paciente${duplicados.length===1?'':'s'} chamado${duplicados.length===1?'':'s'} "${nome}".\n\nSalvar como NOVO cadastro?`, {titulo:'Paciente com nome semelhante', confirmar:'Salvar como novo'})))return;}
     if(!window.contextoAvaliacaoContinuaKineSys(contextoSalvar))return;
 
     const historico=pacienteExistente?obterAvaliacoes(pacienteExistente):[];
@@ -3504,7 +3504,7 @@ function explicarContribuicoesHipotese(item, contexto, idRegiao, score){
     const contra=(item.palavrasChaveContra||[]).filter(p=>correspondePistaClinica(texto,p)).slice(0,2); if(contra.length)entradas.push(`<strong>Elementos que reduziram compatibilidade:</strong> ${contra.map(escapeHTML).join(', ')}`);
 
     const grupo=grupoDoItemKineSys(idRegiao,item), suf=calcularSuficienciaInvestigacaoKineSys(idRegiao,item,grupo), a=suf.analise;
-    if(a.positivos||a.negativos)entradas.push(`<strong>Exame já registrado:</strong> ${a.positivos} favorável(is), ${a.negativos} contraditório(s); itens não avaliados/não realizados não contam como negativos.`);
+    if(a.positivos||a.negativos)entradas.push(`<strong>Exame já registrado:</strong> ${a.positivos} favoráve${Number(a.positivos)===1?'l':'is'}, ${a.negativos} contraditório${Number(a.negativos)===1?'':'s'}; itens não avaliados/não realizados não contam como negativos.`);
     entradas.push(`<strong>Suficiência para a regra operacional:</strong> ${suf.percentual}% — mede cobertura dos dados necessários, não probabilidade diagnóstica.`);
 
     const candidatos=ordenarHipotesesRegiaoKineSys(idRegiao,contexto), atual=candidatos.find(c=>c.item.id===item.id&&c.grupo===grupo)||{item,grupo,score};
@@ -3561,7 +3561,7 @@ function construirCardTestes(idRegiao,item,status,grupo){
     const div=document.createElement('div'); div.className='cluster-card '+(status==='positivo'?'status-positivo':status==='negativo'?'status-negativo':status==='inconclusivo'?'status-inconclusivo':'');
     const h4=document.createElement('h4'); h4.textContent=item.nome; div.appendChild(h4);
     const sub=document.createElement('div'); sub.className='cluster-sub';
-    const metaRegra=obterMetaCriteriosKineSys(item,grupo); sub.textContent=`Regra operacional: ${metaRegra.minimo} achado(s) favorável(is)${metaRegra.essenciais.length?' + critério(s) essencial(is) quando aplicável':''}. Itens não avaliados, não realizados ou inconclusivos permanecem neutros.`; div.appendChild(sub);
+    const metaRegra=obterMetaCriteriosKineSys(item,grupo); sub.textContent=`Regra operacional: ${metaRegra.minimo} achado${Number(metaRegra.minimo)===1?'':'s'} favoráve${Number(metaRegra.minimo)===1?'l':'is'}${metaRegra.essenciais.length?' + critério(s) essencial(is) quando aplicável':''}. Itens não avaliados, não realizados ou inconclusivos permanecem neutros.`; div.appendChild(sub);
     if(item.evidencia){const ref=document.createElement('div');ref.className='base-evidencia';ref.textContent='Base clínica: '+item.evidencia;div.appendChild(ref);}
     const estado=obterEstadoRegiao(idRegiao);
     item.testes.forEach((teste,i)=>{
@@ -13357,7 +13357,7 @@ window.carregarLembretesClinicosAvaliacao=async function(){
  if(!_supabase||!usuarioLogado?.id){status.textContent='Não foi possível conectar os lembretes. Tente novamente.';return;}
  const {data,error}=await _supabase.from('notificacoes_internas').select('id,titulo,agendamento_data').eq('tipo','lembrete_clinico').eq('destinatario_profissional_id',String(usuarioLogado.id)).like('origem_chave','avaliacao_lembrete:'+id+':%').order('agendamento_data',{ascending:true}).limit(30);
  if(error){status.textContent='Não foi possível carregar os lembretes. Tente novamente.';return;}
- status.textContent=data?.length?data.length+' lembrete(s) agendado(s) para este paciente.':'Nenhum lembrete agendado para este paciente.';
+ status.textContent=data?.length?data.length+' lembretes agendados para este paciente.':'Nenhum lembrete agendado para este paciente.';
  for(const item of data||[]){const linha=document.createElement('p');linha.className='helper-text';linha.textContent=String(item.agendamento_data||'').split('-').reverse().join('/')+' — '+(item.titulo||'Lembrete clínico');lista.appendChild(linha);}
 };
 window.salvarLembreteClinicoAvaliacao=async function(){

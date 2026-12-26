@@ -171,7 +171,7 @@
             return;
         }
         downloadJson(snapshot);
-        feedback(`Backup exportado com ${snapshot.inventory.length} tipo(s) de dado e ${formatBytes(total)}. Guarde-o em local seguro.`, 'success');
+        feedback(`Backup exportado com ${snapshot.inventory.length} tipo${snapshot.inventory.length===1?'':'s'} de dado e ${formatBytes(total)}. Guarde-o em local seguro.`, 'success');
     }
 
     function importBackup(event) {
@@ -192,7 +192,7 @@
                 if (input) input.value = '';
                 return;
             }
-            if (!window.confirm(`O KineSys fará um backup automático do estado atual e restaurará ${keys.length} tipo(s) de dado local. A nuvem não será alterada. Continuar?`)) {
+            if (!window.confirm(`O KineSys fará um backup automático do estado atual e restaurará ${keys.length} tipo${keys.length===1?'':'s'} de dado local. A nuvem não será alterada. Continuar?`)) {
                 if (input) input.value = '';
                 return;
             }
@@ -204,7 +204,7 @@
                         : JSON.stringify(backup.data[key]);
                     localStorage.setItem(key, raw);
                 });
-                feedback(`Restauração local concluída (${keys.length} tipo(s)). Atualize a tela para recarregar os dados.`, 'success');
+                feedback(`Restauração local concluída (${keys.length} tipo${keys.length===1?'':'s'}). Atualize a tela para recarregar os dados.`, 'success');
                 renderInventory();
             } catch (err) {
                 feedback(`Não foi possível concluir a restauração local: ${err?.message || err}`, 'error');
@@ -305,7 +305,7 @@
         const supabase = getSupabase();
         const user = currentUser();
         if (!supabase || !user) {
-            feedback('É necessário estar conectado ao Supabase para migrar os dados.', 'error');
+            feedback('É preciso estar conectado para migrar os dados.', 'error');
             return;
         }
         const patients = localPatients();
@@ -315,7 +315,7 @@
             renderInventory();
             return;
         }
-        if (!window.confirm(`Será feito um backup local e enviados ${patients.length} prontuário(s) e ${docs.length} evento(s) documental(is) para o Supabase. Nada local será apagado. Continuar?`)) return;
+        if (!window.confirm(`Será feito um backup local e enviados ${patients.length} prontuário${patients.length===1?'':'s'} e ${docs.length} evento${docs.length===1?'':'s'} documenta${docs.length===1?'l':'is'} para o Supabase. Nada local será apagado. Continuar?`)) return;
 
         downloadJson(localSnapshot(), 'kinesys-antes-migracao');
         setBusy(true);
@@ -416,9 +416,9 @@
             }
             saveMigrationState(state);
             if (validated && !errors.length && !state.documentsTablePending) {
-                feedback(`Migração concluída e validada: ${verification.pacientes} prontuário(s), ${verification.avaliacoes} avaliação(ões) e ${verification.evolucoes} evolução(ões). A cópia local foi preservada.`, 'success');
+                feedback(`Migração concluída e validada: ${verification.pacientes} prontuário${Number(verification.pacientes)===1?'':'s'}, ${verification.avaliacoes} avaliaç${Number(verification.avaliacoes)===1?'ão':'ões'} e ${verification.evolucoes} evoluç${Number(verification.evolucoes)===1?'ão':'ões'}. A cópia local foi preservada.`, 'success');
             } else if (validated) {
-                feedback(`Prontuários clínicos validados na nuvem. Permanecem ${errors.length} aviso(s) operacional(is)${state.documentsTablePending ? ' e a tabela documental pendente' : ''}; nada local foi apagado.`, 'warning');
+                feedback(`Prontuários clínicos validados na nuvem. Permanecem ${errors.length} aviso${errors.length===1?'':'s'} operaciona${errors.length===1?'l':'is'}${state.documentsTablePending ? ' e a tabela documental pendente' : ''}; nada local foi apagado.`, 'warning');
             } else {
                 feedback('A validação não confirmou todos os registros. A cópia local continua intacta; revise os avisos e tente novamente.', 'error');
             }
@@ -443,7 +443,7 @@
         try {
             ['kinesys_prontuarios', 'kinesys_documentos_timeline', 'kinesys_pacientes_responsaveis_v1'].forEach(key => localStorage.removeItem(key));
             saveMigrationState({ ...state, localClinicalCopyRemovedAt: new Date().toISOString() });
-            feedback('Cópia clínica permanente removida deste navegador após backup. Os dados permanecem no Supabase.', 'success');
+            feedback('Cópia clínica permanente removida deste navegador após backup. Os dados permanecem na nuvem.', 'success');
             renderInventory();
         } catch (err) {
             feedback(`Não foi possível concluir a limpeza local: ${err?.message || err}`, 'error');
@@ -460,9 +460,9 @@
         const localCount = localPatients().length;
         const docsCount = localDocuments().length;
         const summary = document.getElementById('ks_dados_summary');
-        if (summary) summary.textContent = `${localCount} prontuário(s) · ${docsCount} evento(s) documental(is) · ${formatBytes(totalBytes)} no armazenamento local`;
+        if (summary) summary.textContent = `${localCount} prontuário${Number(localCount)===1?'':'s'} · ${docsCount} evento${Number(docsCount)===1?'':'s'} documenta${Number(docsCount)===1?'l':'is'} · ${formatBytes(totalBytes)} no armazenamento local`;
         if (!items.length) {
-            container.innerHTML = '<div class="ks-data-empty">Nenhum dado local KineSys encontrado. Novos dados clínicos serão gravados no Supabase quando houver conexão.</div>';
+            container.innerHTML = '<div class="ks-data-empty">Nenhum dado local KineSys encontrado. Novos dados clínicos vão para a nuvem quando houver conexão.</div>';
         } else {
             container.innerHTML = `<div class="ks-data-table" role="table" aria-label="Inventário de dados locais"><div class="ks-data-row ks-data-head" role="row"><span>Tipo de dado</span><span>Grupo</span><span>Registros</span><span>Tamanho</span><span>Situação</span></div>${items.map(item => `<div class="ks-data-row" role="row"><strong>${esc(item.label)}</strong><span>${esc(item.group)}</span><span>${item.records}</span><span>${formatBytes(item.bytes)}</span><span class="ks-data-badge ${item.permanent ? 'clinical' : 'temporary'}">${item.permanent ? 'Permanente local' : 'Fila/temporário'}</span></div>`).join('')}</div>`;
         }

@@ -12,18 +12,21 @@
     const APP_VERSION = typeof KINESYS_APP_VERSION !== 'undefined' ? KINESYS_APP_VERSION : '1.12.0';
     const TITULOS = {
         tela_home: ['Visão geral',''],
+        tela_home_atendimentos: ['Atendimentos','Últimas 24 horas'],
+        tela_home_pendencias: ['Pendências clínicas','Pacientes que precisam de registro'],
+        tela_home_recentes: ['Pacientes recentes',''],
         tela_cadastro: ['Novo paciente','Cadastro administrativo e contato'],
-        tela_buscar: ['Pacientes','Prontuários e histórico clínico'],
+        tela_buscar: ['Pacientes','Prontuários da clínica'],
         tela_agenda: ['Agenda','Semana de atendimento e disponibilidade'],
-        tela_avaliacao: ['Avaliação fisioterapêutica','Anamnese, mapeamento e síntese clínica'],
-        tela_evolucao: ['Evolução fisioterapêutica','Registro da sessão e resposta ao tratamento'],
-        tela_exercicios: ['Exercícios','Prescreva exercícios para o paciente fazer em casa.'],
-        tela_acompanhamento: ['Acompanhamento remoto','Adesão, dor e conversa dos programas de exercícios em casa'],
-        tela_midias: ['Documentos','Fotos, documentos e anexos do prontuário'],
-        tela_relatorio: ['Relatórios','Relatórios clínicos e declarações'],
+        tela_avaliacao: ['Avaliação fisioterapêutica','Entrevista, exame e plano'],
+        tela_evolucao: ['Evolução fisioterapêutica','Registro da sessão'],
+        tela_exercicios: ['Exercícios','Programas para fazer em casa'],
+        tela_acompanhamento: ['Acompanhamento remoto','Adesão, dor e conversas'],
+        tela_midias: ['Documentos','Fotos e anexos do prontuário'],
+        tela_relatorio: ['Relatórios','Laudos e declarações'],
         tela_financeiro: ['Financeiro','Caixa, pacientes, despesas e relatórios'],
         tela_equipe: ['Equipe','Usuários, perfis e permissões'],
-        tela_configuracoes: ['Configurações','Controle da clínica, comunicação e conexões'],
+        tela_configuracoes: ['Configurações','Clínica, agenda, equipe e mensagens'],
         tela_login: ['Acesso ao KineSys','']
     };
     const PACIENTE_SELECTS = ['select_paciente_precadastro','evo_paciente_select','exe_paciente_select','acr_paciente_select','rel_paciente_select','midia_paciente_select','financeiro_paciente_select'];
@@ -229,7 +232,7 @@
     function prepararSidebar(){
         const header=document.querySelector('body > header'); const ul=document.getElementById('dropdownContent'); if(!header||!ul)return;
         header.id='ks_sidebar'; header.classList.add('ks-sidebar');
-        const bp=header.querySelector('.header-brand p'); if(bp)bp.textContent='Gestão clínica e apoio à decisão';
+        const bp=header.querySelector('.header-brand p'); if(bp)bp.textContent='Gestão clínica';
         const map=new Map();
         [...ul.querySelectorAll('li[data-tela-menu]')].forEach(li=>map.set(li.dataset.telaMenu,li));
         const sair=[...ul.querySelectorAll('li')].find(li=>/fazerLogout/.test(li.innerHTML));
@@ -245,7 +248,7 @@
     function criarTopbar(){
         const container=document.querySelector('body > .container'); if(!container||document.getElementById('ks_topbar'))return;
         const top=document.createElement('div');top.id='ks_topbar';top.className='ks-topbar';
-        top.innerHTML=`<div class="ks-page-heading"><span id="ks_page_kicker">KINESYS</span><h1 id="ks_page_title">Visão geral</h1><p id="ks_page_subtitle"></p></div><div class="ks-topbar-actions"><div class="ks-notificacoes" id="ks_notificacoes_wrapper" hidden><button type="button" class="ks-notificacoes-btn" id="ks_notificacoes_btn" aria-label="Notificações" title="Notificações" onclick="alternarPainelNotificacoes()">${icon('bell')}<span id="ks_notificacoes_badge" class="ks-notificacoes-badge" hidden>0</span></button><div id="ks_notificacoes_painel" class="ks-notificacoes-painel" hidden><div class="ks-notificacoes-head"><strong>Notificações</strong><button type="button" onclick="marcarTodasNotificacoesAgendaLidas()">Marcar como lidas</button></div><p id="ks_notificacoes_periodo" class="ks-notificacoes-periodo"></p><button type="button" id="ks_notificacoes_historico" class="ks-notificacoes-history" onclick="alternarHistoricoAvisosAgenda()">Ver histórico de avisos</button><div id="ks_notificacoes_lista" class="ks-notificacao-lista"><div class="ks-notificacao-vazia">Nenhum aviso novo.</div></div></div></div><button type="button" class="ks-mobile-menu" id="ks_mobile_menu" aria-label="Abrir menu">${icon('menu')}</button><span class="ks-version">v${APP_VERSION}</span></div>`;
+        top.innerHTML=`<div class="ks-page-heading"><span id="ks_page_kicker">KINESYS</span><h1 id="ks_page_title">Visão geral</h1><p id="ks_page_subtitle"></p></div><div class="ks-topbar-actions"><div class="ks-notificacoes" id="ks_notificacoes_wrapper" hidden><button type="button" class="ks-notificacoes-btn" id="ks_notificacoes_btn" aria-label="Notificações" title="Notificações" onclick="alternarPainelNotificacoes()">${icon('bell')}<span id="ks_notificacoes_badge" class="ks-notificacoes-badge" hidden>0</span></button><div id="ks_notificacoes_painel" class="ks-notificacoes-painel" hidden><div class="ks-notificacoes-head"><strong>Notificações</strong><button type="button" onclick="marcarTodasNotificacoesAgendaLidas()">Marcar como lidas</button></div><p id="ks_notificacoes_periodo" class="ks-notificacoes-periodo"></p><button type="button" id="ks_notificacoes_historico" class="ks-notificacoes-history" onclick="alternarHistoricoAvisosAgenda()">Ver histórico de avisos</button><div id="ks_notificacoes_lista" class="ks-notificacao-lista"><div class="ks-notificacao-vazia">Nenhum aviso novo.</div></div></div></div><button type="button" class="ks-mobile-menu" id="ks_mobile_menu" aria-label="Abrir menu">${icon('menu')}</button></div>`;
         const ctx=document.createElement('div');ctx.id='ks_patient_context';ctx.className='ks-patient-context';ctx.hidden=true;
         ctx.innerHTML=`<div class="ks-patient-main"><span class="ks-patient-avatar">P</span><div><strong id="ks_patient_name"></strong><span id="ks_patient_meta"></span></div></div><nav class="ks-patient-tabs" aria-label="Atalhos do prontuário"><button data-patient-target="tela_buscar">Resumo</button><button data-patient-target="tela_avaliacao">Avaliação</button><button data-patient-target="tela_evolucao">Evolução</button><button data-patient-target="tela_exercicios">Exercícios</button><button data-patient-target="tela_acompanhamento">Acompanhamento</button><button data-patient-target="tela_midias">Documentos</button><button data-patient-target="tela_relatorio">Relatórios</button><button data-patient-target="tela_financeiro">Financeiro</button></nav><div class="ks-patient-actions"><button type="button" class="ks-patient-change" aria-label="Trocar paciente">${icon('user')}<span>Trocar paciente</span></button><button type="button" class="ks-patient-clear" aria-label="Fechar prontuário e ficar sem paciente selecionado" title="Fechar prontuário">${icon('close')}</button></div>`;
         container.insertBefore(ctx,container.firstChild);container.insertBefore(top,ctx);
@@ -712,7 +715,7 @@
         const titulo=vitais.querySelector('.ks-evo-vitals-heading');if(titulo)titulo.hidden=true;
         const apoioTitulo=apoio.querySelector('.ks-evo-details-heading');if(apoioTitulo){apoioTitulo.querySelector('h3').textContent='Mudanças desde a última sessão';apoioTitulo.querySelector('p').textContent='Marque apenas o que mudou.';}
         const labelRelato=relato.querySelector('label');if(labelRelato)labelRelato.textContent='Relato do paciente e conduta terapêutica';
-        const orientacao=document.createElement('p');orientacao.className='ks-evo-field-hint';orientacao.textContent='Registre a resposta do paciente, a intervenção realizada, a dosagem e a decisão para a próxima sessão.';labelRelato?.after(orientacao);
+        const orientacao=document.createElement('p');orientacao.className='ks-evo-field-hint';orientacao.textContent='';labelRelato?.after(orientacao);
         const estadoCabecalho=vitais.querySelector('.ks-evo-status-card .card-header');if(estadoCabecalho){const hint=document.createElement('p');hint.className='ks-evo-field-hint';hint.textContent='Comparado com a sessão anterior.';estadoCabecalho.append(hint);}
         const evaLabel=vitais.querySelector('.ks-evo-eva-card>label');if(evaLabel)evaLabel.textContent='Selecione a dor (EVA)';
         const editor=document.getElementById('evo_relato');editor.placeholder='Descreva a resposta do paciente, a intervenção realizada, a dosagem e a decisão para a próxima sessão.';
@@ -778,7 +781,7 @@
     /* -------------------------- Equipe -------------------------- */
     function prepararEquipe(){
         const tela=document.getElementById('tela_equipe');if(!tela||document.getElementById('ks_team_drawer'))return;const cards=tela.querySelectorAll(':scope > .card');if(cards.length<2)return;const form=cards[0],lista=cards[1];
-        const hero=document.createElement('div');hero.className='ks-team-hero';hero.innerHTML=`<div><span class="ks-eyebrow">ACESSOS E PERFIS</span><h2>Usuários e acessos</h2><p>Gerencie perfis, permissões e quem pode aparecer como profissional na Agenda.</p></div><div class="actions"><button type="button" class="btn-secondary" onclick="KineSysAccessAdmin.diagnostics()">Diagnósticos de acesso</button><button type="button" class="btn-primary" id="ks_new_team">+ Novo usuário</button></div>`;tela.insertBefore(hero,form);
+        const hero=document.createElement('div');hero.className='ks-team-hero';hero.innerHTML=`<div><h2>Usuários e acessos</h2><p>Quem acessa o sistema e quem atende na Agenda.</p></div><div class="actions"><button type="button" class="btn-secondary" onclick="KineSysAccessAdmin.diagnostics()">Diagnósticos de acesso</button><button type="button" class="btn-primary" id="ks_new_team">+ Novo usuário</button></div>`;tela.insertBefore(hero,form);
         const drawer=document.createElement('div');drawer.id='ks_team_drawer';drawer.className='ks-drawer-overlay';drawer.hidden=true;const panel=document.createElement('div');panel.className='ks-drawer';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','ks_team_drawer_title');panel.innerHTML=`<div class="ks-drawer-head"><div><span class="ks-eyebrow" id="ks_team_drawer_eyebrow">NOVO ACESSO</span><h2 id="ks_team_drawer_title">Cadastrar usuário</h2></div><button type="button" class="ks-drawer-close" aria-label="Fechar cadastro de usuário">${icon('close')}</button></div>`;form.classList.add('ks-team-form');form.querySelector('.card-header')?.remove();panel.appendChild(form);drawer.appendChild(panel);document.body.appendChild(drawer);
         let focoAnteriorDrawer=null;
         const abrir=(modo='novo')=>{const editando=modo==='editar';const eye=panel.querySelector('#ks_team_drawer_eyebrow'),title=panel.querySelector('#ks_team_drawer_title');if(eye)eye.textContent=editando?'EDITAR ACESSO':'NOVO ACESSO';if(title)title.textContent=editando?'Editar usuário':'Cadastrar usuário';focoAnteriorDrawer=document.activeElement instanceof HTMLElement?document.activeElement:null;drawer.hidden=false;form.scrollTop=0;requestAnimationFrame(()=>drawer.classList.add('ativa'));setTimeout(()=>document.getElementById('eq_nome')?.focus({preventScroll:true}),40);};

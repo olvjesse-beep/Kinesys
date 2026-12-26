@@ -243,8 +243,8 @@
 }
 #tela_financeiro .finance-discount-row{
   display:grid!important;
-  grid-template-columns:96px minmax(230px,1.15fr) minmax(260px,1.35fr) 110px 150px 110px!important;
-  column-gap:16px!important;
+  grid-template-columns:88px minmax(170px,1.15fr) minmax(170px,1.35fr) 100px 165px 100px!important;
+  column-gap:14px!important;
   align-items:center!important;
 }
 #tela_financeiro .finance-discount-row>span{

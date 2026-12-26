@@ -433,7 +433,7 @@
         }
 
         #campos_comparecimento, #bloco_ia{
-            transition: all 0.3s ease;
+            transition: opacity .2s ease;
         }
 
         /* --- BOTÃO "GERAR COM IA": ESTADO DE LOADING --- */

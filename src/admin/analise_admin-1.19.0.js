@@ -453,7 +453,7 @@ function analiseGraficoBarras(labels=[], series=[]) {
     const grupos = labels.map((label, idx) => {
         const bars = series.map(s => {
             const val = Math.max(0, Number((s.data || [])[idx] || 0));
-            const altura = Math.max(val > 0 ? 8 : 4, (val / max) * 100);
+            const altura = val > 0 ? Math.max(3, (val / max) * 100) : 0;
             const tooltip = `${s.nome}: ${s.formatador ? s.formatador(val) : analiseInteiro(val)}`;
             return `<div class="ana-bar ${analiseEscape(s.classe || '')}" style="height:${altura}%" data-label="${analiseEscape(tooltip)}"></div>`;
         }).join('');
@@ -466,7 +466,7 @@ function analiseGraficoBarrasHorizontais(itens=[], opcoes={}) {
     if (!itens.length || !Math.max(0, ...itens.map(x=>Number(x.valor)||0))) return '<div class="ana-empty">Ainda não há dados suficientes para montar este gráfico.</div>';
     const max = Math.max(...itens.map(x => Number(x.valor) || 0), 1);
     return `<div class="ana-hbars">${itens.map((item, idx) => {
-        const pct = Math.max(4, ((Number(item.valor)||0) / max) * 100);
+        const pct = Number(item.valor) > 0 ? Math.max(3, (Number(item.valor) / max) * 100) : 0;
         const cor = item.cor || (idx % 3 === 0 ? 'green' : idx % 3 === 1 ? 'orange' : '');
         return `<div class="ana-hbar-row"><span>${analiseEscape(item.label || 'Item')}</span><div class="track"><div class="fill ${analiseEscape(cor)}" style="width:${pct}%"></div></div><b>${analiseEscape((opcoes.formatador || analiseInteiro)(Number(item.valor)||0))}</b></div>`;
     }).join('')}</div>`;
@@ -498,19 +498,19 @@ function analiseDiasParaAniversario(data) {
 function renderizarAnaliseFaturamento(resumo) {
     analiseSetTitulos(
         'Faturamento x despesas por mês',
-        `Ano ${resumo.ano} — acompanhamento de caixa recebido e gastos lançados.`,
+        `Ano ${resumo.ano}`,
         'Despesas por categoria',
-        'Onde o dinheiro mais saiu ao longo do ano.',
+        'Total do ano por categoria.',
         'Fechamento mês a mês',
-        'Receita, despesa e resultado acumulados por competência.'
+        ''
     );
     analiseRenderKPIs([
-        { label:'Receita recebida no ano', valor:analiseMoeda(resumo.receitaTotal), ajuda:'Somatório dos pagamentos efetivamente lançados no período.' },
-        { label:'Despesas do ano', valor:analiseMoeda(resumo.despesaTotal), ajuda:'Saídas administrativas registradas pelos administradores.' },
+        { label:'Receita recebida no ano', valor:analiseMoeda(resumo.receitaTotal), ajuda:'Pagamentos lançados no ano.' },
+        { label:'Despesas do ano', valor:analiseMoeda(resumo.despesaTotal), ajuda:'Despesas lançadas no ano.' },
         { label:'Lucro / resultado', valor:analiseMoeda(resumo.lucroTotal), ajuda:'Receita menos despesas lançadas.' },
-        { label:'Margem líquida', valor:analisePercentual(resumo.receitaTotal ? (resumo.lucroTotal / resumo.receitaTotal) * 100 : 0), ajuda:'Se a margem cair, o mês está “suando mais do que rendendo”.' },
-        { label:'Descontos concedidos', valor:analiseMoeda(resumo.descontosTotal), ajuda:'Desconto por pacote, cortesia e histórico classificado.' },
-        { label:'Ticket médio por pagamento', valor:analiseMoeda(resumo.ticketMedioPagamento), ajuda:'Ajuda a enxergar o valor médio de cada recebimento.' }
+        { label:'Margem líquida', valor:analisePercentual(resumo.receitaTotal ? (resumo.lucroTotal / resumo.receitaTotal) * 100 : 0), ajuda:'Resultado ÷ receita.' },
+        { label:'Descontos concedidos', valor:analiseMoeda(resumo.descontosTotal), ajuda:'Pacotes e cortesias.' },
+        { label:'Ticket médio por pagamento', valor:analiseMoeda(resumo.ticketMedioPagamento), ajuda:'Receita ÷ pagamentos.' }
     ]);
     document.getElementById('fin_ana_chart1').innerHTML = analiseGraficoBarras(analiseMeses(), [
         { nome:'Receita', classe:'receita', data:resumo.receitaMensal, formatador:analiseMoeda },
@@ -745,7 +745,7 @@ async function carregarAnaliseAdmin(forcar=false) {
         analiseAdminCache = { ano, dados, resumo: montarResumoAnaliseAdmin({ ...dados, ano }) };
         if (feedback) {
             feedback.className = `finance-feedback${dados.aviso ? ' aviso' : ' sucesso'}`;
-            feedback.textContent = dados.aviso || `Análise atualizada com ${analiseInteiro(analiseAdminCache.resumo.pagamentosCount)} pagamento(s), ${analiseInteiro(analiseAdminCache.resumo.atendidosTotal)} atendimento(s) e ${analiseInteiro(analiseAdminCache.resumo.candidatosNovos.length)} cadastro(s) do ano.`;
+            feedback.textContent = dados.aviso || `Análise atualizada com ${analiseInteiro(analiseAdminCache.resumo.pagamentosCount)} pagamento${Number(analiseAdminCache.resumo.pagamentosCount)===1?'':'s'}, ${analiseInteiro(analiseAdminCache.resumo.atendidosTotal)} atendimento${Number(analiseAdminCache.resumo.atendidosTotal)===1?'':'s'} e ${analiseInteiro(analiseAdminCache.resumo.candidatosNovos.length)} cadastro${analiseAdminCache.resumo.candidatosNovos.length===1?'':'s'} do ano.`;
         }
         renderizarAnaliseAdminVisao();
     } catch (err) {

@@ -38,3 +38,41 @@ html body.ks-design-ready #ks_config_team_list{min-width:0;max-width:100%}
 html body.ks-design-ready #ks_config_team_form .ks-team-hero{gap:16px!important}
 html body.ks-design-ready #ks_config_busca_status{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 html body.ks-design-ready .ks-patient-history-identity{overflow-wrap:anywhere;color:var(--kds-text);font-weight:650}
+/* Equipe: cada pessoa em uma linha, ações lado a lado. */
+@media(min-width:1101px){
+  html body.ks-design-ready #tela_equipe{max-width:none}
+  html body.ks-design-ready #tela_equipe .ks-team-list :is(th,td){vertical-align:middle;padding-inline:7px!important}
+  html body.ks-design-ready #tela_equipe .ks-team-list td:nth-child(4){white-space:nowrap!important}
+  html body.ks-design-ready #tela_equipe .ks-team-list td:last-child{min-width:292px}
+  html body.ks-design-ready #tela_equipe .ks-team-list td:last-child button{min-height:36px;padding:6px 9px}
+}
+/* Rodapé fixo do cadastro ocupa toda a largura do painel. */
+html body.ks-design-ready .ks-team-form>.actions{max-width:none!important;background:var(--kds-surface);border-top:1px solid var(--kds-line-soft)}
+@media(min-width:1101px){
+  html body.ks-design-ready #tela_equipe .ks-team-list table.tabela-pacientes{table-layout:fixed!important}
+  html body.ks-design-ready #tela_equipe .ks-team-list th{white-space:nowrap!important}
+  html body.ks-design-ready #tela_equipe .ks-team-list th:nth-child(1){width:12%}
+  html body.ks-design-ready #tela_equipe .ks-team-list th:nth-child(2){width:17%}
+  html body.ks-design-ready #tela_equipe .ks-team-list th:nth-child(3){width:11%}
+  html body.ks-design-ready #tela_equipe .ks-team-list th:nth-child(4){width:14%}
+  html body.ks-design-ready #tela_equipe .ks-team-list th:nth-child(5){width:7%}
+  html body.ks-design-ready #tela_equipe .ks-team-list th:nth-child(6){width:8%}
+  html body.ks-design-ready #tela_equipe .ks-team-list td:nth-child(2){overflow-wrap:anywhere!important}
+}
+/* Celular: rodapé do formulário de ponta a ponta; ações do paciente em pares. */
+@media(max-width:760px){
+  html body.ks-design-ready #modal_agendamento .actions.ks-agendamento-actions-clean{width:auto!important;max-width:none;bottom:-22px;margin-inline:-16px;margin-bottom:-22px;padding-inline:16px;background:var(--kds-surface)}
+}
+@media(max-width:620px){
+  html body.ks-design-ready .ks-team-form>.actions{width:auto!important}
+  html body.ks-design-ready .ks-patient-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body.ks-design-ready .ks-patient-card-actions button{white-space:nowrap}
+  html body.ks-design-ready #ks_page_kicker{display:none}
+  html body.ks-design-ready #tela_financeiro .finance-report-head>button{align-self:flex-start!important;justify-self:start;margin-inline:0}
+  html body.ks-design-ready #ks_online_save_summary{white-space:normal;overflow:visible;text-overflow:clip}
+}
+@media(max-width:760px){
+  html body.ks-design-ready #tela_agenda #ks_agenda_mobile_day_list .agenda-compromisso{align-items:stretch!important}
+  html body.ks-design-ready #tela_agenda #ks_agenda_mobile_day_list .ks-agenda-day-time{padding-left:8px;box-sizing:border-box}
+  html body.ks-design-ready #tela_agenda #ks_agenda_mobile_order .ks-new-appointment{--agenda-action-inset:24px}
+}

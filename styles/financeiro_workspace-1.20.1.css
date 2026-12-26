@@ -78,3 +78,29 @@
 #tela_financeiro .finance-report-head h2{margin:0;color:var(--fin-ink);font-size:var(--kds-font-region-name)}
 #tela_financeiro .finance-report-head p{margin:3px 0 0;color:var(--fin-muted);font-size:var(--kds-font-label)}
 #tela_financeiro [hidden]{display:none!important}
+
+/* Abas em uma faixa só, com a linha de base inteira. */
+body.ks-design-ready #tela_financeiro .finance-workspace-tabs{width:100%;background:transparent;border-color:var(--fin-line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Retorno de consulta é texto de apoio, alinhado à margem do painel. */
+#tela_financeiro .finance-feedback.sucesso:not(:empty){padding:0;margin:4px 0 12px;color:var(--kds-muted)}
+#tela_financeiro .finance-pending-patient .finance-pending-badges{padding:0!important}
+#tela_financeiro .finance-pending-badges .finance-pending-badge{margin:0}
+#tela_financeiro .finance-expense-breakdown{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@media(min-width:821px){
+  #tela_financeiro .finance-analysis-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #tela_financeiro .finance-analysis-kpis>:nth-child(3n){border-right:0!important}
+  #tela_financeiro .finance-analysis-kpis>:nth-child(n+4){border-top:1px solid #E6ECEA!important}
+}
+#tela_financeiro .finance-pending-card b,#tela_financeiro [class*=finance-pending] b{white-space:nowrap}
+@media(max-width:700px){
+  #tela_financeiro #fin_desc_lista{max-width:100%}
+}
+/* Editar e excluir por escrito, na mesma linha do gasto. */
+@media(min-width:981px){
+  #tela_financeiro .finance-expense-admin-row{grid-template-columns:88px minmax(170px,1.35fr) minmax(125px,.8fr) minmax(125px,.8fr) 110px 150px}
+}
+#tela_financeiro .finance-expense-admin-actions{display:flex;gap:4px;justify-content:flex-end}
+body.ks-design-ready #tela_financeiro .finance-expense-admin-actions button{width:auto;min-width:0;min-height:34px;padding:4px 8px;border:0;background:transparent;color:var(--kds-accent);font-weight:650}
+body.ks-design-ready #tela_financeiro .finance-expense-admin-actions button:last-child:not(:first-child){color:var(--kds-danger)}
+#tela_financeiro .finance-expense-row{grid-template-columns:90px minmax(0,1.4fr) minmax(100px,.8fr) 110px 74px}
+#tela_financeiro .finance-expense-row button{white-space:nowrap}

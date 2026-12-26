@@ -280,7 +280,7 @@ function blocoAuditoria(auditoria=[],erro=''){
 
 async function consultarAuditoria(pacienteId){
     const sb=window._supabase || ((typeof _supabase!=='undefined')?_supabase:null);
-    if(!sb) throw new Error('Supabase indisponível.');
+    if(!sb) throw new Error('Sem conexão com a nuvem.');
     const args={
         p_solicitante_id:String(usuarioAtual()?.id||''),
         p_solicitante_tipo:String(usuarioAtual()?.tipo||''),
@@ -315,7 +315,7 @@ function montarDocumento(p,auditoria,modo,erroAuditoria=''){
     <div class="toolbar"><div class="label">Pré-visualização · ${esc(titulo)}</div><button onclick="window.print()"> Imprimir / Salvar PDF</button><button class="secondary" onclick="window.close()">Fechar</button></div>
     <main class="paper"><header class="doc-head"><div class="brand">FISIOFIX<small>Fisioterapia · Reabilitação · Movimento</small></div><div class="doc-type"><strong>${esc(titulo)}</strong><span>Gerado em ${esc(dataHora(new Date().toISOString()))}</span></div></header>
     ${p.__dadosLocaisPendentes?'<p class="warning">Há dados locais pendentes de sincronização. A integralidade dos registros na nuvem não foi confirmada.</p>':''}
-    <div class="patient-banner"><div><h1>${esc(p.nome||'Paciente')}</h1><p>${esc([idade?`${idade} anos`:'',p.profissao||'',p.cpf?`CPF ${p.cpf}`:''].filter(Boolean).join(' · '))}</p></div><div class="counts"><div><b>${avs.length}</b> avaliação(ões)</div><div><b>${evs.length}</b> evolução(ões)</div></div></div>
+    <div class="patient-banner"><div><h1>${esc(p.nome||'Paciente')}</h1><p>${esc([idade?`${idade} anos`:'',p.profissao||'',p.cpf?`CPF ${p.cpf}`:''].filter(Boolean).join(' · '))}</p></div><div class="counts"><div><b>${avs.length}</b> avaliaç${avs.length===1?'ão':'ões'}</div><div><b>${evs.length}</b> evoluç${evs.length===1?'ão':'ões'}</div></div></div>
     ${consulta?'<p class="section-note">Consulta somente leitura · do mais recente para o mais antigo. Nenhum registro será editado.</p>':blocoCadastro(p)}
     ${modo==='evolucoes'?'':`<section><h2>${consulta?'':'2. '}Avaliações fisioterapêuticas</h2>${avs.length?avs.map((a,i)=>blocoAvaliacao(a,i,detalhado,p.id)).join(''):'<p class="muted">Nenhuma avaliação registrada.</p>'}</section>`}
     ${modo==='avaliacoes'?'':`<section><h2>${consulta?'':'3. '}Evoluções fisioterapêuticas</h2>${evs.length?evs.map((e,i)=>blocoEvolucao(e,i,detalhado)).join(''):'<p class="muted">Nenhuma evolução registrada.</p>'}</section>`}
@@ -390,7 +390,7 @@ function abrirEscolha(pacienteId){
     const modal=garantirModal();modal.dataset.pacienteId=id;
     const det=modal.querySelector('[data-modo="detalhado"]');const nota=modal.querySelector('[data-permissao]');
     if(det){det.disabled=!podeDetalhado();}
-    if(nota)nota.textContent=podeDetalhado()?'No detalhado, a trilha de alterações é carregada diretamente do Supabase.':'Seu perfil pode emitir o prontuário simplificado. O detalhado é restrito a administradores e fisioterapeutas.';
+    if(nota)nota.textContent=podeDetalhado()?'No detalhado, a trilha de alterações vem da nuvem.':'Seu perfil pode emitir o prontuário simplificado. O detalhado é restrito a administradores e fisioterapeutas.';
     modal.style.display='flex';modal.classList.add('active');
 }
 window.abrirEscolhaProntuarioPDF=abrirEscolha;

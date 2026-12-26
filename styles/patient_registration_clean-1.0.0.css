@@ -376,3 +376,7 @@
 #cad_contatos_adicionais>small{color:var(--kds-muted,#607a82)}
 #cad_contatos_adicionais>button{align-self:flex-start;min-height:44px}
 #cad_observacoes{min-height:96px;resize:vertical;width:100%;box-sizing:border-box}
+/* Título na mesma margem dos campos; texto de exemplo sem negrito. */
+#tela_cadastro .patient-registration-header{padding:0 10px 14px;background:none;border-bottom:0}
+#tela_cadastro :is(#cad_nome,#cad_idade)::placeholder{font-weight:400}
+#tela_cadastro .patient-phones-title{font-size:var(--kds-font-label);font-weight:650;color:var(--kds-text-secondary)}

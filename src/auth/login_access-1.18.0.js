@@ -38,9 +38,9 @@ const KineSysLogin = (() => {
         const intro=document.querySelector('.ks-access-intro > p');
         if(intro)intro.textContent='Entre com o e-mail vinculado ao seu perfil.';
         const note=document.querySelector('.ks-access-note');
-        if(note)note.textContent='Se sua conta possui mais de um vínculo, você escolhe o perfil depois que o e-mail e a senha forem confirmados.';
+        if(note)note.textContent='Com mais de um perfil, você escolhe qual usar depois de entrar.';
         el('login_acesso_titulo').textContent='Acesso ao KineSys';
-        el('login_acesso_descricao').textContent='Informe seu e-mail e senha. Seu perfil autorizado será identificado automaticamente.';
+        el('login_acesso_descricao').textContent='Entre com seu e-mail e senha.';
         el('btn_login_entrar').textContent='Entrar';
     }
     function setArea(next, focus = false) {

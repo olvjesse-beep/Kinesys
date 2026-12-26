@@ -596,7 +596,7 @@ function renderizarFinanceiroVazio() {
     });
     const planos = document.getElementById('financeiro_planos_lista');
     const pagamentos = document.getElementById('financeiro_pagamentos_lista');
-    if (planos) planos.innerHTML = '<div class="finance-empty">Selecione um paciente para visualizar os planos de atendimento.</div>';
+    if (planos) planos.innerHTML = '<div class="finance-empty">Selecione um paciente para ver os planos.</div>';
     if (pagamentos) pagamentos.innerHTML = '<div class="finance-empty">Nenhum paciente selecionado.</div>';
     mensagemFinanceiro('');
 }
@@ -727,7 +727,7 @@ function renderizarFinanceiroPaciente() {
     if (planosEl) {
         const cobertura = financeiroResumoCoberturaAgenda();
         const resumoCobertura = (cobertura.preSemPacote.length || cobertura.comSaldoPendente.length)
-            ? `<div class="finance-coverage-summary"><strong>Cobertura dos próximos atendimentos</strong><br>${cobertura.preSemPacote.length ? `<span class="warning"><b>${cobertura.preSemPacote.length}</b> pré-agendamento(s) ainda sem pacote/renovação.</span>` : 'Nenhum pré-agendamento sem pacote.'}${cobertura.comSaldoPendente.length ? `<br><span><b>${cobertura.comSaldoPendente.length}</b> agendamento(s) vinculado(s) a pacote com saldo financeiro pendente.</span>` : ''}</div>`
+            ? `<div class="finance-coverage-summary"><strong>Cobertura dos próximos atendimentos</strong><br>${cobertura.preSemPacote.length ? `<span class="warning"><b>${cobertura.preSemPacote.length}</b> pré-agendamento${cobertura.preSemPacote.length===1?'':'s'} ainda sem pacote/renovação.</span>` : 'Nenhum pré-agendamento sem pacote.'}${cobertura.comSaldoPendente.length ? `<br><span><b>${cobertura.comSaldoPendente.length}</b> agendamento${cobertura.comSaldoPendente.length===1?'':'s'} vinculado${cobertura.comSaldoPendente.length===1?'':'s'} a pacote com saldo financeiro pendente.</span>` : ''}</div>`
             : '';
         if (!financeiroPlanosCache.length) planosEl.innerHTML = resumoCobertura + '<div class="finance-empty">Nenhum pacote/plano cadastrado para este paciente.</div>';
         else planosEl.innerHTML = resumoCobertura + financeiroPlanosCache.map(plano=>{
@@ -736,7 +736,7 @@ function renderizarFinanceiroPaciente() {
             const statusLabel={ativo:'Ativo',concluido:'Concluído',cancelado:'Cancelado'}[plano.status]||plano.status;
             return `<article class="finance-plan-card ${escapeHTML(plano.status||'ativo')}">
                 <div class="finance-plan-head"><div><span class="finance-status ${escapeHTML(plano.status||'ativo')}">${escapeHTML(statusLabel||'Ativo')}</span><h3>${escapeHTML(plano.nome||'Plano de atendimento')}</h3>${ehAtendimentoUnitario(plano)?'<span class="finance-status">Atendimento unitário · 1 sessão</span>':''}<p>${escapeHTML(plano.procedimentos?.nome || 'Atendimento fisioterapêutico')}</p></div><strong>${moedaBR(m.valorFinal)}</strong></div>
-                <div class="finance-session-line"><span><b>${m.consumidas}</b> consumidas</span><span><b>${m.atendidas}</b> atendimentos</span>${m.faltasNaoJustificadas?`<span><b>${m.faltasNaoJustificadas}</b> falta(s) sem justificativa</span>`:''}<span><b>${m.agendadas}</b> agendadas</span><span><b>${m.restantes}</b> restantes</span><span><b>${m.contratadas}</b> contratadas</span></div>
+                <div class="finance-session-line"><span><b>${m.consumidas}</b> consumidas</span><span><b>${m.atendidas}</b> atendimentos</span>${m.faltasNaoJustificadas?`<span><b>${m.faltasNaoJustificadas}</b> falta${Number(m.faltasNaoJustificadas)===1?'':'s'} sem justificativa</span>`:''}<span><b>${m.agendadas}</b> agendadas</span><span><b>${m.restantes}</b> restantes</span><span><b>${m.contratadas}</b> contratadas</span></div>
                 <div class="finance-progress"><i style="width:${pct}%"></i></div>
                 <div class="finance-money-line"><span>Pagamento <b>${escapeHTML(rotuloPagamentoPlano(m))}</b></span><span>Pago <b>${moedaBR(m.pagos)}</b></span><span>Saldo <b>${moedaBR(m.saldo)}</b></span>${(()=>{const d=financeiroDescontosPlano(plano);return d.total>0?`<span>Desconto <b>${moedaBR(d.total)}</b>${d.pacote>0?` · pacote ${moedaBR(d.pacote)}`:''}${d.cortesia>0?` · cortesia ${moedaBR(d.cortesia)}`:''}${d.naoClassificado>0?` · histórico não classificado ${moedaBR(d.naoClassificado)}`:''}</span>`:''})()}${plano.forma_pagamento_prevista?`<span>Forma prevista <b>${escapeHTML(plano.forma_pagamento_prevista)}</b></span>`:''}</div>
                 ${plano.observacoes?`<p class="finance-note">${escapeHTML(plano.observacoes)}</p>`:''}
@@ -836,7 +836,7 @@ async function abrirRenovacaoPlanoFinanceiro(planoId) {
     if(String(plano.status||'')==='cancelado'){ alert('Planos cancelados não podem ser renovados por este atalho.'); return; }
     const m=metricasPlano(plano);
     if(m.restantes>0 && String(plano.status||'ativo')!=='concluido') {
-        alert(`Este plano ainda possui ${m.restantes} sessão(ões) disponível(is). A renovação é liberada quando o ciclo termina.`);
+        alert(`Este plano ainda possui ${m.restantes} sess${Number(m.restantes)===1?'ão':'ões'} disponíve${Number(m.restantes)===1?'l':'is'}. A renovação é liberada quando o ciclo termina.`);
         return;
     }
 
@@ -940,7 +940,7 @@ async function vincularPreAgendamentosAoPlanoFinanceiro(planoId, opcoes = {}) {
     }
     if (opcoes.confirmar !== false) {
         const ok = await confirmarKineSys(
-            `Foram encontrados ${candidatos.length} pré-agendamento(s) sem cobertura financeira.\n\nEste pacote pode cobrir ${capacidade} novo(s) horário(s). Deseja vincular os próximos ${qtd} ao pacote?\n\nEles passarão de Pré-agendado para Agendado. O pagamento continuará sendo controlado separadamente pelo saldo do plano.`,
+            `Foram encontrados ${candidatos.length} pré-agendamento${candidatos.length===1?'':'s'} sem cobertura financeira.\n\nEste pacote pode cobrir ${capacidade} novo${Number(capacidade)===1?'':'s'} horário${Number(capacidade)===1?'':'s'}. Deseja vincular os próximos ${qtd} ao pacote?\n\nEles passarão de Pré-agendado para Agendado. O pagamento continuará sendo controlado separadamente pelo saldo do plano.`,
             {titulo:'Vincular pré-agendamentos', confirmar:`Vincular ${qtd}`}
         );
         if (!ok) return {ok:false,total:0,cancelado:true};
@@ -984,7 +984,7 @@ async function vincularPreAgendamentosAoPlanoFinanceiro(planoId, opcoes = {}) {
         }
     }
     await carregarFinanceiroPaciente();
-    if (!opcoes.silencioso) mensagemFinanceiro(`${vinculados} pré-agendamento(s) vinculado(s) ao pacote${locais ? ` · ${locais} vínculo(s) aguardando sincronização` : ''}${falhas ? ` · ${falhas} falha(s)` : ''}.`, falhas ? 'aviso':'sucesso');
+    if (!opcoes.silencioso) mensagemFinanceiro(`${vinculados} pré-agendamento${Number(vinculados)===1?'':'s'} vinculado${Number(vinculados)===1?'':'s'} ao pacote${locais ? ` · ${locais} vínculo${Number(locais)===1?'':'s'} aguardando sincronização` : ''}${falhas ? ` · ${falhas} falha${Number(falhas)===1?'':'s'}` : ''}.`, falhas ? 'aviso':'sucesso');
     return {ok:falhas===0,total:vinculados,locais,falhas};
 }
 
@@ -1195,7 +1195,7 @@ async function popularPlanosNoAgendamento(pacienteId, procedimentoId='', selecio
         let html='<option value="">Sem pacote vinculado</option>';
         html += planos.map(p=>{
             const sufixo = p.__vinculavel_nuvem ? '' : ' · vínculo local';
-            return `<option value="${escapeHTML(p.id)}" data-restantes="${Number(p.sessoes_restantes)||0}" data-disponiveis="${Number(p.sessoes_disponiveis_vinculo)||0}" data-reservadas="${Number(p.sessoes_reservadas)||0}" data-unitario="${ehAtendimentoUnitario(p)}" data-contratadas="${Number(p.sessoes_contratadas)||0}">${escapeHTML(p.nome)} · ${p.sessoes_disponiveis_vinculo} cobertura(s) livre(s) · ${p.sessoes_reservadas} já reservada(s)${sufixo}</option>`;
+            return `<option value="${escapeHTML(p.id)}" data-restantes="${Number(p.sessoes_restantes)||0}" data-disponiveis="${Number(p.sessoes_disponiveis_vinculo)||0}" data-reservadas="${Number(p.sessoes_reservadas)||0}" data-unitario="${ehAtendimentoUnitario(p)}" data-contratadas="${Number(p.sessoes_contratadas)||0}">${escapeHTML(p.nome)} · ${p.sessoes_disponiveis_vinculo} cobertura${Number(p.sessoes_disponiveis_vinculo)===1?'':'s'} livre${Number(p.sessoes_disponiveis_vinculo)===1?'':'s'} · ${p.sessoes_reservadas} já reservada${Number(p.sessoes_reservadas)===1?'':'s'}${sufixo}</option>`;
         }).join('');
         sel.innerHTML=html;
         sel.disabled=false;
@@ -1205,7 +1205,7 @@ async function popularPlanosNoAgendamento(pacienteId, procedimentoId='', selecio
 
         if(status){
             const locais=planos.filter(p=>!p.__vinculavel_nuvem).length;
-            if(planos.length) status.textContent=`${planos.length} pacote(s) ativo(s) disponível(is) para vincular${locais ? ` · ${locais} será(ão) preservado(s) localmente até a sincronização` : ''}.`;
+            if(planos.length) status.textContent=`${planos.length} pacote${planos.length===1?'':'s'} ativo${planos.length===1?'':'s'} disponíve${planos.length===1?'l':'is'} para vincular${locais ? ` · ${locais} ${locais===1?'será':'serão'} preservado${Number(locais)===1?'':'s'} localmente até a sincronização` : ''}.`;
             else status.textContent=procedimentoId ? 'Nenhum pacote ativo compatível com este paciente/procedimento.' : 'Nenhum pacote ativo encontrado para este paciente.';
         }
         atualizarResumoPacoteAgendamento();
@@ -1240,7 +1240,7 @@ function atualizarResumoPacoteAgendamento() {
     const reservadas=Number(opt.dataset.reservadas||0);
     const contratadas=Number(opt.dataset.contratadas||0);
     resumo.hidden=false;
-    resumo.textContent=`${opt.dataset.unitario === 'true' ? 'Atendimento unitário selecionado' : 'Pacote selecionado'} · ${disponiveis} cobertura(s) ainda livre(s) para novos horários · ${reservadas} já reservada(s) · ${restantes} sessão(ões) ainda não consumida(s), de ${contratadas}.`;
+    resumo.textContent=`${opt.dataset.unitario === 'true' ? 'Atendimento unitário selecionado' : 'Pacote selecionado'} · ${disponiveis} cobertura${Number(disponiveis)===1?'':'s'} ainda livre${Number(disponiveis)===1?'':'s'} para novos horários · ${reservadas} já reservada${Number(reservadas)===1?'':'s'} · ${restantes} sess${Number(restantes)===1?'ão':'ões'} ainda não consumida${Number(restantes)===1?'':'s'}, de ${contratadas}.`;
 }
 
 async function atualizarFinanceiroAposAgenda() {

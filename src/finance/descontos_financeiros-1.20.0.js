@@ -113,7 +113,7 @@ function renderizarRelatorioDescontos(aviso='') {
         legacy:acc.legacy+x.d.naoClassificado
     }),{total:0,pacote:0,cortesia:0,legacy:0});
     set('fin_desc_total',totais.total); set('fin_desc_pacote',totais.pacote); set('fin_desc_cortesia',totais.cortesia); set('fin_desc_legacy',totais.legacy);
-    if(feedback){feedback.className=`finance-feedback${aviso?' aviso':' sucesso'}`;feedback.textContent=aviso||`${enriquecidos.length} concessão(ões) de desconto encontrada(s) no período. Planos cancelados não entram no total.`;}
+    if(feedback){feedback.className=`finance-feedback${aviso?' aviso':' sucesso'}`;feedback.textContent=aviso||`${enriquecidos.length} concess${enriquecidos.length===1?'ão':'ões'} de desconto encontrada${enriquecidos.length===1?'':'s'} no período. Sem planos cancelados.`;}
     if(!lista) return;
     if(!enriquecidos.length){lista.innerHTML='<div class="finance-empty">Nenhum desconto concedido neste período.</div>';return;}
     lista.innerHTML=`<div class="finance-discount-row header"><span>Data</span><span>Paciente</span><span>Plano</span><span>Pacote</span><span>Cortesia</span><span>Total</span></div>`+enriquecidos.map(({p,d})=>{

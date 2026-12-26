@@ -244,7 +244,7 @@ async function abrirConfiguracoesMensagens() {
                 : 'Não foi possível atualizar as mensagens na nuvem agora. Os textos locais continuam disponíveis.';
             status.className = 'ks-msg-status aviso';
         } else {
-            status.textContent = 'Mensagens sincronizadas com a clínica. Alterações salvas passam a valer para os demais funcionários.';
+            status.textContent = 'O texto salvo vale para toda a equipe.';
             status.className = 'ks-msg-status ok';
         }
     }

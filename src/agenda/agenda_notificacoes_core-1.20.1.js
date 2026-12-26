@@ -104,7 +104,7 @@ function renderizarIndicadorNotificacoesAgenda() {
     }
     const atuais=obterNotificacoesAtuaisAgenda(),exibidas=agendaMostrandoHistorico?(agendaHistoricoAvisos||[]):atuais;
     const historicoBtn=document.getElementById('ks_notificacoes_historico');if(historicoBtn)historicoBtn.textContent=agendaMostrandoHistorico?'Voltar aos avisos atuais':'Ver histórico de avisos';
-    const descricao=document.getElementById('ks_notificacoes_periodo');if(descricao)descricao.textContent=agendaMostrandoHistorico?'Últimos 100 avisos, incluindo arquivados.':`Com o arquivamento ativo, informativos e avisos online já lidos vão para o histórico após ${agendaRegrasAvisos.horas}h. Pendências são preservadas.`;
+    const descricao=document.getElementById('ks_notificacoes_periodo');if(descricao)descricao.textContent=agendaMostrandoHistorico?'Últimos 100 avisos, incluindo arquivados.':`Avisos lidos vão para o histórico após ${agendaRegrasAvisos.horas}h. Pendências são preservadas.`;
     const naoLidas = atuais.filter(n => !n.lida);
     const totalNaoLidas = naoLidas.length;
     badge.textContent = totalNaoLidas > 99 ? '99+' : String(totalNaoLidas);

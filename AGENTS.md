@@ -424,3 +424,12 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 - O teste continua sendo um critério só: não virar dois testes no banco nem somar dois pontos, para não alterar limiares. O resultado do critério vem dos achados: texto com alternativa ("ou", barra) é atendido por um deles; em critério com número mínimo, "e" exige todos. Achado sem resposta não vira negativo.
 - A chave do teste não muda. Avaliação salva antes conserva o resultado do conjunto, exibido como estava, sem distribuir o resultado entre os achados; responder a um achado substitui o conjunto.
 - Teste novo que reúna achados exige os achados e a redação de cada um. Executar `exame_partes.test.cjs` na barreira hospedada.
+
+## Telas do administrador: texto e acabamento — 26/12/2026
+
+- Texto de tela diz o que é ou o que fazer, em uma frase curta. Sem subtítulo que repete o título, sem “(s)”/“(ões)” (usar singular ou plural de verdade), sem nome de fornecedor (“Supabase”) em mensagem para a equipe: dizer “nuvem” ou “conexão”. Ação com palavra (“Editar”, “Excluir”), não com símbolo solto.
+- A barra lateral tem a mesma largura e posição em todas as telas; nenhuma tela redefine a barra, o topo ou o contêiner. Rótulos do menu em uma linha.
+- Gráfico não desenha valor que não existe: zero não vira barra. Trilhos começam e terminam alinhados; a legenda mostra a cor da série.
+- Rodapé fixo de formulário ocupa toda a largura do painel e não deixa conteúdo aparecer por baixo. No celular, ações do paciente ficam em pares, sem quebrar palavra.
+- Cartões iguais na Agenda (mesmo dia, horário e título) não animam mudança de status: sem identidade não há mudança comprovada. A guirlanda de Natal ocupa só espaço livre do topo e nunca cobre texto ou controle.
+- Executar `admin_polimento.test.cjs` na barreira hospedada.

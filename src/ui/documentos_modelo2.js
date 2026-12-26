@@ -26,7 +26,7 @@
         const title = gallery.querySelector('h2');
         title.textContent = 'Arquivos do prontuário';
         gallery.classList.add('documents-files');
-        const subtitle = element('p', 'documents-description', 'Fotos, documentos e anexos vinculados ao prontuário selecionado.');
+        const subtitle = element('p', 'documents-description', 'Anexos do paciente selecionado.');
         title.parentElement.append(subtitle);
         const patient = document.getElementById('midia_paciente_select').closest('.input-group');
         const role = document.getElementById('midia_perfil_aviso');
@@ -74,7 +74,7 @@
         panel.append(element('h2', '', 'Capturar com iPhone'), element('p', 'documents-capture-intro', 'Fotografe e receba no prontuário.'));
         panel.querySelector('h2').prepend(libraryIcon('device-mobile'));
         const empty = element('div', 'documents-qr-empty');
-        empty.append(element('strong', '', 'Conecte a câmera do iPhone'), element('p', '', 'Selecione o paciente e a pasta dos originais. Depois, gere um QR code para iniciar.'));
+        empty.append(element('strong', '', 'Conecte a câmera do iPhone'), element('p', '', 'Selecione o paciente, escolha a pasta e gere o QR code.'));
         const pair = document.getElementById('camera_pair');
         panel.append(empty, pair);
         pair.querySelector('strong').textContent = 'Escaneie com a câmera do iPhone';
@@ -89,7 +89,7 @@
         const folderRow = element('div', 'documents-folder-row');
         folderRow.append(folder.querySelector('#camera_folder'), folder.querySelector('#camera_choose'));
         folder.querySelector('h3').after(element('p', 'documents-description', 'Os arquivos originais das fotos e documentos ficam salvos nesta pasta.'), folderRow);
-        folderCard.append(folder, element('p', 'documents-cloud-note', 'Somente miniaturas e os dados do registro são salvos no Supabase.'));
+        folderCard.append(folder, element('p', 'documents-cloud-note', 'Na nuvem ficam só as miniaturas e os dados do registro.'));
         const safety = element('details', 'documents-safety');
         safety.append(element('summary', '', 'Permissões, sincronização e backup'), document.getElementById('camera_retry'));
         safety.append(connection.querySelector('.helper-text'), folder.querySelector('.helper-text'));

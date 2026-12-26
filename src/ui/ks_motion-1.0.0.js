@@ -200,6 +200,11 @@
         const assinatura=grade?(grade.dataset.periodo||'')+'|'+(grade.dataset.dias||'')+'|'+(filtro?String(filtro.value||''):''):'';
         try{encaixeAgenda(raiz,grade,assinatura);}catch(_){ }
         const vistos=[],chegadas=[];
+        // Dois cartões iguais (mesmo dia, horário e título) não têm identidade própria:
+        // sem saber qual é qual, não houve mudança de status a mostrar.
+        const repetidas=new Map();
+        const chaveDe=comp=>{const host=comp.parentElement,titulo=host&&host.title;if(!titulo)return'';const c=host.closest('[data-data],[data-dia],[data-date]');return 'agenda|'+(c?(c.dataset.data||c.dataset.dia||c.dataset.date||''):'')+'|'+titulo;};
+        raiz.querySelectorAll('.agenda-compromisso').forEach(comp=>{const k=chaveDe(comp);if(k)repetidas.set(k,(repetidas.get(k)||0)+1);});
         raiz.querySelectorAll('.agenda-compromisso').forEach(comp=>{
             const host=comp.parentElement;
             const titulo=host&&host.title;
@@ -211,7 +216,7 @@
             const st=statusDaClasse(comp,'status-');
             const anterior=estadoAgenda.get(chave);
             estadoAgenda.set(chave,st);
-            if(anterior===undefined||anterior===st)return;
+            if(anterior===undefined||anterior===st||repetidas.get(chave)>1)return;
             if(st==='confirmado')pulsar(comp,'ks-motion-confirmado');
             else if(STATUS_FALTA.has(st))pulsar(comp,'ks-motion-falta');
             else if(st==='em_recepcao'){
