@@ -14,6 +14,8 @@
   const texts=campos(item).filter(e=>!['checkbox','radio'].includes(e.type)&&String(e.value||'').trim()).map(e=>e.tagName==='SELECT'?e.selectedOptions[0]?.textContent:String(e.value).trim()).filter(Boolean);
   const marcados=campos(item).filter(e=>e.type==='checkbox'&&e.checked).map(e=>e.closest('label')?.querySelector('span')?.textContent?.trim()||e.value);
   const tags=Array.from(item.details.querySelectorAll('#tags_cirurgias > *,#tags_medicamentos > *')).map(e=>e.dataset?.exibicao?e.dataset.exibicao+(e.dataset.dataCirurgia?' · '+e.dataset.dataCirurgia:e.dataset.dosagem?' · '+e.dataset.dosagem:''):e.textContent.replace(/[✕×]/g,'').trim());
+  // Restrição pós-operatória ativa é informação da pergunta de cirurgias: impede "Não" silencioso.
+  if(item.key==='cirurgias'&&document.getElementById('posop_ativo')?.checked)marcados.push('Pós-operatório com restrições');
   return [...marcados,...tags,...texts];
  }
  function estado(item){return item.radios.find(e=>e.checked)?.value||'nao_informado';}
@@ -21,7 +23,7 @@
  function mudarEstado(item,value){
   item.message.textContent='';
   if(item.key==='dor'){setEstado(item,value);atualizar(item);return true;}
-  if(value!=='relata'&&valores(item).length){setEstado(item,'relata');item.message.textContent='Existem informações registradas. Revise-as antes de declarar negativa ou não informado; nenhum dado foi apagado.';atualizar(item);return false;}
+  if(value!=='relata'&&valores(item).length){setEstado(item,'relata');item.message.textContent='Há dados registrados neste item. Revise antes de marcar negativa.';atualizar(item);return false;}
   setEstado(item,value);if(item.key==='cirurgias')marcarCirurgia(value==='relata');atualizar(item);return true;
  }
  /* "Sim" em cirurgias equivale à antiga marcação "Cirurgia ou trauma anterior" (20/12/2026): o campo de digitação aparece direto. */
@@ -99,7 +101,7 @@
    const escolhas=key==='dor'?[['relata','Sim'],['nao_informado','Não perguntei']]:key==='psicossocial'?[['relata','Alterado'],['nega','Normal'],['nao_informado','Não perguntei']]:[['relata','Sim'],['nega','Não'],['nao_informado','Não perguntei']];
    const radios=escolhas.map(([value,text])=>{const l=el('label'),r=el('input');r.type='radio';r.name='context_state_'+key;r.id='context_state_'+key+'_'+value;r.dataset.contextUi='true';r.value=value;r.checked=value==='nao_informado';l.append(r,document.createTextNode(text));states.append(l);return r;});
    const message=el('p','context-message');message.setAttribute('role','status');
-   const hint=el('p','context-hint','Sem marcação não significa ausência. Detalhe somente o que foi informado.');
+   const hint=el('p','context-hint','');
    hint.prepend(icon('info-circle'));
    details.insertBefore(head,body);details.insertBefore(states,body);details.append(message);if(key!=='dor')details.append(hint);content.append(details);
    const item={key,details,body,button,status,radios,message,resumo};paineis.push(item);
@@ -109,7 +111,7 @@
    details.addEventListener('input',()=>atualizar(item));details.addEventListener('change',()=>atualizar(item));
   });
   const source=el('div','context-source'),sourceBody=fonte.querySelector('.disclosure-body');source.append(sourceBody);/* Opção 9 (20/12/2026): a fonte dos dados fecha os antecedentes; o rodapé leva só os botões. */(card.querySelector(':scope>.clinical-section-heading')||content).append(source);fonte.remove();
-  {const box=el('div','context-progresso'),texto=el('strong','','0 de '+paineis.length),rotulo=el('span','',' perguntados · sem marcação não significa ausência'),trilho=el('div','context-progresso-trilho'),barra=el('i');trilho.append(barra);const linha=el('p');linha.append(texto,rotulo);box.append(linha,trilho);content.prepend(box);progresso={texto,barra};paineis.forEach(resumir);}
+  {const box=el('div','context-progresso'),texto=el('strong','','0 de '+paineis.length),rotulo=el('span','',' respondidos'),trilho=el('div','context-progresso-trilho'),barra=el('i');trilho.append(barra);const linha=el('p');linha.append(texto,rotulo);box.append(linha,trilho);content.prepend(box);progresso={texto,barra};paineis.forEach(resumir);}
   card.querySelectorAll('.context-extra>summary').forEach(s=>s.prepend(icon('plus')));
   const sourceLabel=source.querySelector('label');if(sourceLabel){sourceLabel.classList.remove('clinical-visually-hidden');sourceLabel.textContent='Fonte dos dados';}
   // One canonical physical-activity input, moved rather than copied or replaced.
@@ -139,8 +141,8 @@
  function atualizarAlertas(alertas){
   const root=document.getElementById('ks_radar_context_resumo');if(!root)return;
   root.replaceChildren();
-  if(!Array.isArray(alertas)){root.append(el('p','context-radar-empty','Os alertas serão atualizados a partir das informações desta avaliação.'));return;}
-  if(!alertas.length){root.append(el('p','context-radar-empty','Nenhum alerta ativo nas informações registradas. Isso não substitui o exame clínico.'));return;}
+  if(!Array.isArray(alertas)){root.append(el('p','context-radar-empty','Nenhum alerta.'));return;}
+  if(!alertas.length){root.append(el('p','context-radar-empty','Nenhum alerta.'));return;}
   alertas.slice(0,2).forEach(alerta=>{const row=el('div','context-radar-row');row.dataset.nivel=alerta.nivel;row.append(el('strong','',alerta.titulo),el('p','',alerta.desc));root.append(row);});
   if(alertas.length>2)root.append(el('p','context-radar-more','Mais '+(alertas.length-2)+' alerta(s). Abra Ver alertas para revisar todos.'));
  }

@@ -75,7 +75,7 @@ function setup(){
     const achados=f.api.integrar([]);assert.equal(achados.length,1);assert.equal(achados[0].lado,'direito');
     assert.deepEqual(Array.from(achados[0].achados,x=>x.resultado),['positivo','positivo','positivo']);
     const r=f.t.render();assert.equal(r.semantica.correlacoes[0].criterioAtendido,true,'critérios existentes, índices e limiar preservados');
-    assert(r.texto.includes('sem que isso estabeleça diagnóstico definitivo'));
+    assert(r.texto.includes('há suspeita de '));
     assert.equal(r.validacao.testesAusentes.length,0);
     const duplicado=f.add(0);assert.equal(f.api.integrar([])[0].achados.length,3,'repetição não cria critério adicional');
     assert(duplicado.criterioCatalogo.includes('Spurling'));

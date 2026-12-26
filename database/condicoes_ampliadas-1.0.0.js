@@ -345,6 +345,145 @@
     faixa.palavras.forEach(p => { if (!item.palavrasChaveHMA.includes(p)) item.palavrasChaveHMA.push(p); });
   });
 
+  /* Ampliação de 26/12/2026: condições da rotina clínica e quadros que pedem encaminhamento.
+     Testes descrevem o que examinar; nenhum limiar novo foi criado. */
+  const ROTINA = {
+    joelho: [
+      C('tendinopatia_quadricipital', 'Tendinopatia Quadricipital', ['tendao quadricipital', 'tendinopatia quadricipital', 'acima da patela'],
+        ['Palpação do polo superior da patela', 'Extensão resistida do joelho', 'Agachamento profundo com carga', 'Diferenciar de tendinopatia patelar e dor patelofemoral'],
+        'Dor no polo superior da patela ligada a agachamento profundo e carga.'),
+      C('lesao_canto_posterolateral', 'Lesão do Canto Posterolateral', ['canto posterolateral', 'posterolateral do joelho'],
+        ['Dial test a 30° e 90°', 'Estresse em varo a 0° e 30°', 'Gaveta posterolateral', 'Exame do nervo fibular comum e pulsos'],
+        'Costuma vir associada a lesão do LCP ou LCA. Instabilidade em varo após trauma pede avaliação ortopédica.', 'trauma_ligamentar'),
+      C('artrite_inflamatoria_joelho', 'Artrite Inflamatória do Joelho (encaminhar)', ['artrite reumatoide no joelho', 'artrite no joelho', 'joelho quente e inchado'],
+        ['Temperatura e derrame comparados', 'Outras articulações com edema', 'Duração da rigidez matinal', 'Febre e estado geral'],
+        'Rigidez prolongada, calor e derrame sem trauma pedem avaliação médica. Febre com articulação quente exige excluir artrite séptica no mesmo dia.', 'rastreamento')
+    ],
+    lombar: [
+      C('dor_miofascial_lombar', 'Dor Miofascial Lombar', ['quadrado lombar', 'miofascial lombar', 'ponto gatilho na lombar'],
+        ['Palpação de paravertebrais, quadrado lombar e glúteo médio', 'Reprodução da dor referida à compressão', 'Inclinação lateral ativa e resistida', 'Triagem neurológica do membro inferior'],
+        'A dor à compressão precisa reproduzir a queixa. Achado comum em pessoas sem dor: correlacionar com a história.'),
+      C('dor_nociplastica_lombar', 'Dor Lombar com Características Nociplásticas', ['fibromialgia', 'dor no corpo todo', 'dor generalizada'],
+        ['Mapa corporal da dor', 'Sensibilidade à pressão em áreas distantes', 'Sono, fadiga e cognição', 'Resposta ao esforço nas 24 horas seguintes', 'Triagem neurológica e de sinais de alerta'],
+        'Dor regional ou difusa por mais de 3 meses, desproporcional ao achado local. Pode coexistir com fonte nociceptiva ou neuropática.'),
+      C('dor_referida_quadril_lombar', 'Dor Lombar Associada ao Quadril', ['lombar e virilha', 'quadril e lombar'],
+        ['Rotação interna e flexão do quadril comparadas', 'FABER e FADIR', 'Movimentos lombares repetidos', 'Marcha e apoio unipodal'],
+        'Dor inguinal e perda de rotação interna sugerem participação do quadril.'),
+      C('dor_visceral_lombar', 'Dor Lombar de Origem Visceral (encaminhar)', ['colica renal', 'pedra no rim', 'dor no flanco', 'infeccao urinaria'],
+        ['Relação da dor com movimento e postura', 'Percussão lombar', 'Sintomas urinários, febre e náusea', 'Pressão arterial e pulsos'],
+        'Dor que não muda com o movimento pede investigação renal, vascular ou abdominal.', 'rastreamento'),
+      C('fratura_insuficiencia_sacral', 'Fratura por Insuficiência do Sacro (encaminhar)', ['fratura do sacro', 'fratura por insuficiencia do sacro'],
+        ['Palpação do sacro', 'Tolerância ao apoio unipodal', 'Fatores de risco para baixa densidade óssea', 'Déficit energético no atleta'],
+        'Dor sacral à descarga de peso com fragilidade óssea ou aumento de corrida. Suspender testes provocativos e encaminhar para imagem.', 'rastreamento')
+    ],
+    ombro: [
+      C('ombro_doloroso_pos_avc', 'Ombro Doloroso Pós-AVC', ['ombro apos avc', 'ombro pos avc', 'hemiplegia', 'hemiparesia', 'depois do avc'],
+        ['Palpação do espaço subacromial (subluxação)', 'Rotação externa passiva', 'Tônus (Ashworth modificada)', 'Sensibilidade e negligência', 'Edema e cor da mão (síndrome dolorosa regional complexa)'],
+        'Subluxação, espasticidade, capsulite e lesão do manguito podem coexistir. Evitar tração do braço nas transferências.'),
+      C('ombro_pos_cirurgia_mama', 'Disfunção do Ombro Pós-cirurgia de Mama', ['mastectomia', 'cirurgia de mama', 'esvaziamento axilar', 'cancer de mama'],
+        ['Flexão, abdução e rotação externa', 'Cordão axilar (axillary web)', 'Perimetria do membro superior', 'Controle escapular', 'Cicatriz e sensibilidade'],
+        'Dor óssea nova, noturna ou progressiva em quem teve câncer pede avaliação médica antes da conduta.', 'pos_operatorio'),
+      C('ruptura_biceps_proximal', 'Ruptura Proximal do Bíceps', ['sinal de popeye', 'biceps caiu', 'ruptura do biceps'],
+        ['Inspeção do contorno do bíceps', 'Força de supinação e flexão', 'Testes do manguito rotador', 'Ludington'],
+        'Frequentemente associada à lesão do manguito, sobretudo acima dos 50 anos.', 'trauma_tendineo')
+    ],
+    cotovelo: [
+      C('tendinopatia_biceps_distal', 'Tendinopatia Distal do Bíceps', ['biceps distal', 'dor na frente do cotovelo'],
+        ['Hook test (integridade)', 'Supinação resistida a 90°', 'Flexão resistida', 'Palpação do tendão distal'],
+        'Dor anterior com carga e tendão íntegro. Estalo com hematoma muda a hipótese para ruptura.'),
+      C('osteoartrite_cotovelo', 'Osteoartrite do Cotovelo', ['artrose no cotovelo', 'artrose de cotovelo'],
+        ['Amplitude de extensão, flexão e prono-supinação', 'Dor nos extremos do movimento', 'Crepitação e bloqueio', 'Nervo ulnar no túnel cubital'],
+        'Dor nos extremos do movimento e perda de extensão, comum em trabalho braçal ou após fratura.'),
+      C('osteocondrite_capitulo', 'Osteocondrite do Capítulo (encaminhar)', ['osteocondrite do cotovelo', 'cotovelo do arremessador'],
+        ['Palpação do capítulo com o cotovelo fletido', 'Compressão radiocapitelar ativa', 'Déficit de extensão', 'Volume de arremessos ou de apoio'],
+        'Dor lateral com bloqueio em arremessador ou ginasta jovem: suspender a carga e encaminhar para imagem.', 'rastreamento')
+    ],
+    punho_mao: [
+      C('punho_escafoide', 'Fratura do Escafoide (encaminhar)', ['escafoide', 'tabaqueira anatomica'],
+        ['Palpação da tabaqueira anatômica', 'Palpação do tubérculo do escafoide', 'Compressão axial do polegar'],
+        'Radiografia inicial pode ser normal. Imobilizar e encaminhar para imagem.', 'fratura'),
+      C('punho_ulnar_guyon', 'Neuropatia Ulnar no Canal de Guyon', ['canal de guyon', 'guyon'],
+        ['Tinel no canal de Guyon', 'Sensibilidade do dorso ulnar da mão (preservada)', 'Força dos interósseos e Froment', 'Tinel no túnel cubital e triagem cervical'],
+        'Dorso ulnar da mão com sensibilidade normal favorece compressão no punho em relação ao cotovelo.', 'neuropatia'),
+      C('avulsao_flexor_profundo', 'Avulsão do Flexor Profundo (encaminhar)', ['jersey finger', 'nao dobra a ponta do dedo'],
+        ['Flexão ativa isolada da interfalângica distal', 'Cascata digital em repouso', 'Palpação da polpa e da palma'],
+        'Reparo depende do tempo de lesão. Encaminhar nos primeiros dias.', 'trauma_tendineo'),
+      C('lesao_polia_flexora', 'Lesão de Polia Flexora', ['escalada', 'polia do dedo'],
+        ['Palpação das polias A2 e A4', 'Preensão em gancho resistida', 'Arco de corda na flexão ativa', 'Amplitude do dedo'],
+        'Arco de corda visível sugere ruptura e pede avaliação do cirurgião de mão.', 'trauma_tendineo'),
+      C('doenca_kienbock', 'Doença de Kienböck (encaminhar)', ['kienbock', 'necrose do semilunar'],
+        ['Palpação dorsal do semilunar', 'Amplitude de flexo-extensão do punho', 'Força de preensão comparada'],
+        'Dor dorsal central com perda de força e sem trauma. Encaminhar para imagem.', 'rastreamento'),
+      C('sdrc_mao', 'Síndrome Dolorosa Regional Complexa', ['sdrc', 'distrofia simpatico reflexa', 'dor regional complexa'],
+        ['Critérios de Budapeste', 'Temperatura, cor e edema comparados', 'Alodinia e hiperalgesia', 'Amplitude e tremor'],
+        'Dor desproporcional ao evento inicial com sinais sensoriais, vasomotores, de edema e motores. Diagnóstico de exclusão.', 'neuropatia')
+    ],
+    quadril: [
+      C('dor_inguinal_pubica', 'Dor Inguinal Relacionada ao Púbis', ['pubalgia', 'osteite pubica', 'dor no pubis'],
+        ['Palpação da sínfise púbica', 'Adução resistida a 0° e 45°', 'Abdominal resistido', 'Excluir hérnia inguinal e dor relacionada ao quadril'],
+        'Dor na sínfise e no osso adjacente, comum em esportes de chute e mudança de direção.'),
+      C('instabilidade_quadril', 'Instabilidade do Quadril', ['displasia do quadril', 'quadril instavel'],
+        ['Apreensão anterior', 'Abdução com hiperextensão e rotação externa', 'Critérios de Beighton', 'Rotação interna em flexão'],
+        'Mobilidade ampla com apreensão. Displasia é confirmada por imagem.'),
+      C('impacto_isquiofemoral', 'Impacto Isquiofemoral', ['isquiofemoral'],
+        ['Teste do passo largo', 'Extensão com adução e rotação externa', 'Palpação lateral ao ísquio', 'Diferenciar de tendinopatia proximal dos isquiotibiais'],
+        'Dor lateral ao ísquio na extensão do quadril, que reduz com passos curtos.')
+    ],
+    tornozelo_pe: [
+      C('lesao_lisfranc', 'Lesão de Lisfranc (encaminhar)', ['lisfranc', 'peito do pe inchado'],
+        ['Hematoma plantar no mediopé', 'Palpação das articulações tarsometatarsais', 'Apoio unipodal na ponta do pé, se tolerado'],
+        'Radiografia sem carga pode ser normal. Imobilizar e encaminhar.', 'fratura'),
+      C('fratura_estresse_navicular', 'Fratura por Estresse do Navicular (encaminhar)', ['navicular', 'fratura do navicular'],
+        ['Palpação do dorso do navicular', 'Salto unipodal, só se a palpação for indolor', 'Histórico de carga e disponibilidade energética'],
+        'Alto risco de não consolidação. Retirar impacto e encaminhar para imagem.', 'fratura'),
+      C('coalizao_tarsal', 'Coalizão Tarsal', ['coalizao tarsal', 'pe plano rigido'],
+        ['Mobilidade subtalar', 'Elevação do calcanhar com varização do retropé', 'Arco na ponta do pé'],
+        'Pé plano que não corrige na ponta do pé, com entorses repetidas. Confirmação por imagem.'),
+      C('atrofia_coxim_calcaneo', 'Síndrome do Coxim Calcâneo', ['coxim do calcanhar', 'coxim gorduroso'],
+        ['Palpação central do calcanhar', 'Compressibilidade do coxim', 'Windlass (costuma ser negativo)', 'Resposta ao calcanhar acolchoado'],
+        'Dor central em piso duro, diferente da dor medial aos primeiros passos.'),
+      C('gota_halux', 'Artrite por Cristais do Hálux (encaminhar)', ['gota', 'acido urico'],
+        ['Calor, rubor e edema da 1ª metatarsofalângica', 'Crises anteriores e outras articulações', 'Febre e porta de entrada cutânea'],
+        'Início em horas, com dor ao toque. Febre exige excluir artrite séptica.', 'rastreamento'),
+      C('neuroartropatia_charcot', 'Neuroartropatia de Charcot (encaminhar)', ['pe de charcot', 'charcot'],
+        ['Temperatura comparada entre os pés', 'Monofilamento de 10 g', 'Pulsos e úlceras', 'Deformidade do mediopé'],
+        'Pé quente e edemaciado com neuropatia: retirar carga e encaminhar com urgência.', 'rastreamento')
+    ],
+    cervical: [
+      C('sindrome_facetaria_cervical', 'Dor Facetária Cervical', ['facetaria cervical', 'facetas cervicais'],
+        ['Extensão com rotação ipsilateral', 'Palpação segmentar', 'Amplitude de rotação comparada', 'Triagem neurológica do membro superior'],
+        'Dor unilateral sem déficit neurológico, com padrão referido para escápula ou occipital.'),
+      C('dor_nociplastica_cervical', 'Dor Cervical com Características Nociplásticas', ['dor no corpo todo', 'fibromialgia'],
+        ['Mapa corporal da dor', 'Sensibilidade à pressão em áreas distantes', 'Sono, fadiga e cognição', 'Triagem neurológica e de sinais de alerta'],
+        'Dor regional ou difusa por mais de 3 meses, desproporcional ao achado local.'),
+      C('distonia_cervical', 'Distonia Cervical (encaminhar)', ['distonia', 'torcicolo espasmodico'],
+        ['Postura da cabeça em repouso e durante tarefa', 'Truque sensorial', 'Exame neurológico'],
+        'Contração involuntária sustentada ou tremor cefálico. Encaminhar ao neurologista.', 'rastreamento')
+    ],
+    coluna_toracica: [
+      C('herpes_zoster_suspeita', 'Herpes Zoster (encaminhar)', ['herpes zoster', 'cobreiro'],
+        ['Inspeção da pele no dermátomo', 'Alodinia ao toque leve', 'Data de início das lesões'],
+        'O antiviral depende do tempo desde o início das lesões: avaliação médica no mesmo dia.', 'rastreamento'),
+      C('dor_miofascial_toracica', 'Dor Miofascial Interescapular', ['pontos gatilho nas costas', 'romboide'],
+        ['Palpação de romboides, trapézio médio e paravertebrais', 'Reprodução da dor à compressão', 'Rotação torácica', 'Triagem cervical'],
+        'A dor à compressão precisa reproduzir a queixa.')
+    ],
+    atm: [
+      C('trismo_pos_procedimento', 'Limitação da Abertura Pós-procedimento', ['trismo', 'anestesia do dentista', 'extracao do siso'],
+        ['Abertura interincisal ativa e passiva', 'Sensação final', 'Palpação do pterigoideo medial e do masseter', 'Febre, edema facial e disfagia'],
+        'Febre, edema ou disfagia sugerem infecção e pedem avaliação odontológica ou médica imediata.')
+    ],
+    cefaleia: [
+      C('cefaleia_em_salvas', 'Cefaleia em Salvas (encaminhar)', ['cefaleia em salvas', 'olho lacrimejando com dor de cabeca'],
+        ['Duração e número de crises por dia', 'Sinais autonômicos do lado da dor', 'Exame neurológico e das pupilas'],
+        'Crises orbitais de 15 a 180 minutos com sinais autonômicos ou inquietação. Encaminhar ao neurologista.', 'rastreamento'),
+      C('cefaleia_pos_traumatica', 'Cefaleia Pós-traumática', ['bateu a cabeca', 'concussao', 'apos trauma na cabeca'],
+        ['Sinais de alerta após trauma craniano', 'Triagem vestibular e oculomotora', 'Exame cervical', 'Tolerância ao esforço'],
+        'Início até 7 dias após o trauma. Piora progressiva, vômitos ou déficit exigem urgência.')
+    ]
+  };
+  Object.entries(ROTINA).forEach(([regiaoId, itens]) => { MAIS[regiaoId] = (MAIS[regiaoId] || []).concat(itens); });
+
   function instalarBanco(banco) {
     if (!banco || typeof banco !== 'object') return 0;
     let total = 0;

@@ -13,9 +13,9 @@
                                 <option value="">-- Selecione para carregar os dados --</option>
                             </select>
                             <div id="resultados_busca_precadastro" class="paciente-busca-resultados" role="listbox" aria-label="Pacientes encontrados" hidden></div>
-                            <small id="status_busca_precadastro" class="paciente-busca-status" aria-live="polite">Digite o nome para buscar em todos os pacientes cadastrados.</small>
+                            <small id="status_busca_precadastro" class="paciente-busca-status" aria-live="polite"></small>
                         </div>
-                        <div class="precadastro-status">Nome, idade e profissão são preenchidos automaticamente.</div>
+                        <div class="precadastro-status"></div>
                     </div>
                 </div>
 
@@ -83,7 +83,7 @@
                                         <div class="ks-queixas-linha">
                                             <label class="ks-queixas-toggle">
                                                 <input type="checkbox" id="ks_queixas_multiplas" aria-controls="ks_queixas_adicionais" data-no-autosave data-context-ui="true">
-                                                <span>Paciente apresenta queixas em outros segmentos</span>
+                                                <span>Há queixa em outra região</span>
                                             </label>
                                             <div id="ks_queixas_adicionais" class="ks-queixas-adicionais" hidden>
                                                 <div id="ks_queixas_adicionais_lista"></div>
@@ -101,8 +101,8 @@
                                 </section>
                                 <div id="ks30_entrevista_inicio" hidden></div>
                                 <div id="ks30_radar_mobile" hidden></div>
-                                <label for="paciente_hma"><span>História da Moléstia Atual (HMA)</span><small>Texto livre</small></label>
-                                <textarea id="paciente_hma" aria-describedby="paciente_hma_ajuda" placeholder="Início, localização, trajeto/irradiação, comportamento dos sintomas, limitações e fatores relevantes..."></textarea>
+                                <label for="paciente_hma"><span>História da moléstia atual (HMA)</span><small>Opcional</small></label>
+                                <textarea id="paciente_hma" aria-describedby="paciente_hma_ajuda" placeholder="O que a entrevista não cobriu"></textarea>
                                 <small id="paciente_hma_ajuda" class="helper-text" hidden>Indique a região e o lado ao descrever cada queixa.</small>
                                 <details id="ks_hma_detalhes_salvos" hidden>
                                     <summary>Detalhes já registrados</summary>
@@ -129,10 +129,14 @@
                             </div>
 
                         </section>
+                        <section class="card ks-particularidades" id="ks_particularidades" aria-labelledby="ks_particularidades_titulo">
+                            <h2 id="ks_particularidades_titulo">Particularidades</h2>
+                            <div id="ks_particularidades_corpo"></div>
+                        </section>
                         <div class="card clinical-secondary-card">
-                            <div class="clinical-section-heading compact-heading"><h2>Antecedentes e fatores modificadores</h2></div>
+                            <div class="clinical-section-heading compact-heading"><h2>Antecedentes</h2></div>
                             <details class="clinical-disclosure" data-context-key="dor">
-                                <summary><span>Dor (EVA)</span><small>Intensidade da dor no momento da avaliação.</small></summary>
+                                <summary><span>Dor (EVA)</span><small>No momento da avaliação</small></summary>
                                 <div class="disclosure-body context-eva">
                                     <label for="eva_slider">Intensidade da dor (EVA)</label>
                                     <output id="eva_valor" for="eva_slider" aria-live="polite">Não avaliada</output>
@@ -141,28 +145,50 @@
                                     <div class="context-eva-extremos"><span>Sem dor</span><span>Pior dor imaginável</span></div>
                                     <section class="context-eva-chart" aria-labelledby="avaliacao_eva_grafico_titulo">
                                         <h4 id="avaliacao_eva_grafico_titulo">Análise de evolução</h4>
-                                        <div id="avaliacao_eva_previa" aria-live="polite">Marque Avaliada para registrar a intensidade da dor.</div>
-                                        <div class="context-eva-chart-footer"><p id="avaliacao_eva_ajuda">Esta EVA entra no gráfico do paciente após finalizar e salvar. Prévia sem gravação.</p>
+                                        <div id="avaliacao_eva_previa" aria-live="polite"></div>
+                                        <div class="context-eva-chart-footer"><p id="avaliacao_eva_ajuda">Entra no gráfico após finalizar a avaliação.</p>
                                         <button type="button" class="btn-link-compacto" id="avaliacao_eva_analise" disabled>Ver análise de evolução</button></div>
                                         <p id="avaliacao_eva_status" role="status"></p>
                                     </section>
                                 </div>
                             </details>
-                            <details class="clinical-disclosure" data-context-key="saude"><summary><span>Saúde e hábitos</span><small>Condições e hábitos informados na entrevista.</small></summary><div class="disclosure-body"><div class="checkbox-group compact-chips"><label class="checkbox-pill"><input type="checkbox" id="chk_hipertenso"><span>Hipertensão</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_diabetico"><span>Diabetes</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_tabagista"><span>Tabagismo</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_etilista"><span>Consumo de álcool</span></label></div><div class="input-group"><label for="contexto_saude_observacao">Outras condições ou observações (opcional)</label><textarea id="contexto_saude_observacao" data-context-field rows="2" placeholder="Registre apenas o que foi informado…"></textarea></div></div></details>
+                            <details class="clinical-disclosure" data-context-key="saude"><summary><span>Saúde e hábitos</span></summary><div class="disclosure-body"><div class="checkbox-group compact-chips"><label class="checkbox-pill"><input type="checkbox" id="chk_hipertenso"><span>Hipertensão</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_diabetico"><span>Diabetes</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_tabagista"><span>Tabagismo</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_etilista"><span>Consumo de álcool</span></label></div><div class="input-group"><label for="contexto_saude_observacao">Outras condições ou observações (opcional)</label><textarea id="contexto_saude_observacao" data-context-field rows="2" placeholder=""></textarea></div></div></details>
 
-                            <details class="clinical-disclosure" data-context-key="cirurgias"><summary><span>Cirurgias e traumas</span><small>Registre o procedimento ou evento, sem presumir detalhes.</small></summary><div class="disclosure-body"><div class="checkbox-group compact-chips"><label class="checkbox-pill" onchange="toggleCirurgias(this)"><input type="checkbox" id="chk_cirurgia"><span>Cirurgia ou trauma anterior</span></label></div><div id="bloco_cirurgias"><div class="input-group"><label for="input_cirurgia">Cirurgia ou procedimento</label><input type="text" id="input_cirurgia" placeholder="Digite como o paciente relatou..." autocomplete="off"><div id="sugestao_box" class="box-sugestoes"></div></div><div id="tags_cirurgias"></div><div class="grid-2"><div class="input-group"><label for="contexto_cirurgia_regiao">Região e lado (se informados)</label><input id="contexto_cirurgia_regiao" data-context-field placeholder="Região / lado"></div><div class="input-group"><label for="contexto_cirurgia_data">Data aproximada (opcional)</label><input id="contexto_cirurgia_data" data-context-field placeholder="Mês/ano, se souber"></div></div></div><div class="input-group"><label for="contexto_trauma_observacao">Detalhes do trauma ou restrições informadas (opcional)</label><textarea id="contexto_trauma_observacao" data-context-field rows="2" placeholder="Descreva o evento ou a orientação recebida…"></textarea></div></div></details>
+                            <details class="clinical-disclosure" data-context-key="cirurgias"><summary><span>Cirurgias e traumas</span></summary><div class="disclosure-body"><div class="checkbox-group compact-chips"><label class="checkbox-pill" onchange="toggleCirurgias(this)"><input type="checkbox" id="chk_cirurgia"><span>Cirurgia ou trauma anterior</span></label></div><div id="bloco_cirurgias"><div class="input-group"><label for="input_cirurgia">Cirurgia ou procedimento</label><input type="text" id="input_cirurgia" placeholder="" autocomplete="off"><div id="sugestao_box" class="box-sugestoes"></div></div><div id="tags_cirurgias"></div><div class="grid-2"><div class="input-group"><label for="contexto_cirurgia_regiao">Região e lado (se informados)</label><input id="contexto_cirurgia_regiao" data-context-field placeholder="Região / lado"></div><div class="input-group"><label for="contexto_cirurgia_data">Data aproximada (opcional)</label><input id="contexto_cirurgia_data" data-context-field placeholder="Mês/ano, se souber"></div></div></div><div class="input-group"><label for="contexto_trauma_observacao">Detalhes do trauma ou restrições informadas (opcional)</label><textarea id="contexto_trauma_observacao" data-context-field rows="2" placeholder=" "></textarea></div><section class="ks-posop" id="card_restricoes_posop" aria-label="Restrições pós-operatórias atuais"><label class="checkbox-pill"><input type="checkbox" id="posop_ativo" data-context-ui="true" onchange="atualizarVisibilidadeRestricoesPosOp()"><span>Pós-operatório com restrições ativas</span></label>
+                    <div id="posop_campos" style="display:none">
+                        <div class="grid-2">
+                            <div class="input-group"><label for="posop_procedimento">Procedimento / cirurgia</label><input type="text" id="posop_procedimento" data-context-ui="true" placeholder="Ex.: osteossíntese bimaleolar com placa e parafusos"></div>
+                            <div class="input-group"><label for="posop_data_cirurgia">Data da cirurgia</label><input type="date" id="posop_data_cirurgia" data-context-ui="true"></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="input-group"><label for="posop_carga">Status de carga</label><select id="posop_carga" data-context-ui="true"><option value="">Não informado</option><option value="sem_carga">Sem carga</option><option value="toque">Toque / contato apenas</option><option value="parcial">Carga parcial</option><option value="conforme_tolerado">Carga conforme tolerado</option><option value="total">Carga total</option></select></div>
+                            <div class="input-group"><label for="posop_ortese">Órtese / imobilização</label><input type="text" id="posop_ortese" data-context-ui="true" placeholder="Ex.: bota imobilizadora até retorno médico"></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="input-group"><label for="posop_adm">Limite / restrição de ADM</label><textarea id="posop_adm" data-context-ui="true" rows="2" placeholder="Ex.: não ultrapassar 90° de flexão; evitar dorsiflexão forçada."></textarea></div>
+                            <div class="input-group"><label for="posop_proibicoes">Movimentos / atividades proibidas</label><textarea id="posop_proibicoes" data-context-ui="true" rows="2" placeholder="Ex.: sem corrida, saltos ou apoio unipodal sem liberação."></textarea></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="input-group"><label for="posop_orientacoes">Orientações específicas do cirurgião</label><textarea id="posop_orientacoes" data-context-ui="true" rows="2" placeholder=" "></textarea></div>
+                            <div class="input-group"><label for="posop_retorno_medico">Próximo retorno médico</label><input type="date" id="posop_retorno_medico" data-context-ui="true"></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="input-group"><label for="posop_protocolo">Protocolo do cirurgião disponível?</label><select id="posop_protocolo" data-context-ui="true"><option value="nao_informado">Não informado</option><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+                            <div class="input-group"><label for="posop_obs">Observações de segurança / progressão</label><textarea id="posop_obs" data-context-ui="true" rows="2" placeholder=" "></textarea></div>
+                        </div>
+                    </div></section></div></details>
 
-                            <details class="clinical-disclosure" data-context-key="medicamentos"><summary><span>Medicamentos e infiltrações</span><small>Busque pelo nome e registre o uso relatado; não é uma prescrição.</small></summary><div class="disclosure-body"><div class="checkbox-group compact-chips"><input type="checkbox" id="chk_corticoide" hidden aria-hidden="true"><label class="checkbox-pill"><input type="checkbox" id="chk_corticoide_sistemico"><span>Corticoide sistêmico</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_corticoide_infiltracao"><span>Infiltração recente</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_aine_recente"><span>Anti-inflamatório recente</span></label></div>
-                                <div class="input-group"><label for="input_medicamento">Medicamentos em uso</label><input type="text" id="input_medicamento" placeholder="Digite a marca ou o princípio ativo..." aria-describedby="medicamento_catalogo_ajuda" autocomplete="off"><small id="medicamento_catalogo_ajuda" class="helper-text">Selecione um produto por vez. Para um nome não encontrado, pressione Enter para registrar exatamente o texto informado.</small><div id="sugestao_box_med" class="box-sugestoes"></div></div>
-                                <div id="tags_medicamentos"></div><div class="input-group"><label for="contexto_medicamento_observacao">Detalhes do uso ou infiltração (opcional)</label><textarea id="contexto_medicamento_observacao" data-context-field rows="2" placeholder="Nome, período, dose ou frequência somente se informados…"></textarea></div></div></details>
+                            <details class="clinical-disclosure" data-context-key="medicamentos"><summary><span>Medicamentos e infiltrações</span></summary><div class="disclosure-body"><div class="checkbox-group compact-chips"><input type="checkbox" id="chk_corticoide" hidden aria-hidden="true"><label class="checkbox-pill"><input type="checkbox" id="chk_corticoide_sistemico"><span>Corticoide sistêmico</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_corticoide_infiltracao"><span>Infiltração recente</span></label><label class="checkbox-pill"><input type="checkbox" id="chk_aine_recente"><span>Anti-inflamatório recente</span></label></div>
+                                <div class="input-group"><label for="input_medicamento">Medicamentos em uso</label><input type="text" id="input_medicamento" placeholder="Digite a marca ou o princípio ativo..." aria-describedby="medicamento_catalogo_ajuda" autocomplete="off"><small id="medicamento_catalogo_ajuda" class="helper-text">Se não estiver na lista, digite e pressione Enter.</small><div id="sugestao_box_med" class="box-sugestoes"></div></div>
+                                <div id="tags_medicamentos"></div><div class="input-group"><label for="contexto_medicamento_observacao">Detalhes do uso ou infiltração (opcional)</label><textarea id="contexto_medicamento_observacao" data-context-field rows="2" placeholder="Período, dose, frequência"></textarea></div></div></details>
 
                             <details class="clinical-disclosure" data-context-key="exames">
-                                <summary><span>Exames de imagem</span><small>Registre somente exames disponíveis ou informados pelo paciente</small></summary>
+                                <summary><span>Exames de imagem</span></summary>
                                 <div class="disclosure-body">
                                     <div class="input-group">
                                         <label for="exames_imagem_descricao">Exame, data e achados relevantes</label>
                                         <textarea id="exames_imagem_descricao" rows="3" placeholder="Ex.: RM cervical (05/2026): redução do espaço C6–C7. Um exame por linha."></textarea>
-                                        <small>Descreva o achado do laudo ou o relato do paciente; o exame de imagem, isoladamente, não confirma a hipótese clínica.</small>
+                                        
                                     </div>
                                     <div class="input-group">
                                         <label for="exames_imagem_fonte">Origem da informação</label>
@@ -175,39 +201,39 @@
                             </details>
 
                             <details class="clinical-disclosure" data-context-key="trabalho">
-                                <summary><span>Trabalho e rotina</span><small>Detalhar somente quando houver relação potencial com o quadro</small></summary>
+                                <summary><span>Trabalho e rotina</span></summary>
                                 <div class="disclosure-body">
-                                    <p class="helper-text">A profissão gera contexto; o Radar considera apenas exposições confirmadas.</p>
+                                    
                                     <div class="checkbox-group compact-chips" id="grupo_exposicoes_ocupacionais">
-                                        <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_ocupacional" value="sentado_prolongado"><span>Sedestação prolongada</span></label>
-                                        <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_ocupacional" value="em_pe_prolongado"><span>Ortostatismo prolongado</span></label>
+                                        <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_ocupacional" value="sentado_prolongado"><span>Sentado por longos períodos</span></label>
+                                        <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_ocupacional" value="em_pe_prolongado"><span>Em pé por longos períodos</span></label>
                                         <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_ocupacional" value="flexao_rotacao_carga"><span>Flexão/rotação com carga</span></label>
                                         <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_ocupacional" value="acima_cabeca"><span>Acima da cabeça</span></label>
                                         <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_ocupacional" value="repeticao_maos"><span>Repetição mãos/punhos</span></label>
                                         <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_ocupacional" value="vibracao"><span>Vibração</span></label>
                                         <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_ocupacional" value="manejo_pacientes"><span>Manejo de pacientes</span></label>
-                                    </div><div id="sugestao_exposicoes_ocupacionais" class="helper-text"></div><div class="context-conditional" data-context-condition="checked"><h3>Detalhar exposição selecionada (opcional)</h3><div class="context-detail-grid"><div class="input-group"><label for="contexto_trabalho_tarefa">Tarefa ou atividade</label><input id="contexto_trabalho_tarefa" data-context-field placeholder="Descreva a tarefa…"></div><div class="input-group"><label for="contexto_trabalho_tempo">Tempo de exposição</label><input id="contexto_trabalho_tempo" data-context-field placeholder="Ex.: 2 horas/dia"></div><div class="input-group"><label for="contexto_trabalho_frequencia">Frequência</label><input id="contexto_trabalho_frequencia" data-context-field placeholder="Ex.: diária, semanal"></div></div><details class="context-extra"><summary>Adicionar observação (opcional)</summary><div class="input-group"><label for="contexto_trabalho_observacao">Carga ou observação (opcional)</label><textarea id="contexto_trabalho_observacao" data-context-field rows="2" placeholder="Detalhes relatados sobre a tarefa…"></textarea></div></details></div>
+                                    </div><div id="sugestao_exposicoes_ocupacionais" class="helper-text"></div><div class="context-conditional" data-context-condition="checked"><h3>Detalhar exposição selecionada (opcional)</h3><div class="context-detail-grid"><div class="input-group"><label for="contexto_trabalho_tarefa">Tarefa ou atividade</label><input id="contexto_trabalho_tarefa" data-context-field placeholder=""></div><div class="input-group"><label for="contexto_trabalho_tempo">Tempo de exposição</label><input id="contexto_trabalho_tempo" data-context-field placeholder="Ex.: 2 horas/dia"></div><div class="input-group"><label for="contexto_trabalho_frequencia">Frequência</label><input id="contexto_trabalho_frequencia" data-context-field placeholder="Ex.: diária, semanal"></div></div><details class="context-extra"><summary>Adicionar observação (opcional)</summary><div class="input-group"><label for="contexto_trabalho_observacao">Carga ou observação (opcional)</label><textarea id="contexto_trabalho_observacao" data-context-field rows="2" placeholder=""></textarea></div></details></div>
                                 </div>
                             </details>
 
                             <details class="clinical-disclosure" data-context-key="atividade">
-                                <summary><span>Atividade física e carga</span><small>Frequência, dose e exposição predominante</small></summary>
+                                <summary><span>Atividade física e carga</span></summary>
                                 <div class="disclosure-body">
                                     <div class="grid-2 compact-grid"><div class="input-group"><label for="esporte_frequencia">Frequência semanal</label><input type="number" id="esporte_frequencia" min="0" max="14" placeholder="sessões/semana"></div><div class="input-group"><label for="esporte_duracao">Duração média</label><input type="number" id="esporte_duracao" min="0" placeholder="min/sessão"></div><div class="input-group"><label for="esporte_nivel">Nível</label><select id="esporte_nivel"><option value="">Não informado</option><option value="recreacional">Recreacional</option><option value="competitivo">Competitivo</option><option value="alto_rendimento">Alto rendimento</option></select></div><div class="input-group"><label for="esporte_mudanca_carga">Mudança recente de carga</label><select id="esporte_mudanca_carga"><option value="">Não informado</option><option value="nao">Sem aumento relevante</option><option value="leve">Aumento leve</option><option value="moderado">Aumento moderado</option><option value="acentuado">Aumento acentuado</option></select></div></div>
                                     <div class="checkbox-group compact-chips" id="grupo_exposicoes_esportivas">
-                                        <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="impacto"><span>Impacto</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="forca_alta"><span>Força alta</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="overhead"><span>Overhead</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="rotacao"><span>Rotação/pivô</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="endurance"><span>Endurance</span></label>
+                                        <label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="impacto"><span>Impacto</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="forca_alta"><span>Força alta</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="overhead"><span>Acima da cabeça</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="rotacao"><span>Rotação/pivô</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_exposicao_esportiva" value="endurance"><span>Resistência</span></label>
                                     </div>
                                 </div>
                             </details>
 
                             <details class="clinical-disclosure" data-context-key="psicossocial">
-                                <summary><span>Sono e contexto psicossocial</span><small>Yellow Flags — triagem breve contextual</small></summary>
+                                <summary><span>Sono e contexto psicossocial</span><small>Yellow flags</small></summary>
                                 <div class="disclosure-body">
-                                    <p class="helper-text">Não substitui instrumento psicométrico validado.</p>
+                                    
                                     <div class="checkbox-group compact-chips" id="grupo_yellow_flags">
                                         <label class="checkbox-pill"><input type="checkbox" class="chk_yellow_flag" value="medo_movimento"><span>Medo de movimento/relesão</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_yellow_flag" value="catastrofizacao"><span>Catastrofização</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_yellow_flag" value="baixa_autoeficacia"><span>Baixa autoeficácia</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_yellow_flag" value="evitacao"><span>Evitação</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_yellow_flag" value="sono_ruim"><span>Sono ruim</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_yellow_flag" value="estresse"><span>Estresse elevado</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_yellow_flag" value="afastamento"><span>Barreiras de retorno</span></label><label class="checkbox-pill"><input type="checkbox" class="chk_yellow_flag" value="expectativa_negativa"><span>Expectativa negativa</span></label>
                                     </div>
-                                    <div class="input-group"><label for="yellow_flags_observacao">Observação contextual (opcional)</label><textarea id="yellow_flags_observacao" placeholder="Contexto relevante..."></textarea></div>
+                                    <div class="input-group"><label for="yellow_flags_observacao">Observação contextual (opcional)</label><textarea id="yellow_flags_observacao" placeholder=""></textarea></div>
                                 </div>
                             </details>
 
@@ -218,8 +244,8 @@
 
                         </div>
                         <section id="ks_radar_context_host" class="ks-context-radar ks-radar-inline-host" aria-labelledby="ks_radar_context_titulo">
-                            <header><img src="assets/vendor/tabler/info-circle.svg" alt="" aria-hidden="true"><div><h3 id="ks_radar_context_titulo">Radar KineSys · Pontos de atenção</h3><p>Revise as informações antes do exame.</p></div></header>
-                            <div id="ks_radar_context_resumo" aria-live="polite"><p>Os alertas serão atualizados a partir das informações desta avaliação.</p></div>
+                            <header><img src="assets/vendor/tabler/info-circle.svg" alt="" aria-hidden="true"><div><h3 id="ks_radar_context_titulo">Alertas</h3></div></header>
+                            <div id="ks_radar_context_resumo" aria-live="polite"><p>Nenhum alerta.</p></div>
                         </section>
                     </div>
 
@@ -232,13 +258,13 @@
                         <section id="ks20_hma_radar" class="hma-live-suggestions hma-radar-panel" aria-live="polite" hidden>
                             <strong>Radar clínico da HMA</strong>
                             <div id="ks20_hma_insights"></div>
-                            <small>Revise e confirme os achados durante o exame. O radar não estabelece diagnóstico.</small>
+                            
                         </section>
                         <div id="ks_radar_hma_host" class="ks-radar-inline-host" aria-label="Alertas da anamnese"></div>
                         <div class="ks-eval-radar-guide" aria-label="Como o Radar KineSys apoia a avaliação">
-                            <div class="ks-eval-radar-waiting" role="status"><strong>Aguardando a queixa principal</strong><small>Informe a queixa ou o relato clínico para iniciar as perguntas do Radar.</small></div>
+                            <div class="ks-eval-radar-waiting" role="status"><strong>Aguardando a queixa principal</strong><small>As perguntas começam pela queixa principal.</small></div>
                         </div>
-                        <p class="hma-radar-helper">As sínteses são atualizadas a partir da HMA e devem ser confirmadas durante o exame físico.</p>
+                        <p class="hma-radar-helper">Apoio à decisão. A conclusão é do fisioterapeuta.</p>
                     </section>
                 </div>
 
@@ -249,46 +275,52 @@
                 <section id="ks_queixas_exame" class="ks-queixas-avaliacao" aria-label="Direção do exame por queixa" hidden></section>
                 <div class="cluster-focus-toolbar">
                     <div>
-                        <div class="eyebrow">DIREÇÃO CLÍNICA</div>
+                        <div class="eyebrow">Direção clínica</div>
                         <strong>Exame orientado pela anamnese</strong>
                     </div>
                     <button type="button" class="cluster-info-link" onclick="abrirInfoMotorClinico()" title="Sobre o motor clínico">ⓘ Sobre o motor</button>
                 </div>
                 <div class="region-strip">
-                    <div class="ks-region-strip-label"><strong>Regiões definidas pelo Radar KineSys</strong><span>A anamnese seleciona automaticamente as áreas relevantes.</span></div>
+                    <div class="ks-region-strip-label"><strong>Regiões examinadas</strong></div>
                     <button type="button" class="btn-secondary" onclick="abrirRegioesAvaliacaoKineSys(this)">Ajustar regiões</button>
                     <div id="ks-regions-selected" aria-label="Regiões selecionadas"></div>
                     <div class="checkbox-group region-chips" id="grupo_regioes_mapeamento" hidden></div>
                 </div>
                 <section id="ks_radar_exam_host" class="ks-exam-support" aria-label="Apoio clínico ao exame">
-                    <div><strong>Radar KineSys · apoio ao exame</strong><p>Consulte os alertas em contexto, sem interromper o registro dos testes.</p><button type="button" id="ks_exame_livre_atalho" class="btn-link-compacto">Registrar teste ou achado livre</button></div>
+                    <div><strong>Radar</strong><button type="button" id="ks_exame_livre_atalho" class="btn-link-compacto">Registrar teste ou achado livre</button></div>
                     <div id="radar_flutuante_container" class="radar-dock" aria-live="polite" aria-label="Radar KineSys">
                         <button type="button" id="radar_launcher" class="radar-launcher" aria-expanded="false" aria-controls="radar_painel" title="Abrir Radar KineSys">
-                            <span class="radar-launcher-glyph" aria-hidden="true"></span><span class="radar-launcher-label">Ver alertas</span>
+                            <span class="radar-launcher-label">Ver alertas</span>
                             <span id="radar_badge" class="radar-badge" aria-label="0 alertas">0</span>
                         </button>
                         <aside id="radar_painel" class="radar-painel" aria-hidden="true" aria-label="Alertas do Radar KineSys">
-                            <div class="radar-painel-header"><div><span class="eyebrow">RADAR KINESYS</span><strong>Alertas clínicos em contexto</strong></div><button type="button" id="radar_fechar" class="radar-painel-fechar" aria-label="Fechar Radar KineSys">×</button></div>
+                            <div class="radar-painel-header"><div><span class="eyebrow">Radar</span><strong>Alertas</strong></div><button type="button" id="radar_fechar" class="radar-painel-fechar" aria-label="Fechar Radar KineSys">×</button></div>
                             <div id="radar_painel_resumo" class="radar-painel-resumo">Nenhum alerta ativo.</div><div id="radar_alertas_lista" class="radar-lista"></div>
                         </aside>
                     </div>
                 </section>
+                <div id="ks_particularidades_exame" class="ks-part-exame" aria-label="Particularidades do paciente" hidden></div>
+                <section id="ks_posop_exame" class="ks-posop-exame" aria-label="Restrições pós-operatórias" hidden></section>
                 <div id="container_clusters_regioes"></div>
                 <section id="ks_exame_livre" class="ks-free-exam" aria-labelledby="ks_exame_livre_titulo">
                     <h2 id="ks_exame_livre_titulo">Testes e achados complementares</h2>
                     <div id="ks_exame_livre_queixa_grupo" class="input-group" hidden><label for="ks_exame_livre_queixaId">Queixa examinada</label><select id="ks_exame_livre_queixaId" data-no-autosave><option value="">Sem vínculo a uma queixa</option></select></div>
-                    <p class="ks-free-exam-intro">Descreva o que examinou, inclusive em pacientes com várias queixas. Cada registro mantém a região, o lado e o resultado, e acompanha a avaliação e o relatório.</p>
+                    
                     <div class="grid-2">
                         <div class="input-group"><label for="ks_exame_livre_regiaoId">Região examinada</label><select id="ks_exame_livre_regiaoId"><option value="">Sem região definida</option></select></div>
                         <div class="input-group"><label for="ks_exame_livre_lado">Lado examinado</label><select id="ks_exame_livre_lado"><option value="">Não informado</option><option value="direito">Direito</option><option value="esquerdo">Esquerdo</option><option value="bilateral">Bilateral</option><option value="nao_aplicavel">Não se aplica</option></select></div>
                     </div>
-                    <div class="input-group"><label for="ks_exame_livre_texto">Testes realizados e achados</label><textarea id="ks_exame_livre_texto" rows="4" placeholder="Ex.: Hawkins-Kennedy positivo à direita" aria-describedby="ks_exame_livre_ajuda"></textarea><small id="ks_exame_livre_ajuda">O texto original é preservado. O sistema não presume resultados nem diagnóstico a partir de um nome de teste.</small></div>
+                    <div class="input-group"><label for="ks_exame_livre_texto">Testes realizados e achados</label><textarea id="ks_exame_livre_texto" rows="4" placeholder="Ex.: Hawkins-Kennedy positivo à direita" aria-describedby="ks_exame_livre_ajuda"></textarea><small id="ks_exame_livre_ajuda"></small></div>
                     <div class="input-group"><label for="ks_exame_livre_resultado">Resultado deste registro</label><select id="ks_exame_livre_resultado"><option value="">Não classificado</option><option value="positivo">Positivo</option><option value="negativo">Negativo</option><option value="inconclusivo">Inconclusivo</option></select></div>
-                    <details><summary>Correlacionar com um teste do catálogo (opcional)</summary><div class="input-group"><label for="ks_exame_livre_vinculo">Hipótese e critério efetivamente examinados</label><select id="ks_exame_livre_vinculo"><option value="">Sem vínculo ao catálogo</option></select><small>Vincule somente se realizou o critério completo descrito. Achados livres sem correspondência entram na narrativa, mas não somam critérios de confirmação.</small></div></details>
+                    <details><summary>Correlacionar com um teste do catálogo (opcional)</summary><div class="input-group"><label for="ks_exame_livre_vinculo">Hipótese e critério efetivamente examinados</label><select id="ks_exame_livre_vinculo"><option value="">Sem vínculo ao catálogo</option></select><small>Vincule só se o critério foi realizado por completo. Sem vínculo, o achado entra apenas no relatório.</small></div></details>
                     <button type="button" class="btn-secondary" id="ks_exame_livre_adicionar">Adicionar ao exame</button><p id="ks_exame_livre_status" role="status"></p><div id="ks_exame_livre_registros" aria-label="Registros complementares do exame"></div>
                 </section>
+                <details id="ks_funcional" class="ks-fp-card">
+                    <summary><span>Medidas e função</span><small id="ks_funcional_resumo">Opcional</small></summary>
+                    <div id="ks_funcional_corpo" class="ks-fp-corpo"></div>
+                </details>
                 <div class="cluster-focus-actions">
-                    <button class="btn-secondary" onclick="irParaSubtela('subtela_triagem')">◀ Voltar à Anamnese</button>
+                    <button class="btn-secondary" onclick="irParaSubtela('subtela_triagem')">Voltar à anamnese</button>
                     <button class="btn-primary" onclick="avancarParaDiagnostico()">Ir para finalização</button>
                 </div>
             </div>
@@ -299,7 +331,7 @@
                     <div class="card-header">
                         <h2>Segurança e alertas</h2>
                     </div>
-                    <p class="kds-u-fs-meta kds-u-text-muted kds-u-mt-neg-10px">Reúne as pistas de segurança que precisam ser revisadas antes do resumo. Alertas não são diagnósticos: indicam uma decisão clínica a registrar.</p>
+                    <p class="kds-u-fs-meta kds-u-text-muted kds-u-mt-neg-10px">Registre a decisão para cada alerta.</p>
                     <div id="container_alertas_consolidados"></div>
                 </div>
                 <div class="card" hidden style="display:none !important">
@@ -315,11 +347,16 @@
                         <h2>Relatório fisioterapêutico</h2>
                         <button type="button" class="btn-secondary" id="ks-laudo-copiar">Copiar texto</button>
                     </div>
+                    <ol id="ks-laudo-fio" class="ks-laudo-fio" aria-label="Resumo das três etapas"></ol>
                     <div class="input-group ks-laudo-conclusao">
                         <label for="avaliacao_diagnostico_profissional">Diagnóstico ou condição clínica (opcional)</label>
                         <textarea id="avaliacao_diagnostico_profissional" rows="2" maxlength="2000" aria-describedby="avaliacao_diagnostico_ajuda"></textarea>
-                        <small id="avaliacao_diagnostico_ajuda">O diagnóstico registrado compõe o relatório automático e aparece no Meu dia clínico após a finalização.</small>
+                        <small id="avaliacao_diagnostico_ajuda">Entra no relatório e no Meu dia clínico.</small>
                     </div>
+                    <details id="ks_plano" class="ks-fp-card">
+                        <summary><span>Objetivos e plano</span><small id="ks_plano_resumo">Opcional</small></summary>
+                        <div id="ks_plano_corpo" class="ks-fp-corpo"></div>
+                    </details>
                     <p id="ks-laudo-status" role="status"></p>
                     <div class="ks-laudo-document">
                         <label class="ks-laudo-editor-label" for="ks-laudo-texto">Conteúdo do relatório</label>
@@ -330,7 +367,7 @@
                         <div id="ks_exam_safety_review" aria-label="Revisão de segurança antes de finalizar"></div>
                         <label class="ks-laudo-review"><input type="checkbox" id="ks-laudo-revisado"> Revisei o relatório.</label>
                         <div class="ks-laudo-actions">
-                            <button type="button" class="btn-secondary" onclick="irParaSubtela('subtela_mapeamento')">◀ Voltar ao exame</button>
+                            <button type="button" class="btn-secondary" onclick="irParaSubtela('subtela_mapeamento')">Voltar ao exame</button>
                             <button type="button" class="btn-primary" onclick="salvarAvaliacaoAtual(true)">Finalizar e salvar avaliação</button>
                         </div>
                         <details class="ks-laudo-opcoes">
@@ -340,33 +377,6 @@
                                 <button type="button" class="btn-secondary" onclick="salvarAvaliacaoAtual(false)">Salvar rascunho</button>
                             </div>
                         </details>
-                    </div>
-                </div>
-                <div class="card" id="card_restricoes_posop" hidden style="display:none !important">
-                    <div class="card-header"><h2>Restrições pós-operatórias atuais</h2></div>
-                    <p class="clinical-note">Use este bloco quando houver cirurgia/procedimento recente. As restrições ficam persistentes nas evoluções até serem atualizadas em nova avaliação/reavaliação.</p>
-                    <label class="checkbox-pill kds-u-mb-12px"><input type="checkbox" id="posop_ativo" onchange="atualizarVisibilidadeRestricoesPosOp()"><span>Paciente em fase pós-operatória com restrições ativas</span></label>
-                    <div id="posop_campos" style="display:none">
-                        <div class="grid-2">
-                            <div class="input-group"><label for="posop_procedimento">Procedimento / cirurgia</label><input type="text" id="posop_procedimento" placeholder="Ex.: osteossíntese bimaleolar com placa e parafusos"></div>
-                            <div class="input-group"><label for="posop_data_cirurgia">Data da cirurgia</label><input type="date" id="posop_data_cirurgia"></div>
-                        </div>
-                        <div class="grid-2">
-                            <div class="input-group"><label for="posop_carga">Status de carga</label><select id="posop_carga"><option value="">Não informado</option><option value="sem_carga">Sem carga</option><option value="toque">Toque / contato apenas</option><option value="parcial">Carga parcial</option><option value="conforme_tolerado">Carga conforme tolerado</option><option value="total">Carga total</option></select></div>
-                            <div class="input-group"><label for="posop_ortese">Órtese / imobilização</label><input type="text" id="posop_ortese" placeholder="Ex.: bota imobilizadora até retorno médico"></div>
-                        </div>
-                        <div class="grid-2">
-                            <div class="input-group"><label for="posop_adm">Limite / restrição de ADM</label><textarea id="posop_adm" rows="2" placeholder="Ex.: não ultrapassar 90° de flexão; evitar dorsiflexão forçada."></textarea></div>
-                            <div class="input-group"><label for="posop_proibicoes">Movimentos / atividades proibidas</label><textarea id="posop_proibicoes" rows="2" placeholder="Ex.: sem corrida, saltos ou apoio unipodal sem liberação."></textarea></div>
-                        </div>
-                        <div class="grid-2">
-                            <div class="input-group"><label for="posop_orientacoes">Orientações específicas do cirurgião</label><textarea id="posop_orientacoes" rows="2"></textarea></div>
-                            <div class="input-group"><label for="posop_retorno_medico">Próximo retorno médico</label><input type="date" id="posop_retorno_medico"></div>
-                        </div>
-                        <div class="grid-2">
-                            <div class="input-group"><label for="posop_protocolo">Protocolo do cirurgião disponível?</label><select id="posop_protocolo"><option value="nao_informado">Não informado</option><option value="sim">Sim</option><option value="nao">Não</option></select></div>
-                            <div class="input-group"><label for="posop_obs">Observações de segurança / progressão</label><textarea id="posop_obs" rows="2"></textarea></div>
-                        </div>
                     </div>
                 </div>
 

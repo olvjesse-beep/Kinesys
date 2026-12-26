@@ -24,7 +24,7 @@ for(const s of ['Procedimento A e Procedimento B','Medicamento A (genérico / ma
 assert(!/Medicamento BMedicamento|Pacient erelata|memsa|anoite|Spurling\s*\/|ULTT1\s*\/|\b[aAoO]\. Mesm[ao]|\bMesma Refere/.test(text));
 assert(text.includes('teste de Spurling (compressão foraminal cervical) reproduziu'));
 assert(text.includes('A distração cervical reduziu'));assert(text.includes('teste neurodinâmico do nervo mediano (ULTT1) foi positivo'));
-assert(text.includes('sem que isso estabeleça diagnóstico definitivo'));
+assert(text.includes('há suspeita de '));
 assert(!text.includes('A avaliação também contempla'),'regiões vazias ficam no painel, conforme solicitação de 27/10');
 assert(!text.includes('Nega cefaleia'));assert.deepEqual(Array.from(report.validacao.regioesPendentes),['Cabeça / Cefaleia — triagem']);
 assert.equal(report.validacao.contextoAusente.length,0);assert.equal(report.validacao.listasAusentes.length,0);assert.equal(report.validacao.relatoAusente.length,0);assert.equal(report.validacao.testesAusentes.length,0);
@@ -50,20 +50,22 @@ if(process.env.KINESYS_REPORT_EXAMPLE==='1')console.log(text);
 /* Entrevista clínica: o laudo usa apenas respostas do contexto atual. */
 {
  const caso=fixture(),hma=caso.fields[2].value;
+ vm.runInContext(fs.readFileSync('src/clinical/teia_relatorio-1.0.0.js','utf8'),caso.c);
  const registro={id:'pergunta:atividade',pergunta:'O que piora o sintoma?',
   resposta:'A elevação do braço reproduz a dor habitual.',regiaoId:'ombro',tipo:'anamnese'};
  caso.context.entrevistaRadar=[registro];
  caso.c.window.KineSysMotorClinico3.respostasAtivas=()=>[registro];
  const com=caso.render();
- assert(com.texto.includes('Entrevista: O que piora o sintoma? Resposta informada: A elevação do braço reproduz a dor habitual.'));
+ // Novo requisito (26/12/2026): a entrevista vira prosa clínica, sem o par "Entrevista/Resposta informada".
+ assert(com.texto.includes('A elevação do braço reproduz a dor habitual'));assert(!/Entrevista:|Resposta informada:/.test(com.texto));
  assert(com.semantica.fatos.some(f=>f.tipo==='entrevista'&&f.origens.some(o=>
   o.campo==='contextoAnamnese.entrevistaRadar'&&o.perguntaId===registro.id)),'origem deve acompanhar a resposta');
  assert.equal(caso.fields[2].value,hma,'documentação não altera a HMA');
  caso.c.window.KineSysMotorClinico3.respostasAtivas=()=>[];
  const sem=caso.render();
- assert(!sem.texto.includes('Resposta informada: A elevação do braço'),'registro antigo não pode vazar a outro contexto');
+ assert(!sem.texto.includes('A elevação do braço reproduz'),'registro antigo não pode vazar a outro contexto');
  caso.c.window.KineSysMotorClinico3.respostasAtivas=()=>[{...registro,resposta:'Não investigado'}];
- assert(!caso.render().texto.includes('Resposta informada: Não investigado'),'não investigado não equivale à negativa');
+ assert(!/não investigado/i.test(caso.render().texto),'não investigado não equivale à negativa');
  console.log('Entrevista → História clínica → Laudo: origem, isolamento e ausência não presumida OK');
 }
 module.exports={fixture};

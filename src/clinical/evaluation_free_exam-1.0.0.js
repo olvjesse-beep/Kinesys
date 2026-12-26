@@ -107,7 +107,7 @@
     }
     function situacao(r){
         const t=resolver(r);
-        if(r.rascunho)return {tipo:'rascunho',mensagem:'Texto em preenchimento: incluído como descrição, sem confirmar critérios.'};
+        if(r.rascunho)return {tipo:'rascunho',mensagem:'Em preenchimento.'};
         const assunto=window.KineSysDocumentAnalyzer?.classificarAnotacaoLivre?.(r.texto);
         if(t&&assunto&&assunto.tipo!=='exame_livre')return {tipo:'revisar',mensagem:'O texto registra um antecedente ou contexto, não um resultado de teste. Revise o vínculo; a anotação será preservada no relatório.'};
         if(r.queixaId){
@@ -116,9 +116,9 @@
             if(t&&resultadoValido(r.resultado)&&estado.registros.some(x=>x.id!==r.id&&x.queixaId===r.queixaId&&x.regiaoId===r.regiaoId&&x.vinculo===r.vinculo&&x.lado===r.lado&&resultadoValido(x.resultado)&&x.resultado!==r.resultado)){
                 return {tipo:'divergente',mensagem:'Há resultados divergentes para o mesmo teste, queixa e lado; revise antes de concluir.'};
             }
-            return {tipo:'descritivo',mensagem:'Achado registrado para a queixa. O resultado permanece separado do exame geral da região.'};
+            return {tipo:'descritivo',mensagem:'Vinculado à queixa.'};
         }
-        if(!t||!resultadoValido(r.resultado))return {tipo:'descritivo',mensagem:'Achado descritivo: preservado no relatório, sem confirmar critérios do catálogo.'};
+        if(!t||!resultadoValido(r.resultado))return {tipo:'descritivo',mensagem:'Achado descritivo, sem critério do catálogo.'};
         if(r.contextoExameFingerprint!==fingerprint())return {tipo:'revisar',mensagem:'A história clínica mudou. Revise o vínculo antes de usá-lo na correlação.'};
         if(conflitosTexto(r,t))return {tipo:'divergente',mensagem:'Texto, lado ou resultado divergentes: confira o registro; sem conclusão automática.'};
         const pares=estado.registros.filter(x=>!x.queixaId&&x.id!==r.id&&x.regiaoId===r.regiaoId&&x.vinculo===r.vinculo&&x.lado===r.lado);

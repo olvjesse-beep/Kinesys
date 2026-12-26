@@ -80,7 +80,7 @@ assert.match(report,/Teste A (?:foi positivo|mostrou resposta positiva|reproduzi
 assert.match(report,/Teste B (?:foi negativo|não reproduziu o achado esperado|não apresentou resposta positiva|não ofereceu suporte ao achado pesquisado)/,'achados negativos devem ser narrados naturalmente');
 assert.match(report,/Teste C (?:permaneceu inconclusivo|não permitiu interpretação conclusiva|apresentou resposta indeterminada|exigiu correlação adicional)/,'achados inconclusivos devem preservar a incerteza');
 assert.doesNotMatch(report,/\((?:positivo|negativo|inconclusivo)\)/,'o exame não deve parecer uma exportação direta de campos');
-assert.match(report,/combinação de resultados ainda é insuficiente para sustentá-la/,'resultados abaixo do limiar devem produzir interpretação clínica cautelosa sem expor a regra interna');
+assert.match(report,/Há achados favoráveis [^.]+, mas os resultados ainda não atendem ao critério\./,'resultados abaixo do limiar devem produzir interpretação clínica cautelosa sem expor a regra interna');
 assert.strictEqual((report.match(/em pé/gi)||[]).length,1,'fator de piora já descrito na HMA não deve ser repetido');
 assert.doesNotMatch(report,/positivo\(s\)|negativo\(s\)|inconclusivo\(s\)/,'o relatório não deve exibir flexões mecânicas');
 assert.doesNotMatch(report,/CONDUTA FISIOTERAPÊUTICA/,'o texto copiável não deve conter uma conduta genérica inventada');
@@ -98,8 +98,8 @@ const somenteNegativos=renderizarCaso(
   [{regiao:'Coluna lombar',id:'radiculopatia',nome:'Radiculopatia lombar',achados:[{texto:'SLR',resultado:'negativo'},{texto:'Slump',resultado:'negativo'}]}],
   [{regiao:'Coluna lombar',codigoHipotese:'radiculopatia',nomeHipotese:'Radiculopatia lombar',nivel:'negativo',redFlags:[]}]
 );
-assert.match(somenteNegativos,/(?:não ofereceu suporte|reduziram o suporte) à hipótese de radiculopatia lombar/,'resultado negativo não deve ser apresentado como confirmação');
-assert.match(somenteNegativos,/(?:isoladamente|por si só), não (?:permitem excluí-la|permite afastá-la)/,'resultado negativo isolado não deve excluir a hipótese');
+assert.match(somenteNegativos,/(?:não dão suporte|reduzem o suporte) à hipótese de radiculopatia lombar/,'resultado negativo não deve ser apresentado como confirmação');
+assert.match(somenteNegativos,/sem (?:excluí-la|afastá-la)/,'resultado negativo isolado não deve excluir a hipótese');
 
 const somenteInconclusivo=renderizarCaso(
   [{regiao:'Coluna lombar',id:'radiculopatia',nome:'Radiculopatia lombar',achados:[{texto:'Slump',resultado:'inconclusivo'}]}],
@@ -127,7 +127,7 @@ const predominioPositivo=renderizarCaso(
   [{regiao:'Coluna lombar',codigoHipotese:'radiculopatia',nomeHipotese:'Radiculopatia lombar',nivel:'positivo',redFlags:[]}]
 );
 assert.match(predominioPositivo,/achados do exame físico dão suporte/,'três de quatro testes positivos devem preencher o limiar configurado');
-assert.match(predominioPositivo,/\n\nDiante dos achados da anamnese e do exame físico, há suspeita de [^\n]+, sem que isso estabeleça diagnóstico definitivo\./,'conclusão final sem título quando o limiar é atingido (20/12/2026)');assert.doesNotMatch(predominioPositivo,/\n(?:Conclusão|CONCLUSÃO)\b/,'conclusão sem título');
+assert.match(predominioPositivo,/\n\nDiante dos achados da anamnese e do exame físico, há suspeita de [^\n]+\./,'conclusão final sem título quando o limiar é atingido (20/12/2026)');assert.doesNotMatch(predominioPositivo,/\n(?:Conclusão|CONCLUSÃO)\b/,'conclusão sem título');
 assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,true);
 
 const semExame=renderizarCaso([],[]);
@@ -137,7 +137,7 @@ assert.strictEqual(semExame,'','sem exame, o sistema não deve fabricar um relat
 function testarCondicao({id,nome,regiaoId,regiao,limiar,testes,esperaPreencher=false}){
   context.window.KineSysMotorClinico3.ultimoPlano={versao:'matriz-10',hipoteses:[{id,nome,regiaoId,aConfirmar:[],limiar}],exame:{testesPrioritarios:testes.map(t=>({texto:t.texto,hipoteseId:id}))}};
   const texto=renderizarCaso([{regiaoId,regiao,id,nome,achados:testes}],[{regiao,codigoHipotese:id,nomeHipotese:nome,nivel:'avaliado',redFlags:[]}]);
-  if(esperaPreencher)assert.match(texto,/achados do exame físico dão suporte/);else assert.match(texto,/combinação de resultados ainda é insuficiente para sustentá-la/);
+  if(esperaPreencher)assert.match(texto,/achados do exame físico dão suporte/);else assert.match(texto,/Há achados favoráveis [^.]+, mas os resultados ainda não atendem ao critério\./);
   if(!esperaPreencher)assert.doesNotMatch(texto,/há suspeita de/,'abaixo do limiar não vira suspeita');
   assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,esperaPreencher);
   return texto;
@@ -164,7 +164,7 @@ const obrigatorioAusente=renderizarCaso(
   [{regiao:'Região teste',id:'combinada',nome:'Hipótese combinada',achados:[{texto:'Teste obrigatório',resultado:'negativo'},{texto:'Teste B',resultado:'positivo'},{texto:'Teste C',resultado:'positivo'}]}],
   [{regiao:'Região teste',codigoHipotese:'combinada',nomeHipotese:'Hipótese combinada',nivel:'avaliado',redFlags:[]}]
 );
-assert.match(obrigatorioAusente,/combinação de resultados ainda é insuficiente para sustentá-la/,'regra combinada não pode ser aprovada sem o teste obrigatório');
+assert.match(obrigatorioAusente,/Há achados favoráveis [^.]+, mas os resultados ainda não atendem ao critério\./,'regra combinada não pode ser aprovada sem o teste obrigatório');
 assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,false);
 context.window.KineSysMotorClinico3.ultimoPlano.hipoteses[0].regraConfirmacao={tipo:'qualquer'};
 const regraQualquer=renderizarCaso(
@@ -222,8 +222,8 @@ context.window.KineSysMotorClinico3.ultimoPlano={versao:'composicao',hipoteses:[
 const composicao=renderizarCaso([{regiaoId:'ombro',regiao:'Ombro / complexo glenoumeral',id:'neuropatia_supraescapular',nome:'Neuropatia do Nervo Supraescapular',achados:rotulosSupra.map(texto=>({texto,resultado:'positivo'}))}],
  [{regiao:'Ombro / complexo glenoumeral',codigoHipotese:'neuropatia_supraescapular',nomeHipotese:'Neuropatia do Nervo Supraescapular',nivel:'positivo',redFlags:[]}]);
 assert.match(composicao,/(?:Refere|Relata) dor na região escapular que irradia para sua porção inferior\. Relata dormência local e dor à palpação na região medial da escápula\. Também relata redução da força/,'organizar as orações sem alterar localização e força relatadas');
-assert.match(composicao,/Esses achados mantêm a hipótese de neuropatia do nervo supraescapular como possibilidade de investigação, sem estabelecer diagnóstico definitivo/);
-assert.ok(composicao.indexOf('sem estabelecer diagnóstico definitivo')<composicao.indexOf('O registro referente à atrofia'),'a lacuna composta deve ficar depois da interpretação, em parágrafo próprio');
+assert.match(composicao,/Esses achados são compatíveis com a hipótese de neuropatia do nervo supraescapular, sem confirmá-la/);
+assert.ok(composicao.indexOf('sem confirmá-la')<composicao.indexOf('O registro referente à atrofia'),'a lacuna composta deve ficar depois da interpretação, em parágrafo próprio');
 assert.deepStrictEqual(Array.from(context.window.coletarLaudoAvaliacaoKineSys().validacao.relatoAusente),[],'verificar fatos na composição final, não num texto intermediário');
 hmaField.value=hmaAntesDaComposicao;
 if(process.env.KINESYS_EXIBIR_COMPOSICAO==='1')console.log(composicao);
@@ -283,7 +283,7 @@ for(const [respostas,preenche] of [[['positivo','positivo','',''],true],[['negat
  const texto=renderizarCaso([{regiaoId:'quadril',regiao:'Quadril',id:'gtps',nome:gtpsPublicado.nome,achados:gtpsPublicado.testes.map((texto,i)=>({texto,resultado:respostas[i]||'nao_avaliado'}))}],
   [{regiao:'Quadril',codigoHipotese:'gtps',nomeHipotese:gtpsPublicado.nome,nivel:'avaliado',redFlags:[]}]);
  if(preenche)assert.match(texto,/achados do exame físico dão suporte/);
- else assert.match(texto,/combinação de resultados ainda é insuficiente para sustentá-la/,'laudo deve respeitar os dois testes publicados, e não uma soma arbitrária');
+ else assert.match(texto,/Há achados favoráveis [^.]+, mas os resultados ainda não atendem ao critério\./,'laudo deve respeitar os dois testes publicados, e não uma soma arbitrária');
  assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,preenche);
 }
 const ausenciaNegativa=renderizarCaso([{regiaoId:'ombro',regiao:'Ombro',id:'ausencia',nome:'Verificação de segurança',achados:[{texto:'Ausência de sinais sistêmicos preocupantes',resultado:'negativo'}]}],[]);
@@ -317,8 +317,8 @@ assert.match(comunicacao,/Data da avaliação: 14\/10\/2026/,'data do atendiment
 assert.match(comunicacao,/diabetes mellitus \(DM\)/,'siglas de antecedentes devem ser explicadas para o destinatário');
 assert.match(comunicacao,/Flexão de joelho: 95 ° \(lado esquerdo\)/i,'medidas devem conservar valor, unidade e lado');
 assert.match(comunicacao,/Extensão de joelho: 0 °/i,'zero é resultado válido e não pode desaparecer');
-assert.match(comunicacao,/Subir escadas: 3\/10; Caminhar: 4,5\/10/,'capacidades registradas devem ser agrupadas com suas pontuações');
-assert.match(comunicacao,/LEFS: 42, na faixa registrada de 0–80/,'escores devem ser preservados sem classificar gravidade sem regra validada');
+assert.match(comunicacao,/subir escadas, 3\/10; caminhar, 4,5\/10/,'capacidades registradas devem ser agrupadas com suas pontuações');
+assert.match(comunicacao,/LEFS: 42 \(faixa 0–80\)/,'escores devem ser preservados sem classificar gravidade sem regra validada');
 assert.match(comunicacao,/exercícios graduados conforme tolerância|duas sessões por semana|retornar à caminhada/,'plano informado pelo profissional deve compor o relatório');
 assert.match(comunicacao,/apoio parcial de carga/,'código de restrição deve virar expressão clínica');
 assert.match(comunicacao,/retorno médico previsto para 20\/10\/2026/,'retorno médico deve permanecer explícito');

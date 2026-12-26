@@ -358,7 +358,7 @@ console.log('Scientific library integration: eight patterns + negation, family a
  assert(inicio>=0&&fim>inicio,'catálogo regional deve permanecer no Motor 3');
  const mock={arr:x=>Array.isArray(x)?x:[],uniq:x=>[...new Set(x)],n:x=>String(x||'').toLowerCase(),
    window:{KineSysContextoAnamnese:{respostasRadar:()=>[]}},
-   document:{getElementById:()=>null},hmaAtual:()=>''};
+   document:{getElementById:()=>null},hmaAtual:()=>'',respostasEntrevista:()=>[]};
  vm.createContext(mock);
  vm.runInContext(raw.slice(inicio,fim)+'\nthis.questionar=perguntasEntrevista;',mock);
  const regionais=['cervical','cefaleia','atm','ombro','lombar','joelho','quadril','tornozelo_pe','cotovelo','punho_mao','coluna_toracica'];

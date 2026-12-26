@@ -150,6 +150,7 @@ jobs:
           node tests/clinical_evidence_integration.test.cjs
           node tests/clinical_canela_anatomy.test.cjs
           node tests/radar_teia.test.cjs
+          node tests/entrevista_cobertura.test.cjs
           node tests/radar_armadilhas.test.cjs
           node tests/radar_rodadas_dez2026.test.cjs
           node tests/radar_quebra_dez2026.test.cjs
@@ -184,6 +185,7 @@ jobs:
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/report_print_fidelity.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/interface_audit_regression.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/ks_motion.test.cjs
+          JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/evaluation_fio_tres_etapas.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/agenda_atualizacao_automatica.test.cjs
           PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" REPORT_PRINT_OUTPUT="$RUNNER_TEMP/kinesys-print-evidence" node tests/report_print_browser.test.cjs
           PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" node tests/radar_mobile_interview.test.cjs
