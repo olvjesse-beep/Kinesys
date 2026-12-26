@@ -22,7 +22,12 @@ assert(script.includes("adicionarDetalhe('Novo sinal de alerta',detalhes.novoAle
 assert(script.includes('montarRelatoEvolucaoParaExibicao(evo)'), 'o histórico precisa reconstruir o resumo a partir dos dados persistidos');
 assert(script.includes("document.getElementById('eva_slider_evo').value=e.eva??0"), 'EVA precisa voltar ao editar uma evolução');
 assert(script.includes('const d=e.dadosEstruturados||{},r=d.respostaCarga||{}'), 'estado e resposta à carga precisam voltar ao editar');
-assert(script.includes('mudancasDetalhes:e.dadosEstruturados?.mudancasDetalhes||null'), 'relatórios precisam receber os quatro relatos estruturados');
+// Os relatórios passaram a ser montados pelo prontuário (26/12/2026); os quatro relatos continuam obrigatórios neles.
+const relatorio = fs.readFileSync(path.join(root, 'src/reports/relatorio_prontuario-1.0.0.js'), 'utf8');
+assert(relatorio.includes('det=d.mudancasDetalhes||{}'), 'relatórios precisam receber os quatro relatos estruturados');
+for (const chave of ['novoExame', 'novaIntercorrencia', 'mudancaMedicacao', 'novoAlerta']) {
+  assert(relatorio.includes(`['${chave}',`), `relatórios precisam descrever ${chave}`);
+}
 
 assert(design.includes("historico.className='btn-secondary ks-evo-history-action'"), 'botão de histórico precisa usar o padrão secundário KineSys');
 assert(!html.includes('id="evo_mudancas"'), 'campo genérico legado não pode continuar renderizado');

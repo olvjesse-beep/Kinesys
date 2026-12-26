@@ -36,7 +36,7 @@ const KineSysLogin = (() => {
         const roleGroup=el('login_funcao')?.closest('.input-group');
         if(roleGroup)roleGroup.hidden=true;
         const intro=document.querySelector('.ks-access-intro > p');
-        if(intro)intro.textContent='Entre com sua conta. O KineSys libera somente os perfis realmente vinculados ao seu e-mail.';
+        if(intro)intro.textContent='Entre com o e-mail vinculado ao seu perfil.';
         const note=document.querySelector('.ks-access-note');
         if(note)note.textContent='Se sua conta possui mais de um vínculo, você escolhe o perfil depois que o e-mail e a senha forem confirmados.';
         el('login_acesso_titulo').textContent='Acesso ao KineSys';

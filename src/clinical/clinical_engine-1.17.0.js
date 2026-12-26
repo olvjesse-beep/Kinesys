@@ -90,8 +90,37 @@
         if(Number(estado.resultadosSchemaVersion||0)>=2)return estado.resultados[estavel] ?? '';
         return estado.resultados[estavel] ?? estado.resultados[legado] ?? '';
     }
-    function gravarAchado232(estado,grupo,item,indice,valor){
+    /* Teste que reúne achados (26/12/2026): cada achado tem resultado próprio e o conjunto segue contando como um critério só.
+       A chave do teste não muda; avaliações salvas antes continuam com o resultado do conjunto. */
+    const temCriterioProprio=id=>typeof KINESYS_META_CRITERIOS_2!=='undefined'&&!!KINESYS_META_CRITERIOS_2[id];
+    const partesDoTeste=teste=>window.KineSysExamePartes?.testes[String(teste||'')]||[];
+    const chaveParte=(grupo,item,teste,nome)=>`parte::${chaveAchadoEstavel232(grupo,item,teste)}::${slug232(nome)}`;
+    const valorParte=(estado,grupo,item,teste,nome)=>estado.resultados[chaveParte(grupo,item,teste,nome)]||'';
+    function partesRegistradas(estado,grupo,item,teste){
+        return partesDoTeste(teste).map(nome=>({texto:nome,resultado:valorParte(estado,grupo,item,teste,nome)})).filter(p=>p.resultado);
+    }
+    function gravarParte(estado,grupo,item,indice,nome,valor){
+        const teste=(item.testes||[])[indice]||'',chave=chaveParte(grupo,item,teste,nome);
+        if(valor)estado.resultados[chave]=valor;else delete estado.resultados[chave];
+        const respostas=partesDoTeste(teste).map(n=>valorParte(estado,grupo,item,teste,n));
+        gravarAchado232(estado,grupo,item,indice,window.KineSysExamePartes.resumir(teste,respostas,Number(item.limiar)>0||!!item.regraConfirmacao||temCriterioProprio(item.id)),true);
+    }
+    // Uma linha por achado, com o mesmo seletor do teste simples.
+    function linhasDosAchados(estado,grupo,item,indice,criarLinha,aoMudar){
+        const teste=(item.testes||[])[indice]||'';
+        return partesDoTeste(teste).map(nome=>{
+            const {linha,select}=criarLinha(nome,valorParte(estado,grupo,item,teste,nome));
+            linha.classList.add('ks-achado-parte');select.dataset.parte=nome;select.setAttribute('aria-label',nome);
+            select.addEventListener('change',()=>{gravarParte(estado,grupo,item,indice,nome,select.value);aoMudar(select);});
+            return linha;
+        });
+    }
+    // O seletor do conjunto só aparece quando há resultado antigo dado ao teste inteiro.
+    const soConjunto=(estado,grupo,item,i)=>!!valorAchado232(estado,grupo,item,i)&&!partesRegistradas(estado,grupo,item,item.testes[i]).length;
+    function gravarAchado232(estado,grupo,item,indice,valor,porPartes=false){
         const teste=(item.testes||[])[indice]||'', estavel=chaveAchadoEstavel232(grupo,item,teste), legado=`${grupo}::${item.id}::${indice}`;
+        // Um resultado dado ao teste inteiro substitui o que havia por achado.
+        if(!porPartes)partesDoTeste(teste).forEach(nome=>delete estado.resultados[chaveParte(grupo,item,teste,nome)]);
         if(valor){estado.resultados[estavel]=valor;estado.resultados[legado]=valor;}
         else{delete estado.resultados[estavel];delete estado.resultados[legado];}
         estado.exameContextFingerprint=String(window.fingerprintContextoExameKineSys?.()||'');
@@ -653,13 +682,13 @@
 
     function construirPainelDirecao(contexto){
         const selected=regioesSelecionadas(),box=document.createElement('section');box.className='ks-direction-panel';
-        const head=document.createElement('div');head.className='ks-direction-head';head.innerHTML='<div><span class="ks-kicker">DIREÇÃO CLÍNICA ASSISTIDA</span><strong>O que vale investigar agora?</strong><p>O motor organiza pistas e próximos passos. Você decide quais eixos fazem sentido para este paciente.</p></div>';box.appendChild(head);
+        const head=document.createElement('div');head.className='ks-direction-head';head.innerHTML='<div><span class="ks-kicker">Direção clínica assistida</span><strong>O que vale investigar agora?</strong><p>O motor organiza pistas e próximos passos. Você decide quais eixos fazem sentido para este paciente.</p></div>';box.appendChild(head);
         if(selected.length){
             const grid=document.createElement('div');grid.className='ks-direction-regions';
             selected.forEach(id=>{
                 const est=window.obterEstadoRegiao(id),ativas=rotasSelecionadasEstado(est),item=document.createElement('div');item.className='ks-direction-region';
                 const nomes=ativas.map(x=>rotaParaRegiao(id,x)?.nome||x);
-                item.innerHTML=`<span class="ks-kicker">REGIÃO</span><strong>${escapeHTML(BANCO_MAPEAMENTO_CLINICO[id].nome)}</strong><span>${nomes.length?escapeHTML(nomes.join(' · ')):'Investigação em aberto'}</span>`;
+                item.innerHTML=`<span class="ks-kicker">Região</span><strong>${escapeHTML(BANCO_MAPEAMENTO_CLINICO[id].nome)}</strong><span>${nomes.length?escapeHTML(nomes.join(' · ')):'Investigação em aberto'}</span>`;
                 grid.appendChild(item);
             });box.appendChild(grid);
         }else{
@@ -818,19 +847,37 @@
             const rotulo=document.createElement('small');rotulo.textContent=' · '+(motor?.rotulosNatureza?.[tipo]||'Verificação');span.appendChild(rotulo);
             const discriminativo=discriminativos.find(t=>removerAcentos(t.texto)===removerAcentos(teste));
             if(discriminativo){span.title=discriminativo.motivoPriorizacao;const motivo=document.createElement('small');motivo.textContent=' · Diferencia hipóteses';span.appendChild(motivo);}
-            const select=document.createElement('select');select.className='teste-resultado-select';select.dataset.regiao=idRegiao;select.dataset.grupo=grupo;select.dataset.item=item.id;select.dataset.indice=i;
-            [['',contextual?'— Registrar informação —':'— Registrar achado —'],['positivo',contextual?'Presente / concordante':'Positivo'],['negativo',contextual?'Ausente / discordante':'Negativo'],['inconclusivo','Inconclusivo'],['nao_realizado','Não avaliado'],['nao_aplicavel','Não se aplica']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===atual)o.selected=true;select.appendChild(o);});
-            atualizarClasseSelectResultado(select);
-            select.addEventListener('change',()=>{gravarAchado232(estado,grupo,item,i,select.value);marcarFerramentaInvestigada232(estado,grupo,item);atualizarDirecaoPeloExame232(idRegiao,grupo,item);atualizarClasseSelectResultado(select);window.KineSysMotorClinico3?.atualizar?.(true);agendarAutosaveKineSys();renderizarMapeamentoRegioes();});
-            linha.append(span,select);(contextual?gruposContextuais:div).appendChild(linha);
+            const criarSelect=valor=>{const select=document.createElement('select');select.className='teste-resultado-select';select.dataset.regiao=idRegiao;select.dataset.grupo=grupo;select.dataset.item=item.id;select.dataset.indice=i;
+            [['',contextual?'— Registrar informação —':'— Registrar achado —'],['positivo',contextual?'Presente / concordante':'Positivo'],['negativo',contextual?'Ausente / discordante':'Negativo'],['inconclusivo','Inconclusivo'],['nao_realizado','Não avaliado'],['nao_aplicavel','Não se aplica']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===valor)o.selected=true;select.appendChild(o);});
+            atualizarClasseSelectResultado(select);return select;};
+            const aoMudar=select=>{marcarFerramentaInvestigada232(estado,grupo,item);atualizarDirecaoPeloExame232(idRegiao,grupo,item);atualizarClasseSelectResultado(select);window.KineSysMotorClinico3?.atualizar?.(true);agendarAutosaveKineSys();renderizarMapeamentoRegioes();};
+            const destino=contextual?gruposContextuais:div,partes=partesDoTeste(teste);linha.appendChild(span);destino.appendChild(linha);
+            if(!partes.length||soConjunto(estado,grupo,item,i)){const select=criarSelect(atual);select.addEventListener('change',()=>{gravarAchado232(estado,grupo,item,i,select.value);aoMudar(select);});linha.appendChild(select);}
+            if(partes.length){
+                linha.classList.add('ks-achado-conjunto');
+                destino.append(...linhasDosAchados(estado,grupo,item,i,(nome,valor)=>{const parte=document.createElement('div'),texto=document.createElement('span'),select=criarSelect(valor);parte.className='teste-linha';texto.textContent=nome;parte.append(texto,select);return {linha:parte,select};},aoMudar));
+            }
         });
         if(fisicos.length>4){
             const btn=document.createElement('button');btn.type='button';btn.className='cluster-info-link ks-expand-tests';btn.textContent=expanded?`Mostrar somente achados prioritários`:`Mostrar todos os ${fisicos.length} achados`;
             btn.addEventListener('click',()=>{estado.testesExpandidos[expandKey]=!expanded;renderizarMapeamentoRegioes();});div.appendChild(btn);
         }
+        // O que a entrevista já respondeu sobre esta hipótese: apoio à leitura; nenhum critério é marcado sozinho.
+        const daTeia=motor?.evidenciasDaTeia?.(idRegiao,item.id);
+        if(daTeia&&(daTeia.favor.length||daTeia.contra.length)){
+            const fio=document.createElement('div');fio.className='ks-fio-anamnese';
+            [['A favor na anamnese',daTeia.favor,'favor'],['Contra na anamnese',daTeia.contra,'contra']].forEach(([titulo,lista,tipo])=>{
+                if(!lista.length)return;
+                const bloco=document.createElement('div');bloco.className='is-'+tipo;
+                const rotulo=document.createElement('strong');rotulo.textContent=titulo;const ul=document.createElement('ul');
+                lista.forEach(r=>{const li=document.createElement('li');li.textContent=r.resposta;li.title=r.pergunta;ul.appendChild(li);});
+                bloco.append(rotulo,ul);fio.appendChild(bloco);
+            });
+            div.insertBefore(fio,sub.nextSibling);
+        }
         if(contextuais.length)div.appendChild(gruposContextuais);
         const ver=document.createElement('div');ver.className='cluster-veredito '+status;
-        ver.textContent=status==='positivo'?'Achados compatíveis com esta ferramenta de investigação; não estabelece diagnóstico.':status==='negativo'?'Achados não sustentam esta ferramenta de investigação.':status==='inconclusivo'?'Inconclusivo com os dados atuais.':'Sem dados suficientes para orientar este eixo.';
+        ver.textContent=status==='positivo'?'Achados compatíveis com esta hipótese.':status==='negativo'?'Achados não sustentam esta hipótese.':status==='inconclusivo'?'Inconclusivo com os dados atuais.':'Dados insuficientes.';
         div.appendChild(ver);return div;
     };
 
@@ -854,13 +901,13 @@
 
     function construirStatusFenotipo(idRegiao,fen){
         const box=document.createElement('div');box.className='ks-direction-chosen fenotipo';
-        box.innerHTML=`<div><span class="ks-kicker">DIREÇÃO CLÍNICA ESCOLHIDA</span><strong>${escapeHTML(fen.nome)}</strong><p>${escapeHTML(fen.texto||'Fenótipo operacional usado como direção do exame, mantendo a etiologia específica aberta.')}</p></div>`;
+        box.innerHTML=`<div><span class="ks-kicker">Direção clínica escolhida</span><strong>${escapeHTML(fen.nome)}</strong><p>${escapeHTML(fen.texto||'Fenótipo operacional usado como direção do exame, mantendo a etiologia específica aberta.')}</p></div>`;
         const b=document.createElement('button');b.type='button';b.className='btn-secondary';b.textContent='Abrir biblioteca específica';b.addEventListener('click',()=>{const e=window.obterEstadoRegiao(idRegiao);e.modoDirecao='auto';e.incertezaEspecifica=false;e.incertezaClinicaAceita=false;renderizarMapeamentoRegioes();});box.appendChild(b);return box;
     }
 
     function construirStatusIndeterminado(idRegiao){
         const box=document.createElement('div');box.className='ks-direction-chosen indeterminado';
-        box.innerHTML='<div><span class="ks-kicker">DIREÇÃO CLÍNICA ESCOLHIDA</span><strong>Investigação sem condição específica selecionada</strong><p>Incerteza explicitamente documentada. O plano pode ser orientado por sintomas, função, resposta à carga e reavaliação.</p></div>';
+        box.innerHTML='<div><span class="ks-kicker">Direção clínica escolhida</span><strong>Investigação sem condição específica selecionada</strong><p>Incerteza explicitamente documentada. O plano pode ser orientado por sintomas, função, resposta à carga e reavaliação.</p></div>';
         const b=document.createElement('button');b.type='button';b.className='btn-secondary';b.textContent='Reabrir investigação';b.addEventListener('click',()=>{const e=window.obterEstadoRegiao(idRegiao);e.modoDirecao='auto';e.incertezaClinicaAceita=false;renderizarMapeamentoRegioes();});box.appendChild(b);return box;
     }
 
@@ -940,15 +987,22 @@
     }
     function textoStatusModal232(status){return status==='positivo'?'Achados compatíveis registrados':status==='negativo'?'Achados atuais não sustentam este eixo':status==='inconclusivo'?'Resultado inconclusivo':'Ainda sem dados suficientes';}
     function criarResultadoModal232(idRegiao,entry,index){
-        const estado=window.obterEstadoRegiao(idRegiao),atual=valorAchado232(estado,entry.grupo,entry.item,index)||'',select=document.createElement('select');select.className='ks-modal-result';select.setAttribute('aria-label','Resultado do achado '+(index+1));
+        const estado=window.obterEstadoRegiao(idRegiao),select=seletorModal(valorAchado232(estado,entry.grupo,entry.item,index)||'');select.setAttribute('aria-label','Resultado do achado '+(index+1));
+        select.addEventListener('change',()=>{gravarAchado232(estado,entry.grupo,entry.item,index,select.value);aoMudarModal(idRegiao,entry,estado);});
+        return select;
+    }
+    function aoMudarModal(idRegiao,entry,estado){marcarFerramentaInvestigada232(estado,entry.grupo,entry.item);atualizarDirecaoPeloExame232(idRegiao,entry.grupo,entry.item);window.KineSysMotorClinico3?.atualizar?.(true);agendarAutosaveKineSys();renderizarMapeamentoRegioes();renderizarModalInvestigacao232();}
+    function seletorModal(atual){
+        const select=document.createElement('select');select.className='ks-modal-result';
         [['','— Registrar achado —'],['positivo','Positivo'],['negativo','Negativo'],['inconclusivo','Inconclusivo'],['nao_realizado','Não avaliado'],['nao_aplicavel','Não se aplica']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.selected=v===atual;select.appendChild(o);});
-        atualizarClasseSelectResultado(select);select.addEventListener('change',()=>{gravarAchado232(estado,entry.grupo,entry.item,index,select.value);marcarFerramentaInvestigada232(estado,entry.grupo,entry.item);atualizarDirecaoPeloExame232(idRegiao,entry.grupo,entry.item);window.KineSysMotorClinico3?.atualizar?.(true);agendarAutosaveKineSys();renderizarMapeamentoRegioes();renderizarModalInvestigacao232();});
+        atualizarClasseSelectResultado(select);
         return select;
     }
     function renderizarTestesModal232(idRegiao,entry,holder){
         const estado=window.obterEstadoRegiao(idRegiao),testes=entry.item.testes||[],ordem=[...testes.map((_,i)=>i).filter(i=>!!valorAchado232(estado,entry.grupo,entry.item,i)),...testes.map((_,i)=>i)].filter((i,n,a)=>a.indexOf(i)===n),visiveis=modalInvestigacao232.mostrarTodosTestes?ordem:ordem.slice(0,4);
         const note=document.createElement('p');note.className='ks-modal-note';note.textContent='O resultado informa a investigação e não confirma diagnóstico.';holder.appendChild(note);
-        const list=document.createElement('div');list.className='ks-modal-test-list';visiveis.forEach(i=>{const row=document.createElement('div');row.className='ks-modal-test-row';const text=document.createElement('span');text.textContent=testes[i];row.append(text,criarResultadoModal232(idRegiao,entry,i));list.appendChild(row);});holder.appendChild(list);
+        const list=document.createElement('div');list.className='ks-modal-test-list';visiveis.forEach(i=>{const row=document.createElement('div');row.className='ks-modal-test-row';const text=document.createElement('span');text.textContent=testes[i];row.appendChild(text);const partes=partesDoTeste(testes[i]);if(!partes.length||soConjunto(estado,entry.grupo,entry.item,i))row.appendChild(criarResultadoModal232(idRegiao,entry,i));list.appendChild(row);
+            if(partes.length){row.classList.add('ks-achado-conjunto');list.append(...linhasDosAchados(estado,entry.grupo,entry.item,i,(nome,valor)=>{const linha=document.createElement('div'),texto=document.createElement('span'),select=seletorModal(valor);linha.className='ks-modal-test-row';texto.textContent=nome;linha.append(texto,select);return {linha,select};},()=>aoMudarModal(idRegiao,entry,estado)));}});holder.appendChild(list);
         if(ordem.length>4){const more=document.createElement('button');more.type='button';more.className='ks-modal-inline-action';more.textContent=modalInvestigacao232.mostrarTodosTestes?'Mostrar somente os prioritários':`Ver todos os ${testes.length} achados`;more.addEventListener('click',()=>{modalInvestigacao232.mostrarTodosTestes=!modalInvestigacao232.mostrarTodosTestes;renderizarModalInvestigacao232();});holder.appendChild(more);}
         const status=statusHipoteseKineSys(idRegiao,entry),ver=document.createElement('div');ver.className='ks-modal-status '+status;ver.textContent=textoStatusModal232(status);holder.appendChild(ver);
         const actions=document.createElement('div');actions.className='ks-modal-item-actions';const choose=document.createElement('button');choose.type='button';choose.className='btn-primary';choose.textContent='Aprovar hipótese';choose.addEventListener('click',()=>{selecionarDirecaoHipotese(idRegiao,entry);fecharModalInvestigacao232();});actions.appendChild(choose);holder.appendChild(actions);
@@ -971,14 +1025,14 @@
 
     function construirRotasRegiao(idRegiao,contexto,estado){
         const wrap=document.createElement('section');wrap.className='ks-route-wrap';const ativas=rotasSelecionadasEstado(estado),sugestoes=sugerirRotasRegiao(idRegiao,contexto);
-        const head=document.createElement('div');head.className='ks-route-head';const copy=document.createElement('div');copy.innerHTML='<span class="ks-kicker">PRÓXIMO PASSO</span><strong>O que vale examinar agora?</strong><p>Abra somente as rotas necessárias para organizar a investigação.</p>';const open=document.createElement('button');open.type='button';open.className='btn-secondary ks-open-investigation';open.textContent=`Rotas de exame (${sugestoes.length})`;open.addEventListener('click',()=>abrirModalInvestigacao232(idRegiao,'rotas',open));head.append(copy,open);wrap.appendChild(head);
+        const head=document.createElement('div');head.className='ks-route-head';const copy=document.createElement('div');copy.innerHTML='<span class="ks-kicker">Próximo passo</span><strong>O que vale examinar agora?</strong><p></p>';const open=document.createElement('button');open.type='button';open.className='btn-secondary ks-open-investigation';open.textContent=`Rotas de exame (${sugestoes.length})`;open.addEventListener('click',()=>abrirModalInvestigacao232(idRegiao,'rotas',open));head.append(copy,open);wrap.appendChild(head);
         if(ativas.length){const selected=document.createElement('div');selected.className='ks-selected-routes';const label=document.createElement('span');label.textContent='Selecionadas';selected.appendChild(label);ativas.forEach(id=>{const rota=rotaParaRegiao(idRegiao,id);if(!rota)return;const chip=document.createElement('span');chip.className='ks-selected-route';chip.textContent=rota.nome;selected.appendChild(chip);});wrap.appendChild(selected);}
         return wrap;
     }
 
     function construirFerramentasEspecificas(idRegiao,contexto,estado){
         const catalogo=catalogoRegiao232(idRegiao);if(!catalogo.length)return null;const candidatos=ordenarHipotesesRegiaoKineSys(idRegiao,contexto),wrap=document.createElement('section');wrap.className='ks-investigation-actions';
-        const head=document.createElement('div');head.className='ks-investigation-actions-head';head.innerHTML='<div><span class="ks-kicker">ABRIR QUANDO PRECISAR</span><strong>Conteúdo de investigação</strong><p>Escolha uma categoria. Os detalhes ficam em uma janela única para preservar o foco.</p></div>';wrap.appendChild(head);
+        const head=document.createElement('div');head.className='ks-investigation-actions-head';head.innerHTML='<div><span class="ks-kicker">Abrir quando precisar</span><strong>Conteúdo de investigação</strong><p></p></div>';wrap.appendChild(head);
         const grid=document.createElement('div');grid.className='ks-investigation-actions-grid';const configs=[['clusters','Clusters',candidatos.filter(c=>c.grupo==='cluster').length],['diferenciais','Sinais diferenciais',candidatos.filter(c=>c.grupo==='diferencial').length],['testes','Testes prioritários',Math.min(6,candidatos.length)],['catalogo','Biblioteca completa',catalogo.length]];
         configs.forEach(([cat,label,count])=>{const b=document.createElement('button');b.type='button';b.className='ks-investigation-action';b.disabled=!count;b.innerHTML=`<span>${escapeHTML(label)}</span><small>${count?`${count} opção(ões)`:'Sem itens disponíveis'}</small><b> abrir</b>`;b.addEventListener('click',()=>abrirModalInvestigacao232(idRegiao,cat,b));grid.appendChild(b);});wrap.appendChild(grid);return wrap;
     }
@@ -1001,18 +1055,22 @@
         const candidatos=hipotesesDoRadarParaExame232(idRegiao,contexto,estado);
         const secao=document.createElement('section');secao.className='ks-suggested-hypotheses';
         const cabecalho=document.createElement('div');cabecalho.className='ks-investigation-actions-head';
-        cabecalho.innerHTML='<div><span class="ks-kicker">SUGESTÕES DO RADAR KINESYS</span><strong>Hipóteses e testes indicados pela anamnese</strong><p>Registre cada achado como positivo, negativo ou inconclusivo. O relatório é atualizado a partir destes resultados.</p></div>';
+        cabecalho.innerHTML='<div><span class="ks-kicker">Hipóteses e testes</span><strong>Hipóteses e testes indicados pela anamnese</strong><p></p></div>';
         secao.appendChild(cabecalho);
         if(!candidatos.length){
             const vazio=document.createElement('div');vazio.className='ks-exam-empty';vazio.innerHTML='<strong>Nenhuma hipótese automática disponível</strong><span>Adicione uma hipótese do banco clínico para continuar a investigação.</span>';secao.appendChild(vazio);
         }
+        // A hipótese que lidera a teia já chega aberta; recolher continua sendo escolha do profissional.
+        const lider=window.KineSysMotorClinico3?.teia?.(window.KineSysMotorClinico3.ultimoPlano)?.find(t=>t.regiaoId===idRegiao)?.ranking?.[0]?.id;
+        const abrir=!Object.keys(estado.testesExpandidos).some(k=>k.startsWith('hipotese::'))&&candidatos.find(c=>c.item.id===lider);
+        if(abrir)estado.testesExpandidos[`hipotese::${chaveHipoteseKineSys(abrir)}`]=true;
         candidatos.forEach(candidato=>{
             const chave=chaveHipoteseKineSys(candidato),status=statusHipoteseKineSys(idRegiao,candidato);
             const expandKey=`hipotese::${chave}`,expandida=!!estado.testesExpandidos[expandKey],aprovada=estado.modoDirecao==='hipotese'&&estado.hipotesePrincipalAtiva===chave;
-            const envoltorio=document.createElement('article');envoltorio.className='differential-active ks-hypothesis-container'+(expandida?' is-expanded':'')+(aprovada?' is-approved':'');
+            const envoltorio=document.createElement('article');envoltorio.className='differential-active ks-hypothesis-container'+(expandida?' is-expanded':'')+(aprovada?' is-approved':'');envoltorio.dataset.hipotese=candidato.item.id;
             const cabeca=document.createElement('div');cabeca.className='ks-hypothesis-summary';cabeca.setAttribute('role','group');
             const identidade=document.createElement('div');identidade.className='ks-hypothesis-identity';
-            const nome=document.createElement('strong');nome.textContent=String(candidato.item.nome||'').replace(/\s*[\u2014-]\s*cluster de exame\s*$/i,'');
+            const nome=document.createElement('strong');nome.textContent=String(candidato.item.nome||'').replace(/\s*[\u2014-]\s*(?:cluster de exame|hipótese clínica|padrão clínico)\s*$/i,'');
             const situacao=document.createElement('span');situacao.className='ks-hypothesis-status '+status;situacao.textContent=aprovada?'Hipótese aprovada':status==='positivo'?'Achados positivos':status==='negativo'?'Achados negativos':status==='inconclusivo'?'Achados inconclusivos':'Aguardando testes';
             const exameRadar=(window.KineSysMotorClinico3?.ultimoPlano?.hipoteses||[]).find(h=>h.regiaoId===idRegiao&&h.id===candidato.item.id&&h.grupo===candidato.grupo)?.exameAtual;
             if(exameRadar?.respondidos)situacao.textContent=(aprovada?'Hipótese aprovada · ':'')+exameRadar.rotulo+` · ${exameRadar.respondidos}/${exameRadar.total} avaliados`;
@@ -1045,6 +1103,20 @@
         return card;
     };
 
+    // Painel da etapa 2 → cartão da hipótese: abre os testes dela sem aprovar nem marcar nada.
+    window.examinarHipoteseKineSys=function(idRegiao,idHipotese){
+        const estado=window.obterEstadoRegiao(idRegiao),candidato=catalogoRegiao232(idRegiao).find(c=>c.item.id===idHipotese);
+        if(!estado||!candidato)return false;
+        window.definirRegiaoAtivaAvaliacaoKineSys?.(idRegiao);
+        estado.testesExpandidos[`hipotese::${chaveHipoteseKineSys(candidato)}`]=true;
+        renderizarMapeamentoRegioes();
+        const cartao=Array.from(document.querySelectorAll('#container_clusters_regioes .ks-hypothesis-container')).find(c=>c.dataset.hipotese===idHipotese);
+        if(!cartao){abrirModalInvestigacao232(idRegiao,'catalogo',document.activeElement);return false;}
+        cartao.scrollIntoView?.({block:'start',behavior:'smooth'});
+        cartao.querySelector('.ks-hypothesis-chevron')?.focus({preventScroll:true});
+        return true;
+    };
+
     function selecionarDirecaoFenotipoSilencioso(estado,fen){
         estado.modoDirecao='fenotipo';estado.fenotipoOperacional=fen;estado.incertezaEspecifica=true;estado.incertezaClinicaAceita=false;estado.incertezaClinicaMotivo='rota_pos_operatoria';estado.hipotesePrincipalAtiva=null;estado.idClusterSuspeitaEscolhido=null;estado.diferencialAtivo=null;
     }
@@ -1069,6 +1141,8 @@
         // A revisão permanece obrigatória, mas sua ação pertence ao Relatório, não à etapa 2.
         atualizarRevisaoSegurancaNoRelatorio(contexto);
         window.KineSysExameLivre?.atualizarOpcoes();
+        window.KineSysMotorClinico3?.atualizarPainelExame?.();
+        window.KineSysFuncionalPlano?.renderizar?.();
         regioes.forEach(id=>{window.obterEstadoRegiao(id).ferramentaScrollPendente='';});
     };
 
@@ -1144,7 +1218,7 @@
         return regioesParaSintese().flatMap(id=>catalogoRegiao232(id).map(entry=>{
             const estado=window.obterEstadoRegiao(id),a=analisarRespostasItem(estado,entry.grupo,entry.item);
             if(!a.respondidos)return null;
-            return {regiaoId:id,regiao:BANCO_MAPEAMENTO_CLINICO[id].nome,id:entry.item.id,grupo:entry.grupo,nome:entry.item.nome,status:statusHipoteseKineSys(id,entry),completo:a.respostas.length>0&&a.decisivos===a.respostas.length,achados:(entry.item.testes||[]).map((texto,i)=>({texto,resultado:a.respostas[i]||'nao_avaliado'}))};
+            return {regiaoId:id,regiao:BANCO_MAPEAMENTO_CLINICO[id].nome,id:entry.item.id,grupo:entry.grupo,nome:entry.item.nome,status:statusHipoteseKineSys(id,entry),completo:a.respostas.length>0&&a.decisivos===a.respostas.length,achados:(entry.item.testes||[]).map((texto,i)=>{const partes=partesRegistradas(estado,entry.grupo,entry.item,texto);return {texto,resultado:a.respostas[i]||'nao_avaliado',...(partes.length?{partes}:{})};})};
         }).filter(Boolean));
     };
 

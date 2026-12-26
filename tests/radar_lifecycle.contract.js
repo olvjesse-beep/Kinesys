@@ -176,7 +176,7 @@ const cardStart=engineSource.indexOf('window.construirCardTestes = function');
 const cardEnd=engineSource.indexOf('window.construirCabecalhoHipotese = function',cardStart);
 assert.ok(cardStart>=0&&cardEnd>cardStart);
 function elemento(tag){return {tag,dataset:{},children:[],appendChild(c){this.children.push(c);},append(...c){this.children.push(...c);},addEventListener(){}};}
-const cardEnv={window:{KineSysMotorClinico3:real.KineSysMotorClinico3,obterEstadoRegiao:()=>({testesExpandidos:{}})},document:{createElement:elemento},obterMetaCriteriosKineSys:()=>({essenciais:[0]}),calcularSuficienciaInvestigacaoKineSys:()=>({faltantes:[]}),valorAchado232:(_estado,_grupo,_item,i)=>i===0?'positivo':'',removerAcentos:s=>s,atualizarClasseSelectResultado(){}};
+const cardEnv={window:{KineSysMotorClinico3:real.KineSysMotorClinico3,obterEstadoRegiao:()=>({testesExpandidos:{}})},document:{createElement:elemento},obterMetaCriteriosKineSys:()=>({essenciais:[0]}),calcularSuficienciaInvestigacaoKineSys:()=>({faltantes:[]}),valorAchado232:(_estado,_grupo,_item,i)=>i===0?'positivo':'',partesDoTeste:()=>[],removerAcentos:s=>s,atualizarClasseSelectResultado(){}};
 vm.runInNewContext(engineSource.slice(cardStart,cardEnd),cardEnv);
 const card=cardEnv.window.construirCardTestes('joelho',{id:'meniscal_traumatica',nome:'Menisco',testes:['História de torção','McMurray','Alteração de reflexos','Ausência de outro diagnóstico mais provável']},'inconclusivo','cluster');
 const examRows=card.children.filter(c=>c.className==='teste-linha');
@@ -358,7 +358,7 @@ console.log('Scientific library integration: eight patterns + negation, family a
  assert(inicio>=0&&fim>inicio,'catálogo regional deve permanecer no Motor 3');
  const mock={arr:x=>Array.isArray(x)?x:[],uniq:x=>[...new Set(x)],n:x=>String(x||'').toLowerCase(),
    window:{KineSysContextoAnamnese:{respostasRadar:()=>[]}},
-   document:{getElementById:()=>null},hmaAtual:()=>''};
+   document:{getElementById:()=>null},hmaAtual:()=>'',respostasEntrevista:()=>[]};
  vm.createContext(mock);
  vm.runInContext(raw.slice(inicio,fim)+'\nthis.questionar=perguntasEntrevista;',mock);
  const regionais=['cervical','cefaleia','atm','ombro','lombar','joelho','quadril','tornozelo_pe','cotovelo','punho_mao','coluna_toracica'];

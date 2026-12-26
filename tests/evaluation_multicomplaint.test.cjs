@@ -18,7 +18,7 @@ caso('duas hipóteses na mesma região conservam testes e limites próprios',()=
  {regiaoId:'cervical',regiao:'Coluna cervical',id:'hipotese_b',nome:'Hipótese sintética B',achados:[{texto:'Teste exclusivo B1',resultado:'negativo'},{texto:'Teste exclusivo B2',resultado:'negativo'}]}];
  const r=t.render(),cs=r.semantica.correlacoes;
  assert.equal(cs.length,2);assert(cs[0].resultados.every(x=>x.eixoId==='radiculopatia_cervical'));assert(cs[1].resultados.every(x=>x.eixoId==='hipotese_b'));
- assert(r.texto.includes('radiculopatia cervical'));assert(r.texto.includes('hipótese sintética B'));assert(r.texto.includes('reduziram o suporte')||r.texto.includes('não ofereceu suporte'));
+ assert(r.texto.includes('radiculopatia cervical'));assert(r.texto.includes('hipótese sintética B'));assert(r.texto.includes('reduzem o suporte')||r.texto.includes('não dão suporte'));
  const sinteses=r.semantica.fatos.filter(f=>f.tipo==='sintese');assert.equal(sinteses.length,2);
  for(const edge of r.semantica.relacoes.filter(e=>e.tipo==='fundamenta_sintese_documental'))assert.equal(r.semantica.fatos.find(f=>f.id===edge.de).eixoId,edge.hipoteseId);
 });

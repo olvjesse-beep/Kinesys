@@ -181,7 +181,7 @@
   for(const [group,items] of Object.entries(data.gruposAnamnese||{}))if(items.length)add('gruposAnamnese.'+group,items,'selecao_estruturada');
   for(const type of ['medicamentos','cirurgias'])(data.complementos?.[type+'Itens']||[]).forEach((value,index)=>add('tags_'+type+'['+index+']',value,type==='medicamentos'?'medicamento_relatado':'procedimento_relatado'));
   for(const [group,state] of Object.entries(data.contextoAnamnese?.estados||{}))add('contextoAnamnese.estados.'+group,state,'estado_documental');
-  (data.achados||[]).forEach(e=>(e.achados||[]).forEach((a,index)=>add('mapeamento.'+(e.id||e.regiaoId)+'.'+index,a.texto,'exame_registrado',{resultado:a.resultado,regiaoId:e.regiaoId||'',eixoId:e.id||''})));
+  (data.achados||[]).forEach(e=>(e.achados||[]).flatMap(a=>a.partes?.length?a.partes:[a]).forEach((a,index)=>add('mapeamento.'+(e.id||e.regiaoId)+'.'+index,a.texto,'exame_registrado',{resultado:a.resultado,regiaoId:e.regiaoId||'',eixoId:e.id||''})));
   (data.exameLivre||[]).forEach(r=>add('clinicaEstruturada.exameLivre.'+r.id,r.texto,'exame_livre',{regiaoId:r.regiaoId||'',lado:r.lado||'',resultado:r.resultado||'descritivo',situacao:clone(r.situacao||{})}));
   if(data.funcional)add('clinicaEstruturada.funcional',data.funcional,'medidas_objetivos_plano');
   if(data.restricoes)add('restricoesPosOperatorias',data.restricoes,'restricoes_documentadas');

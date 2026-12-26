@@ -1,0 +1,32 @@
+/* KineSys · aba Relatórios: escolha do documento, partes e edição por seção. Superfície plana, linhas no lugar de caixas. */
+#tela_relatorio [hidden]{display:none!important}
+#tela_relatorio .ks-report-workspace{grid-template-columns:minmax(290px,360px) minmax(0,1fr)!important}
+#tela_relatorio fieldset{border:0;margin:0;padding:0;min-width:0}
+#tela_relatorio legend{padding:0;margin:0 0 6px;font-size:var(--kds-font-label);font-weight:700;color:var(--kds-text-secondary)}
+#tela_relatorio .rel-modelo{display:flex;align-items:center;gap:10px;margin:0;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:var(--kds-font-ui);font-weight:550;color:var(--kds-text);transition:background .15s}
+#tela_relatorio .rel-modelo:hover{background:var(--kds-surface-soft)}
+#tela_relatorio .rel-modelo:has(input:checked){background:var(--kds-accent-soft);font-weight:700}
+#tela_relatorio .rel-modelo input,#tela_relatorio .rel-secao-opcao input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--kds-accent)}
+#tela_relatorio .rel-modelo:has(input:focus-visible),#tela_relatorio .rel-secao-opcao:has(input:focus-visible){outline:2px solid var(--kds-accent);outline-offset:1px;border-radius:8px}
+#tela_relatorio .rel-secoes{margin:0 0 14px}
+#tela_relatorio .rel-secao-opcao{display:flex;align-items:center;gap:10px;margin:0;padding:6px 2px;cursor:pointer;font-size:var(--kds-font-ui);font-weight:500;color:var(--kds-text)}
+#tela_relatorio .rel-vazio{margin:4px 0;color:var(--kds-muted);font-size:var(--kds-font-label)}
+#tela_relatorio .rel-acoes{margin-top:14px;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#tela_relatorio .rel-doc-nome{margin:0 0 4px;font-size:var(--kds-font-heading-sm);color:var(--kds-text)}
+#tela_relatorio .rel-pendencias{margin:10px 0 0;padding:10px 12px 10px 28px;border-left:3px solid var(--kds-warning);background:var(--kds-warning-soft);font-size:var(--kds-font-label);color:var(--kds-text)}
+#tela_relatorio .rel-doc-secao{padding:16px 0 12px;border-bottom:1px solid var(--kds-line-soft)}
+#tela_relatorio .rel-doc-topo{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#tela_relatorio .rel-doc-titulo{flex:1;min-width:0;width:auto;min-height:36px;margin:0;padding:4px 8px 4px 0!important;border:1px solid transparent!important;border-radius:7px;background:transparent!important;box-shadow:none!important;font-size:var(--kds-font-ui);font-weight:720;color:var(--kds-text)}
+#tela_relatorio .rel-doc-titulo:hover,#tela_relatorio .rel-doc-titulo:focus{border-color:var(--kds-line)!important;padding-left:8px!important}
+#tela_relatorio .ks-report-official .rel-doc-secao textarea{display:block;width:100%;min-height:52px!important;margin:0;padding:10px 12px;resize:vertical;overflow:hidden;font-family:inherit!important;font-size:var(--kds-font-content);line-height:1.6;border-color:var(--kds-line-soft)!important;background:var(--kds-surface)!important;box-shadow:none!important}
+#tela_relatorio .rel-doc-remover{flex:none;min-height:32px;padding:0 9px;border:0;border-radius:7px;background:transparent;color:var(--kds-muted);font-size:var(--kds-font-label);font-weight:600;cursor:pointer}
+#tela_relatorio .rel-doc-remover:hover{color:var(--kds-danger);background:var(--kds-surface-soft)}
+#tela_relatorio .rel-doc-remover:focus-visible{outline:2px solid var(--kds-accent)}
+#tela_relatorio .rel-doc-quadro{overflow-x:auto;margin-bottom:8px}
+#tela_relatorio .rel-doc-quadro table{width:100%;border-collapse:collapse;font-size:var(--kds-font-label)}
+#tela_relatorio .rel-doc-quadro th,#tela_relatorio .rel-doc-quadro td{padding:8px 10px 8px 0;border-bottom:1px solid var(--kds-line-soft);text-align:left;vertical-align:top;background:transparent;color:var(--kds-text)}
+#tela_relatorio .rel-doc-quadro th{color:var(--kds-text-secondary);font-weight:700}
+#tela_relatorio .rel-doc-quadro .rel-doc-linha{width:34px;padding:2px 0;text-align:right}
+#tela_relatorio .rel-validacao{margin-top:12px;font-size:var(--kds-font-label);color:var(--kds-text-secondary)}
+@media(max-width:1100px){#tela_relatorio .ks-report-workspace{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:620px){#tela_relatorio .rel-doc-quadro table{min-width:460px}#tela_relatorio .rel-acoes>button{flex:1 1 100%}}

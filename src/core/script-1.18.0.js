@@ -1135,43 +1135,8 @@ async function carregarHistoricoEvolucao() {
    ========================================================================== */
 /* montarDocumentoComparecimento legado removido na v1.4 */
 
-/* ==========================================================================
-   2) RELATÓRIO FISIOTERAPÊUTICO — rascunho curto assistido por IA (Google Gemini)
-   ==========================================================================
-   ⚠️ AVISO DE SEGURANÇA — LEIA ANTES DE USAR COM PACIENTES REAIS:
-   Chamar a API do Gemini diretamente do navegador expõe a API_KEY a
-   qualquer pessoa que abrir o DevTools/Ctrl+U da página — exatamente o
-   mesmo problema já sinalizado para a chave do Supabase no topo deste
-   arquivo. Além disso, como esta chave foi colada em uma conversa de
-   chat, o mais seguro é você revogá-la/gerar uma nova no Google AI
-   Studio assim que possível e usar a nova chave só através de um backend
-   (um pequeno servidor seu que guarda a chave em segredo e repassa a
-   requisição). Deixei a chamada apontando "direto" para a API do Google
-   porque foi o que você pediu para prototipagem — troque para um proxy
-   próprio antes de usar com pacientes reais.
-   ========================================================================== */
-const GEMINI_CONFIG = {
-    // Ordem de tentativa. Se o modelo principal não estiver disponível para a conta,
-    // o KineSys tenta o fallback automaticamente.
-    modelos: ["gemini-3.6-flash", "gemini-2.5-flash"],
-    timeoutMs: 60000,
-    // 2.200 tokens eram insuficientes para relatórios médios/longos e podiam
-    // encerrar a resposta antes das seções finais. O KineSys agora também
-    // detecta MAX_TOKENS e continua automaticamente a geração.
-    maxOutputTokens: 5000,
-    maxContinuacoes: 2,
-    maxReparosEstrutura: 2,
-    edgeFunction: 'kinesys-relatorio'
-};
-// A chave do provedor nunca fica no navegador. A chamada de IA passa por uma
-// Supabase Edge Function autenticada, que guarda GEMINI_API_KEY em segredo.
-const API_KEY = '';
-
-/* gerarDocumentoComIA legado removido na v1.4 */
-
 // Monta o documento final para impressão a partir do texto do "Relatório
-// Oficial" — que pode ter vindo da IA e/ou sido editado manualmente pelo
-// profissional — sempre carimbando o rodapé de assinatura no final.
+// Oficial", editado ou não pelo profissional, sempre carimbando o rodapé de assinatura no final.
 /* função montarDocumentoIAParaImpressao substituída pelo Clinical Engine 1.4 */
 
 
@@ -2229,9 +2194,9 @@ function coletarRestricoesPosOperatorias(){return{ativo:!!document.getElementByI
 function atualizarVisibilidadeRestricoesPosOp(){const box=document.getElementById('posop_campos');if(box)box.style.display=document.getElementById('posop_ativo')?.checked?'block':'none';}
 function preencherRestricoesPosOperatorias(d={}){const mapa={posop_ativo:!!d.ativo,posop_procedimento:d.procedimento||'',posop_data_cirurgia:d.dataCirurgia||'',posop_carga:d.statusCarga||'',posop_ortese:d.ortese||'',posop_adm:d.restricaoADM||'',posop_proibicoes:d.proibicoes||'',posop_orientacoes:d.orientacoesCirurgiao||'',posop_retorno_medico:d.retornoMedico||'',posop_protocolo:d.protocoloDisponivel||'nao_informado',posop_obs:d.observacoes||''};Object.entries(mapa).forEach(([id,v])=>{const el=document.getElementById(id);if(!el)return;if(el.type==='checkbox')el.checked=!!v;else el.value=v;});atualizarVisibilidadeRestricoesPosOp();}
 let clinicaEstruturadaPreservada = {};
-function coletarClinicaEstruturada(){return{...JSON.parse(JSON.stringify(clinicaEstruturadaPreservada)),queixas:window.KineSysQueixasAvaliacao?.coletar()??clinicaEstruturadaPreservada.queixas??[],diagnosticoProfissional:document.getElementById('avaliacao_diagnostico_profissional')?.value.trim()||'',cirurgias:window.coletarCirurgiasAvaliacaoKineSys?.()||clinicaEstruturadaPreservada.cirurgias||[],medicamentos:window.coletarMedicamentosAvaliacaoKineSys?.()||clinicaEstruturadaPreservada.medicamentos||[],exameLivre:window.KineSysExameLivre?.coletar()||clinicaEstruturadaPreservada.exameLivre||null,contextoAnamnese:window.KineSysContextoAnamnese?.coletar()||clinicaEstruturadaPreservada.contextoAnamnese||null,restricoesPosOperatorias:coletarRestricoesPosOperatorias(),examesImagem:{descricao:document.getElementById('exames_imagem_descricao')?.value.trim()||'',fonte:document.getElementById('exames_imagem_fonte')?.value||'relato'},laudo:window.coletarLaudoAvaliacaoKineSys?.()||null};}
-function limparClinicaEstruturada(){clinicaEstruturadaPreservada={};window.KineSysQueixasAvaliacao?.preencher();window.preencherMedicamentosAvaliacaoKineSys?.([]);window.KineSysExameLivre?.preencher();window.KineSysContextoAnamnese?.preencher();window.preencherLaudoAvaliacaoKineSys?.(null);['lista_medidas_objetivas','lista_psfs','lista_outcomes','lista_objetivos_terapeuticos'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});['avaliacao_diagnostico_profissional','avaliacao_edicao_motivo','exames_imagem_descricao','plano_terapeutico','plano_frequencia','plano_criterios','criterios_alta','previsao_alta','posop_procedimento','posop_data_cirurgia','posop_ortese','posop_adm','posop_proibicoes','posop_orientacoes','posop_retorno_medico','posop_obs'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});const ativo=document.getElementById('posop_ativo');if(ativo)ativo.checked=false;const carga=document.getElementById('posop_carga');if(carga)carga.value='';const prot=document.getElementById('posop_protocolo');if(prot)prot.value='nao_informado';atualizarVisibilidadeRestricoesPosOp();atualizarPSFSMedia();}
-function preencherClinicaEstruturada(d={}){limparClinicaEstruturada();clinicaEstruturadaPreservada=JSON.parse(JSON.stringify(d||{}));window.KineSysQueixasAvaliacao?.preencher(d.queixas);const diagnostico=document.getElementById('avaliacao_diagnostico_profissional');if(diagnostico)diagnostico.value=d.diagnosticoProfissional||'';window.preencherCirurgiasAvaliacaoKineSys?.(d.cirurgias||[]);window.preencherMedicamentosAvaliacaoKineSys?.(d.medicamentos||[]);preencherRestricoesPosOperatorias(d.restricoesPosOperatorias||{});const imagem=d.examesImagem||{};const descricao=document.getElementById('exames_imagem_descricao');if(descricao)descricao.value=imagem.descricao||'';const fonte=document.getElementById('exames_imagem_fonte');if(fonte)fonte.value=imagem.descricao?(imagem.fonte==='laudo_conferido'?'laudo_conferido':'relato'):'';window.KineSysExameLivre?.preencher(d.exameLivre||null);window.preencherLaudoAvaliacaoKineSys?.(d.laudo||null);window.KineSysContextoAnamnese?.preencher(d.contextoAnamnese||{});}
+function coletarClinicaEstruturada(){return{...JSON.parse(JSON.stringify(clinicaEstruturadaPreservada)),queixas:window.KineSysQueixasAvaliacao?.coletar()??clinicaEstruturadaPreservada.queixas??[],diagnosticoProfissional:document.getElementById('avaliacao_diagnostico_profissional')?.value.trim()||'',cirurgias:window.coletarCirurgiasAvaliacaoKineSys?.()||clinicaEstruturadaPreservada.cirurgias||[],medicamentos:window.coletarMedicamentosAvaliacaoKineSys?.()||clinicaEstruturadaPreservada.medicamentos||[],exameLivre:window.KineSysExameLivre?.coletar()||clinicaEstruturadaPreservada.exameLivre||null,...(window.KineSysFuncionalPlano?.coletar()||{}),contextoAnamnese:window.KineSysContextoAnamnese?.coletar()||clinicaEstruturadaPreservada.contextoAnamnese||null,restricoesPosOperatorias:coletarRestricoesPosOperatorias(),examesImagem:{descricao:document.getElementById('exames_imagem_descricao')?.value.trim()||'',fonte:document.getElementById('exames_imagem_fonte')?.value||'relato'},laudo:window.coletarLaudoAvaliacaoKineSys?.()||null};}
+function limparClinicaEstruturada(){clinicaEstruturadaPreservada={};window.KineSysQueixasAvaliacao?.preencher();window.preencherMedicamentosAvaliacaoKineSys?.([]);window.KineSysExameLivre?.preencher();window.KineSysFuncionalPlano?.preencher();window.KineSysContextoAnamnese?.preencher();window.preencherLaudoAvaliacaoKineSys?.(null);['lista_medidas_objetivas','lista_psfs','lista_outcomes','lista_objetivos_terapeuticos'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});['avaliacao_diagnostico_profissional','avaliacao_edicao_motivo','exames_imagem_descricao','plano_terapeutico','plano_frequencia','plano_criterios','criterios_alta','previsao_alta','posop_procedimento','posop_data_cirurgia','posop_ortese','posop_adm','posop_proibicoes','posop_orientacoes','posop_retorno_medico','posop_obs'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});const ativo=document.getElementById('posop_ativo');if(ativo)ativo.checked=false;const carga=document.getElementById('posop_carga');if(carga)carga.value='';const prot=document.getElementById('posop_protocolo');if(prot)prot.value='nao_informado';atualizarVisibilidadeRestricoesPosOp();atualizarPSFSMedia();}
+function preencherClinicaEstruturada(d={}){limparClinicaEstruturada();clinicaEstruturadaPreservada=JSON.parse(JSON.stringify(d||{}));window.KineSysQueixasAvaliacao?.preencher(d.queixas);const diagnostico=document.getElementById('avaliacao_diagnostico_profissional');if(diagnostico)diagnostico.value=d.diagnosticoProfissional||'';window.preencherCirurgiasAvaliacaoKineSys?.(d.cirurgias||[]);window.preencherMedicamentosAvaliacaoKineSys?.(d.medicamentos||[]);preencherRestricoesPosOperatorias(d.restricoesPosOperatorias||{});const imagem=d.examesImagem||{};const descricao=document.getElementById('exames_imagem_descricao');if(descricao)descricao.value=imagem.descricao||'';const fonte=document.getElementById('exames_imagem_fonte');if(fonte)fonte.value=imagem.descricao?(imagem.fonte==='laudo_conferido'?'laudo_conferido':'relato'):'';window.KineSysExameLivre?.preencher(d.exameLivre||null);window.KineSysFuncionalPlano?.preencher(d);window.preencherLaudoAvaliacaoKineSys?.(d.laudo||null);window.KineSysContextoAnamnese?.preencher(d.contextoAnamnese||{});}
 
 function montarContextoMotorParaSalvar() {
     return {
@@ -3336,20 +3301,24 @@ async function sincronizarPacienteRelatorio(){
 }
 
 async function onPacienteRelatorioChange(){
-    const pacienteId=await sincronizarPacienteRelatorio(); const cont=document.getElementById('preview_relatorio_container'); if(cont)cont.style.display='none';
+    const pacienteId=await sincronizarPacienteRelatorio();
+    const atual=()=>String(obterPacienteIdRelatorioAtivo()||'')===String(pacienteId||'');
+    window.KineSysRelatorioProntuario?.sincronizarPaciente(null);
     if(!pacienteId){renderResumoPaciente('resumo_paciente_relatorio',null);return;}
-    const p=await obterPacienteCompletoPorId(pacienteId);renderResumoPaciente('resumo_paciente_relatorio',p);if(!p)return;const campo=document.getElementById('rel_comp_diagnostico');if(campo)campo.value=obterTextoDocumentalUltimaAvaliacao(p)||'Sem síntese clínica documental registrada.';
+    const p=await obterPacienteCompletoPorId(pacienteId);if(!atual())return;
+    renderResumoPaciente('resumo_paciente_relatorio',p);if(!p)return;
+    window.KineSysRelatorioProntuario?.sincronizarPaciente(p);
+    const campo=document.getElementById('rel_comp_diagnostico');if(campo)campo.value=window.KineSysRelatorioProntuario?.conclusao(p)||obterTextoDocumentalUltimaAvaliacao(p);
 }
 
 function onTipoDocumentoChange(){
     const tipo=document.getElementById('rel_tipo_documento')?.value||'comparecimento';
-    const comp=document.getElementById('campos_comparecimento'), ia=document.getElementById('bloco_ia'), objetivo=document.getElementById('rel_objetivo'), grupoObjetivo=document.getElementById('rel_objetivo_group'), btnTxt=document.getElementById('btn_gerar_ia_texto'), label=document.getElementById('rel_documento_oficial_label');
+    const comp=document.getElementById('campos_comparecimento'),ia=document.getElementById('bloco_ia');
     if(comp)comp.style.display=tipo==='comparecimento'?'block':'none';
-    if(ia)ia.style.display=(tipo==='relatorio'||tipo==='encaminhamento')?'block':'none';
-    if(tipo==='encaminhamento'&&objetivo){objetivo.value='avaliacao_medica';if(grupoObjetivo)grupoObjetivo.style.display='none';if(btnTxt)btnTxt.textContent='Gerar encaminhamento';if(label)label.firstChild.textContent='Encaminhamento ';}
-    else {if(grupoObjetivo)grupoObjetivo.style.display='';if(btnTxt)btnTxt.textContent='Gerar relatório';if(label)label.firstChild.textContent='Relatório fisioterapêutico ';}
+    if(ia)ia.style.display=tipo==='comparecimento'?'none':'block';
+    const dataComp=document.getElementById('rel_comp_data');if(dataComp&&!dataComp.value)dataComp.value=valorDatetimeLocalAgora().slice(0,10);
     const preview=document.getElementById('preview_relatorio_container');if(preview)preview.style.display='none';
-    sincronizarPacienteRelatorio().then(()=>onPacienteRelatorioChange()).catch(()=>{});
+    onPacienteRelatorioChange().catch(()=>{});
 }
 
 function formatarDataPorExtenso(valor){
@@ -3373,16 +3342,9 @@ function rotuloFinalidadeRelatorio(objetivo){
         evolucao:'Evolução fisioterapêutica',
         avaliacao_medica:'Encaminhamento',
         alta:'Alta fisioterapêutica',
-        empresa:'Relatório para empresa / convênio',
-        academia:'Orientação à academia / Profissional de Educação Física'
+        empresa:'Relatório para empresa ou convênio',
+        academia:'Orientação para a academia'
     })[objetivo]||'Avaliação fisioterapêutica';
-}
-function destinatarioRelatorio(objetivo){
-    return ({
-        avaliacao_medica:'Profissional médico ou especialista responsável pela avaliação',
-        academia:'Profissional de Educação Física responsável pelo acompanhamento do paciente',
-        empresa:'Setor responsável da empresa ou do convênio'
-    })[objetivo]||'';
 }
 function gerarRodapeAssinaturaHTML(){
     const nome=escapeHTML(usuarioLogado?.nome||'Profissional não identificado');
@@ -3397,60 +3359,10 @@ function gerarRodapeAssinaturaHTML(){
     const linhaRegistro=regRaw?`<p class="registro-assinatura">${reg}</p>`:'';
     return `<div class="fechamento-documento"><p class="local-data">Montes Claros, ${escapeHTML(formatarDataPorExtenso(new Date()))}.</p><div class="assinatura-dinamica"><div class="linha-assinatura"></div><p class="nome-assinatura">${nome}</p>${linhaProfissao}${linhaRegistro}</div></div>`;
 }
-function gerarCabecalhoRelatorioHTML(p,objetivo){
-    const finalidade=rotuloFinalidadeRelatorio(objetivo);
-    const idade=idadeNumericaPaciente(p);
-    const av=p?(obterAvaliacaoFinalizadaMaisRecente(p)||obterAvaliacaoMaisRecente(p)):null;
-    const evs=(p?.evolucoes||[]).slice().sort((a,b)=>String(a.data||a.dataHoraISO||'').localeCompare(String(b.data||b.dataHoraISO||'')));
-    const primeiraData=av?.dataAvaliacao||'';
-    const ultimaData=evs.at(-1)?.data||'';
-    const dest=destinatarioRelatorio(objetivo);
-    const linhas=[
-        `<div class="doc-meta-row"><span class="doc-meta-label">Paciente</span><span>${escapeHTML(p?.nome||'Não identificado')}${idade?`, ${escapeHTML(idade)} anos`:''}</span></div>`,
-        primeiraData?`<div class="doc-meta-row"><span class="doc-meta-label">Avaliação inicial</span><span>${escapeHTML(formatarDataPorExtenso(primeiraData))}</span></div>`:'',
-        objetivo==='evolucao'&&primeiraData&&ultimaData?`<div class="doc-meta-row"><span class="doc-meta-label">Período referido</span><span>${escapeHTML(formatarDataPorExtenso(primeiraData))} a ${escapeHTML(formatarDataPorExtenso(ultimaData))}</span></div>`:'',
-        dest?`<div class="doc-meta-row"><span class="doc-meta-label">Destinatário</span><span>${escapeHTML(dest)}</span></div>`:''
-    ].filter(Boolean).join('');
-    return `<p class="doc-titulo">Relatório Fisioterapêutico</p><p class="doc-finalidade">${escapeHTML(finalidade)}</p><div class="doc-meta">${linhas}</div>`;
-}
-function normalizarTituloSecaoRelatorio(linha){
-    const limpo=String(linha||'').replace(/^#{1,4}\s*/,'').replace(/^\*\*(.*?)\*\*$/,'$1').replace(/:$/,'').trim();
-    const n=removerAcentos(limpo).toLowerCase();
-    const mapa=[
-        ['contexto clinico','Contexto clínico'],['queixa principal','Contexto clínico'],
-        ['avaliacao fisioterapeutica','Avaliação fisioterapêutica'],['achados clinicos','Avaliação fisioterapêutica'],['achados objetivos','Avaliação fisioterapêutica'],
-        ['evolucao clinica e funcional','Evolução clínica e funcional'],['evolucao funcional','Evolução clínica e funcional'],['evolucao clinica','Evolução clínica e funcional'],
-        ['condicao atual','Condição atual'],['capacidade funcional atual','Condição atual'],
-        ['conduta fisioterapeutica','Conduta fisioterapêutica'],['conduta','Conduta fisioterapêutica'],['plano fisioterapeutico','Conduta fisioterapêutica'],
-        ['recomendacoes temporarias','Recomendações temporárias'],['recomendacoes','Recomendações temporárias'],
-        ['solicitacao de avaliacao medica','Solicitação de avaliação médica'],['motivo da avaliacao solicitada','Solicitação de avaliação médica'],
-        ['consideracoes fisioterapeuticas','Considerações fisioterapêuticas'],['sintese fisioterapeutica','Considerações fisioterapêuticas'],['parecer','Considerações fisioterapêuticas'],
-        ['orientacoes','Orientações'],['orientacoes de alta','Orientações'],
-        ['condicao de alta','Condição de alta']
-    ];
-    const hit=mapa.find(([k])=>n===k); return hit?hit[1]:null;
-}
-function renderizarTextoRelatorioEstruturado(texto){
-    const linhas=String(texto||'').replace(/\r/g,'').split('\n');
-    const blocos=[]; let atual={titulo:null,linhas:[]};
-    const flush=()=>{if(atual.linhas.some(x=>x.trim()))blocos.push(atual); atual={titulo:null,linhas:[]};};
-    for(const linha of linhas){
-        const titulo=normalizarTituloSecaoRelatorio(linha);
-        if(titulo){flush();atual={titulo,linhas:[]};continue;}
-        atual.linhas.push(linha);
-    }
-    flush();
-    if(!blocos.length)blocos.push({titulo:null,linhas:[texto]});
-    return blocos.map(b=>{
-        const paras=b.linhas.join('\n').split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${escapeHTML(x).replace(/\n/g,'<br>')}</p>`).join('');
-        return b.titulo?`<section class="doc-secao"><h3 class="doc-secao-titulo">${escapeHTML(b.titulo)}</h3>${paras}</section>`:paras;
-    }).join('');
-}
-
 async function montarDocumentoComparecimento(){
     const id=await sincronizarPacienteRelatorio();if(!id){alert('Selecione um paciente primeiro.');return;}
     const p=await obterPacienteCompletoPorId(id);if(!p){alert('Paciente não encontrado.');return;}
-    const valorData=document.getElementById('rel_comp_data').value||new Date().toISOString().slice(0,10);
+    const valorData=document.getElementById('rel_comp_data').value||valorDatetimeLocalAgora().slice(0,10);
     const data=formatarDataPorExtenso(valorData);
     const entrada=document.getElementById('rel_comp_entrada')?.value||'',saida=document.getElementById('rel_comp_saida')?.value||'';
     if(!entrada||!saida){alert('Informe a hora de entrada e a hora de saída.');return;}
@@ -3458,344 +3370,12 @@ async function montarDocumentoComparecimento(){
     const incluirCid=!!document.getElementById('rel_incluir_cid')?.checked,incluirDiag=!!document.getElementById('rel_incluir_diagnostico')?.checked;
     const cid=document.getElementById('rel_comp_cid').value.trim(),diag=document.getElementById('rel_comp_diagnostico').value.trim();
     const extras=(incluirCid&&cid?`<p class="info-linha"><strong>CID:</strong> ${escapeHTML(cid)}</p>`:'')+(incluirDiag&&diag?`<p class="info-linha"><strong>Informação clínica:</strong> ${escapeHTML(diag)}</p>`:'');
-    const corpo=`<p class="doc-titulo">Declaração de Comparecimento</p><p>Declaro, para os devidos fins, que <strong>${escapeHTML(p.nome)}</strong>, CPF nº <strong>${escapeHTML(p.cpf||'não informado')}</strong>, compareceu à FISIOFIX em <strong>${escapeHTML(data)}</strong>, para atendimento fisioterapêutico, com entrada registrada às <strong>${escapeHTML(formatarHoraFormal(entrada))}</strong> e saída às <strong>${escapeHTML(formatarHoraFormal(saida))}</strong>.</p>${extras}<p>A presente declaração é emitida a pedido do interessado para fins de comprovação de comparecimento.</p>${gerarRodapeAssinaturaHTML()}`;
+    const corpo=`<p class="doc-titulo">Declaração de Comparecimento</p><p>Declaro, para os devidos fins, que <strong>${escapeHTML(p.nome)}</strong>${p.cpf?`, CPF nº <strong>${escapeHTML(p.cpf)}</strong>`:''}, compareceu à FISIOFIX em <strong>${escapeHTML(data)}</strong>, para atendimento fisioterapêutico, com entrada registrada às <strong>${escapeHTML(formatarHoraFormal(entrada))}</strong> e saída às <strong>${escapeHTML(formatarHoraFormal(saida))}</strong>.</p>${extras}<p>A presente declaração é emitida a pedido do interessado para fins de comprovação de comparecimento.</p>${gerarRodapeAssinaturaHTML()}`;
     documentoAtualMeta={pacienteId:id,tipo:'comparecimento',titulo:'Declaração de Comparecimento',detalhes:{data:valorData,entrada,saida}};
     montarDocumentoComTimbrado(corpo);
 }
 
-const PROMPT_SISTEMA_RELATORIO_FISIOTERAPEUTICO = `Você é um assistente de redação de documentação fisioterapêutica em português formal brasileiro. Produza texto técnico-profissional, claro, coeso, sóbrio e sem redundâncias. Use SOMENTE dados presentes no rascunho do fisioterapeuta e no contexto estruturado fornecido. Não invente diagnóstico, exame, achado, data, CID, conduta, prognóstico, restrição, recomendação, medida ou resposta clínica.
-
-REGRAS DE REDAÇÃO:
-- Diferencie sempre a origem da informação: use “o paciente relata/referia” para informação subjetiva; “ao exame fisioterapêutico, observou-se/registrou-se” para achado objetivo; “os achados mostram-se compatíveis com/considerou-se como hipótese clínico-funcional” para interpretação; e “segundo laudo/documento apresentado” somente quando houver documento registrado.
-- Não transforme hipótese em diagnóstico confirmado. Evite linguagem absoluta quando os dados sustentam apenas hipótese clínico-funcional.
-- Preserve números, unidades, lados e datas. Quando houver evolução longitudinal, compare estado inicial e atual e deixe claro o que melhorou, o que permaneceu e o que piorou.
-- Não declare significância clínica, MCID ou prognóstico se isso não estiver explicitamente sustentado no contexto.
-- Não preencha espaço com frases genéricas. Toda frase deve acrescentar informação clínica ou documental útil.
-- Não mencione IA, algoritmo, motor, score, API, prompt ou instruções internas.
-- Mantenha tom profissional entre profissionais de saúde. Não use linguagem infantilizada, professoral, condescendente ou explicações óbvias ao fisioterapeuta.
-- Não inclua referências bibliográficas de rotina.
-- Não use o título “Carta de Encaminhamento”. O documento será sempre um RELATÓRIO FISIOTERAPÊUTICO com finalidade específica.
-- Use “Considerações fisioterapêuticas” como seção final de interpretação/conclusão; não use “Parecer”.
-- Escreva as seções exatamente com os títulos solicitados pelo objetivo, cada título em uma linha própria. Não numere as seções e não use tabelas Markdown. A diagramação visual será feita pelo KineSys.
-- Para academia/Profissional de Educação Física, informe capacidade funcional, limitações provocadas por carga, adaptações temporárias e critérios de interrupção/reavaliação quando registrados. Não prescreva periodização nem substitua a prescrição do profissional de Educação Física.
-- Para empresa/convênio, minimize dados clínicos sensíveis não necessários à finalidade.
-- Para alta, só declare alta quando houver registro explícito no contexto ou no rascunho.`;
-
-
-function normalizarTituloGeminiIntegridade(valor='') {
-    return String(valor || '')
-        .replace(/^\s{0,3}#{1,6}\s*/, '')
-        .replace(/^\s*(?:\d+[.)-]?|[-*•])\s*/, '')
-        .replace(/\*\*/g, '')
-        .replace(/[:.;]+\s*$/, '')
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase().replace(/\s+/g, ' ').trim();
-}
-
-function extrairSecoesObrigatoriasGemini(textoUsuario='') {
-    const linha = String(textoUsuario || '').match(/^ESTRUTURA OBRIGATÓRIA:\s*(.+)$/mi)?.[1] || '';
-    return linha.split('>').map(x => x.trim()).filter(Boolean);
-}
-
-function extrairBlocosRelatorioGemini(texto='', secoesEsperadas=[]) {
-    const lookup = new Map(secoesEsperadas.map(sec => [normalizarTituloGeminiIntegridade(sec), sec]));
-    const blocos = new Map(secoesEsperadas.map(sec => [sec, []]));
-    const preambulo = [];
-    let atual = null;
-    String(texto || '').replace(/\r/g,'').split('\n').forEach(linha => {
-        const titulo = lookup.get(normalizarTituloGeminiIntegridade(linha));
-        if (titulo) { atual = titulo; return; }
-        if (atual) blocos.get(atual).push(linha);
-        else if (linha.trim()) preambulo.push(linha);
-    });
-    return { blocos, preambulo };
-}
-
-function avaliarIntegridadeRelatorioGemini(texto='', secoesEsperadas=[]) {
-    if (!secoesEsperadas.length) return { ok:true, ausentes:[], incompletas:[], blocos:new Map() };
-    const extraido = extrairBlocosRelatorioGemini(texto, secoesEsperadas);
-    const ausentes = [], incompletas = [];
-    secoesEsperadas.forEach(sec => {
-        const corpo = (extraido.blocos.get(sec) || []).join('\n').trim();
-        if (!corpo) ausentes.push(sec);
-        else if (corpo.replace(/\s+/g,' ').length < 20) incompletas.push(sec);
-    });
-    return { ok:!ausentes.length && !incompletas.length, ausentes, incompletas, blocos:extraido.blocos, preambulo:extraido.preambulo };
-}
-
-function concatenarContinuacaoGemini(textoBase='', continuacao='') {
-    const a = String(textoBase || '').trimEnd();
-    const b = String(continuacao || '').trimStart();
-    if (!a) return b;
-    if (!b) return a;
-    // Elimina uma eventual repetição curta do início da continuação.
-    const limite = Math.min(400, a.length, b.length);
-    for (let n=limite; n>=35; n--) {
-        if (a.slice(-n) === b.slice(0,n)) return `${a}${b.slice(n)}`.trim();
-    }
-    return `${a}\n${b}`.trim();
-}
-
-function mesclarReparoSecoesGemini(textoBase='', textoReparo='', secoesEsperadas=[]) {
-    const base = extrairBlocosRelatorioGemini(textoBase, secoesEsperadas);
-    const reparo = extrairBlocosRelatorioGemini(textoReparo, secoesEsperadas);
-    const partes = [];
-    const pre = (base.preambulo || []).join('\n').trim();
-    if (pre) partes.push(pre);
-    secoesEsperadas.forEach(sec => {
-        const original = (base.blocos.get(sec) || []).join('\n').trim();
-        const complementar = (reparo.blocos.get(sec) || []).join('\n').trim();
-        const corpo = original.replace(/\s+/g,' ').length >= 20 ? original : complementar;
-        partes.push(`${sec}\n${corpo}`.trim());
-    });
-    return partes.filter(Boolean).join('\n\n').trim();
-}
-
-function geminiFoiInterrompidoPorTokens(finishReason='') {
-    return /MAX[_\s-]?TOKENS|TOKEN_LIMIT|LENGTH/i.test(String(finishReason || ''));
-}
-
-function geminiFinishReasonBloqueante(finishReason='') {
-    const motivo = String(finishReason || '').toUpperCase().trim();
-    if (!motivo || motivo === 'STOP' || geminiFoiInterrompidoPorTokens(motivo)) return false;
-    return /SAFETY|RECITATION|BLOCKLIST|PROHIBITED|SPII|MALFORMED|OTHER/i.test(motivo);
-}
-
-async function requisitarGeminiRelatorioModelo(modelo, systemPrompt, contents, maxOutputTokens=GEMINI_CONFIG.maxOutputTokens) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), GEMINI_CONFIG.timeoutMs);
-    try {
-        if (!_supabase?.functions?.invoke) throw new Error('A função segura de relatório ainda não está configurada no Supabase.');
-        const { data: corpo, error: invokeError } = await _supabase.functions.invoke(GEMINI_CONFIG.edgeFunction, {
-            body: {
-                modelo,
-                systemPrompt,
-                contents,
-                maxOutputTokens
-            }
-        });
-        if(invokeError){
-            const status=Number(invokeError.context?.status||invokeError.status||0);
-            const erro=new Error(status===401||status===403?'Sua sessão não permite acessar o gerador externo. Entre novamente e tente outra vez.':status===429?'O gerador externo atingiu seu limite de uso. Tente novamente mais tarde.':status===404?'O gerador externo de relatórios não está configurado. A avaliação e a edição manual continuam disponíveis.':'Não foi possível conectar ao gerador externo de relatórios. Verifique a conexão ou a configuração do serviço.');
-            erro.status=status;erro.conexaoRelatorio=status!==400;throw erro;
-        }
-        if (!corpo) throw new Error('A função segura de relatório retornou uma resposta vazia.');
-        const bloqueio = corpo?.promptFeedback?.blockReason;
-        if (bloqueio) throw new Error(`A solicitação foi bloqueada pela API (${bloqueio}).`);
-        const candidato = corpo?.candidates?.[0];
-        const texto = (candidato?.content?.parts || [])
-            .filter(parte => !parte.thought)
-            .map(parte => parte.text || '').join('').trim();
-        const finishReason = candidato?.finishReason || '';
-        if (!texto) throw new Error(`O Gemini não retornou texto utilizável (${finishReason || 'sem conteúdo'}).`);
-        if (geminiFinishReasonBloqueante(finishReason)) throw new Error(`A resposta do Gemini foi encerrada antes da conclusão (${finishReason}).`);
-        return { texto, finishReason };
-    } finally {
-        clearTimeout(timer);
-    }
-}
-
-async function completarRespostaGeminiSeNecessario(modelo, systemPrompt, textoUsuario, respostaInicial) {
-    let texto = respostaInicial.texto;
-    let finishReason = respostaInicial.finishReason;
-    let continuacoes = 0;
-    while (geminiFoiInterrompidoPorTokens(finishReason) && continuacoes < GEMINI_CONFIG.maxContinuacoes) {
-        const pedido = `A resposta anterior foi interrompida pelo limite de saída. Continue EXATAMENTE do ponto em que parou. Não repita títulos nem parágrafos já escritos. Conclua todas as seções obrigatórias que ainda faltarem e encerre somente depois de terminar o relatório.`;
-        const r = await requisitarGeminiRelatorioModelo(modelo, systemPrompt, [
-            { role:'user', parts:[{ text:textoUsuario }] },
-            { role:'model', parts:[{ text:texto }] },
-            { role:'user', parts:[{ text:pedido }] }
-        ]);
-        texto = concatenarContinuacaoGemini(texto, r.texto);
-        finishReason = r.finishReason;
-        continuacoes += 1;
-    }
-    if (geminiFoiInterrompidoPorTokens(finishReason)) {
-        throw new Error('O Gemini atingiu o limite de texto repetidamente. O KineSys não aceitou o relatório incompleto; tente novamente ou selecione uma extensão menor.');
-    }
-    return { texto, finishReason, continuacoes };
-}
-
-async function repararSecoesAusentesGemini(modelo, systemPrompt, textoUsuario, textoAtual, secoesEsperadas) {
-    let texto = textoAtual;
-    let reparos = 0;
-    let integridade = avaliarIntegridadeRelatorioGemini(texto, secoesEsperadas);
-    while (!integridade.ok && reparos < GEMINI_CONFIG.maxReparosEstrutura) {
-        const faltando = [...integridade.ausentes, ...integridade.incompletas];
-        const pedido = `O relatório anterior ficou incompleto. Gere SOMENTE as seções abaixo, na ordem indicada, com cada título exatamente em uma linha própria:\n${faltando.map(x=>`- ${x}`).join('\n')}\n\nUse exclusivamente os dados do contexto original. Não repita as seções que já estão completas. Se não houver dado adicional para uma seção, registre de forma breve que não há informação adicional documentada, sem inventar conteúdo.`;
-        let r = await requisitarGeminiRelatorioModelo(modelo, systemPrompt, [
-            { role:'user', parts:[{ text:textoUsuario }] },
-            { role:'model', parts:[{ text:texto }] },
-            { role:'user', parts:[{ text:pedido }] }
-        ], Math.min(GEMINI_CONFIG.maxOutputTokens, 3200));
-        r = await completarRespostaGeminiSeNecessario(modelo, systemPrompt, `${textoUsuario}
-
-INSTRUÇÃO DE REPARO:
-${pedido}`, r);
-        texto = mesclarReparoSecoesGemini(texto, r.texto, secoesEsperadas);
-        integridade = avaliarIntegridadeRelatorioGemini(texto, secoesEsperadas);
-        reparos += 1;
-    }
-    if (!integridade.ok) {
-        const pendentes = [...integridade.ausentes, ...integridade.incompletas];
-        throw new Error(`O Gemini não concluiu todas as seções obrigatórias (${pendentes.join(', ')}). O KineSys recusou o texto parcial para evitar um relatório cortado.`);
-    }
-    return { texto, reparos, integridade };
-}
-
-async function chamarGeminiRelatorio(systemPrompt, textoUsuario) {
-    if (!_supabase?.functions?.invoke) throw new Error('A IA está temporariamente indisponível: configure a Edge Function segura do Supabase.');
-    const secoesEsperadas = extrairSecoesObrigatoriasGemini(textoUsuario);
-    let ultimoErro = null;
-    for (const modelo of GEMINI_CONFIG.modelos) {
-        try {
-            const inicial = await requisitarGeminiRelatorioModelo(modelo, systemPrompt, [
-                { role:'user', parts:[{ text:textoUsuario }] }
-            ]);
-            const continuado = await completarRespostaGeminiSeNecessario(modelo, systemPrompt, textoUsuario, inicial);
-            const reparado = await repararSecoesAusentesGemini(modelo, systemPrompt, textoUsuario, continuado.texto, secoesEsperadas);
-            return {
-                texto: reparado.texto,
-                modelo,
-                continuacoes: continuado.continuacoes,
-                reparos: reparado.reparos,
-                integridade: 'completo'
-            };
-        } catch (erro) {
-            if(erro?.conexaoRelatorio)throw erro;
-            if (erro?.name === 'AbortError') {
-                ultimoErro = new Error(`Tempo limite excedido ao consultar ${modelo}.`);
-                continue;
-            }
-            const status = Number(erro?.status || 0);
-            if ([400,404].includes(status)) {
-                ultimoErro = new Error(`${modelo}: ${erro.message}`);
-                continue;
-            }
-            if ([401,403].includes(status)) throw new Error('A API recusou a chave do Gemini. Verifique se a chave está ativa, autorizada para a Gemini API e com cota disponível.');
-            if (status === 429) throw new Error('A cota da API Gemini foi atingida ou há excesso de requisições. Tente novamente em instantes.');
-            ultimoErro = erro;
-            if (/chave|cota|bloquead|SAFETY|RECITATION|PROHIBITED/i.test(erro.message || '')) throw erro;
-        }
-    }
-    throw ultimoErro || new Error('Nenhum modelo Gemini respondeu.');
-}
-
-async function testarConexaoGemini() {
-    const status = document.getElementById('status_gemini');
-    if (status) {
-        status.style.display = 'block';
-        status.textContent = 'Testando conexão com o Gemini...';
-    }
-    try {
-        const r = await chamarGeminiRelatorio(
-            'Responda somente com a palavra OK.',
-            'Teste técnico de conectividade do KineSys. Responda somente OK.'
-        );
-        if (status) {
-            status.textContent = `Gemini conectado (${r.modelo}).`;
-            status.classList.remove('ks-status-error','ks-status-muted','kds-u-text-muted'); status.classList.add('ks-status-success');
-        }
-        return true;
-    } catch (e) {
-        console.error('Teste Gemini:', e);
-        if (status) {
-            status.textContent = e?.conexaoRelatorio?e.message:'O gerador externo está indisponível. A avaliação e a edição manual continuam disponíveis. Tente novamente ou solicite a revisão da conexão à administração.';
-            status.classList.remove('ks-status-success','ks-status-muted','kds-u-text-muted'); status.classList.add('ks-status-error');
-        }
-        return false;
-    }
-}
-
-async function gerarDocumentoComIA(){
-    const pacienteId = await sincronizarPacienteRelatorio();
-    if (!pacienteId) { alert('Selecione um paciente primeiro.'); return; }
-
-    const rascunho = document.getElementById('rel_rascunho_rapido').value.trim();
-
-    const p = await obterPacienteCompletoPorId(pacienteId);
-    const av = p ? (obterAvaliacaoFinalizadaMaisRecente(p)||obterAvaliacaoMaisRecente(p)) : null;
-    const resumoMapa = (av?.mapeamento?.resumoPorRegiao || [])
-        .map(r => r.textoDocumento || r.nomeHipotese || '')
-        .filter(Boolean)
-        .join(' | ');
-
-    const tipoDocumento=document.getElementById('rel_tipo_documento')?.value||'relatorio';
-    const objetivo=tipoDocumento==='encaminhamento'?'avaliacao_medica':(document.getElementById('rel_objetivo')?.value||'geral');
-    if (!['MASTER','MASTER_FEM','FISIOTERAPEUTA','PROFISSIONAL'].includes(perfilDoUsuario())) { alert('Seu perfil não pode gerar relatórios clínicos.', 'seguranca'); return; }
-    const extensao=document.getElementById('rel_extensao')?.value||'medio';
-    const qtdEvo=parseInt(document.getElementById('rel_evolucoes_qtd')?.value||'0',10);
-    const clin=av?.mapeamento?.clinicaEstruturada||{};
-    const evolucoes=(p?.evolucoes||[]).slice(qtdEvo===999?0:Math.max(0,(p?.evolucoes||[]).length-qtdEvo)).map(e=>({data:e.data||'',eva:e.eva??'',estado:e.dadosEstruturados?.estadoClinico||'',mudancas:e.dadosEstruturados?.mudancas||'',mudancasDetalhes:e.dadosEstruturados?.mudancasDetalhes||null,respostaCarga:e.dadosEstruturados?.respostaCarga||null,relato:e.relatoLivre||e.relato||''}));
-    const contexto={paciente:p?{nome:p.nome,idade:p.idade||'',sexo:p.sexo||'',profissao:p.profissao||''}:null,avaliacao:av?{data:av.dataAvaliacao||'',eva:av.evaInicial??'',hma:av.hma||'',esporte:av.esporte||'',cirurgias:av.cirurgias||[],medicamentos:av.medicamentos||[],sinteseClinica:resumoMapa,tipo:av.tipo||'Avaliação',medidasObjetivas:document.getElementById('rel_inc_medidas')?.checked?(clin.medidasObjetivas||[]):[],psfs:document.getElementById('rel_inc_outcomes')?.checked?(clin.psfs||null):null,outcomes:document.getElementById('rel_inc_outcomes')?.checked?(clin.outcomes||[]):[],objetivosPlano:document.getElementById('rel_inc_objetivos')?.checked?(clin.objetivosPlano||null):null}:null,evolucoes};
-    const rotulosObjetivo={geral:'relatório fisioterapêutico geral',evolucao:'relatório de evolução',avaliacao_medica:'relatório fisioterapêutico solicitando avaliação médica/especialista',alta:'relatório de alta fisioterapêutica',empresa:'relatório para empresa/convênio',academia:'relatório fisioterapêutico para academia / profissional de Educação Física'};
-    const estruturas={
-        geral:['Contexto clínico','Avaliação fisioterapêutica','Conduta fisioterapêutica','Considerações fisioterapêuticas'],
-        evolucao:['Contexto clínico','Evolução clínica e funcional','Condição atual','Conduta fisioterapêutica','Considerações fisioterapêuticas'],
-        avaliacao_medica:['Contexto clínico','Avaliação fisioterapêutica','Evolução clínica e funcional','Solicitação de avaliação médica','Considerações fisioterapêuticas'],
-        alta:['Contexto clínico','Evolução clínica e funcional','Condição de alta','Orientações','Considerações fisioterapêuticas'],
-        empresa:['Contexto clínico','Condição atual','Considerações fisioterapêuticas'],
-        academia:['Contexto clínico','Condição atual','Recomendações temporárias','Considerações fisioterapêuticas']
-    };
-    const estrutura=(estruturas[objetivo]||estruturas.geral).join(' > ');
-    const textoUsuario=`OBJETIVO DO DOCUMENTO: ${rotulosObjetivo[objetivo]||objetivo}\nEXTENSÃO DESEJADA: ${extensao}\nESTRUTURA OBRIGATÓRIA: ${estrutura}\n\nORIENTAÇÃO ADICIONAL DO FISIOTERAPEUTA:\n${rascunho||'[Sem orientação adicional: elaborar somente a partir dos dados estruturados disponíveis.]'}\n\nCONTEXTO ESTRUTURADO DO KINESYS (use somente dados realmente presentes; não complete lacunas):\n${JSON.stringify(contexto,null,2)}`;
-    window.__kinesysUltimoContextoRelatorio={contexto,rascunho,objetivo,extensao,textoUsuario};
-
-    const btn = document.getElementById('btn_gerar_ia');
-    const txt = document.getElementById('btn_gerar_ia_texto');
-    const status = document.getElementById('status_gemini');
-    const orig = txt.textContent;
-    btn.classList.add('carregando');
-    txt.innerHTML = '<span class="spinner-ia"></span>Gerando relatório...';
-    if (status) {
-        status.style.display = 'block';
-        status.classList.remove('ks-status-success','ks-status-error'); status.classList.add('ks-status-muted','kds-u-text-muted');
-        status.textContent = 'Enviando o resumo e os dados registrados para o Gemini...';
-    }
-
-    try {
-        const resultado = await chamarGeminiRelatorio(PROMPT_SISTEMA_RELATORIO_FISIOTERAPEUTICO, textoUsuario);
-        const campo = document.getElementById('rel_documento_oficial');
-        campo.value = resultado.texto;
-        campo.dataset.origemDocumento = 'ia';
-        campo.dataset.modeloIA = resultado.modelo;
-        campo.dataset.integridadeIA = resultado.integridade || 'completo';
-        document.getElementById('bloco_relatorio_oficial').style.display = 'block';
-        setTimeout(()=>validarRelatorioIA(false),0);
-        if (status) {
-            const ajustes = [resultado.continuacoes ? `${resultado.continuacoes} continuação(ões) automática(s)` : '', resultado.reparos ? `${resultado.reparos} reparo(s) de seção` : ''].filter(Boolean).join(' · ');
-            status.textContent = `Relatório completo e conferido pelo KineSys${ajustes ? ` — ${ajustes}` : ''}. Revise o texto antes da impressão.`;
-            status.classList.remove('ks-status-error','ks-status-muted','kds-u-text-muted'); status.classList.add('ks-status-success');
-        }
-        campo.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (e) {
-        console.error('Erro ao gerar relatório com Gemini:', e);
-        if (status) {
-            status.textContent = `Falha na IA: ${e.message}`;
-            status.classList.remove('ks-status-success','ks-status-muted','kds-u-text-muted'); status.classList.add('ks-status-error');
-        }
-        alert('Não foi possível gerar o relatório com o Gemini.\n\n' + e.message);
-    } finally {
-        btn.classList.remove('carregando');
-        txt.textContent = orig;
-    }
-}
-
-async function montarDocumentoIAParaImpressao(){
-    const pacienteId=await sincronizarPacienteRelatorio(),texto=document.getElementById('rel_documento_oficial').value.trim();
-    if(!pacienteId){alert('Selecione um paciente primeiro.');return;}
-    if(!texto){alert('O relatório oficial está vazio. Gere com a IA ou escreva manualmente.');return;}
-    const validacao=validarRelatorioIA(false);if(validacao?.criticos?.length){if(!(await confirmarKineSys('O validador encontrou conteúdo potencialmente não sustentado pelos dados registrados. Deseja montar o documento mesmo assim para revisão?', {titulo:'Revisão necessária', confirmar:'Montar mesmo assim'})))return;}
-    const p=await obterPacienteCompletoPorId(pacienteId);
-    const tipoDocumento=document.getElementById('rel_tipo_documento')?.value||'relatorio';
-    const objetivo=tipoDocumento==='encaminhamento'?'avaliacao_medica':(document.getElementById('rel_objetivo')?.value||'geral');
-    const corpo=renderizarTextoRelatorioEstruturado(texto);
-    documentoAtualMeta={pacienteId,tipo:'relatorio_fisioterapeutico',titulo:'Relatório Fisioterapêutico',detalhes:{objetivo,origem:document.getElementById('rel_documento_oficial')?.dataset.origemDocumento||'manual'}};
-    montarDocumentoComTimbrado(`${gerarCabecalhoRelatorioHTML(p,objetivo)}${corpo}${gerarRodapeAssinaturaHTML()}`);
-}
-
-
-/* ================= 1.6 — PRODUTIVIDADE, ALTA, RESTRIÇÕES, PENDÊNCIAS E AUDITORIA IA ================= */
+/* ================= 1.6 — PRODUTIVIDADE, ALTA, RESTRIÇÕES, PENDÊNCIAS E AUDITORIA ================= */
 
 function renderizarRestricoesPersistentesEvolucao(p){const box=document.getElementById('banner_restricoes_posop');if(!box)return;if(!p){box.style.display='none';box.innerHTML='';return;}const av=obterAvaliacaoFinalizadaMaisRecente(p)||obterAvaliacaoMaisRecente(p),r=av?.mapeamento?.clinicaEstruturada?.restricoesPosOperatorias;if(!r?.ativo){box.style.display='none';box.innerHTML='';return;}const carga={sem_carga:'Sem carga',toque:'Toque/contato',parcial:'Carga parcial',conforme_tolerado:'Carga conforme tolerado',total:'Carga total'}[r.statusCarga]||'Não informada';const itens=[r.procedimento&&`Procedimento: ${escapeHTML(r.procedimento)}`,`Carga: ${escapeHTML(carga)}`,r.ortese&&`Órtese: ${escapeHTML(r.ortese)}`,r.restricaoADM&&`ADM: ${escapeHTML(r.restricaoADM)}`,r.proibicoes&&`Proibições: ${escapeHTML(r.proibicoes)}`,r.retornoMedico&&`Retorno médico: ${escapeHTML(formatarDataBR(r.retornoMedico))}`].filter(Boolean);box.innerHTML=`<strong> Restrições pós-operatórias vigentes</strong><div class="kds-u-mt-5px kds-u-fs-label">${itens.join(' · ')}</div>`;box.style.display='block';}
 
@@ -3823,10 +3403,8 @@ c.innerHTML=itens.length?itens.slice(0,20).map(i=>`<div class="ks-pending-row ks
 
 function extrairNumerosClinicos(texto){return (String(texto||'').match(/\b\d+(?:[.,]\d+)?\b/g)||[]).map(x=>x.replace(',','.'));}
 function normalizarValidacao(t){return removerAcentos(String(t||'')).replace(/\s+/g,' ').trim();}
-function validarRelatorioIA(mostrar=true){const campo=document.getElementById('rel_documento_oficial'),painel=document.getElementById('painel_validacao_ia');if(!campo)return null;const texto=campo.value.trim();const fonte=window.__kinesysUltimoContextoRelatorio||{};const base=JSON.stringify(fonte.contexto||{})+' '+String(fonte.rascunho||'');const numsBase=new Set(extrairNumerosClinicos(base));const numsTexto=[...new Set(extrairNumerosClinicos(texto))];const naoSustentados=numsTexto.filter(n=>!numsBase.has(n)&&!['1','2','3','4','5','6','7','8','9','10'].includes(n));const nt=normalizarValidacao(texto),nb=normalizarValidacao(base);const criticos=[];if(naoSustentados.length)criticos.push(`Valores numéricos não encontrados no contexto: ${naoSustentados.join(', ')}`);if(/diagnostico confirmado|confirmado o diagnostico|diagnostico definitivo/.test(nt)&&!/diagnostico confirmado|confirmado o diagnostico|diagnostico definitivo/.test(nb))criticos.push('Linguagem de diagnóstico confirmado não está sustentada pelo contexto.');if(/alta fisioterapeutica|recebe alta|alta do tratamento/.test(nt)&&!/alta fisioterapeutica|recebe alta|alta do tratamento/.test(nb))criticos.push('O texto declara alta sem registro correspondente na fonte.');const avisos=[];if(!fonte.contexto)avisos.push('Validação limitada: este texto não foi gerado nesta sessão ou o contexto original não está disponível.');const ok=!criticos.length;const result={ok,criticos,avisos};if(painel){painel.style.display='block';painel.innerHTML=`<strong>${ok?'Validação local sem inconsistências óbvias':'Revisão necessária'}</strong>${criticos.length?`<ul class="kds-u-m-8px-0-0-18px">${criticos.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul>`:''}${avisos.length?`<div class="kds-u-mt-8px kds-u-fs-meta kds-u-text-muted">${avisos.map(escapeHTML).join('<br>')}</div>`:''}<div class="kds-u-mt-8px kds-u-fs-meta kds-u-text-muted">Validador heurístico: compara números e afirmações críticas com os dados enviados ao relatório. A revisão profissional continua obrigatória.</div>`;}return result;}
+function validarRelatorioIA(mostrar=true){const campo=document.getElementById('rel_documento_oficial'),painel=document.getElementById('painel_validacao_ia');if(!campo)return null;const texto=campo.value.trim();const fonte=window.__kinesysUltimoContextoRelatorio||{};const base=JSON.stringify(fonte.contexto||{})+' '+String(fonte.rascunho||'');const numsBase=new Set(extrairNumerosClinicos(base));const numsTexto=[...new Set(extrairNumerosClinicos(texto))];const naoSustentados=numsTexto.filter(n=>!numsBase.has(n)&&!['1','2','3','4','5','6','7','8','9','10'].includes(n));const nt=normalizarValidacao(texto),nb=normalizarValidacao(base);const criticos=[];if(naoSustentados.length)criticos.push(`Números que não estão no prontuário: ${naoSustentados.join(', ')}`);if(/diagnostico confirmado|confirmado o diagnostico|diagnostico definitivo/.test(nt)&&!/diagnostico confirmado|confirmado o diagnostico|diagnostico definitivo/.test(nb))criticos.push('O texto fala em diagnóstico confirmado, sem esse registro no prontuário.');if(/alta fisioterapeutica|recebe alta|alta do tratamento/.test(nt)&&!/alta fisioterapeutica|recebe alta|alta do tratamento/.test(nb))criticos.push('O texto declara alta, sem esse registro no prontuário.');const avisos=[];if(!fonte.contexto)avisos.push('Validação limitada: este texto não foi gerado nesta sessão ou o contexto original não está disponível.');const ok=!criticos.length;const result={ok,criticos,avisos};if(painel){painel.style.display='block';painel.innerHTML=`<strong>${ok?'Nenhum valor diferente do prontuário':'Confira antes de emitir'}</strong>${criticos.length?`<ul class="kds-u-m-8px-0-0-18px">${criticos.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul>`:''}${avisos.length?`<div class="kds-u-mt-8px kds-u-fs-meta kds-u-text-muted">${avisos.map(escapeHTML).join('<br>')}</div>`:''}`;}return result;}
 
-// Marca internamente quando o texto gerado pela IA foi editado pelo profissional.
-document.addEventListener('input',function(e){if(e.target?.id==='rel_documento_oficial'){const c=e.target;if(c.dataset.origemDocumento==='ia')c.dataset.origemDocumento='ia_editado';else if(!c.dataset.origemDocumento)c.dataset.origemDocumento='manual';}});
 
 
 /* ===== v1.9 — Clinical Focus UI summaries ===== */

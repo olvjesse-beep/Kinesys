@@ -69,13 +69,10 @@ function ledgerOwnership(){
  env.KineSysFinanceiroLancamentos.estado.ativa=true;env.alternarAbaFinanceiro('gastos');
  assert.equal(env.KineSysFinanceiroLancamentos.estado.ativa,false);assert.equal(nodes.financeiro_painel_lancamentos.hidden,true);assert.deepEqual(calls,['gastos']);
 }
+// 26/12/2026: gerador externo retirado a pedido do usuário; relatórios são montados só com o prontuário.
 async function reportServiceErrors(){
- for(const status of [0,400,401,403,404,429]){
-  let calls=0;const output={...element(),classList:{add(){},remove(){}}};
-  const env={console:{error(){}},AbortController,setTimeout:()=>1,clearTimeout(){},GEMINI_CONFIG:{timeoutMs:1,maxOutputTokens:100,edgeFunction:'test',modelos:['a','b']},_supabase:{functions:{invoke:async()=>{calls++;return {error:{message:'Failed to send a request to the Edge Function',context:{status}}};}}},extrairSecoesObrigatoriasGemini:()=>[],document:{getElementById:()=>output}};
-  vm.createContext(env);vm.runInContext(section(core,'async function requisitarGeminiRelatorioModelo(','async function completarRespostaGeminiSeNecessario('),env);vm.runInContext(section(core,'async function chamarGeminiRelatorio(','async function gerarDocumentoComIA('),env);
-  assert.equal(await env.testarConexaoGemini(),false);assert.equal(calls,status===400?2:1,'mantém fallback de modelo e não repete falha de conexão');assert.doesNotMatch(output.textContent,/Failed|Edge Function|chave do Gemini/);assert.match(output.textContent,/gerador externo|sessão/);
- }
+ for(const f of ['index.html','src/core/script-1.18.0.js','src/reports/report_ui_helpers_core-1.0.0.js','src/reports/relatorio_prontuario-1.0.0.js'])
+  assert.doesNotMatch(read(f),/gemini|generativelanguage|kinesys-relatorio|gerarDocumentoComIA/i,f+': dado clínico não sai para serviço externo');
 }
 function evolutionTrend(){
  const source=read('src/home/home_fisioterapeuta_util-1.24.0.js');

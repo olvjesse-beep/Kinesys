@@ -26,7 +26,7 @@ api.preencher();assert.equal(panels[0].status.textContent,'Não informado');
 const imagingDefault=makeField('exames_imagem_fonte','relato');panels[3].fields.push(imagingDefault);t.atualizar(panels[3]);assert.equal(panels[3].status.textContent,'Não informado','default source is not an exam');
 const exposure=makeField('exposicao','sedestacao','checkbox');panels[4].fields.push(exposure);exposure.checked=true;t.atualizar(panels[4]);
 assert.equal(t.estado(panels[4]),'relata');assert.equal(panels[4].conditional.hidden,false);
-extra.value='Atividade registrada';assert.equal(t.mudarEstado(panels[4],'nega'),false);assert.equal(exposure.checked,true);assert.equal(extra.value,'Atividade registrada');assert.match(panels[4].message.textContent,/nenhum dado foi apagado/);
+extra.value='Atividade registrada';assert.equal(t.mudarEstado(panels[4],'nega'),false);assert.equal(exposure.checked,true);assert.equal(extra.value,'Atividade registrada');assert.match(panels[4].message.textContent,/Há dados registrados/);
 t.abrir(panels[4]);t.abrir(panels[1]);assert.equal(exposure.checked,true,'switching panels cannot clear data');assert.equal(panels.filter(p=>!p.details.hidden).length,1);
 assert.equal(t.mudarEstado(panels[0],'nega'),true);assert.equal(panels[0].body.hidden,true);assert.equal(panels[0].status.textContent,'Nega os itens investigados');
 const saved=JSON.parse(JSON.stringify(api.coletar()));assert.equal(saved.estados.saude,'nega');assert.equal(saved.campos.contexto_trabalho_tarefa,'Atividade registrada');

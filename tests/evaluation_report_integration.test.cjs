@@ -14,7 +14,7 @@ function fixture({semanticGraph=true}={}){
  let tests=[{regiaoId:'cervical',regiao:'Coluna cervical',id:'radiculopatia_cervical',nome:'Radiculopatia Cervical',achados:[{texto:'Spurling / compressão foraminal reproduz sintomas radiculares típicos',resultado:'positivo'},{texto:'Distração cervical reduz sintomas radiculares',resultado:'positivo'},{texto:'ULTT1 / teste neurodinâmico do nervo mediano compatível com os sintomas',resultado:'positivo'}]}];
  const regions=[{dataset:{regiao:'cervical'}},{dataset:{regiao:'cefaleia'}}];
  const c={console,usuarioLogado:{nome:'Profissional Exemplo',registro:'CREFITO-TESTE'},BANCO_MAPEAMENTO_CLINICO:{cervical:{nome:'Coluna cervical'},cefaleia:{nome:'Cabeça / Cefaleia — triagem'}},window:{coletarAchadosLaudoKineSys:()=>tests,validarSegurancaParaFinalizacao:()=>({ok:true}),KineSysContextoAnamnese:{coletar:()=>context},KineSysMotorClinico3:{ultimoPlano:{versao:'sintética',hipoteses:[{id:'radiculopatia_cervical',nome:'Radiculopatia Cervical',regiaoId:'cervical',limiar:3}],exame:{testesPrioritarios:[]}}}},document:{readyState:'loading',addEventListener(){},querySelectorAll:s=>s.startsWith('#subtela_triagem')?fields:s==='#grupo_regioes_mapeamento input:checked'?regions:[],getElementById:id=>nodes[id]||null},gerarSinteseMapeamento:()=>({resumoPorRegiao:[{regiao:'Coluna cervical',codigoHipotese:'radiculopatia_cervical',nomeHipotese:'Radiculopatia Cervical',nivel:'positivo',redFlags:[]}],segurancaGlobal:{pistasGlobais:[]}}),coletarRestricoesPosOperatorias:()=>({ativo:false})};
- vm.createContext(c);vm.runInContext(fs.readFileSync('src/clinical/clinical_language_rules-1.0.0.js','utf8'),c);if(semanticGraph)vm.runInContext(fs.readFileSync('src/clinical/clinical_semantic_graph-1.0.0.js','utf8'),c);vm.runInContext(fs.readFileSync('src/clinical/clinical_document_analyzer-1.0.0.js','utf8'),c);vm.runInContext(source.slice(0,source.indexOf('\n\n/* Product Design')),c);
+ vm.createContext(c);vm.runInContext(fs.readFileSync('src/clinical/clinical_language_rules-1.0.0.js','utf8'),c);['database/exame_redacao-1.0.0.js','database/exame_partes-1.0.0.js','src/clinical/exame_relatorio-1.0.0.js'].forEach(f=>vm.runInContext(fs.readFileSync(f,'utf8'),c));if(semanticGraph)vm.runInContext(fs.readFileSync('src/clinical/clinical_semantic_graph-1.0.0.js','utf8'),c);vm.runInContext(fs.readFileSync('src/clinical/clinical_document_analyzer-1.0.0.js','utf8'),c);vm.runInContext(source.slice(0,source.indexOf('\n\n/* Product Design')),c);
  const render=()=>{c.window.preencherLaudoAvaliacaoKineSys(null);c.window.renderizarLaudoAvaliacaoKineSys();return c.window.coletarLaudoAvaliacaoKineSys();};
  return {c,fields,nodes,context,regions,notes,render,set tests(value){tests=value;}};
 }
@@ -24,7 +24,7 @@ for(const s of ['Procedimento A e Procedimento B','Medicamento A (genérico / ma
 assert(!/Medicamento BMedicamento|Pacient erelata|memsa|anoite|Spurling\s*\/|ULTT1\s*\/|\b[aAoO]\. Mesm[ao]|\bMesma Refere/.test(text));
 assert(text.includes('teste de Spurling (compressão foraminal cervical) reproduziu'));
 assert(text.includes('A distração cervical reduziu'));assert(text.includes('teste neurodinâmico do nervo mediano (ULTT1) foi positivo'));
-assert(text.includes('sem que isso estabeleça diagnóstico definitivo'));
+assert(text.includes('há suspeita de '));
 assert(!text.includes('A avaliação também contempla'),'regiões vazias ficam no painel, conforme solicitação de 27/10');
 assert(!text.includes('Nega cefaleia'));assert.deepEqual(Array.from(report.validacao.regioesPendentes),['Cabeça / Cefaleia — triagem']);
 assert.equal(report.validacao.contextoAusente.length,0);assert.equal(report.validacao.listasAusentes.length,0);assert.equal(report.validacao.relatoAusente.length,0);assert.equal(report.validacao.testesAusentes.length,0);
@@ -50,20 +50,33 @@ if(process.env.KINESYS_REPORT_EXAMPLE==='1')console.log(text);
 /* Entrevista clínica: o laudo usa apenas respostas do contexto atual. */
 {
  const caso=fixture(),hma=caso.fields[2].value;
+ vm.runInContext(fs.readFileSync('src/clinical/teia_relatorio-1.0.0.js','utf8'),caso.c);
  const registro={id:'pergunta:atividade',pergunta:'O que piora o sintoma?',
   resposta:'A elevação do braço reproduz a dor habitual.',regiaoId:'ombro',tipo:'anamnese'};
  caso.context.entrevistaRadar=[registro];
  caso.c.window.KineSysMotorClinico3.respostasAtivas=()=>[registro];
  const com=caso.render();
- assert(com.texto.includes('Entrevista: O que piora o sintoma? Resposta informada: A elevação do braço reproduz a dor habitual.'));
+ // Novo requisito (26/12/2026): a entrevista vira prosa clínica, sem o par "Entrevista/Resposta informada".
+ assert(com.texto.includes('A elevação do braço reproduz a dor habitual'));assert(!/Entrevista:|Resposta informada:/.test(com.texto));
  assert(com.semantica.fatos.some(f=>f.tipo==='entrevista'&&f.origens.some(o=>
   o.campo==='contextoAnamnese.entrevistaRadar'&&o.perguntaId===registro.id)),'origem deve acompanhar a resposta');
  assert.equal(caso.fields[2].value,hma,'documentação não altera a HMA');
  caso.c.window.KineSysMotorClinico3.respostasAtivas=()=>[];
  const sem=caso.render();
- assert(!sem.texto.includes('Resposta informada: A elevação do braço'),'registro antigo não pode vazar a outro contexto');
+ assert(!sem.texto.includes('A elevação do braço reproduz'),'registro antigo não pode vazar a outro contexto');
  caso.c.window.KineSysMotorClinico3.respostasAtivas=()=>[{...registro,resposta:'Não investigado'}];
- assert(!caso.render().texto.includes('Resposta informada: Não investigado'),'não investigado não equivale à negativa');
+ assert(!/não investigado/i.test(caso.render().texto),'não investigado não equivale à negativa');
  console.log('Entrevista → História clínica → Laudo: origem, isolamento e ausência não presumida OK');
 }
+// Sinal de alerta não apaga a suspeita que o exame levantou, e o nome não vira "hipótese de suspeita de".
+{const a=fixture();a.c.window.KineSysEntrevistaClinica={encaminhar:{mielopatia_cervical_suspeita:'avaliação médica'}};
+ a.c.window.KineSysMotorClinico3.ultimoPlano.hipoteses=[{id:'mielopatia_cervical_suspeita',nome:'Suspeita de Mielopatia Cervical',regiaoId:'cervical',limiar:2}];
+ const achados=resultado=>[{regiaoId:'cervical',regiao:'Coluna cervical',id:'mielopatia_cervical_suspeita',nome:'Suspeita de Mielopatia Cervical',achados:[{texto:'Hoffmann',resultado},{texto:'Clônus',resultado}]}];
+ const nivel=n=>{a.c.gerarSinteseMapeamento=()=>({resumoPorRegiao:[{regiao:'Coluna cervical',codigoHipotese:'mielopatia_cervical_suspeita',nomeHipotese:'Suspeita de Mielopatia Cervical',nivel:n,redFlags:[]}],segurancaGlobal:{pistasGlobais:[]}});};
+ nivel('alerta');a.tests=achados('positivo');let x=a.render().texto;
+ assert(/levantam suspeita de mielopatia cervical, com indicação de avaliação médica\./.test(x));assert(/permanece condicionada/.test(x));
+ a.tests=achados('negativo');x=a.render().texto;assert(!/levantam suspeita/.test(x),'teste negativo não levanta suspeita');
+ nivel('positivo');a.tests=achados('positivo');x=a.render().texto;assert(!/hipótese de suspeita|suspeita de suspeita/i.test(x));assert(/indicação de avaliação médica/.test(x));
+ const h=a.c.window.KineSysMotorClinico3.ultimoPlano.hipoteses[0];h.nome='Pós-operatório Cervical';a.c.gerarSinteseMapeamento=()=>({resumoPorRegiao:[{regiao:'Coluna cervical',codigoHipotese:h.id,nomeHipotese:h.nome,nivel:'positivo',redFlags:[]}],segurancaGlobal:{pistasGlobais:[]}});
+ x=a.render().texto;assert(/pós-operatório cervical/i.test(x));assert(!/suspeita de pós-operatório/i.test(x),'cirurgia realizada não é suspeita');}
 module.exports={fixture};

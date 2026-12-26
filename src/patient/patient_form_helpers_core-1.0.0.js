@@ -123,7 +123,7 @@ function obterTextoExibicao(item) {
         if(header&&!header.querySelector('.patient-registration-subtitle')){
             const subtitulo=document.createElement('p');
             subtitulo.className='patient-registration-subtitle';
-            subtitulo.textContent='Comece pelos dados essenciais. Informações complementares e endereço ficam organizados abaixo para reduzir a carga visual.';
+            subtitulo.textContent='Dados essenciais primeiro; endereço e complementos abaixo.';
             titulo.insertAdjacentElement('afterend',subtitulo);
         }
 

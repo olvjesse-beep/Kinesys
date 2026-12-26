@@ -666,7 +666,7 @@
         if(!timeline.length){
             const empty=document.createElement('div');
             empty.className='ks-fisio-painel-vazio';
-            empty.textContent='Não há atividade clínica disponível nesta janela. Abra a Agenda para consultar outros horários.';
+            empty.textContent='Nenhum atendimento nesta janela.';
             fragmento.appendChild(empty);
             resumo.textContent='';
         } else {

@@ -376,3 +376,51 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 - `src/agenda/agenda_atualizacao_automatica-1.0.0.js` só atua com a tela aberta, aba visível e conexão online. Agenda: a cada 45 s usa a consulta canônica `carregarAgendamentosSemana` com o mesmo escopo/filtro da tela e redesenha (`renderizarPainelAgenda({pularSync:true})`) somente se a assinatura dos dados mudou, preservando a rolagem. Meu dia: a cada 60 s `KineSysMeuDiaClinico.verificarMudanca` lê apenas id/status/horários do dia do profissional já resolvido, sem RPC, e recarrega só quando algo mudou (inclui a janela de 4 h e o atendimento em andamento).
 - Nunca atualizar com diálogo/modal aberto, campo em edição, operação protegida em curso, agendamentos locais pendentes ou consulta da Agenda em andamento. Resposta obtida durante troca de perfil/clínica ou nova navegação é descartada. Falha recua 60/120/300 s, nunca substitui a grade por erro e, a partir da 2ª falha, avisa a hora da última atualização.
 - Sem Realtime/publicação no Supabase (não alterar o banco para isto). Panorama do administrador fica fora: seus contadores animados recontariam a cada recarga. Manter `tests/agenda_atualizacao_automatica.test.cjs` (carga medida: 10 min sem mudanças ≤ 14 consultas e 0 redesenhos) na barreira hospedada.
+
+## Fio da avaliação: teia → exame → plano → relatório — 26/12/2026
+
+- A entrevista por seleções (teia) é a história da avaliação. `database/perguntas_redacao-1.0.0.js` traz a redação clínica de cada opção e `src/clinical/teia_relatorio-1.0.0.js` monta a prosa; opção nova no banco exige redação própria. "Não sabe"/"não investigado" ficam fora do texto e nunca viram negativa; resposta digitada permanece literal junto da pergunta. Respostas de ramo fechado não entram no relatório. Queixa + respostas da teia + ao menos um resultado de exame bastam para finalizar, sem HMA escrita.
+- Na etapa 2 o Radar mostra o que testar, a próxima hipótese e o caminho pergunta → resposta; cada hipótese exibe o que a anamnese disse a favor e contra. Isso é informativo: não marca critério, não muda pesos nem aprova hipótese.
+- `src/clinical/evaluation_funcional_plano-1.0.0.js` cuida de medidas, atividades (PSFS) e questionários na etapa 2 e de objetivos/plano na etapa 3, nas chaves existentes de `clinicaEstruturada`. Tudo é opcional e nunca bloqueia a finalização. Sugestões partem só do que foi registrado; meta e prazo são do profissional. Sem nota é diferente de zero. Resultado de questionário aberto para outra pessoa/avaliação é recusado.
+- Conforme autorização explícita de 26/12/2026, restrições pós-operatórias são registradas na etapa 1, dentro de Cirurgias, e lembradas na etapa 2; não voltar a ocultá-las na etapa 3. A revisão de segurança permanece na etapa 3.
+- A etapa 3 resume História, Exame, Função, Diagnóstico e Plano com atalho para a origem, sem nova caixa de confirmação. Executar `evaluation_fio_tres_etapas.test.cjs` na barreira hospedada.
+
+## Cobertura da entrevista, textos e visual da Avaliação — 26/12/2026
+
+- `database/entrevista_clinica-1.0.0.js` é a camada única de curadoria da entrevista: títulos, rótulos, opções novas, opções restritas a idade/sexo e opções repetidas retiradas. Condição nova exige as quatro partes: banco (`condicoes_ampliadas`), perfil (`perfil_paciente_condicoes`), opção que leva a ela e redação para o relatório. Ids de opção não mudam: avaliações salvas dependem deles.
+- `tests/entrevista_cobertura.test.cjs` faz parte da barreira: toda condição é alcançada a partir de uma queixa genérica como hipótese principal ou diferencial, com no mínimo 95% como principal, em até 10 perguntas. Não baixar esse piso nem retirar condição para aprovar. O teste mede o software; não é validação clínica.
+- Resposta que caracteriza a condição (efeito ≥ 1,2 em pergunta de detalhe) vale mais que a soma de respostas genéricas e mantém a condição entre as finalistas. Idade e sexo vêm do cadastro, nunca do texto da opção; sem o dado, a opção aparece. "Nenhuma destas" não é negativa e não entra no relatório.
+- Particularidades (etapa 1, `clinicaEstruturada.particularidades`) são opcionais e nunca bloqueiam. Orientam o cuidado no exame, sugerem atividade e objetivo e entram no relatório somente quando preenchidas.
+- Texto de tela é escrito para fisioterapeuta: título curto, sem explicação dentro do título, sem frase de ressalva repetida, sem o nome do sistema na interface clínica. A ressalva de apoio à decisão aparece uma vez, no Radar.
+- Visual da Avaliação: superfícies planas, títulos em caixa normal, linhas no lugar de caixas. Não recolocar anel de porcentagem (parecia probabilidade diagnóstica), rótulos em caixa alta espaçada, degradês ou numeração decorativa.
+
+## Teste de quebra da entrevista — 26/12/2026
+
+- Encaminhar é propriedade da condição: `encaminhar` (id → destino) em `database/entrevista_clinica-1.0.0.js` define a conduta da entrevista e a indicação no relatório. Não voltar a deduzir pela palavra usada no alerta, nem escrever "(encaminhar)" no nome da condição.
+- "Nenhuma destas" não é negativa. Se nenhuma resposta caracterizou a hipótese principal, as condições de `encaminhar`/`descartar` que aquela pergunta distinguiria continuam listadas a descartar e chegam ao exame.
+- Toda condição apontada na entrevista (principal, diferencial ou a descartar) precisa existir entre as hipóteses do exame, inclusive pós-operatórios.
+- Condição ou cirurgia negada por escrito nunca aumenta a prioridade dela; o texto digitado não muda. "Não descartou", "não nega" e "sem melhora após cirurgia" não são negativas da condição.
+- Sinal de alerta não apaga do relatório a suspeita levantada por teste positivo. Cirurgia ou fratura tratada é "quadro", não "suspeita".
+- Casos permanentes em `tests/entrevista_cobertura.test.cjs` e `tests/evaluation_report_integration.test.cjs`.
+
+## Redação do relatório — 26/12/2026
+
+- Conforme pedido explícito do usuário, o relatório é prosa clínica. Cada teste do banco tem redação própria para positivo, negativo e inconclusivo em `database/exame_redacao-1.0.0.js`, com chave no texto exato do teste; teste novo no banco exige redação própria. `src/clinical/exame_relatorio-1.0.0.js` reúne achados de mesmo resultado; itens com alternativa ficam sozinhos na frase e resultados diferentes nunca se juntam.
+- Não recolocar “houve resposta positiva”, “critério registrado”, “Na avaliação de…”, siglas de catálogo ou barras no texto. A ausência não confirmada não vira presença. A gramática anterior permanece para textos sem redação cadastrada.
+- A suspeita aparece uma vez: na conclusão, com a conduta, quando o critério foi atingido; junto do exame, com a ressalva, quando não foi. Diagnóstico do profissional prevalece e texto manual ou revisado não muda.
+- Frase reunida guarda a origem de todas as respostas e a auditoria exige a frase inteira. Executar `evaluation_report_prose.test.cjs` na barreira hospedada.
+
+## Aba Relatórios — 26/12/2026
+
+- Conforme pedido do usuário, os relatórios da aba são montados com o que está no prontuário por `src/reports/relatorio_prontuario-1.0.0.js`, sem serviço externo. Parte sem registro não aparece; nada é completado. O gerador externo (Gemini) foi retirado por decisão do usuário; não recolocar provedor externo nesta aba.
+- O texto da avaliação vem do laudo salvo: separado por assunto quando não foi editado; inteiro e literal quando o profissional editou. Laudo de outro paciente é ignorado. Suspeita aparece como “Conclusão da avaliação”; “Diagnóstico fisioterapêutico” só com o diagnóstico escrito pelo profissional.
+- Evolução e alta comparam a avaliação inicial com a reavaliação e a última medida, sempre com data. Zero é medida; ausência é “Não medido”. O sistema não declara melhora clínica, alta nem recomendação: isso é texto do profissional.
+- Empresa ou convênio começa só com o acompanhamento; diagnóstico, atividades e plano entram por escolha. História, exame, medicação e intercorrências não são oferecidos nesse documento.
+- Trocar de paciente, conta ou clínica apaga imediatamente texto, observações e prévia. Texto editado só é descartado após confirmação. Executar `relatorio_prontuario.test.cjs` na barreira hospedada.
+
+## Testes que reúnem achados — 26/12/2026
+
+- Conforme pedido do usuário, na etapa 2 um teste que junta achados mostra uma linha por achado, cada uma com resultado próprio (`database/exame_partes-1.0.0.js`). O relatório e o prontuário descrevem o resultado de cada achado.
+- O teste continua sendo um critério só: não virar dois testes no banco nem somar dois pontos, para não alterar limiares. O resultado do critério vem dos achados: texto com alternativa ("ou", barra) é atendido por um deles; em critério com número mínimo, "e" exige todos. Achado sem resposta não vira negativo.
+- A chave do teste não muda. Avaliação salva antes conserva o resultado do conjunto, exibido como estava, sem distribuir o resultado entre os achados; responder a um achado substitui o conjunto.
+- Teste novo que reúna achados exige os achados e a redação de cada um. Executar `exame_partes.test.cjs` na barreira hospedada.

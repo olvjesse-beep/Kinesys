@@ -23,7 +23,7 @@ function montarDocumentoComTimbrado(htmlConteudo) {
     frame.title = 'Prévia paginada do documento A4';
     frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
     container.style.display = 'block';
-    const estilo = new URL('styles/design_base.css?documento=20261103-r2', document.baseURI).href;
+    const estilo = new URL('styles/design_base.css?documento=20261103-r2&relatorios=20261226-r1', document.baseURI).href;
     const arte = new URL('assets/timbrado-fisiofix.png', document.baseURI).href;
     estado.pronto = new Promise((resolve, reject) => {
         const prazo = setTimeout(() => {
@@ -219,10 +219,6 @@ if (typeof window !== 'undefined') {
         }
     });
     window.addEventListener('afterprint', () => document.body.removeAttribute('data-ks-documento-impressao'));
-}
-
-function endpointGemini(modelo) {
-    return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`;
 }
 
 function minutosEntreHoras(inicio,fim){if(!inicio||!fim)return null;const [hi,mi]=inicio.split(':').map(Number),[hf,mf]=fim.split(':').map(Number);const n=(hf*60+mf)-(hi*60+mi);return n>0?n:null;}
