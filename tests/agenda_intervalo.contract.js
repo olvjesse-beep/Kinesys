@@ -37,6 +37,10 @@ assert.match(estilo, /--agenda-intervalo-fundo:/,
 assert.match(estilo, /\.agenda-celula\.bloqueado\{background:var\(--agenda-intervalo-fundo\)/,
     'Ausências e bloqueios devem reutilizar a sinalização amarela do intervalo, sem virar horário livre.');
 assert(agenda.includes("'Bloqueado · ' + bloq.motivo"),'O bloqueio deve continuar identificado pelo motivo');
+const blocoGrade=agenda.slice(agenda.indexOf('} else if (bloq) {',agenda.indexOf('function renderizarGradeSemanal(')),agenda.indexOf('} else if (intervalo) {',agenda.indexOf('function renderizarGradeSemanal(')));
+assert.match(blocoGrade,/class="agenda-bloqueio-texto" hidden/,'Rótulo oculto na grade para não vazar pelas linhas');
+assert.match(blocoGrade,/cell\.title = `Horário bloqueado/,'Motivo e indisponibilidade preservados no título');
+assert.doesNotMatch(blocoGrade,/addEventListener|role.*button/,'Bloqueio não se torna acionável');
 const referencia=fs.readFileSync(path.join(raiz,'styles/agenda_referencia-1.20.0.css'),'utf8');
 assert(referencia.includes('.agenda-celula:not(.bloqueado):not(.intervalo)'),
     'O tema de referência não deve cobrir com fundo branco as células de bloqueio e intervalo');

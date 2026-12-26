@@ -69,9 +69,7 @@
     function restaurarCardsLegados(){
         document.querySelectorAll('[data-prof-home-legacy-hidden="1"]').forEach(el=>{el.hidden=false;delete el.dataset.profHomeLegacyHidden;});
         const hero=document.getElementById('ks_home_hero');
-        const eyebrow=hero?.querySelector('.ks-eyebrow');
         const agenda=hero?.querySelector('.ks-home-primary');
-        if(eyebrow?.dataset.profHomeOriginal){eyebrow.textContent=eyebrow.dataset.profHomeOriginal;delete eyebrow.dataset.profHomeOriginal;}
         if(agenda?.dataset.profHomeHidden==='1'){agenda.hidden=false;delete agenda.dataset.profHomeHidden;}
     }
 
@@ -91,13 +89,8 @@
         home.classList.add('ks-prof-home-active');
         esconderCardsLegados();
         const hero=document.getElementById('ks_home_hero');
-        const eyebrow=hero?.querySelector('.ks-eyebrow');
         const dataHero=document.getElementById('ks_home_date');
         const agendaHero=hero?.querySelector('.ks-home-primary');
-        if(eyebrow){
-            if(!eyebrow.dataset.profHomeOriginal)eyebrow.dataset.profHomeOriginal=eyebrow.textContent||'PAINEL OPERACIONAL';
-            eyebrow.textContent='ÂNCORA CLÍNICA';
-        }
         if(dataHero)dataHero.textContent=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(new Date());
         if(agendaHero){agendaHero.hidden=true;agendaHero.dataset.profHomeHidden='1';}
 
@@ -106,7 +99,8 @@
             const btn=document.createElement('button');
             btn.type='button';btn.id='ks_prof_pendencias_btn';btn.className='ks-prof-pending-trigger';
             btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-controls','ks_prof_pendencias_dialog');
-            btn.innerHTML=`<span>Pendências</span><strong id="ks_prof_pendencias_badge" hidden>0</strong>`;
+            btn.setAttribute('aria-label','Pendências de registro');
+            btn.innerHTML=`<span class="ks-prof-pending-icon" aria-hidden="true"></span><span class="ks-prof-pending-label">Pendências</span><strong id="ks_prof_pendencias_badge" hidden>0</strong>`;
             btn.addEventListener('click',abrirPendencias);
             header.appendChild(btn);
         }
@@ -117,19 +111,19 @@
             workspace.innerHTML=`
                 <div class="ks-prof-home-grid">
                     <article class="ks-prof-home-module ks-prof-priorities-card" id="ks_prof_priorities_card">
-                        <div class="ks-prof-module-title"><span><small>FOCO CLÍNICO</small><strong>Prioridades de hoje</strong><em>O que precisa da sua atenção</em></span></div>
+                        <div class="ks-prof-module-title"><span><strong>Prioridades de hoje</strong></span></div>
                         <div id="ks_prof_priorities_list" class="ks-prof-priorities-list"><p class="ks-prof-empty">Carregando prioridades…</p></div>
                     </article>
                     <article class="ks-prof-home-module ks-prof-month-card" id="ks_prof_month_card">
                         <button type="button" class="ks-prof-module-head" id="ks_prof_month_toggle" aria-expanded="false" aria-controls="ks_prof_month_details">
-                            <span><small>CRM E RELACIONAMENTO</small><strong>Acompanhamento de pacientes</strong></span>
+                            <span><strong>Acompanhamento de pacientes</strong></span>
                             <span class="ks-prof-month-number" id="ks_prof_month_total">—</span>
                         </button>
                         <p class="ks-prof-module-sub" id="ks_prof_month_sub">Carregando ${escapar(nomeMesAtual())}…</p>
                         <div id="ks_prof_month_details" class="ks-prof-expand-panel" hidden></div>
                     </article>
                     <article class="ks-prof-home-module ks-prof-notifications-card">
-                        <div class="ks-prof-module-title"><span><small>ATENÇÃO</small><strong>Notificações</strong><em>Aniversários de hoje e avisos recentes da Agenda.</em></span><span class="ks-prof-notification-count" id="ks_prof_notification_count" hidden>0</span></div>
+                        <div class="ks-prof-module-title"><span><strong>Notificações</strong></span><span class="ks-prof-notification-count" id="ks_prof_notification_count" hidden>0</span></div>
                         <div id="ks_prof_notifications_list" class="ks-prof-notification-list"><p class="ks-prof-empty">Carregando notificações…</p></div>
                         <button type="button" id="ks_prof_notifications_toggle" class="ks-prof-notifications-toggle" aria-expanded="false" aria-controls="ks_prof_notifications_list" hidden>Expandir avisos</button>
                     </article>
@@ -139,8 +133,7 @@
                     <p class="ks-prof-dialog-intro">Itens concluídos na agenda que ainda precisam do respectivo registro clínico.</p>
                     <div id="ks_prof_pendencias_list" class="ks-prof-pending-list"></div>
                 </dialog>`;
-            const crm=document.getElementById('card_crm');
-            if(crm&&crm.parentElement===home)home.insertBefore(workspace,crm);else home.appendChild(workspace);
+            home.appendChild(workspace);
             workspace.querySelector('#ks_prof_month_toggle')?.addEventListener('click',alternarMes);
             workspace.querySelector('#ks_prof_notifications_toggle')?.addEventListener('click',alternarNotificacoes);
             workspace.querySelector('[data-prof-close]')?.addEventListener('click',fecharPendencias);
@@ -160,26 +153,6 @@
         const relacionamento=workspace.querySelector('.ks-prof-month-card')||document.querySelector('#ks_prof_home_focus .ks-prof-month-card');
         [prioridades,notificacoes,relacionamento].forEach(modulo=>{if(modulo&&modulo.parentElement!==apoio)apoio.appendChild(modulo);});
         if(painel.parentElement!==foco)foco.appendChild(painel);
-        const crmCard=document.getElementById('card_crm');
-        const mensagens=crmCard?.closest('details.ks-home-crm');
-        if(crmCard&&mensagens){
-            mensagens.classList.add('ks-prof-whatsapp-messages');
-            mensagens.hidden=false;
-            mensagens.open=true;
-            const resumo=mensagens.querySelector('summary');
-            if(resumo)resumo.textContent='Mensagens por WhatsApp';
-            const titulo=crmCard.querySelector('.card-header h2');
-            if(titulo)titulo.textContent='Envio rápido';
-            const label=crmCard.querySelector('label[for="crm_paciente_busca"]');
-            if(label)label.textContent='Buscar paciente pelo nome';
-            let intro=crmCard.querySelector('.ks-prof-whatsapp-intro');
-            if(!intro){intro=document.createElement('p');intro.className='ks-prof-whatsapp-intro';crmCard.querySelector('.card-header')?.after(intro);}
-            intro.textContent='Envie lembretes e mensagens de acompanhamento pelo WhatsApp cadastrado do paciente.';
-            const botoes=crmCard.querySelectorAll('.dashboard-grid button');
-            const rotulos=['Enviar check-in de 24h','Enviar lembrete de exercícios','Enviar lembrete da sessão'];
-            botoes.forEach((botao,indice)=>{if(rotulos[indice])botao.textContent=rotulos[indice];});
-            if(mensagens.parentElement!==home||home.lastElementChild!==mensagens)home.appendChild(mensagens);
-        }
         return workspace;
     }
 

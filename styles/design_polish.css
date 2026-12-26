@@ -177,9 +177,6 @@ body.ks-design-ready #tela_home .dashboard-grid{
   gap:10px;
   margin-bottom:18px;
 }
-body.ks-design-ready #tela_home #card_crm{
-  margin-top:4px;
-}
 
 /* RESUMOS / KPIs — informação em faixa, não vários mini-cards */
 body.ks-design-ready :is(.ks-home-stats,.finance-analysis-kpis,.finance-balance-stats,.finance-expense-admin-stats){

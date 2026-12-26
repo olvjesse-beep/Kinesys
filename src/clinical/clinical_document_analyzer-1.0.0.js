@@ -122,15 +122,16 @@
  function redactContext(value,field){
   // These are metadata wrappers created by the form, not words from a patient.
   // Their replacement preserves the clinical content as an opaque, typed slot.
+  // Redação humana (20/12/2026): registro formal de relatório de saúde; anotação digitada entra literal, sem rótulo.
   const templates={
-   contexto_saude_observacao:['Sobre os antecedentes de saúde, foi informado: ','Antecedentes referidos: '],
-   contexto_cirurgia_regiao:['No histórico de procedimentos, a região e o lado informados foram: ','Região e lado do procedimento referido: '],
-   contexto_cirurgia_data:['A data aproximada informada para o histórico cirúrgico foi: ','Data aproximada do procedimento referido: '],
-   contexto_trauma_observacao:['Quanto a traumas e restrições prévios, foi registrado: ','Histórico de traumas e restrições: '],
-   contexto_trabalho_observacao:['Quanto à carga ocupacional, foi informado: ','Carga ocupacional referida: ']
+   contexto_saude_observacao:['Sobre os antecedentes de saúde, foi informado: ',v=>v],
+   contexto_cirurgia_regiao:['No histórico de procedimentos, a região e o lado informados foram: ',v=>'Procedimento realizado em '+v],
+   contexto_cirurgia_data:['A data aproximada informada para o histórico cirúrgico foi: ',v=>'Procedimento realizado aproximadamente em '+v],
+   contexto_trauma_observacao:['Quanto a traumas e restrições prévios, foi registrado: ',v=>v],
+   contexto_trabalho_observacao:['Quanto à carga ocupacional, foi informado: ',v=>v]
   };
   const t=String(value||''),rule=templates[field];
-  return rule&&t.startsWith(rule[0])?rule[1]+t.slice(rule[0].length):t;
+  return rule&&t.startsWith(rule[0])?rule[1](t.slice(rule[0].length)):t;
  }
  function realizePlannedFact(fact,text,hasPrevious){
   if(!hasPrevious||!root.KineSysSemanticGraph||fact.analiseDocumental?.estado!=='realizado')return text;

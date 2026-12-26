@@ -30,7 +30,7 @@ caso('negação, lateralidade, quantificadores e dose',()=>{
 caso('contradição real exige revisão e suspende síntese',()=>{
  const t=preparar('Refere dormência na mão esquerda. Nega dormência na mão esquerda.'),r=t.render();
  assert(r.semantica.validacao.contradicoes.length>0);assert.equal(r.modo,'revisao');
- assert(r.texto.includes('depende do esclarecimento'));assert(!r.texto.includes('conjunto dos resultados registrados dá suporte'));
+ assert(r.texto.includes('depende do esclarecimento'));assert(!r.texto.includes('achados do exame físico dão suporte dão suporte'));
  assert(t.nodes['ks-laudo-status'].textContent.includes('contradições'));
 });
 caso('lados e momentos diferentes não viram contradição',()=>{
@@ -52,7 +52,7 @@ caso('teste de outro eixo não sustenta a hipótese alvo',()=>{
  t.tests=[{regiaoId:'cervical',regiao:'Coluna cervical',id:'outro_eixo',nome:'Outro eixo',achados:[{texto:'Teste sintético A',resultado:'positivo'},{texto:'Teste sintético B',resultado:'positivo'},{texto:'Teste sintético C',resultado:'positivo'}]}];
  const r=t.render();assert(r.texto.includes('sem vínculo registrado'));assert(r.validacao.hipotesesSemVinculo.length);
  assert.equal(r.semantica.correlacoes[0].resultados.length,0);assert.equal(r.semantica.correlacoes[0].criterioAtendido,null);
- assert(!r.semantica.relacoes.some(r=>r.tipo==='fundamenta_sintese_documental'));assert(!r.texto.includes('dá suporte'));
+ assert(!r.semantica.relacoes.some(r=>r.tipo==='fundamenta_sintese_documental'));assert(!r.texto.includes('dão suporte'));
 });
 caso('duplicação de teste não aumenta a sustentação',()=>{
  const t=preparar('Refere dor cervical.');

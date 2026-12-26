@@ -29,6 +29,69 @@ const perm = (perfil) => (script.match(new RegExp('\\n    ' + perfil + ':\\s+\\[
 ['MASTER', 'MASTER_FEM', 'FISIOTERAPEUTA', 'PROFISSIONAL'].forEach((p) => assert.ok(perm(p).includes("'tela_exercicios'"), `${p} deve ver Exercícios`));
 ['SECRETARIA', 'MEDICO', 'NUTRICIONISTA'].forEach((p) => assert.ok(!perm(p).includes('tela_exercicios'), `${p} não deve ver Exercícios`));
 
+// ---------- Acompanhamento remoto: aba própria, separada de Exercícios ----------
+assert.match(index, /<li data-tela-menu="tela_acompanhamento"><a href="#tela_acompanhamento" onclick="navegarPara\('tela_acompanhamento'\); fecharMenu\(\); return false;"> Acompanhamento remoto<\/a><\/li>/, 'Acompanhamento remoto é uma aba do menu do KineSys');
+assert.match(index, /<section id="tela_acompanhamento" class="tela"[^>]*><\/section>/, 'seção da aba Acompanhamento remoto existe e é montada sob demanda');
+assert.match(loader, /tela_acompanhamento:Object\.freeze\(\{\s*id:'acompanhamento',\s*fragment:'screens\/tela_acompanhamento\.html/, 'Acompanhamento remoto usa o carregador sob demanda');
+assert.match(loader, /'src\/exercicios\/acompanhamento_remoto-1\.0\.0\.js\?v=/, 'carregador traz o módulo do acompanhamento');
+const fragAcomp = ler('screens/tela_acompanhamento.html');
+assert.ok(!/<script/i.test(fragAcomp), 'fragmento do acompanhamento não pode conter scripts');
+assert.ok(!/id="tela_acompanhamento"/.test(fragAcomp), 'fragmento do acompanhamento não duplica o ID da tela');
+['acr_paciente_select', 'acr_painel', 'acr_painel_lista', 'acr_area_progs', 'acr_prog', 'acr_progs', 'acr_ver_todos'].forEach((id) => assert.match(fragAcomp, new RegExp(`id="${id}"`), `fragmento do acompanhamento tem ${id}`));
+assert.match(ds, /tela_acompanhamento: \['Acompanhamento remoto',/, 'título da aba Acompanhamento remoto no cabeçalho');
+assert.match(ds, /\['tela_exercicios','Exercícios','dumbbell'\],\['tela_acompanhamento','Acompanhamento remoto','acompanhamento'\]/, 'Acompanhamento remoto fica em ATENDIMENTO, logo depois de Exercícios');
+assert.match(ds, /acompanhamento:'<path /, 'ícone SVG do item Acompanhamento remoto');
+assert.match(ds, /PACIENTE_SELECTS = \[[^\]]*'acr_paciente_select'/, 'Acompanhamento remoto participa do contexto de paciente');
+assert.match(ds, /TELAS_CONTEXTO_PACIENTE_ATENDIMENTO = new Set\(\[[^\]]*'tela_acompanhamento'/, 'barra do paciente aparece no Acompanhamento remoto');
+assert.match(ds, /data-patient-target="tela_acompanhamento"/, 'atalho Acompanhamento na barra do paciente');
+assert.ok(!/sincronizarAtalho|exePaciente/.test(ds), 'barra do paciente não depende mais do botão antigo de Exercícios');
+['MASTER', 'MASTER_FEM', 'FISIOTERAPEUTA', 'PROFISSIONAL'].forEach((p) => assert.ok(perm(p).includes("'tela_acompanhamento'"), `${p} deve ver Acompanhamento remoto`));
+['SECRETARIA', 'MEDICO', 'NUTRICIONISTA'].forEach((p) => assert.ok(!perm(p).includes('tela_acompanhamento'), `${p} não deve ver Acompanhamento remoto`));
+const acomp = ler('src/exercicios/acompanhamento_remoto-1.0.0.js');
+assert.ok(!/createClient/.test(acomp), 'acompanhamento reutiliza o cliente e o login do KineSys');
+assert.match(acomp, /window\.KineSysAcompanhamentoRemoto = Object\.freeze\(\{ iniciar, abrirNotificacao \}\)/, 'módulo do acompanhamento expõe iniciar e abrirNotificacao');
+assert.ok(!/wa\.me|api\.whatsapp\.com/.test(acomp + fragAcomp), 'acompanhamento usa somente web.whatsapp.com, como o CRM');
+assert.match(acomp, /target = 'whatsapp_unico_crm'/, 'acompanhamento reaproveita a mesma aba de WhatsApp do CRM');
+assert.match(acomp, /obterContatoPreferencialPaciente\(p\)/, 'acompanhamento respeita responsável de paciente dependente');
+assert.match(acomp, /KineSysExercicios\?\.abrirEdicao\?\.\(/, 'Editar abre o programa no editor da aba Exercícios');
+assert.ok(!/exe_acomp_dialog|exe_acomp_abrir|exe_painel|exe_progs/.test(frag + aba), 'Exercícios não carrega mais a janela de acompanhamento');
+assert.doesNotMatch(frag + aba, /exe_acomp_ir/, 'o editor não repete o atalho do menu');
+const titulo = frag.indexOf('id="exe_titulo"');
+const orientacao = frag.indexOf('id="exe_orient"');
+const recolhivel = frag.indexOf('id="exe_config"');
+assert.ok(titulo >= 0 && titulo < orientacao && orientacao < recolhivel, 'orientações visíveis após o nome, fora das opções de frequência');
+assert.match(aba, /O link do paciente continua o mesmo\./);
+const cssExe = ler('styles/exercicios_tela-1.0.0.css');
+assert.match(cssExe, /#exe_bib \.exe-ex\{[^}]*flex:0 0 auto/, 'itens não encolhem quando a lista atinge o limite da rolagem');
+assert.match(cssExe, /#exe_bib \.exe-ex-play\{left:auto;right:4px\}/, 'reprodução cabe nas miniaturas estreitas');
+assert.match(ler('src/ui/screen_loader-1.25.0.js'), /styles\/exercicios_tela-1\.0\.0\.css\?v=20261221-zoom-r2/);
+assert.match(ler('index.html'), /src\/ui\/screen_loader-1\.25\.0\.js\?[^"]*biblioteca-layout=20261214-r1/);
+assert.match(cssExe, /#exe_dias \.exe-dia\s*\{[^}]*white-space:nowrap/);
+const vm = require('node:vm');
+const helpers = acomp.slice(acomp.indexOf('  function agruparSessoes('), acomp.indexOf('  /* ---------------- Painel da clínica'));
+const { agruparSessoes, resumoSessoes } = vm.runInNewContext(helpers + '\n({ agruparSessoes, resumoSessoes })');
+const registro = (dia, sessao) => ({ dia, sessao });
+const seg = '2026-12-07', qua = '2026-12-09', sex = '2026-12-11';
+const itensSessao = Array.from({length:5}, (_, i) => ({exercicios_execucoes: [
+  registro(seg, 1), registro(sex, 1), ...(i === 0 ? [registro(qua, 1), registro(qua, 1), registro(seg, 2)] : [])
+]}));
+const diasSessoes = agruparSessoes(itensSessao);
+const cSeg = resumoSessoes(diasSessoes.get(seg),5);
+const cQua = resumoSessoes(diasSessoes.get(qua),5);
+const cSex = resumoSessoes(diasSessoes.get(sex),5);
+assert.equal(cSeg.concluidas,1); assert.equal(cSeg.iniciadas,1);
+assert.equal(cQua.concluidas,0); assert.equal(cQua.iniciadas,1);
+assert.equal(cSex.concluidas,1); assert.equal(cSex.iniciadas,0);
+assert.equal(cSeg.concluidas+cQua.concluidas+cSex.concluidas,2);
+assert.equal(resumoSessoes(undefined,5).concluidas,0);
+assert.equal(resumoSessoes(agruparSessoes([]).get(seg),0).concluidas,0);
+assert.match(acomp, /concluidas: ses, iniciadas/);
+assert.match(acomp, /concluidas: sessoes, iniciadas: parciais/);
+assert.match(aba, /window\.KineSysExercicios = Object\.freeze\(\{ iniciar, abrirEdicao \}\)/, 'Exercícios expõe abrirEdicao para o acompanhamento');
+const avisos = ler('src/agenda/agenda_notificacoes_core-1.20.1.js');
+assert.match(avisos, /KineSysAcompanhamentoRemoto\?\.abrirNotificacao\(/, 'aviso de exercício concluído abre o Acompanhamento remoto');
+assert.match(avisos, /telaPermitida\('tela_acompanhamento'\)/, 'aviso respeita a permissão da aba Acompanhamento remoto');
+
 // ---------- Link do paciente: superfície mínima ----------
 const pac = ler('exercicios/index.html');
 const pacJs = ler('exercicios/exercicios-publico.js');
@@ -37,7 +100,10 @@ assert.match(pac, /http-equiv="Content-Security-Policy"[^>]*default-src 'none'[^
 assert.match(pac, /<meta name="referrer" content="no-referrer">/, 'token do link não vaza por Referer para vídeos/miniaturas');
 assert.match(pac, /<meta name="robots" content="noindex, nofollow">/, 'links de pacientes não são indexados');
 const rpcs = [...pacJs.matchAll(/rpc\('([a-z_]+)'/g)].map((m) => m[1]);
-const permitidas = new Set(['kinesys_exercicios_publico', 'kinesys_exercicios_sessao', 'kinesys_exercicios_conversa', 'kinesys_exercicios_mensagem']);
+const permitidas = new Set(['kinesys_exercicios_publico', 'kinesys_exercicios_sessao', 'kinesys_exercicios_conversa', 'kinesys_exercicios_mensagem', 'kinesys_exercicios_eva_queixa']);
+const sqlQueixa = ler('supabase/migrations/20261221120000_exercicios_eva_queixa.sql');
+assert.ok(sqlQueixa.includes("p_token !~ '^[a-f0-9]{20,64}$'"), 'dor da queixa só com token válido');
+assert.match(sqlQueixa, /revoke all on public\.exercicios_eva_queixa from anon, public/, 'tabela da dor da queixa fechada ao público');
 assert.ok(rpcs.length >= 4, 'página do paciente usa as funções por token');
 rpcs.forEach((n) => assert.ok(permitidas.has(n), `função não permitida no link do paciente: ${n}`));
 assert.ok(!/\/rest\/v1\/(?!rpc\/)/.test(pacJs), 'link do paciente não lê tabelas diretamente');
@@ -69,28 +135,24 @@ const idsVideo = catalogo.itens.map((x) => x.v.replace(/\.mp4$/, '').split('-').
 assert.strictEqual(new Set(idsVideo).size, idsVideo.length, 'nenhum vídeo repetido no catálogo (mesmo ID original)');
 assert.strictEqual(new Set(catalogo.itens.map((x) => x.v)).size, catalogo.itens.length, 'nenhuma chave de vídeo repetida');
 const { modelos } = JSON.parse(ler('exercicios/modelos.json'));
-assert.ok(modelos.length >= 30, 'modelos prontos publicados');
+const grupos = new Map();
+assert.equal(new Set(modelos.map((m) => m.id)).size, modelos.length, "IDs de modelos únicos");
 modelos.forEach((m) => {
-  assert.ok([1, 2, 3].includes(m.nivel) && m.itens.length >= 4, `modelo completo: ${m.id}`);
+  const niveis = grupos.get(m.grupo) || new Set();
+  assert.ok(!niveis.has(m.nivel), "nível único por condição: " + m.id);
+  niveis.add(m.nivel); grupos.set(m.grupo, niveis);
+  const revisado = Boolean(m.objetivoClinico);
+  assert.ok([1, 2, 3].includes(m.nivel) && m.itens.length >= (revisado ? 2 : 4), "modelo completo: " + m.id);
+  if (revisado) {
+    assert.ok(m.progressaoClinica && m.aplicabilidadeClinica, "contexto e progressão por modelo");
+    assert.ok(m.referencias?.length && m.referencias.every((r) => r.titulo && new URL(r.url).protocol === "https:"), "referências verificáveis");
+    assert.ok(new Set(m.itens.map((i) => i.v)).size === m.itens.length, "exercícios distintos no modelo");
+  }
   m.itens.forEach((i) => assert.ok(videos.has(i.v), `vídeo do modelo existe no catálogo: ${m.id} ${i.v}`));
 });
+const revisados = modelos.filter((m) => m.objetivoClinico);
+const condicoesRevisadas = new Set(revisados.map((m) => m.grupo));
+assert.ok(condicoesRevisadas.size >= 30 && [...condicoesRevisadas].every((grupo) => [1, 2, 3].every((nivel) => revisados.some((m) => m.grupo === grupo && m.nivel === nivel))), "30 condições referenciadas com progressão nos três níveis");
 ['exe_niveis', 'exe_modelos_btn', 'exe_modelos', 'exe_whats'].forEach((id) => assert.match(frag, new RegExp(`id="${id}"`), `fragmento tem ${id}`));
 
-console.log('Exercícios: menu, permissões e isolamento do link do paciente OK');
-
-// ---------- Aba Acompanhamento remoto, separada de Exercícios ----------
-assert.match(index, /<li data-tela-menu="tela_acompanhamento"><a href="#tela_acompanhamento"/, 'Acompanhamento tem item próprio no menu');
-assert.match(index, /<section id="tela_acompanhamento" class="tela"[^>]*><\/section>/, 'seção do acompanhamento é montada sob demanda');
-assert.match(ds, /'dumbbell'\],\['tela_acompanhamento','Acompanhamento','remote'\]/, 'Acompanhamento fica logo depois de Exercícios');
-assert.match(ds, /remote:'<rect /, 'ícone SVG do item Acompanhamento');
-['MASTER', 'MASTER_FEM', 'FISIOTERAPEUTA', 'PROFISSIONAL'].forEach((p) => assert.ok(perm(p).includes("'tela_acompanhamento'"), `${p} deve ver Acompanhamento`));
-['SECRETARIA', 'MEDICO', 'NUTRICIONISTA'].forEach((p) => assert.ok(!perm(p).includes('tela_acompanhamento'), `${p} não deve ver Acompanhamento`));
-const fragAco = ler('screens/tela_acompanhamento.html');
-assert.ok(!/<script/i.test(fragAco) && !/id="tela_acompanhamento"/.test(fragAco), 'fragmento sem scripts e sem duplicar o ID da tela');
-assert.ok(!/exe_acomp/.test(frag), 'Exercícios não volta a abrigar a janela de acompanhamento');
-assert.match(frag, /id="exe_ver_acomp"/, 'Exercícios mantém só o atalho para a aba');
-const urlsExe = [...loader.matchAll(/'(src\/exercicios\/exercicios_tela-1\.0\.0\.js[^']*)'/g)].map((m) => m[1]);
-assert.ok(urlsExe.length === 2 && urlsExe[0] === urlsExe[1], 'as duas abas carregam o mesmo endereço do módulo, sem execução dupla');
-const avisos = ler('src/agenda/agenda_notificacoes_core-1.20.1.js');
-assert.match(avisos, /telaPermitida\('tela_acompanhamento'\)[\s\S]{0,300}KineSysAcompanhamento\?\.abrirNotificacao/, 'aviso de treino concluído abre a aba nova, com permissão');
-console.log('Acompanhamento remoto: menu, permissões e separação de Exercícios OK');
+console.log('Exercícios e Acompanhamento remoto: menu, permissões e isolamento do link do paciente OK');

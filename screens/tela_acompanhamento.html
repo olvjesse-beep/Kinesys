@@ -1,39 +1,32 @@
-<!-- KineSys · Acompanhamento remoto (fragmento carregado sob demanda pelo screen_loader). Sem scripts. -->
-<section class="card aco-lista" id="aco_vista_lista" aria-labelledby="aco_lista_t">
-    <div class="aco-topo">
-        <div>
-            <h2 id="aco_lista_t" tabindex="-1">Pacientes em acompanhamento</h2>
-            <p class="aco-sub" id="aco_resumo" role="status"></p>
-        </div>
-        <button type="button" class="btn-secondary" id="aco_atualizar">Atualizar</button>
+<!-- KineSys · Acompanhamento remoto dos programas de exercícios em casa (fragmento carregado sob demanda pelo screen_loader). Sem scripts. -->
+<div class="card acr-paciente-card">
+    <div class="input-group">
+        <label for="acr_paciente_select">Selecionar Paciente</label>
+        <select id="acr_paciente_select"><option value="">-- Todos os pacientes com programa ativo --</option></select>
     </div>
-    <div class="aco-ferramentas">
-        <input type="search" id="aco_busca" placeholder="Buscar paciente" autocomplete="off" aria-label="Buscar paciente em acompanhamento">
-        <div class="aco-filtros" id="aco_filtros" role="group" aria-label="Filtrar pacientes">
-            <button type="button" data-aco-filtro="todos" aria-pressed="true">Todos</button>
-            <button type="button" data-aco-filtro="mensagens" aria-pressed="false">Mensagens novas</button>
-            <button type="button" data-aco-filtro="parados" aria-pressed="false">Sem treino em 7 dias</button>
-        </div>
+</div>
+
+<section class="card acr-painel" id="acr_painel" aria-labelledby="acr_painel_t">
+    <div class="exe-sec-topo">
+        <h2 id="acr_painel_t">Programas ativos da clínica</h2>
+        <span class="exe-painel-sub" id="acr_painel_sub"></span>
     </div>
-    <div class="aco-linhas" id="aco_linhas"></div>
+    <div class="exe-painel-lista" id="acr_painel_lista"></div>
 </section>
 
-<section class="card aco-detalhe" id="aco_vista_detalhe" aria-labelledby="aco_prog_t" hidden>
-    <div class="aco-detalhe-nav">
-        <button type="button" class="btn-link-compacto aco-voltar" id="aco_voltar">Todos os pacientes</button>
-        <label class="aco-programa" id="aco_programa_rotulo" for="aco_programa" hidden><span>Programa</span><select id="aco_programa"></select></label>
-    </div>
-    <div class="aco-topo">
-        <div>
-            <h2 id="aco_prog_t" tabindex="-1">Programa</h2>
-            <p class="aco-sub" id="aco_prog_sub"></p>
+<section class="acr-paciente" id="acr_area_progs" hidden aria-labelledby="acr_progs_t">
+    <div class="card acr-paciente-topo">
+        <div class="acr-paciente-cab">
+            <div class="acr-paciente-id">
+                <span class="ks-patient-initial" id="acr_progs_ini" aria-hidden="true"></span>
+                <div class="acr-paciente-nome">
+                    <h2 id="acr_progs_t">Programas do paciente</h2>
+                    <span class="exe-painel-sub" id="acr_progs_qtd"></span>
+                </div>
+            </div>
+            <button type="button" class="btn-secondary acr-todos" id="acr_ver_todos">Ver todos</button>
         </div>
-        <div class="aco-acoes" id="aco_acoes"></div>
+        <label class="acr-prog-label" id="acr_prog_label" hidden><span>Programa</span><select id="acr_prog"></select></label>
     </div>
-    <div class="aco-abas" id="aco_abas" role="tablist" aria-label="Acompanhamento do programa" hidden>
-        <button type="button" role="tab" id="aco_aba_evolucao" data-aco-aba="evolucao" aria-controls="aco_painel" aria-selected="true">Evolução</button>
-        <button type="button" role="tab" id="aco_aba_conversa" data-aco-aba="conversa" aria-controls="aco_painel" aria-selected="false">Conversa<span class="aco-selo" id="aco_novas" hidden></span></button>
-        <button type="button" role="tab" id="aco_aba_programa" data-aco-aba="programa" aria-controls="aco_painel" aria-selected="false">Exercícios</button>
-    </div>
-    <div class="aco-painel" id="aco_painel" role="tabpanel" aria-labelledby="aco_aba_evolucao"></div>
+    <div class="exe-progs" id="acr_progs"></div>
 </section>

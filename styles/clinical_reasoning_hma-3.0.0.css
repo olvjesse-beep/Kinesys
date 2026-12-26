@@ -252,3 +252,171 @@
 }
 .ks-queixas-avaliacao details > summary { cursor: pointer; }
 .ks-queixas-avaliacao ul { margin-block: .4rem; padding-inline-start: 1.25rem; }
+
+
+/* Entrevista clínica: mesma hierarquia, grade e tokens oficiais da avaliação. */
+#tela_avaliacao #ks30_entrevista_inicio[hidden],
+#tela_avaliacao #ks30_radar_mobile[hidden],
+#tela_avaliacao .hma-radar-card.ks30-plano-ativo .ks-eval-radar-guide{
+  display:none!important;
+}
+#tela_avaliacao :is(#ks30_entrevista_inicio,#ks30_radar_mobile){
+  min-width:0;
+  width:100%;
+}
+#tela_avaliacao .ks30-entrevista{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--kds-space-3);
+  margin:0 0 16px;
+  padding:20px;
+  border:1px solid var(--kds-focus-line);
+  border-radius:var(--kds-radius-lg);
+  background:var(--kds-surface);
+  min-width:0;
+}
+#tela_avaliacao .ks30-entrevista h3{
+  margin:0;
+  color:var(--kds-text);
+  font-family:var(--kds-font-family-ui);
+  font-size:var(--kds-font-heading-lg);
+  line-height:var(--kds-leading-ui);
+}
+#tela_avaliacao .ks30-entrevista-cabecalho{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+#tela_avaliacao .ks30-entrevista-cabecalho span{
+  flex:none;color:var(--kds-muted);font-size:var(--kds-font-label);font-weight:700;
+}
+#tela_avaliacao .ks30-entrevista-progresso{
+  display:block;width:100%;height:5px;border:0;border-radius:var(--kds-radius-pill);
+  accent-color:var(--kds-accent);overflow:hidden;
+}
+#tela_avaliacao .ks30-entrevista-progresso::-webkit-progress-bar{background:var(--kds-line-soft)}
+#tela_avaliacao .ks30-entrevista-progresso::-webkit-progress-value{background:var(--kds-accent)}
+#tela_avaliacao .ks30-entrevista label{
+  display:block;
+  color:var(--kds-text);
+  font-size:var(--kds-font-heading-md);
+  line-height:var(--kds-leading-text);
+}
+#tela_avaliacao #ks30_entrevista label[for="ks30_resposta_radar"] strong{
+  display:block;
+  color:var(--kds-petrol-deep);
+  font-size:var(--kds-font-heading-md)!important;
+  line-height:var(--kds-leading-text);
+}
+#tela_avaliacao .ks30-entrevista-opcoes{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+}
+#tela_avaliacao .ks30-entrevista-opcoes button{
+  min-height:44px;border:1px solid var(--kds-line);border-radius:var(--kds-radius-sm);
+  color:var(--kds-petrol-deep);background:var(--kds-accent-soft);font:inherit;font-weight:700;
+  cursor:pointer;transition:background-color .18s ease,border-color .18s ease;
+}
+#tela_avaliacao .ks30-entrevista-opcoes button:hover,
+#tela_avaliacao .ks30-entrevista-opcoes button:focus-visible{
+  background:var(--kds-surface);border-color:var(--kds-accent);
+}
+#tela_avaliacao .ks30-entrevista [role="alert"]{
+  margin:0;padding:10px 12px;border:1px solid var(--kds-danger-line);border-radius:var(--kds-radius-sm);
+  background:var(--kds-danger-soft);color:var(--kds-danger);font-weight:700;
+}
+#tela_avaliacao #ks30_entrevista #ks30_resposta_radar{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-height:85px!important;
+  height:85px;
+  padding:10px 12px;
+  border:1px solid var(--kds-line);
+  border-radius:var(--kds-radius-sm);
+  font-family:var(--kds-font-family-ui);
+  font-size:var(--kds-font-field);
+  background:var(--kds-surface);
+  color:var(--kds-text);
+  resize:vertical;
+}
+#tela_avaliacao .ks30-entrevista-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tela_avaliacao .ks30-entrevista-acoes button{min-height:var(--kds-button-height)}
+#tela_avaliacao .ks30-entrevista small{
+  color:var(--kds-muted);
+  font-size:var(--kds-font-label);
+  line-height:var(--kds-leading-text);
+}
+#tela_avaliacao .ks30-entrevista-historico{display:grid;gap:8px;margin-top:10px}
+#tela_avaliacao .ks30-entrevista-historico>div{
+  padding:10px;
+  border:1px solid var(--kds-line-soft);
+  border-radius:var(--kds-radius-sm);
+  overflow-wrap:anywhere;
+}
+#tela_avaliacao .ks30-entrevista-historico p{margin:6px 0}
+@media(max-width:620px){
+  #tela_avaliacao .ks30-entrevista{padding:16px}
+  #tela_avaliacao .ks30-entrevista-acoes button{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  #tela_avaliacao .ks30-entrevista label{animation:ks30-pergunta-in .2s ease-out}
+  @keyframes ks30-pergunta-in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+}
+
+/* ---------- Perguntas dirigidas com opções (check) — 19/12/2026 ---------- */
+#tela_avaliacao .ks30-check{display:grid;gap:12px;margin:4px 0 6px}
+#tela_avaliacao .ks30-check-legenda{margin:0;font-size:.82rem;color:var(--kds-muted, #5b6b73);display:flex;align-items:center;gap:6px}
+#tela_avaliacao .ks30-check-pergunta{margin:0;padding:10px 12px 12px;border:1px solid var(--kds-line-soft);border-radius:var(--kds-radius-sm);background:var(--kds-surface);min-width:0}
+#tela_avaliacao .ks30-check-pergunta.is-respondida{border-color:var(--kds-accent)}
+#tela_avaliacao .ks30-check-pergunta legend{padding:0 4px;font-weight:700;color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-check-pergunta legend small{font-weight:400;color:var(--kds-muted, #5b6b73);font-size:.78rem}
+#tela_avaliacao .ks30-check-regiao{font-weight:600;font-size:.75rem;padding:1px 6px;border-radius:999px;background:var(--kds-accent-soft);color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-check-opcoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#tela_avaliacao .ks30-check-opcao{
+  display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;
+  border:1px solid var(--kds-line);border-radius:999px;background:var(--kds-surface);
+  color:var(--kds-petrol-deep);font:inherit;font-size:.88rem;line-height:1.2;text-align:left;cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+}
+#tela_avaliacao .ks30-check-opcao:hover,#tela_avaliacao .ks30-check-opcao:focus-visible{border-color:var(--kds-accent);outline:none}
+#tela_avaliacao .ks30-check-opcao[aria-pressed="true"]{background:var(--kds-accent);border-color:var(--kds-accent);color:#fff;font-weight:700}
+#tela_avaliacao .ks30-check-opcao[aria-pressed="true"]::before{content:"✓";font-weight:700}
+#tela_avaliacao .ks30-check-opcao.is-qp[aria-pressed="true"]{background:var(--kds-accent-soft);color:var(--kds-petrol-deep);border-style:dashed}
+#tela_avaliacao .ks30-check-tag{flex:0 0 auto;white-space:nowrap;font-size:.68rem;font-weight:700;letter-spacing:.03em;padding:1px 5px;border-radius:4px;background:var(--kds-petrol-deep);color:#fff}
+#tela_avaliacao .ks30-check-alerta{margin:8px 0 0;font-size:.85rem}
+#tela_avaliacao .ks30-check-subtitulo{margin:6px 0 0;font-weight:700;font-size:.85rem;color:var(--kds-muted, #5b6b73);text-transform:uppercase;letter-spacing:.04em}
+@media (max-width:640px){
+  #tela_avaliacao .ks30-check-pergunta{padding:8px 10px 10px}
+  #tela_avaliacao .ks30-check-opcao{flex:1 1 auto;justify-content:center;min-height:44px;border-radius:12px;padding:8px 12px}
+  #tela_avaliacao .ks30-check-legenda{align-items:flex-start}
+}
+
+/* Teia de decisão do Radar (19/12/2026): mapa do caminho, pergunta atual e direcionamento */
+#tela_avaliacao .ks30-teia-regiao{display:grid;gap:10px;padding:12px;border:1px solid var(--kds-line-soft);border-radius:var(--kds-radius-sm);background:var(--kds-surface-2, #f6f9fa)}
+#tela_avaliacao .ks30-teia-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-estado{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--kds-accent-soft);color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-estado.is-fechada{background:var(--kds-petrol-deep);color:#fff}
+#tela_avaliacao .ks30-teia-caminho{list-style:none;margin:0;padding:0 0 0 14px;display:grid;gap:4px;border-left:2px solid var(--kds-accent)}
+#tela_avaliacao .ks30-teia-caminho li{position:relative}
+#tela_avaliacao .ks30-teia-caminho li::before{content:"";position:absolute;left:-20px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--kds-accent);border:2px solid var(--kds-surface)}
+#tela_avaliacao .ks30-teia-caminho li.is-editando::before{background:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-caminho button{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 8px;padding:4px 8px;border-radius:8px;width:100%;box-sizing:border-box}
+#tela_avaliacao .ks30-teia-caminho button:hover,#tela_avaliacao .ks30-teia-caminho button:focus-visible{background:var(--kds-accent-soft);outline:2px solid var(--kds-accent)}
+#tela_avaliacao .ks30-teia-q{font-size:.8rem;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-teia-r{font-weight:700;color:var(--kds-petrol-deep);font-size:.88rem;display:inline-flex;gap:6px;align-items:center}
+#tela_avaliacao .ks30-teia-ranking{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#tela_avaliacao .ks30-teia-ranking li{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;font-size:.8rem;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-teia-ranking li.is-lider{color:var(--kds-petrol-deep);font-weight:700}
+#tela_avaliacao .ks30-teia-ranking meter{width:90px;height:8px}
+#tela_avaliacao .ks30-teia-descartadas{margin:0;font-size:.78rem;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-check-pergunta.is-atual{border:2px solid var(--kds-accent);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+#tela_avaliacao .ks30-teia-direcao{padding:12px;border-radius:var(--kds-radius-sm);background:var(--kds-surface);border:2px solid var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-direcao h4{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-teia-principal{margin:0;font-size:1.05rem;font-weight:800;color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-dif,#tela_avaliacao .ks30-teia-conduta{margin:6px 0 0;font-size:.85rem}
+#tela_avaliacao .ks30-teia-sub{margin:10px 0 2px;font-weight:700;font-size:.8rem;color:var(--kds-petrol-deep)}
+#tela_avaliacao .ks30-teia-testes{margin:0;padding-left:20px;font-size:.88rem}
+#tela_avaliacao .ks30-teia-outras summary{cursor:pointer;font-size:.82rem;color:var(--kds-muted, #5b6b73)}
+#tela_avaliacao .ks30-teia-outras[open]{display:grid;gap:8px}
+@media (max-width:760px){
+  #tela_avaliacao .ks30-teia-ranking li{grid-template-columns:minmax(0,1fr) 64px}
+  #tela_avaliacao .ks30-teia-ranking meter{width:64px}
+}

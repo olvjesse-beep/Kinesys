@@ -17,7 +17,7 @@
   const n=(v='')=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim().replace(/\bdedao\b/g,'polegar').replace(/\bdedo do meio\b/g,'medio').replace(/\bn\b/g,'nao');
   const arr=v=>Array.isArray(v)?v:[];
   const uniq=v=>Array.from(new Set(arr(v).filter(Boolean)));
-  const hma=()=>String(document.getElementById('paciente_hma')?.value||'');
+  const hma=()=>(()=>{const b=String(document.getElementById('paciente_hma')?.value||'');const v=window.KineSysVocabularioPaciente;return v&&v.textoClinico?v.textoClinico(b):b;})();
   const contexto=()=>{try{return typeof coletarContextoClinico==='function'?(coletarContextoClinico()||{}):{};}catch(_){return{};}};
   const banco=()=>{try{return typeof BANCO_MAPEAMENTO_CLINICO!=='undefined'?BANCO_MAPEAMENTO_CLINICO?.punho_mao:null;}catch(_){return null;}};
   const cacheBanco=new Map();

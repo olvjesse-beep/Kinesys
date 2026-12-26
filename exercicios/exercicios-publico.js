@@ -31,7 +31,7 @@
   function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function urlSegura(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } }
   function mostrar(id) {
-    ['ex_loading', 'ex_erro', 'v_inicio', 'v_exec', 'v_fim'].forEach((v) => { $(v).hidden = v !== id; });
+    ['ex_loading', 'ex_erro', 'ex_offline', 'v_inicio', 'v_exec', 'v_fim'].forEach((v) => { $(v).hidden = v !== id; });
     $(id).querySelectorAll('.ex-anima, .ex-fim-icone, .ex-dia').forEach((n) => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; });
     window.scrollTo(0, 0);
   }
@@ -205,6 +205,21 @@
     clearInterval(timer); timer = null; $('e_descanso').hidden = true;
     if (acabou && navigator.vibrate) try { navigator.vibrate([200, 80, 200]); } catch (e) {}
   }
+  function escalaEva(box, txt, aoEscolher, inicial) {
+    box.textContent = ''; txt.textContent = 'Toque em um número'; txt.style.color = '';
+    const marcar = (n) => {
+      [...box.children].forEach((c, i) => { c.classList.toggle('sel', i === n); c.setAttribute('aria-checked', i === n ? 'true' : 'false'); c.style.animation = 'none'; });
+      txt.textContent = TEXTO_EVA[n]; txt.style.color = CORES_EVA[n]; txt.classList.remove('muda'); void txt.offsetWidth; txt.classList.add('muda');
+    };
+    for (let n = 0; n <= 10; n++) {
+      const b = el('button', 'ex-eva-n', String(n)); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+      b.setAttribute('aria-label', `${n}: ${TEXTO_EVA[n]}`); b.style.setProperty('--eva', CORES_EVA[n]);
+      b.style.animation = `ex-pop .4s var(--ex-mola) ${n * 0.03}s both`;
+      b.onclick = () => { marcar(n); aoEscolher(n); };
+      box.appendChild(b);
+    }
+    if (inicial != null) marcar(inicial);
+  }
   function pedirEva() {
     $('e_series_box').hidden = true; $('e_eva_box').hidden = false; $('e_pular').hidden = true;
     $('e_proximo').disabled = true;
@@ -224,6 +239,22 @@
       box.appendChild(b);
     }
     $('e_eva_box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ---------- Dor da queixa no dia a dia (uma por dia; reenviada se estiver sem conexão) ---------- */
+  const K_QUEIXA = 'ksexq:' + token;
+  async function enviarQueixa() {
+    const q = lerLS(K_QUEIXA);
+    if (demo || !q || q.enviado) return true;
+    try { const ok = await rpc('kinesys_exercicios_eva_queixa', { p_token: token, p_eva: q.e, p_dia: q.d }) === true; if (ok) gravarLS(K_QUEIXA, { ...q, enviado: true }); return ok; }
+    catch (e) { return false; }
+  }
+  function pedirQueixa() {
+    const q = lerLS(K_QUEIXA);
+    escalaEva($('f_queixa_eva'), $('f_queixa_txt'), (n) => {
+      gravarLS(K_QUEIXA, { e: n, d: prog.hoje, enviado: false });
+      enviarQueixa();
+    }, q && q.d === prog.hoje ? q.e : null);
   }
 
   /* ---------- Rede mínima ---------- */
@@ -332,6 +363,7 @@
     contar($('f_tempo'), min, ' min');
     if (evas.length) contar($('f_eva'), evas.reduce((a, b) => a + b, 0) / evas.length, '', true); else $('f_eva').textContent = '—';
     marcarDiaFeito(prog.hoje);
+    pedirQueixa();
     const seq = sequencia();
     mostrarSequencia('f_seq', seq, true);
     setTimeout(confetes, 250);
@@ -355,28 +387,49 @@
      Só fala com o banco por kinesys_exercicios_conversa / kinesys_exercicios_mensagem, sempre com o token do link. */
   const K_VISTO = 'ksexv:' + token;
   let conversa = [], conversaAberta = false, conversaCarregada = false, consultaConversa = null;
+  let ultimaAnimada = '', vistoNestaPagina = '';
   const DEMO_CONVERSA = [
-    { a: 'equipe', t: 'Comece leve. No isométrico, segure só até sentir o músculo trabalhar.', em: new Date(Date.now() - 3 * 864e5).toISOString() },
+    { a: 'equipe', nome: 'Jessé Gonçalves', t: 'Comece leve. No isométrico, segure só até sentir o músculo trabalhar.', em: new Date(Date.now() - 3 * 864e5).toISOString() },
     { a: 'paciente', t: 'Consegui fazer tudo. A ponte incomodou um pouco no final.', em: new Date(Date.now() - 2 * 864e5).toISOString(), eva: 3, s: true },
-    { a: 'equipe', t: 'Reduzi para 2 séries de 10 nesse. Me conte como foi na próxima.', em: new Date(Date.now() - 864e5).toISOString() }
+    { a: 'equipe', nome: 'Jessé Gonçalves', t: 'Reduzi para 2 séries de 10 nesse. Me conte como foi na próxima.', em: new Date(Date.now() - 864e5).toISOString() }
   ];
   function horaCurta(iso) {
     const d = new Date(iso); if (isNaN(d)) return '';
     return d.toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '');
   }
-  function novasDaEquipe() {
-    const visto = lerLS(K_VISTO) || '';
-    return conversa.filter((m) => m.a === 'equipe' && m.em > visto).length;
+  function nomeNaConversa(m) {
+    const nome = m.a === 'equipe' ? m.nome : prog?.paciente;
+    return (typeof nome === 'string' && nome.trim()) || (m.a === 'equipe' ? 'Fisioterapeuta' : 'Paciente');
+  }
+  function marcarEquipeVista() {
+    const ultima = conversa.reduce((v, m) => m.a === 'equipe' && typeof m.em === 'string' && m.em > v ? m.em : v, vistoNestaPagina);
+    if (ultima === vistoNestaPagina) return;
+    vistoNestaPagina = ultima;
+    if (!demo && ultima > (lerLS(K_VISTO) || '')) gravarLS(K_VISTO, ultima);
   }
   function pintarResumo() {
-    const n = novasDaEquipe(), ult = conversa[conversa.length - 1];
-    const aviso = $('c_resposta_aviso');
-    aviso.hidden = conversaAberta || !n;
-    const resposta = n ? conversa.filter((m) => m.a === 'equipe').at(-1) : null;
-    aviso.textContent = resposta ? (resposta.nome ? resposta.nome + ' respondeu · Abrir conversa' : 'Nova resposta do fisioterapeuta · Abrir conversa') : '';
-    $('c_novas').hidden = conversaAberta || !n; $('c_novas').textContent = n === 1 ? '1 nova' : `${n} novas`;
-    $('c_resumo').textContent = conversaAberta ? 'Toque para minimizar'
-      : (ult ? `${ult.a === 'equipe' ? ult.nome || 'Fisioterapeuta' : 'Você'}: ${ult.t.length > 46 ? ult.t.slice(0, 45) + '…' : ult.t}` : 'Tire dúvidas ou conte como está');
+    const salvo = lerLS(K_VISTO) || '';
+    const visto = salvo > vistoNestaPagina ? salvo : vistoNestaPagina;
+    const novas = conversa.filter((m) => m.a === 'equipe' && typeof m.em === 'string' && m.em > visto);
+    const aviso = $('c_resposta_aviso'), status = $('c_resposta_status');
+    const mostrarAviso = !conversaAberta && novas.length > 0;
+    aviso.hidden = !mostrarAviso;
+    const rotulo = !mostrarAviso ? '' : novas.length === 1 ? 'Nova mensagem do fisioterapeuta'
+      : `${novas.length} novas mensagens do fisioterapeuta`;
+    aviso.setAttribute('aria-label', rotulo ? rotulo + '. Abrir conversa' : 'Abrir conversa');
+    if (status.textContent !== rotulo) status.textContent = rotulo;
+    if (!mostrarAviso) {
+      aviso.classList.remove('ex-resposta-anima');
+      ultimaAnimada = '';
+      return;
+    }
+    const maisRecente = novas.reduce((v, m) => m.em > v ? m.em : v, '');
+    if (maisRecente !== ultimaAnimada) {
+      ultimaAnimada = maisRecente;
+      aviso.classList.remove('ex-resposta-anima');
+      void aviso.offsetWidth;
+      aviso.classList.add('ex-resposta-anima');
+    }
   }
   function pintarConversa() {
     const box = $('c_lista'); box.textContent = '';
@@ -385,7 +438,11 @@
       const b = el('div', 'ex-bolha ' + (m.a === 'equipe' ? 'equipe' : 'eu'));
       if (m.s) b.appendChild(el('small', 'ex-bolha-tag', 'Retorno da sessão' + (m.eva != null ? ` · dor ${String(m.eva).replace('.', ',')}` : '')));
       b.appendChild(el('span', '', m.t));
-      b.appendChild(el('small', 'ex-bolha-hora', `${m.a === 'equipe' ? m.nome || 'Fisioterapeuta' : 'Você'} · ${horaCurta(m.em)}`));
+      const assinatura = el('small', 'ex-bolha-hora');
+      assinatura.appendChild(el('strong', '', nomeNaConversa(m)));
+      const hora = horaCurta(m.em);
+      if (hora) assinatura.appendChild(document.createTextNode(' · ' + hora));
+      b.appendChild(assinatura);
       box.appendChild(b);
     });
     box.scrollTop = box.scrollHeight;
@@ -403,8 +460,7 @@
         conversaCarregada = true;
         $('c_box').hidden = false;
         if (conversaAberta && mudou) {
-          const ult = conversa.filter((m) => m.a === 'equipe').at(-1);
-          if (ult) gravarLS(K_VISTO, ult.em);
+          marcarEquipeVista();
           pintarConversa();
         }
         pintarResumo();
@@ -419,7 +475,7 @@
     $('c_corpo').hidden = !conversaAberta;
     if (conversaAberta) {
       pintarConversa();
-      const ult = conversa.filter((m) => m.a === 'equipe').pop(); if (ult && !demo) gravarLS(K_VISTO, ult.em);
+      marcarEquipeVista();
       if (!demo) carregarConversa();
     }
     pintarResumo();
@@ -466,21 +522,28 @@
 
   async function carregar() {
     if (demo) { $('ex_demo').hidden = false; prog = DEMO; return renderInicio(); }
-    if (!/^[a-f0-9]{20,}$/i.test(token)) return mostrar('ex_erro');
+    /* Link copiado pela metade (texto quebrado em linhas) não é programa encerrado. Os links gerados têm 32 caracteres. */
+    const linkIncompleto = () => { $('ex_erro').querySelector('p').textContent = 'Este link está incompleto. Abra o link completo da mensagem do seu fisioterapeuta, tocando direto nele.'; return mostrar('ex_erro'); };
+    if (!/^[a-f0-9]{20,}$/i.test(token)) return linkIncompleto();
     const cache = lerLS(K_CACHE), hoje = hojeISO();
     if (cache && cache.dia === hoje && !lerLS(K_PEND)) { prog = cache.prog; prog.hoje = hoje; aplicarSessoes(cache.s); return renderInicio(); }
     await enviarPendentes(null);
+    enviarQueixa();
     try {
       const data = await rpc('kinesys_exercicios_publico', { p_token: token, p_versao: cache && cache.v ? cache.v : null });
-      if (!data) { gravarLS(K_CACHE, null); return mostrar('ex_erro'); }
+      if (!data) { gravarLS(K_CACHE, null); return token.length < 32 ? linkIncompleto() : mostrar('ex_erro'); }
       if (data.itens) { prog = data; prog.itens = data.itens.map(normalizar); }
       else if (cache) { prog = cache.prog; prog.v = data.v; }
       else return mostrar('ex_erro');
       prog.hoje = data.hoje; aplicarSessoes(data.s); salvarCache(); renderInicio();
     } catch (e) {
       if (cache) { prog = cache.prog; prog.hoje = hoje; aplicarSessoes(cache.dia === hoje ? cache.s : {}); return renderInicio(); }
-      mostrar('ex_erro');
+      /* Falha de rede não é link vencido: tenta mais uma vez e, se falhar, oferece tentar de novo */
+      if (!carregar.tentou) { carregar.tentou = true; await new Promise((r) => setTimeout(r, 1500)); return carregar(); }
+      mostrar('ex_offline');
     }
   }
+  $('ex_tentar').onclick = () => { carregar.tentou = false; mostrar('ex_loading'); carregar(); };
+  window.addEventListener('online', () => { if (!$('ex_offline').hidden) $('ex_tentar').click(); });
   carregar();
 })();

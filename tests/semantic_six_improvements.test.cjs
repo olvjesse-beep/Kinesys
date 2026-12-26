@@ -119,7 +119,7 @@ test('quality detects new causality and medication dose changes without prescrib
 });
 test('report contains only useful sections, no audit, duplicate headings or universal diagnosis',()=>{
  const {r}=report('Refere dor no joelho esquerdo há 2 meses. Refere dor no ombro direito há 3 dias.');
- assert.equal((r.texto.match(/História clínica/g)||[]).length,1);assert.equal((r.texto.match(/RELATÓRIO FISIOTERAPÊUTICO/g)||[]).length,1);
+ assert.equal((r.texto.match(/História clínica/g)||[]).length,0,'sem títulos de seção no texto corrido');assert.equal((r.texto.match(/RELATÓRIO FISIOTERAPÊUTICO/g)||[]).length,1);
  assert(!/proposicoesFonte|matrizEvidencias|queixa:|semServicoExterno|pergunta:/.test(r.texto));
  assert.equal(r.semantica.validacao.indicadores.omissoes,0);assert.equal(r.semantica.validacao.indicadores.introducoes,0);
 });

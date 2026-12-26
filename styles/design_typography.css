@@ -59,7 +59,6 @@ body.ks-design-ready h3{font-size:var(--kds-font-body);line-height:var(--kds-lea
 .ks-home-stats span{font-size:var(--kds-font-label)!important;line-height:var(--kds-leading-text)!important}
 .ks-home-stats strong{font-size:var(--kds-font-kpi)!important;line-height:1.1!important}
 .ks-home-columns h3{font-size:var(--kds-font-heading-sm)!important}
-.ks-home-crm>summary{font-size:var(--kds-font-ui)!important;min-height:44px!important}
 #tela_home .tabela-pacientes thead th{font-size:var(--kds-font-label)!important}
 #tela_home .tabela-pacientes td{font-size:var(--kds-font-ui)!important}
 

@@ -81,13 +81,17 @@ function agendaMobilePresentation(){
  const tabs=d.createElement('div');tabs.id='ks_agenda_controls';tabs.innerHTML='<div class="ks-segmented"><button data-agenda-view="agenda_painel">Semana</button><button data-agenda-view="agenda_lista_espera">Lista de espera</button></div>';
  d.getElementById('tela_agenda').prepend(tabs);
  const data=d.getElementById('agenda_data_input'),nav=d.querySelector('.agenda-semana-nav'),parentData=data.parentElement.parentElement,parentNav=nav.parentElement;
+ const voltaHoje=nav.querySelector('.btn-hoje-agenda'), botoesDesktop=[...nav.querySelectorAll(':scope > button')];
+ const legenda=d.querySelector('#agenda_painel .agenda-color-legend'), origemLegenda=legenda.parentElement;
+ let clicouHoje=0;
+ voltaHoje.addEventListener('click',()=>{clicouHoje++;data.value='2026-11-04';w.KineSysAgendaLifecycle.limparResumoDiario();});
  data.value='2026-11-04';data.addEventListener('change',()=>changed.push(data.value));
  Object.assign(w,{agendaPeriodoVisual:'dia',AGENDA_GRADE_PASSO_MIN:10,
   agendaAgendamentosSemanaCache:[['a','08:00','08:30','Ana Martins','p1'],['b','08:00','08:30','Bruno Almeida','p1'],['c','10:00','11:00','Clara Ribeiro','p2']].map(([id,hora_inicio,hora_fim,nome,profissional_id])=>({id,hora_inicio,hora_fim,profissional_id,data:'2026-11-04',pacientes:{nome},procedimentos:{nome:'Avaliação'},equipe:{nome:profissional_id},status:'agendado'})),
   diasVisiveisDaSemana:()=>[{dataISO:'2026-11-04',data:new Date('2026-11-04T12:00:00'),diaSemana:3}],
   limitesHorariosGrade:()=>({inicio:480,fim:900}),instanteAgendaSaoPaulo:()=>({data:'2026-11-04'}),
   obterFeriadoAgenda:()=>null,janelasAgendaPara:()=>[{inicio:480,fim:720},{inicio:840,fim:900}],
-  bloqueiosAgendaPara:()=>[],minutoDentroDeJanela:(m,j)=>j.some(x=>m>=x.inicio&&m<x.fim),bloqueioNoMinuto:()=>null,
+  bloqueiosAgendaPara:()=>[{hora_inicio:'11:00',hora_fim:'11:30',motivo:'Ausência de teste'}],minutoDentroDeJanela:(m,j)=>j.some(x=>m>=x.inicio&&m<x.fim),bloqueioNoMinuto:(m,bs)=>m>=660&&m<690?bs[0]:null,
   intervaloEntreJanelasAgenda:m=>m>=720&&m<840?{inicio:720,fim:840}:null,intervalosEntreJanelasAgenda:()=>[{inicio:720,fim:840}],
   horaCurta:x=>String(x).slice(0,5),horaParaMinutos:x=>Number(x.slice(0,2))*60+Number(x.slice(3,5)),minutosParaHora:m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),
   escapeHTML:x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
@@ -98,16 +102,27 @@ function agendaMobilePresentation(){
  const source=read('src/agenda/agenda-1.20.0.js');
  w.eval(source.slice(source.indexOf('function renderizarGradeSemanal('),source.indexOf('\nasync function renderizarPainelAgenda')));
  w.renderizarGradeSemanal(null,null,'p1');
+ const slotsBloqueados=[...d.querySelectorAll('#agenda_semana_grade .agenda-celula.bloqueado')];
+ assert.equal(slotsBloqueados.length,3);
+ assert(slotsBloqueados.every(e=>e.title.includes('Ausência de teste')&&!e.hasAttribute('tabindex')&&!e.hasAttribute('role')));
+ assert.equal(slotsBloqueados[0].querySelector('.agenda-bloqueio-texto').hidden,true);
+ slotsBloqueados[0].click();assert.equal(opened.length,0);
  w.eval(read('src/agenda/agenda_lifecycle-1.0.0.js'));
  const drain=()=>{let n=0;while(frames.length&&n++<20)frames.shift()();assert(n<20,'organização converge, sem loop de frames');};
  w.KineSysAgendaLifecycle.activate();drain();
  const rotuloData=d.querySelector('.ks-agenda-mobile-date-value');
- assert.equal(rotuloData.textContent,'04/11/2026');
+ assert.equal(rotuloData.textContent,'Hoje, 4 nov');
+ assert.equal(voltaHoje.hidden,true);
+ assert.equal(voltaHoje.textContent,'Voltar para hoje');
+ assert.equal(d.getElementById('ks_agenda_mobile_legend'),null);
+ assert.equal(legenda.parentElement,origemLegenda,'Não mover nem duplicar a legenda da agenda desktop');
+ assert.equal(data.closest('.input-group').nextElementSibling,botoesDesktop[2]);
  assert.equal(data.type,'date','a data deve continuar usando o seletor nativo');
  const list=d.getElementById('ks_agenda_mobile_day_list');
  assert.equal(list.hidden,false);assert.equal(list.querySelectorAll('.ks-agenda-day-action').length,2,'simultâneos permanecem acessíveis; outro profissional não entra');
  assert.match(list.textContent,/Ana Martins/);assert.doesNotMatch(list.textContent,/Clara Ribeiro/);
  assert.match(list.textContent,/Avaliação/);assert.equal(list.querySelectorAll('.ks-agenda-day-interval').length,1);
+ assert.equal(list.querySelectorAll('.ks-agenda-day-block').length,1);assert.match(list.querySelector('.ks-agenda-day-block').textContent,/11:00 · Bloqueado · Ausência de teste/);
  assert(Array.from(list.querySelectorAll('.ks-agenda-day-free')).some(e=>e.textContent.startsWith('08:30')),'intervalo parcial continua acionável, além das horas cheias');
  list.querySelector('.ks-agenda-day-action').click();assert.deepEqual(opened,['a']);
  const old=list.querySelector('.ks-agenda-day-action');
@@ -120,11 +135,16 @@ function agendaMobilePresentation(){
  d.querySelector('#ks_agenda_mobile_days [data-data="2026-11-05"]').click();assert.deepEqual(changed,['2026-11-05']);
  w.KineSysAgendaLifecycle.limparResumoDiario();
  assert.equal(rotuloData.textContent,'05/11/2026','a data visível acompanha a seleção enquanto a grade carrega');
+ assert.equal(voltaHoje.hidden,false);voltaHoje.click();
+ assert.equal(clicouHoje,1);assert.equal(voltaHoje.hidden,true);assert.equal(rotuloData.textContent,'Hoje, 4 nov');
  w.KineSysAgendaLifecycle.concluirConsultaVisual();
  w.agendaPeriodoVisual='semana';w.renderizarGradeSemanal(null,null,'p1');w.KineSysAgendaLifecycle.activate();drain();assert.equal(list.hidden,true,'Semana mantém grade canônica');
  mobile=false;w.KineSysAgendaLifecycle.activate();drain();
  assert.equal(data.parentElement.parentElement,parentData);assert.equal(nav.parentElement,parentNav);
  assert.equal(d.querySelector('.ks-agenda-mobile-date-value'),null);
+ assert.equal(voltaHoje.hidden,false);assert.equal(voltaHoje.textContent,'Hoje');
+ assert.deepEqual([...nav.querySelectorAll(':scope > button')],botoesDesktop);
+ assert.equal(legenda.parentElement,origemLegenda);
  assert.equal(d.getElementById('ks_agenda_mobile_order'),null);assert.equal(d.getElementById('ks_agenda_mobile_day_list'),null,'desktop não recebe lista nem controles novos');
  w.KineSysAgendaLifecycle.destroy();dom.window.close();
  console.log('agenda_mobile: OK (Dia/Semana, simultâneos, origem canônica, carga/erro, troca de escopo, data e restauração desktop)');

@@ -44,8 +44,8 @@ assert.match(loader,/styles\/agenda_referencia-1\.20\.0\.css\?v=20260910-layout-
 assert.match(agenda,/agenda-geral-faixa/,'Visão da clínica deve preservar duração e separar profissionais simultâneos');
 assert.doesNotMatch(html,/<script[^>]+src\/agenda\/agenda-1\.20\.0\.js/i,'Agenda deve continuar lazy');
 
-// Meu dia clínico: somente janela seguinte de 4h, com estados e lacunas livres.
-assert.match(home,/const JANELA_HOME_MINUTOS = 4 \* 60;/,'Home deve limitar a janela a quatro horas');
+// Meu dia clínico: somente janela seguinte de 5h (12/12/2026), com estados e lacunas livres.
+assert.match(home,/const JANELA_HOME_MINUTOS = 5 \* 60;/,'Home deve limitar a janela a cinco horas');
 assert.match(home,/fimJanela=Math\.min\(24\*60,inicioJanela\+JANELA_HOME_MINUTOS\)/,'Janela deve ser móvel a partir do horário atual');
 const painel=bloco(home,'async function carregarPainelFisioterapeutaUtil','window.carregarPainelFisioterapeuta=');
 assert.doesNotMatch(painel,/\.neq\('status','cancelado'\)/,'Cancelados devem permanecer visíveis na janela');

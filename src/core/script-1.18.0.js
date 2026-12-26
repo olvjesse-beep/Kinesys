@@ -398,6 +398,8 @@ function navegarPara(idTela, contextoEdicao = false, pacienteFinanceiroId = '') 
         fecharBuscaPacientesPreCadastro();
         if(document.getElementById('paciente_nome')) document.getElementById('paciente_nome').value = "";
         if(document.getElementById('paciente_idade')) document.getElementById('paciente_idade').value = "";
+        window.sexoPacienteAvaliacaoKineSys = '';
+        window.cpfPacienteAvaliacaoKineSys = '';
         if(document.getElementById('paciente_ocupacao')) document.getElementById('paciente_ocupacao').value = "";
         if(document.getElementById('paciente_esporte')) document.getElementById('paciente_esporte').value = "";
         if(document.getElementById('paciente_hma')) document.getElementById('paciente_hma').value = "";
@@ -776,6 +778,9 @@ async function carregarPacienteParaEdicao(id, avaliacaoIdEditar = null) {
     document.getElementById('paciente_nome').value = p.nome || "";
     if (p.idade) document.getElementById('paciente_idade').value = p.idade.replace(' anos', '').trim();
     if (p.profissao) document.getElementById('paciente_ocupacao').value = p.profissao || "";
+    // Sexo do cadastro entra no raciocínio clínico sem precisar ser repetido na QP (19/12/2026).
+    window.sexoPacienteAvaliacaoKineSys = String(p.sexo || '');
+    window.cpfPacienteAvaliacaoKineSys = String(p.cpf || '');
 
     const avaliacaoRecente = avaliacaoIdEditar ? obterAvaliacoes(p).find(a=>String(a.id)===String(avaliacaoIdEditar)) : obterAvaliacaoMaisRecente(p);
     if (avaliacaoRecente) {
@@ -823,7 +828,15 @@ async function carregarPacienteParaEdicao(id, avaliacaoIdEditar = null) {
             if (document.getElementById('chk_aine_recente')) document.getElementById('chk_aine_recente').checked = !!med.aineRecente;
         }
 
-        if (avaliacaoRecente.mapeamento?.clinicaEstruturada) preencherClinicaEstruturada({...avaliacaoRecente.mapeamento.clinicaEstruturada,laudo:avaliacaoIdEditar?avaliacaoRecente.mapeamento.clinicaEstruturada.laudo:null});
+        if (avaliacaoRecente.mapeamento?.clinicaEstruturada) {
+            const anterior=avaliacaoRecente.mapeamento.clinicaEstruturada;
+            // Na reavaliação, entrevista e laudo anteriores são histórico,
+            // não respostas atuais. Edição do mesmo registro preserva ambos.
+            const contextoAnamnese=avaliacaoIdEditar?anterior.contextoAnamnese:
+                {...(anterior.contextoAnamnese||{}),entrevistaRadar:[]};
+            preencherClinicaEstruturada({...anterior,contextoAnamnese,
+                laudo:avaliacaoIdEditar?anterior.laudo:null});
+        }
         else preencherClinicaEstruturada({});
         window.preencherCirurgiasAvaliacaoKineSys?.(avaliacaoRecente.mapeamento?.clinicaEstruturada?.cirurgias||avaliacaoRecente.cirurgias||[]);
         window.preencherMedicamentosAvaliacaoKineSys?.(avaliacaoRecente.mapeamento?.clinicaEstruturada?.medicamentos||avaliacaoRecente.medicamentos||[]);
@@ -1412,10 +1425,12 @@ function ladoProximoMencaoKineSys(textoNormalizado,inicio,fim){
     return melhor?melhor.lado:null;
 }
 
+// Desempenho (19/12/2026): a regex de cada termo anatômico é compilada uma vez (fora da tabela, que é compartilhada).
+var REGEX_ANATOMIA_KINESYS=new WeakMap();
 function extrairMencoesAnatomicasKineSys(textoRaw){
     var t=removerAcentos(textoRaw||''), candidatos=[];
     KINESYS_TERMOS_ANATOMIA_SEGMENTADA.forEach(function(item){
-        var re=new RegExp('(^|[^a-z0-9])('+escaparRegexKineSys(item.termo).replace(/\\ /g,'\\s+')+')(?=$|[^a-z0-9])','g'),m;
+        var re=REGEX_ANATOMIA_KINESYS.get(item);if(!re){re=new RegExp('(^|[^a-z0-9])('+escaparRegexKineSys(item.termo).replace(/\\ /g,'\\s+')+')(?=$|[^a-z0-9])','g');REGEX_ANATOMIA_KINESYS.set(item,re);}re.lastIndex=0;var m;
         while((m=re.exec(t))!==null){
             var desloc=m[1]?m[1].length:0, ini=m.index+desloc, fim=ini+m[2].length;
             candidatos.push({segmento:item.segmento,macro:item.macro,cadeia:item.cadeia,ordem:item.ordem,rotulo:item.rotulo,termo:m[2],inicio:ini,fim:fim});
@@ -2619,8 +2634,15 @@ function coletarContextoClinico() {
     const textoCombinado = [hma, origemIrradiacao, irradiacao, mecanismo].filter(Boolean).join(' ');
     const topologia = analisarTopologiaSintomasKineSys(hma, origemIrradiacao, irradiacao);
     return {
-        hma: removerAcentos(hma), relatosQueixas, origemIrradiacao: removerAcentos(origemIrradiacao), irradiacao: removerAcentos(irradiacao), tipoDor, mecanismo,
+        hma: removerAcentos(hma), relatosQueixas,
+        respostasEntrevista:(window.KineSysMotorClinico3?.respostasAtivas?.()||[])
+            .map(r=>({id:String(r.id||''),pergunta:String(r.pergunta||''),
+                resposta:String(r.resposta||'').trim(),tipo:r.tipo==='seguranca'?'seguranca':'anamnese',
+                regiaoId:String(r.regiaoId||'')}))
+            .filter(r=>r.id&&r.resposta),
+        origemIrradiacao: removerAcentos(origemIrradiacao), irradiacao: removerAcentos(irradiacao), tipoDor, mecanismo,
         esporte: removerAcentos(esporte), ocupacao: removerAcentos(ocupacao), eva, idade, fatoresPiora,
+        sexo: removerAcentos(String(window.sexoPacienteAvaliacaoKineSys || '')).toLowerCase(),
         exposicoesOcupacionais, exposicoesEsportivas, yellowFlags, textoMedicamentos: removerAcentos(textoMedicamentos),
         textoCirurgias: removerAcentos(cirurgias.map(c=>`${c.chave} ${c.texto}`).join(' ')), cirurgias,
         textoCombinado: removerAcentos(textoCombinado), comorbidades, fonte, topologia
@@ -5834,7 +5856,15 @@ document.addEventListener('click', e => {
     "virou o tornozelo para dentro",
     "virou o pé para dentro",
     "virou o pe para dentro",
-    "tornozelo virou para dentro"
+    "tornozelo virou para dentro",
+    "virei o tornozelo",
+    "virei o pe",
+    "virei o pé",
+    "torci o tornozelo",
+    "torci o pe",
+    "torci o pé",
+    "tornozelo para dentro",
+    "pe para dentro"
   ],
   "lateralTornozelo": [
     "lado de fora do tornozelo",
@@ -5845,7 +5875,10 @@ document.addEventListener('click', e => {
     "inchaço lateral do tornozelo",
     "dor nos ligamentos laterais",
     "dor lateral no tornozelo",
-    "dor na lateral do tornozelo"
+    "dor na lateral do tornozelo",
+    "parte de fora do tornozelo",
+    "lado externo do tornozelo",
+    "por fora do tornozelo"
   ],
   "posteriorTornozelo": [
     "atras do tornozelo",
@@ -6224,6 +6257,39 @@ document.addEventListener('click', e => {
     "tornozelo rigido",
     "rigidez no tornozelo"
   ],
+  "gestacao": [
+    "gravida",
+    "grávida",
+    "gestante",
+    "gravidez",
+    "semanas de gestacao",
+    "semanas de gestação"
+  ],
+  "traumaAltaEnergia": [
+    "cai de moto",
+    "caí de moto",
+    "caiu de moto",
+    "queda de moto",
+    "acidente de moto",
+    "acidente de carro",
+    "acidente de transito",
+    "acidente de trânsito",
+    "atropelado",
+    "atropelada",
+    "atropelamento",
+    "capotou",
+    "capotamento",
+    "queda de altura",
+    "caiu de altura",
+    "cai do telhado",
+    "caí do telhado",
+    "caiu do telhado",
+    "cai da escada",
+    "caí da escada",
+    "caiu da escada",
+    "mergulho em agua rasa",
+    "mergulho em água rasa"
+  ],
   "trauma": [
     "queda",
     "trauma",
@@ -6271,7 +6337,14 @@ document.addEventListener('click', e => {
     "fadiga inexplicada",
     "histórico de câncer",
     "infecção recente",
-    "imunossupressão"
+    "imunossupressão",
+    "emagreci sem dieta",
+    "emagreceu sem dieta",
+    "perdi peso sem dieta",
+    "kg sem dieta",
+    "quilos sem dieta",
+    "kg sem fazer dieta",
+    "quilos sem fazer dieta"
   ],
   "caudaEquina": [
     "incontinencia",
@@ -6282,7 +6355,17 @@ document.addEventListener('click', e => {
     "perdeu sensibilidade genital",
     "dormência entre as pernas",
     "incontinência fecal",
-    "fraqueza bilateral progressiva"
+    "fraqueza bilateral progressiva",
+    "dormencia na regiao genital",
+    "dormência na região genital",
+    "formigamento na regiao genital",
+    "dormencia na regiao intima",
+    "dormencia no perineo",
+    "dormencia ao redor do anus",
+    "perdi o controle da urina",
+    "nao consigo segurar a urina",
+    "nao consigo segurar as fezes",
+    "perdi o controle das fezes"
   ],
   "centralizacao": [
     "dor da perna volta para a lombar",
@@ -6424,7 +6507,22 @@ document.addEventListener('click', e => {
     "imunossupressão",
     "imunossupressao",
     "infecção recente com febre",
-    "infeccao recente com febre"
+    "infeccao recente com febre",
+    "emagreci sem dieta",
+    "emagreceu sem dieta",
+    "emagrecimento sem dieta",
+    "perda de peso sem dieta",
+    "perdi peso sem dieta",
+    "kg sem dieta",
+    "quilos sem dieta",
+    "kg sem fazer dieta",
+    "quilos sem fazer dieta",
+    "ja tratei cancer",
+    "tratei cancer",
+    "tive cancer",
+    "fiz tratamento de cancer",
+    "tratei um cancer",
+    "tratamento oncologico"
   ],
   "padraoLCP": [
     "parte da frente da tíbia no painel",
@@ -7615,6 +7713,27 @@ document.addEventListener('click', e => {
     "minimoPontos": 3,
     "perguntas": [
       "Localização insercional ou porção média, elevação do calcanhar, rigidez matinal e resposta à carga."
+    ]
+  },
+  {
+    "nome": "Gestação — adaptar posicionamento, testes e carga",
+    "nivel": "precaucao",
+    "todos": [
+      "gestacao"
+    ],
+    "perguntas": [
+      "Idade gestacional, acompanhamento pré-natal e sinais de alerta obstétricos (sangramento, perda de líquido, contrações, cefaleia intensa, edema súbito). Evitar decúbito dorsal prolongado após o 1º trimestre (ACOG 2020; diretrizes europeias de dor da cintura pélvica, Vleeming 2008)."
+    ]
+  },
+  {
+    "nome": "Trauma cervical de alta energia — avaliação médica antes do exame",
+    "nivel": "urgente",
+    "todos": [
+      "cervical",
+      "traumaAltaEnergia"
+    ],
+    "perguntas": [
+      "Mecanismo perigoso (Canadian C-Spine Rule, Stiell 2001): queda de altura, acidente de veículo/moto, mergulho. Não mobilizar a cervical; verificar parestesias, déficit motor e liberação médica/imagem."
     ]
   },
   {
@@ -11694,13 +11813,31 @@ document.addEventListener('click', e => {
   "dorsiflexaoCarregadaTornozelo": "dor anterior em dorsiflexão carregada do tornozelo"
 };
 
+  // Desempenho (19/12/2026): o motor compara milhares de termos do banco com cada cláusula da HMA e normalizava
+  // os MESMOS termos a cada leitura (~64% do tempo). normalizar() é pura: o resultado é guardado (limite de memória).
+  var CACHE_NORMALIZAR_HMA = new Map();
   function normalizar(valor) {
+    var chave = String(valor || '');
+    var guardado = CACHE_NORMALIZAR_HMA.get(chave);
+    if (guardado !== undefined) return guardado;
+    var resultado = normalizarSemCacheHMA(chave);
+    if (CACHE_NORMALIZAR_HMA.size >= 50000) CACHE_NORMALIZAR_HMA.clear();
+    CACHE_NORMALIZAR_HMA.set(chave, resultado);
+    return resultado;
+  }
+  function normalizarSemCacheHMA(valor) {
     return String(valor || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
       .replace(/\bencima\b/g, 'em cima')
       .replace(/\b(durmo|dorme|dormia|dormindo|dormir)\b/g, 'dormir')
       .replace(/\b(deito|deita|deitado|deitada|deitando|deitar)\b/g, 'deitar')
       .replace(/\b(apoio|apoia|apoiado|apoiada|apoiando|apoiar)\b/g, 'apoiar')
       .replace(/\bpra\b/g, 'para')
+      // Tempos verbais da fala do paciente (19/12/2026): "torci", "trava", "travei" = mesmo achado de "torceu"/"travou".
+      .replace(/\b(?:torci|torceu|torcer|torcendo|torcia|torco|torcido|torcida)\b/g,'torceu')
+      .replace(/\b(?:travei|trava|travou|travar|travando|travava|travam|travado|travada)\b/g,'travou')
+      .replace(/\b(?:falseia|falseou|falsear|falseando|falseava|falseei|falseiam)\b/g,'falseou')
+      .replace(/\b(?:estala|estalou|estalar|estalando|estalava|estalei|estalam)\b/g,'estalou')
+      .replace(/\b(?:bloqueia|bloqueou|bloquear|bloqueando|bloqueava|bloqueei)\b/g,'bloqueou')
       .replace(/\s+/g, ' ').trim();
   }
 
@@ -11722,7 +11859,7 @@ document.addEventListener('click', e => {
   function negacaoDiretaAntesHMA(textoAntes) {
     var t=textoAntes||'';
     if (/\bsem\s+dor(?:\s+\w+){0,5}\s*$/.test(t)) return true;
-    if (/(?:\b(?:neg[ao]|negou)(?:\s+\w+){0,4}\s*$|\bsem(?:\s+\w+){0,3}\s*$|\bausencia de(?:\s+\w+){0,3}\s*$|\bnao\s+(?:sente|apresenta|relata|refere|tem|tenho|teve|tive|houve|existe)(?:\s+\w+){0,4}\s*$|\bnao\s*$)/.test(t)) return true;
+    if (/(?:\b(?:neg[ao]|negou)(?:\s+\w+){0,4}\s*$|\bsem(?:\s+\w+){0,3}\s*$|\bausencia de(?:\s+\w+){0,3}\s*$|\bnao\s+(?:sente|apresenta|relata|refere|tem|tenho|teve|tive|houve|existe)(?:\s+\w+){0,4}\s*$|\bnao\s*$|\bnao\s+(?:estou|esta|estava)\s*$)/.test(t)) return true;
     // Coordenação negativa curta: "sem dor no quadril ou virilha" / "sem X nem Y".
     // Não amplia o escopo através de uma nova oração positiva como "sem febre e piora...".
     return /\b(?:sem|ausencia de)(?:\s+\w+){0,4}\s+(?:ou|nem)\s*$/.test(t);
@@ -11734,10 +11871,18 @@ document.addEventListener('click', e => {
 
   function escaparRegexHMA(valor) { return String(valor || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
+  var CACHE_REGEX_TERMO_HMA = new Map();
+  var PRE_TERMO_HMA = new Map(), PALAVRAS_PARTE_HMA = new Map();
   function indiceTermoComLimitesHMA(parte, termo) {
     // O matcher clínico de substring respeita limites de palavra.
     // Evita falsos positivos graves como "anca" dentro de "pancada".
-    var re = new RegExp('(?:^|\\s)' + escaparRegexHMA(termo) + '(?=$|\\s)');
+    var re = CACHE_REGEX_TERMO_HMA.get(termo);
+    if (!re) {
+      re = new RegExp('(?:^|\\s)' + escaparRegexHMA(termo) + '(?=$|\\s)'); // sem flag g: exec não guarda estado
+      if (CACHE_REGEX_TERMO_HMA.size >= 20000) CACHE_REGEX_TERMO_HMA.clear();
+      CACHE_REGEX_TERMO_HMA.set(termo, re);
+    }
+    if ((parte || '').indexOf(termo) < 0) return -1;
     var m = re.exec(parte || '');
     if (!m) return -1;
     return m.index + (m[0].charAt(0) === ' ' ? 1 : 0);
@@ -11767,13 +11912,22 @@ document.addEventListener('click', e => {
       };
     }
 
-    var tokens = termo.split(' ').filter(function (p) { return p.length > 2 && !STOP_TOKENS_HMA[p]; });
+    var pre = PRE_TERMO_HMA.get(termo);
+    if (!pre) {
+      var tk = termo.split(' ').filter(function (p) { return p.length > 2 && !STOP_TOKENS_HMA[p]; });
+      pre = { tokens: tk, ancoras: tk.filter(function (t) { return ANCORAS_HMA.indexOf(t) >= 0; }), localizadores: tk.filter(function (t) { return LOCALIZADORES_HMA.indexOf(t) >= 0; }) };
+      if (PRE_TERMO_HMA.size >= 20000) PRE_TERMO_HMA.clear();
+      PRE_TERMO_HMA.set(termo, pre);
+    }
+    var tokens = pre.tokens;
     if (tokens.length < 3) return null;
-    var palavras = parte.split(' ').filter(Boolean);
-    var ancorasDaVariante = tokens.filter(function (token) { return ANCORAS_HMA.indexOf(token) >= 0; });
-    if (!ancorasDaVariante.length || !ancorasDaVariante.every(function (ancora) { return palavras.indexOf(ancora) >= 0; })) return null;
+    var pp = PALAVRAS_PARTE_HMA.get(parte);
+    if (!pp) { var lista = parte.split(' ').filter(Boolean); pp = { lista: lista, conj: new Set(lista) }; if (PALAVRAS_PARTE_HMA.size >= 5000) PALAVRAS_PARTE_HMA.clear(); PALAVRAS_PARTE_HMA.set(parte, pp); }
+    var palavras = pp.lista;
+    var ancorasDaVariante = pre.ancoras;
+    if (!ancorasDaVariante.length || !ancorasDaVariante.every(function (ancora) { return pp.conj.has(ancora); })) return null;
 
-    var localizadoresDaVariante = tokens.filter(function (token) { return LOCALIZADORES_HMA.indexOf(token) >= 0; });
+    var localizadoresDaVariante = pre.localizadores;
     if (!localizadoresDaVariante.every(function (token) { return palavras.some(function (palavra) { return palavraEquivaleTokenHMA(palavra, token); }); })) return null;
 
     var tokensEncontrados = [], posicoesEncontradas = [];
@@ -11826,11 +11980,24 @@ document.addEventListener('click', e => {
     return false;
   }
 
+  // Desempenho (19/12/2026): 546 termos do LEXICO só diferem por acento/pontuação; normalizados são idênticos e
+  // nunca acrescentam achado (a proveniência já é deduplicada por termo normalizado). Compara só a 1ª variante.
+  var TERMOS_UNICOS_LEXICO_HMA = new Map();
+  function termosUnicosLexicoHMA(chave) {
+    var lista = LEXICO[chave] || [];
+    var cache = TERMOS_UNICOS_LEXICO_HMA.get(chave);
+    if (cache && cache.origem === lista && cache.tamanho === lista.length) return cache.termos;
+    var vistos = new Set(), termos = [];
+    lista.forEach(function (t) { var k = normalizar(t); if (vistos.has(k)) return; vistos.add(k); termos.push(t); });
+    TERMOS_UNICOS_LEXICO_HMA.set(chave, { origem: lista, tamanho: lista.length, termos: termos });
+    return termos;
+  }
+
   function extrairSinaisDetalhadosHMA(textoOriginal) {
     var sinais = new Set(), proveniencia = {}, negacoes = [], clausulas = clausulasDetalhadasHMA(textoOriginal || '');
     Object.keys(LEXICO).forEach(function (chave) {
       var positivosChave = [], negadosChave = [];
-      (LEXICO[chave] || []).forEach(function (termo) {
+      termosUnicosLexicoHMA(chave).forEach(function (termo) {
         clausulas.forEach(function (clausula) {
           var match = avaliarTermoNaClausulaHMA(clausula, termo);
           if (!match) return;
@@ -12061,9 +12228,12 @@ document.addEventListener('click', e => {
     return ({ braco:'ombro', antebraco:'cotovelo', punho_mao:'punho_mao', coluna_toracica:'toracica', coxa:'quadril', perna:'perna', tornozelo_pe:'tornozelo_pe' })[macro] || macro || null;
   }
 
+  var CACHE_MENCOES_SCORE_HMA = new Map();
   function regioesProximasOcorrenciaScoreHMA(p) {
     if (!p || p.indiceNormalizado == null || p.indiceNormalizado < 0 || typeof extrairMencoesAnatomicasKineSys !== 'function') return [];
-    var mencoes = extrairMencoesAnatomicasKineSys(p.trecho || '');
+    var chaveM = p.trecho || '';
+    var mencoes = CACHE_MENCOES_SCORE_HMA.get(chaveM);
+    if (!mencoes) { mencoes = extrairMencoesAnatomicasKineSys(chaveM); if (CACHE_MENCOES_SCORE_HMA.size >= 2000) CACHE_MENCOES_SCORE_HMA.clear(); CACHE_MENCOES_SCORE_HMA.set(chaveM, mencoes); }
     var centro = Number(p.indiceNormalizado) || 0;
     var regs = [];
     mencoes.forEach(function(m){
@@ -12262,13 +12432,13 @@ document.addEventListener('click', e => {
   // O Safety Engine é avaliado em trilha própria. Red flags não entram
   // no ranking da suspeita musculoesquelética e não são candidatas a diferencial parcial.
   function alertasSegurancaCompativeisHMA(sinais, proveniencia) {
-    return ordenarPerfisHMA(PERFIS.filter(function(perfil){return perfil.nivel==='urgente';}).map(function(perfil){
+    return ordenarPerfisHMA(PERFIS.filter(function(perfil){return perfil.nivel==='urgente'||perfil.nivel==='precaucao';}).map(function(perfil){
       return avaliarPerfilEstritoHMA(perfil,sinais,proveniencia);
     }).filter(Boolean));
   }
 
   function perfisClinicosEstritosHMA(sinais, proveniencia) {
-    return ordenarPerfisHMA(PERFIS.filter(function(perfil){return perfil.nivel!=='urgente';}).map(function(perfil){
+    return ordenarPerfisHMA(PERFIS.filter(function(perfil){return perfil.nivel!=='urgente'&&perfil.nivel!=='precaucao';}).map(function(perfil){
       return avaliarPerfilEstritoHMA(perfil,sinais,proveniencia);
     }).filter(Boolean));
   }
@@ -12806,7 +12976,13 @@ document.addEventListener('click', e => {
     var box = document.getElementById('ks20_hma_radar');
     var lista = document.getElementById('ks20_hma_insights');
     if (!campo || !box || !lista) return;
-    var r = window.analisarHMAClinicaKineSys(campo.value, {
+    // Usar as queixas registradas sem alterar o campo original da HMA.
+    // A avaliação do Motor 3 já considera essas mesmas queixas no plano de exame.
+    var relatosDoRadar = (window.KineSysQueixasAvaliacao?.coletar?.() || [])
+      .map(function(q){ return [q?.texto, q?.historia].filter(Boolean).join('. '); })
+      .filter(Boolean);
+    var textoParaAnalise = [campo.value, ...relatosDoRadar].filter(Boolean).join('\n');
+    var r = window.analisarHMAClinicaKineSys(textoParaAnalise, {
       origemIrradiacao: document.getElementById('paciente_origem_irradiacao')?.value?.trim() || '',
       irradiacao: document.getElementById('paciente_irradiacao')?.value?.trim() || ''
     });
@@ -12826,8 +13002,8 @@ document.addEventListener('click', e => {
       return '<div><strong>' + escapeHTML(h.nome) + '</strong>'+estado+'<br><small><strong>A favor:</strong> ' + escapeHTML((h.aFavor || []).filter(Boolean).join(' · ') || 'sem suporte específico suficiente') + '.</small>' + contra + confirmar + '</div>';
     }).join('');
     var lacunasExame=r.lacunas.filter(function(x){return !(r.perguntasEntrevista||[]).some(function(q){return q.texto===x;});});
-    var lacunas = lacunasExame.length ? '<div><strong>Para decidir melhor no exame:</strong><ul>' + lacunasExame.map(function (x) { return '<li>' + escapeHTML(x) + '</li>'; }).join('') + '</ul></div>' : '';
-    var entrevista=(r.perguntasEntrevista||[]).length?'<div><strong>Perguntas prioritárias da entrevista</strong><ul>'+r.perguntasEntrevista.map(function(q){return '<li>'+escapeHTML(q.texto)+'</li>';}).join('')+'</ul></div>':'';
+    var lacunas = lacunasExame.length ? '<div data-resumo-bloco="lacunas"><strong>Para decidir melhor no exame:</strong><ul>' + lacunasExame.map(function (x) { return '<li>' + escapeHTML(x) + '</li>'; }).join('') + '</ul></div>' : '';
+    var entrevista=(r.perguntasEntrevista||[]).length?'<div data-resumo-bloco="entrevista"><strong>Perguntas prioritárias da entrevista</strong><ul>'+r.perguntasEntrevista.map(function(q){return '<li>'+escapeHTML(q.texto)+'</li>';}).join('')+'</ul></div>':'';
     var condicoesPaciente=(r.mencoesCondicoes||[]).filter(function(c){return c.sujeito==='paciente'&&c.estado!=='negado';});
     var condicoesHTML=condicoesPaciente.length?'<div><strong>Diagnósticos e condições informados</strong><p><small>Informações da entrevista; o sistema não confirma estes diagnósticos nem presume a causa das queixas.</small></p>'+condicoesPaciente.map(function(c){
       var situacao=c.estado==='em_investigacao'?'Suspeita informada — em investigação':c.estado==='mencao_a_esclarecer'?'Menção — confirmar diagnóstico e contexto':c.estado==='procedimento_planejado'?'Procedimento indicado ou programado':c.fase==='pos_operatorio_informado'?'Pós-operatório informado':c.fase==='procedimento_realizado_informado'?'Procedimento realizado informado':c.temporalidade==='antecedente_informado'?'Antecedente informado':'Condição informada';
@@ -12845,6 +13021,12 @@ document.addEventListener('click', e => {
     box.dataset.raciocinio = JSON.stringify(r.raciocinio || null);
     box.dataset.fatos = JSON.stringify({ versao: VERSAO_MOTOR_HMA, local: r.local, eventos: r.eventos || [], eventosClinicos: r.eventosClinicos || [], clausulas: r.clausulas || [], provenienciaSinais: r.provenienciaSinais || {}, negacoesDetectadas: r.negacoesDetectadas || [], topologiaAnatomica:r.topologiaAnatomica||null, conflitosLateralidade:r.conflitosLateralidade||[], sobreposicoesEvidencia: r.sobreposicoesEvidencia || [], sinais: r.sinais || [], achados: r.achados, suspeitaPrincipal: r.suspeitaPrincipal, diferenciais: r.diferenciais, lacunas: r.lacunas, alertas: r.alertas, raciocinio:r.raciocinio||null });
   };
+  // O Motor 3 emite atualização também quando a QP é editada.
+  document.addEventListener('kinesys:motor3-plano-atualizado', function(){
+    if (document.getElementById('tela_avaliacao')?.classList.contains('ativa')) {
+      window.renderizarRadarHMAKineSys?.();
+    }
+  });
 })();
 
 /* ========================================================================== 

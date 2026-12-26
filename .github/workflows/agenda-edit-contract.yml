@@ -71,7 +71,6 @@ jobs:
           node tests/access_management.contract.js
           node --check exercicios/exercicios-publico.js
           node --check src/exercicios/exercicios_tela-1.0.0.js
-          node --check src/exercicios/acompanhamento_tela-1.0.0.js
           node --check exercicios/icones.js
           node tests/exercicios_modulo.contract.cjs
           node --check src/home/home_detalhes-1.18.5.js
@@ -126,6 +125,10 @@ jobs:
           node --check src/clinical/evaluation_free_exam-1.0.0.js
           node tests/evaluation_free_exam.test.cjs
           node tests/evaluation_semantic_facts.test.cjs
+          node tests/evaluation_three_stage_flow.contract.js
+          node tests/evaluation_report_integration.test.cjs
+          node tests/evaluation_report_diagnosis.test.cjs
+          node tests/evaluation_document_review.test.cjs
           node tests/evaluation_patient_isolation.test.cjs
           node tests/evaluation_edit_flow.test.cjs
           node --check src/reports/report_ui_helpers_core-1.0.0.js
@@ -146,7 +149,18 @@ jobs:
           node tests/clinical_evidence_reasoning.test.cjs
           node tests/clinical_evidence_integration.test.cjs
           node tests/clinical_canela_anatomy.test.cjs
+          node tests/radar_teia.test.cjs
+          node tests/radar_armadilhas.test.cjs
+          node tests/radar_rodadas_dez2026.test.cjs
+          node tests/radar_quebra_dez2026.test.cjs
+          node tests/medication_interactions.test.cjs
+          node tests/radar_quebra_teia.test.cjs
+          node tests/radar_check_cenarios.test.cjs
+          node tests/radar_teia_invariantes.test.cjs
+          node tests/motor_central_desempenho.test.cjs
           node tests/radar_lifecycle.contract.js
+          node --check tests/radar_interview_300k.cjs
+          node tests/radar_interview_300k.cjs --cases 110
           node tests/clinical_reasoning_cervical.regression.js
           node tests/clinical_reasoning_cervical.adversarial.js
           node tests/clinical_reasoning_shoulder_elbow.regression.js
@@ -171,8 +185,9 @@ jobs:
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/interface_audit_regression.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/ks_motion.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/agenda_atualizacao_automatica.test.cjs
-          JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/acompanhamento_tela.test.cjs
           PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" REPORT_PRINT_OUTPUT="$RUNNER_TEMP/kinesys-print-evidence" node tests/report_print_browser.test.cjs
+          PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" node tests/radar_mobile_interview.test.cjs
+          PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/playwright-core" node tests/radar_atualizacao_tela.test.cjs
       - name: Preserve synthetic print evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -181,3 +196,36 @@ jobs:
           path: ${{ runner.temp }}/kinesys-print-evidence
           if-no-files-found: ignore
           retention-days: 7
+
+
+  radar_amostra_10k:
+    name: Radar clínico - amostra ${{ matrix.shard }} de 10
+    if: github.event_name == 'workflow_dispatch'
+    needs: contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Auditar 1000 casos sinteticos do lote
+        shell: bash
+        run: |
+          set -euo pipefail
+          START=$(( ${{ matrix.shard }} * 1000 ))
+          node tests/radar_interview_300k.cjs --start "$START" --cases 1000 --out "radar-amostra-${{ matrix.shard }}.json"
+      - name: Preservar resultado do lote
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-amostra-${{ matrix.shard }}
+          path: radar-amostra-${{ matrix.shard }}.json
+          if-no-files-found: warn
+          retention-days: 14

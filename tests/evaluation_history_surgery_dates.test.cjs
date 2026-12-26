@@ -1,9 +1,10 @@
 'use strict';
+const secaoDoRelatorio=(r,titulo)=>{const s=(r.secoesDoTexto||[]).find(x=>x.titulo===titulo);return s?r.texto.slice(s.inicio,s.fim):'';};
 // Entirely synthetic; no database, model, network or patient data.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {fixture}=require('./evaluation_report_integration.test.cjs');
 const history='Relata dor no ombro direito que irradia para mão. Essa dor piora ao deitar à noite e agrava ao elevar o braço. Outra coisa. Dor referida na região do tornozelo, principalmente porção medial. Refere que essa dor piora ao caminhar muito ou ficar muito tempo em pé.';
-const f=fixture();f.fields[2].value=history;const r=f.render(),section=r.texto.split('História clínica\n\n')[1].split('\n\nAntecedentes e contexto')[0];
+const f=fixture();f.fields[2].value=history;const r=f.render(),section=secaoDoRelatorio(r,'História clínica');
 assert(section.includes('Relata dor no ombro direito, com irradiação para mão.'));
 assert(section.includes('Essa dor piora ao deitar à noite e ao elevar o braço.\n\nRelata dor na região do tornozelo, principalmente na porção medial.'));
 assert(section.includes('Essa dor piora ao caminhar muito ou ficar muito tempo em pé.'));
@@ -72,3 +73,10 @@ env.preencherClinicaEstruturada({});assert.equal(env.coletarMedicamentosAvaliaca
 env.preencherMedicamentosAvaliacaoKineSys(['Rótulo legado com descrição integral']);assert.equal(env.coletarMedicamentosAvaliacaoKineSys()[0].texto,'Rótulo legado com descrição integral');assert.equal(env.coletarMedicamentosAvaliacaoKineSys()[0].dosagem,'');
 const medExport=vm.runInNewContext(exportLine+'; itensClinicos('+JSON.stringify(meds)+')');assert(medExport.includes('50 mg pela manhã'));assert(!medExport.includes('não informada'));
 console.log('Medicamentos: dose individual opcional, edição, roundtrip JSON, remoção, legado, exportação e isolamento OK.');
+{ // Redação de 20/12/2026: um procedimento recebe local e data na mesma frase; vários não recebem (sem distribuir data).
+ const um=fixture(),c=um.nodes.tags_cirurgias.children;c.splice(1,1);c[0].textContent='Artroscopia de joelho✕';um.nodes.tags_cirurgias.textContent='Artroscopia de joelho✕';
+ const r1=um.render();assert(r1.texto.includes('Refere histórico cirúrgico de Procedimento A, realizado em joelho esquerdo, aproximadamente em 2018.'),r1.texto);
+ assert.deepEqual(Array.from(r1.semantica.validacao.ausentes),[]);assert.deepEqual(Array.from(r1.validacao.contextoAusente),[]);
+ const r2=fixture().render();assert(r2.texto.includes('Refere histórico cirúrgico de Procedimento A e Procedimento B. Procedimento realizado em joelho esquerdo. Procedimento realizado aproximadamente em 2018.'));
+ console.log('Cirurgia: local e data unidos só com um procedimento OK.');
+}

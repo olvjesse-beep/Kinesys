@@ -16,7 +16,7 @@
   const norm=(v='')=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim().replace(/\blado d fora\b/g,'lado de fora').replace(/\blado d dentro\b/g,'lado de dentro').replace(/\bn\b/g,'nao');
   const arr=v=>Array.isArray(v)?v:[];
   const uniq=v=>Array.from(new Set(arr(v).filter(Boolean)));
-  const hmaTexto=()=>String(document.getElementById('paciente_hma')?.value||'');
+  const hmaTexto=()=>(()=>{const b=String(document.getElementById('paciente_hma')?.value||'');const v=window.KineSysVocabularioPaciente;return v&&v.textoClinico?v.textoClinico(b):b;})();
   const contexto=()=>{try{return typeof coletarContextoClinico==='function'?(coletarContextoClinico()||{}):{};}catch(_){return{};}};
   const contem=(texto,termos)=>{const t=norm(texto);return arr(termos).filter(x=>t.includes(norm(x)));};
   const ITEM_BANCO_CACHE=new Map();

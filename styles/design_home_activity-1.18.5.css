@@ -201,10 +201,6 @@ body.ks-home-pending-open{overflow:hidden}
 .ks-home-pending-trigger:focus-visible,#ks-home-pending-dialog button:focus-visible,.ks-home-activity button:focus-visible{outline:3px solid rgba(42,167,157,.22);outline-offset:2px}
 
 /* CRM é fluxo secundário: aparece depois da visão operacional e não compete com ela. */
-#tela_home .ks-home-crm{margin-top:8px;border:0;border-top:1px solid var(--kds-line);border-radius:0;background:transparent;overflow:visible}
-#tela_home .ks-home-crm>summary{padding:14px 2px;color:var(--kds-text-secondary);font-size:var(--kds-font-label);font-weight:720}
-#tela_home .ks-home-crm>summary:after{color:var(--kds-muted)}
-#tela_home .ks-home-crm-card{background:var(--kds-surface);border:1px solid var(--kds-line)!important;border-radius:var(--kds-radius-md)!important;padding:18px!important}
 
 #tela_home .ks-home-modal{position:fixed;inset:0;margin:auto;width:min(700px,calc(100vw - 28px));max-height:84dvh;border:0;border-radius:var(--kds-radius-lg);padding:0;box-shadow:var(--kds-shadow-float);background:var(--kds-surface);color:var(--kds-text);overflow:hidden}
 #tela_home .ks-home-modal:not([open]){display:none!important}

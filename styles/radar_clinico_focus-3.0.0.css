@@ -4,16 +4,22 @@
    IMPORTANTE: esta camada não altera geometria, largura, altura, grid ou padding.
    ============================================================================ */
 
-/* Presença do Radar sem alterar seu tamanho físico. */
-body.ks-design-ready #tela_avaliacao .hma-radar-card{
-  background:linear-gradient(180deg,#F0F8F6 0%,#F6FAF9 100%)!important;
-  border-color:var(--kds-accent)!important;
-  color:var(--kds-text)!important;
-  box-shadow:
-    inset 4px 0 0 var(--kds-accent),
-    inset 0 3px 0 rgba(42,167,157,.22),
-    0 0 0 2px rgba(42,167,157,.12),
-    0 12px 28px rgba(23,59,69,.10)!important;
+/* Modelo 03: painel lateral em petróleo, com conteúdo de segurança legível. */
+body.ks-design-ready #tela_avaliacao .ks-eval-stage-one-workspace .hma-radar-card{
+  background:var(--kds-petrol-deep)!important;
+  border-color:var(--kds-petrol-deep)!important;
+  color:var(--kds-surface)!important;
+  box-shadow:none!important;
+}
+.ks-design-ready #tela_avaliacao #ks30_radar_mobile>.hma-radar-card{
+  padding:16px!important;
+  margin:0 0 12px!important;
+  border-radius:var(--kds-radius-lg)!important;
+  min-width:0;
+  width:100%;
+  box-sizing:border-box;
+  height:auto!important;
+  min-height:0!important;
 }
 
 /* Cabeçalho: identidade clínica forte, sem fundo escuro que comprometa leitura. */
@@ -27,7 +33,7 @@ body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-kicker{
 body.ks-design-ready #tela_avaliacao .hma-radar-card>.hma-card-header h2,
 body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-heading-copy h2,
 body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-title-main{
-  color:var(--kds-petrol-deep)!important;
+  color:var(--kds-surface)!important;
 }
 body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-title-separator{
   color:var(--kds-accent)!important;
@@ -35,11 +41,12 @@ body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-title-separator{
 body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-title-secondary,
 body.ks-design-ready #tela_avaliacao .hma-radar-card>.hma-card-header p,
 body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-heading-copy p{
-  color:var(--kds-text-secondary)!important;
+  color:var(--kds-teal-soft)!important;
 }
 
 /* Superfície interna do Radar: clara, nítida e separada do fundo do workspace. */
 body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-radar-panel{
+  flex:0 0 auto;
   background:rgba(255,255,255,.94)!important;
   border-color:rgba(30,117,111,.34)!important;
   color:var(--kds-text)!important;
@@ -50,6 +57,9 @@ body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-radar-panel{
 body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-radar-panel>strong:first-child{
   color:var(--kds-accent)!important;
   font-weight:800!important;
+}
+body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-radar-panel>small:last-child{
+  color:var(--kds-muted)!important;
 }
 
 /* Seções produzidas pelo analisador da HMA. */
@@ -118,21 +128,24 @@ body.ks-design-ready #tela_avaliacao #ks20_hma_insights>[role="alert"] small{
 /* Nota final e ajuda: legíveis, mas visualmente secundárias. */
 body.ks-design-ready #tela_avaliacao .hma-radar-card .hma-radar-panel>small:last-child,
 body.ks-design-ready #tela_avaliacao .hma-radar-helper{
-  color:var(--kds-muted)!important;
   border-top-color:var(--kds-line)!important;
+}
+body.ks-design-ready #tela_avaliacao .hma-radar-helper{
+  color:var(--kds-teal-soft)!important;
+  margin-top:12px!important;
 }
 
 /* Ponte Motor 3 dentro do Radar: mesma linguagem visual. */
 body.ks-design-ready #tela_avaliacao .hma-radar-card #ks30_hma_bridge{
-  background:rgba(234,245,242,.62)!important;
-  border-top-color:rgba(30,117,111,.28)!important;
-  color:var(--kds-text)!important;
+  background:transparent!important;
+  border-top-color:var(--kds-focus-line)!important;
+  color:var(--kds-surface)!important;
 }
 body.ks-design-ready #tela_avaliacao .hma-radar-card #ks30_hma_bridge .ks30-bridge-head strong{
-  color:var(--kds-petrol-deep)!important;
+  color:var(--kds-surface)!important;
 }
-body.ks-design-ready #tela_avaliacao .hma-radar-card #ks30_hma_bridge :is(.ks30-bridge-head span,.ks30-bridge-regions,.ks30-bridge-modifiers,small){
-  color:var(--kds-text-secondary)!important;
+body.ks-design-ready #tela_avaliacao .hma-radar-card #ks30_hma_bridge :is(.ks30-bridge-head span,.ks30-bridge-regions,.ks30-bridge-modifiers,small,summary,li,strong){
+  color:var(--kds-teal-soft)!important;
 }
 body.ks-design-ready #tela_avaliacao .hma-radar-card #ks30_hma_bridge .ks30-chip{
   background:#FFFFFF!important;

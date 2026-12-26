@@ -84,8 +84,8 @@ assert.match(report,/combinação de resultados ainda é insuficiente para suste
 assert.strictEqual((report.match(/em pé/gi)||[]).length,1,'fator de piora já descrito na HMA não deve ser repetido');
 assert.doesNotMatch(report,/positivo\(s\)|negativo\(s\)|inconclusivo\(s\)/,'o relatório não deve exibir flexões mecânicas');
 assert.doesNotMatch(report,/CONDUTA FISIOTERAPÊUTICA/,'o texto copiável não deve conter uma conduta genérica inventada');
-assert.match(report,/Paciente: Paciente Teste\nIdade: 42 anos/,'identificação passa ao cabeçalho solicitado, sem reintroduzir nome na narrativa');
-assert.match(report,/\n\nHistória clínica\n\n/,'as seções documentais solicitadas organizam a narrativa clínica');
+assert.match(report,/Paciente: Paciente Teste\n(?:CPF: [^\n]+\n)?Idade: 42 anos/,'cabeçalho com dados do paciente, sem reintroduzir nome na narrativa (20/12/2026)');
+assert.match(report,/^RELATÓRIO FISIOTERAPÊUTICO\n\n/,'título somente no início');assert.doesNotMatch(report,/\n\n(?:História clínica|Antecedentes e contexto|Exame físico-funcional e correlação clínica)\n\n/,'texto corrido sem títulos de seção (20/12/2026)');
 assert.match(report,/Data de emissão: [\s\S]*_{10,}\nProfissional Teste\nCREFITO-4 123456-F$/,'todo relatório deve terminar com data, espaço de assinatura, nome e registro da conta logada');
 
 function renderizarCaso(achados,resumo){
@@ -119,14 +119,15 @@ const multirregional=renderizarCaso(
 );
 assert.match(multirregional,/hipótese de síndrome da dor patelofemoral/,'cada região deve receber interpretação própria');
 assert.match(multirregional,/hipótese de radiculopatia torácica/,'o relatório deve preservar hipóteses multirregionais');
-assert.ok(multirregional.indexOf('hipótese de síndrome da dor patelofemoral')<multirregional.indexOf('Na avaliação da coluna torácica'),'a interpretação do joelho deve acompanhar seu exame antes da próxima região');
+assert.ok(multirregional.indexOf('hipótese de síndrome da dor patelofemoral')<multirregional.indexOf('Ao exame físico da coluna torácica'),'a interpretação do joelho deve acompanhar seu exame antes da próxima região');
 assert.doesNotMatch(report,/permanece em aberto|registra-se|cabe ressaltar|faz-se necessário/i,'o relatório não deve usar clichês de texto automatizado');
 
 const predominioPositivo=renderizarCaso(
   [{regiao:'Coluna lombar',id:'radiculopatia',nome:'Radiculopatia lombar',achados:[{texto:'SLR',resultado:'positivo'},{texto:'Slump',resultado:'positivo'},{texto:'Déficit sensitivo',resultado:'positivo'},{texto:'Reflexos',resultado:'negativo'}]}],
   [{regiao:'Coluna lombar',codigoHipotese:'radiculopatia',nomeHipotese:'Radiculopatia lombar',nivel:'positivo',redFlags:[]}]
 );
-assert.match(predominioPositivo,/conjunto dos resultados registrados dá suporte/,'três de quatro testes positivos devem preencher o limiar configurado');
+assert.match(predominioPositivo,/achados do exame físico dão suporte/,'três de quatro testes positivos devem preencher o limiar configurado');
+assert.match(predominioPositivo,/\n\nDiante dos achados da anamnese e do exame físico, há suspeita de [^\n]+, sem que isso estabeleça diagnóstico definitivo\./,'conclusão final sem título quando o limiar é atingido (20/12/2026)');assert.doesNotMatch(predominioPositivo,/\n(?:Conclusão|CONCLUSÃO)\b/,'conclusão sem título');
 assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,true);
 
 const semExame=renderizarCaso([],[]);
@@ -136,7 +137,8 @@ assert.strictEqual(semExame,'','sem exame, o sistema não deve fabricar um relat
 function testarCondicao({id,nome,regiaoId,regiao,limiar,testes,esperaPreencher=false}){
   context.window.KineSysMotorClinico3.ultimoPlano={versao:'matriz-10',hipoteses:[{id,nome,regiaoId,aConfirmar:[],limiar}],exame:{testesPrioritarios:testes.map(t=>({texto:t.texto,hipoteseId:id}))}};
   const texto=renderizarCaso([{regiaoId,regiao,id,nome,achados:testes}],[{regiao,codigoHipotese:id,nomeHipotese:nome,nivel:'avaliado',redFlags:[]}]);
-  if(esperaPreencher)assert.match(texto,/conjunto dos resultados registrados dá suporte/);else assert.match(texto,/combinação de resultados ainda é insuficiente para sustentá-la/);
+  if(esperaPreencher)assert.match(texto,/achados do exame físico dão suporte/);else assert.match(texto,/combinação de resultados ainda é insuficiente para sustentá-la/);
+  if(!esperaPreencher)assert.doesNotMatch(texto,/há suspeita de/,'abaixo do limiar não vira suspeita');
   assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,esperaPreencher);
   return texto;
 }
@@ -169,7 +171,7 @@ const regraQualquer=renderizarCaso(
   [{regiao:'Região teste',id:'combinada',nome:'Hipótese combinada',achados:[{texto:'Teste A',resultado:'positivo'}]}],
   [{regiao:'Região teste',codigoHipotese:'combinada',nomeHipotese:'Hipótese combinada',nivel:'avaliado',redFlags:[]}]
 );
-assert.match(regraQualquer,/conjunto dos resultados registrados dá suporte/,'regra qualquer deve aceitar um achado positivo quando a base assim definir');
+assert.match(regraQualquer,/achados do exame físico dão suporte/,'regra qualquer deve aceitar um achado positivo quando a base assim definir');
 assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,true);
 
 const contraditorio=renderizarCaso(
@@ -238,7 +240,7 @@ const relatoPreciso=renderizarCaso(
   [{regiao:'Ombro',id:'neuropatia_supraescapular',nome:'Neuropatia do nervo supraescapular',achados:[{texto:'Teste de força',resultado:'inconclusivo'},{texto:'Dor ao movimento',resultado:'negativo'}]}],
   [{regiao:'Ombro',codigoHipotese:'neuropatia_supraescapular',nomeHipotese:'Neuropatia do nervo supraescapular',nivel:'inconclusivo',redFlags:[]}]
 );
-assert.strictEqual((relatoPreciso.split('\n\nHistória clínica\n\n')[1].match(/dor no ombro esquerdo/gi)||[]).length,1,'a mesma frase clínica repetida aparece uma vez na história; o motivo resumido agora tem campo próprio no cabeçalho solicitado');
+assert.strictEqual((relatoPreciso.split('\n\n').slice(2).join('\n\n').match(/dor no ombro esquerdo/gi)||[]).length,1,'a mesma frase clínica repetida aparece uma vez na história; o motivo resumido agora tem campo próprio no cabeçalho solicitado');
 assert.match(relatoPreciso,/Nega parestesia no braço direito/,'negações e lateralidade devem ser preservadas');
 assert.match(relatoPreciso,/3\.5\/10 após corrida e alívio em repouso/,'números decimais e fatores de alívio devem permanecer intactos');
 assert.match(relatoPreciso,/Teste de força permaneceu inconclusivo/,'a incerteza de um teste não pode virar ausência ou confirmação');
@@ -280,7 +282,7 @@ context.window.KineSysMotorClinico3.ultimoPlano={versao:'gtps-evidencia',hipotes
 for(const [respostas,preenche] of [[['positivo','positivo','',''],true],[['negativo','negativo','positivo','positivo'],false],[['positivo','inconclusivo','positivo','positivo'],false]]){
  const texto=renderizarCaso([{regiaoId:'quadril',regiao:'Quadril',id:'gtps',nome:gtpsPublicado.nome,achados:gtpsPublicado.testes.map((texto,i)=>({texto,resultado:respostas[i]||'nao_avaliado'}))}],
   [{regiao:'Quadril',codigoHipotese:'gtps',nomeHipotese:gtpsPublicado.nome,nivel:'avaliado',redFlags:[]}]);
- if(preenche)assert.match(texto,/conjunto dos resultados registrados dá suporte/);
+ if(preenche)assert.match(texto,/achados do exame físico dão suporte/);
  else assert.match(texto,/combinação de resultados ainda é insuficiente para sustentá-la/,'laudo deve respeitar os dois testes publicados, e não uma soma arbitrária');
  assert.equal(context.window.coletarLaudoAvaliacaoKineSys().semantica.correlacoes[0].criterioAtendido,preenche);
 }

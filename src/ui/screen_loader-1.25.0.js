@@ -20,39 +20,46 @@
     const BUNDLES=Object.freeze({
         tela_avaliacao:Object.freeze({
             id:'avaliacao',
-            fragment:'screens/tela_avaliacao.html?v=20261030-edicao-diagnostico-r1&finalizacao=20261130-r1',
+            fragment:'screens/tela_avaliacao.html?v=20261030-edicao-diagnostico-r1&finalizacao=20261130-r1&entrevista_mobile=20261219-r1&opcao9=20261220-r4',
             styles:Object.freeze([
                 'styles/design_clinical.css?v=20261012-visual-harmony-r1',
                 'styles/design_clinical_direction-1.17.0.css',
                 'styles/design_evaluation_workspace-1.18.0.css?v=20261024-semantica-seis-r2&finalizacao=20261130-r1',
                 'styles/design_evaluation_context-1.18.3.css?v=20261025-relatorio-cirurgias-r1&anterior=20261024-medicamentos-individuais-r1&eva=20261026-lightglass-r1',
                 'styles/avaliacao_experiencia-1.22.0.css?v=20261013-evaluation-option3-r2',
-                'styles/clinical_reasoning_hma-3.0.0.css?v=20260910-r1&queixas=20261127-lado-r1',
-                'styles/radar_clinico_focus-3.0.0.css?v=20260910-r1',
+                'styles/clinical_reasoning_hma-3.0.0.css?v=20260910-r1&queixas=20261127-lado-r1&radar=20261219-entrevista-r1&entrevista_mobile=20261219-r1&check=20261219-r3&teia=20261219-r1',
+                'styles/radar_clinico_focus-3.0.0.css?v=20260910-r1&modelo03=20261219-r1',
                 'styles/dialog_rascunho_focus-1.0.0.css?v=20260910-r1',
-                'styles/evaluation_free_exam-1.0.0.css?v=20261023-exame-livre-r1'
+                'styles/evaluation_free_exam-1.0.0.css?v=20261023-exame-livre-r1',
+                'styles/avaliacao_opcao9-1.0.0.css?v=20261221-cirurgia-r1'
             ]),
             scripts:Object.freeze([
                 'src/clinical/cirurgias-1.18.0.js?v=20260902-r1',
                 'database/medicamentos_anvisa-20261024.js',
                 'database/medicamentos.js',
+                'src/clinical/medication_interactions-1.0.0.js?v=20261220-r1',
                 'database/irradiacao_clinica.js',
                 'database/mapeamento_regioes-1.0.0.js?v=20260911-phase3b-r1',
                 'database/mapeamento_clinico_core-1.0.0.js?v=20260911-phase3e-r1',
                 'src/clinical/clinical_language_rules-1.0.0.js?v=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&validacao=20261130-r1&aviso=20261209-r1',
-                'src/clinical/clinical_semantic_graph-1.0.0.js?v=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&validacao=20261130-r1',
-                'src/clinical/clinical_document_analyzer-1.0.0.js?v=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&audit=20261026-completa-r1&narrativa=20261026-assuntos-r1&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&validacao=20261130-r1',
+                'src/clinical/clinical_vocabulario_paciente-1.0.0.js?v=20261219-armadilhas-r3&texto=20261219-r1',
+                'src/clinical/clinical_semantic_graph-1.0.0.js?rodadas=20261220-r1&coordenacao=20261220-r1&v=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&validacao=20261130-r1&cadastro=20261219-r1&armadilhas=20261219-r3',
+                'src/clinical/clinical_document_analyzer-1.0.0.js?formal=20261220-r1&v=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&audit=20261026-completa-r1&narrativa=20261026-assuntos-r1&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&validacao=20261130-r1',
                 'src/clinical/evaluation_document_review-1.0.0.js?v=20261024-semantica-seis-r2&finalizacao=20261130-r1',
                 'database/clinical_evidence_profiles-1.0.0.js?v=20261027-radar-condicoes-r1',
                 'src/clinical/clinical_evidence_reasoning-1.0.0.js?v=20261027-radar-condicoes-r1',
-                'src/clinical/clinical_engine-1.17.0.js?v=20261106-aprovacao-hipotese-r1&anterior=20261024-linguagem-contextual-r2',
+                'src/clinical/clinical_engine-1.17.0.js?v=20261106-aprovacao-hipotese-r1&anterior=20261024-linguagem-contextual-r2&radar=20261219-entrevista-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1&opcao9=20261220-r4',
                 'src/clinical/evaluation_free_exam-1.0.0.js?v=20261023-exame-livre-r1&eva=20261026-lightglass-r1&narrativa=20261026-assuntos-r1&queixas=20261127-r1&sintese=20261130-r1',
-                'src/clinical/evaluation_workspace-1.17.0.js?v=20261106-diagnostico-relatorio-r1&cirurgias=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&narrativa=20261026-assuntos-r1&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&queixas=20261127-r1&sintese=20261130-r1&finalizacao=20261130-r1&validacao=20261130-r1',
+                'src/clinical/evaluation_workspace-1.17.0.js?rodadas=20261221-quebra-r1&v=20261106-diagnostico-relatorio-r1&laco=20261220-r1&corrido=20261220-r1&formal=20261220-r6&cirurgias=20261025-relatorio-cirurgias-r1&anterior=20261024-linguagem-contextual-r2&narrativa=20261026-assuntos-r1&auditoria=20261027-relatorio-dosagens-r1&redacao=20261028-redacao-coesa-r1&queixas=20261127-r1&sintese=20261130-r1&finalizacao=20261130-r1&validacao=20261130-r1&radar_laudo=20261219-r1&qualidade=20261219-r2',
                 'src/clinical/proms_escalas.js',
-                'src/clinical/evaluation_context_panels-1.18.3.js?v=20261025-relatorio-cirurgias-r1&anterior=20261020-contexto-indice-r1&eva=20261026-lightglass-r1&queixas=20261127-lado-r1',
+                'src/clinical/evaluation_context_panels-1.18.3.js?opcao9=20261221-cirurgia-r1&v=20261025-relatorio-cirurgias-r1&anterior=20261020-contexto-indice-r1&eva=20261026-lightglass-r1&queixas=20261127-lado-r1&radar=20261219-entrevista-r1&check=20261219-r3&teia=20261219-r1',
                 'src/clinical/avaliacao_experiencia-1.22.0.js?v=20261012-visual-harmony-r4&finalizacao=20261130-r1',
-                'src/clinical/clinical_reasoning_hma-3.0.0.js?v=20261027-radar-condicoes-r1&queixas=20261127-hma-unica-r1&validacao=20261130-r1',
-                'src/clinical/clinical_region_loader-1.0.0.js?v=20261022-radar-evidencias-r1'
+                'database/condicoes_ampliadas-1.0.0.js?v=20261221-ampliadas-r6',
+                'database/perfil_paciente_condicoes-1.0.0.js?v=20261219-cadastro-r5',
+                'database/perguntas_check-1.0.0.js?v=20261219-check-r3',
+                'database/perguntas_teia-1.0.0.js?v=20261219-teia-r4',
+                'src/clinical/clinical_reasoning_hma-3.0.0.js?rodadas=20261221-quebra-r1&opcao9=20261220-r3&v=20261027-radar-condicoes-r1&queixas=20261127-hma-unica-r1&validacao=20261130-r1&radar=20261219-entrevista-r1&qualidade=20261219-r2&entrevista_mobile=20261219-r1&cadastro=20261219-r1&check=20261219-r3&armadilhas=20261219-r2&teia=20261219-r4&desempenho=20261219-r1&laco=20261220-r1',
+                'src/clinical/clinical_region_loader-1.0.0.js?v=20261022-radar-evidencias-r1&qualidade=20261219-r2&ampliadas=20261219-r1'
             ]),
             afterLoad(){
                 window.inicializarSugestoesAvaliacaoKineSys?.();
@@ -80,13 +87,13 @@
         }),
         tela_exercicios:Object.freeze({
             id:'exercicios',
-            fragment:'screens/tela_exercicios.html?v=20261226-acompanhamento-r1',
+            fragment:'screens/tela_exercicios.html?v=20261221-atm-r1',
             styles:Object.freeze([
-                'styles/exercicios_tela-1.0.0.css?v=20261226-acompanhamento-r1'
+                'styles/exercicios_tela-1.0.0.css?v=20261221-zoom-r2'
             ]),
             scripts:Object.freeze([
-                'exercicios/icones.js?v=20261208-aba-r4',
-                'src/exercicios/exercicios_tela-1.0.0.js?v=20261226-acompanhamento-r1'
+                'exercicios/icones.js?v=20261221-zoom-r1',
+                'src/exercicios/exercicios_tela-1.0.0.js?v=20261221-zoom-r1'
             ]),
             afterLoad(){
                 window.KineSysExercicios?.iniciar();
@@ -94,16 +101,16 @@
         }),
         tela_acompanhamento:Object.freeze({
             id:'acompanhamento',
-            fragment:'screens/tela_acompanhamento.html?v=20261226-r1',
+            fragment:'screens/tela_acompanhamento.html?v=20261212-exercicios-r4',
             styles:Object.freeze([
-                'styles/acompanhamento_tela-1.0.0.css?v=20261226-r1'
+                'styles/acompanhamento_remoto-1.0.0.css?v=20261221-eva-queixa-r2'
             ]),
-            // Usa as regras compartilhadas de Exercícios, sem montar o editor.
             scripts:Object.freeze([
-                'exercicios/icones.js?v=20261208-aba-r4',
-                'src/exercicios/exercicios_tela-1.0.0.js?v=20261226-acompanhamento-r1',
-                'src/exercicios/acompanhamento_tela-1.0.0.js?v=20261226-r1'
-            ])
+                'src/exercicios/acompanhamento_remoto-1.0.0.js?v=20261221-eva-queixa-r2'
+            ]),
+            afterLoad(){
+                window.KineSysAcompanhamentoRemoto?.iniciar();
+            }
         }),
         tela_agenda:Object.freeze({
             id:'agenda',
@@ -112,15 +119,15 @@
                 'styles/agenda_mobile-1.0.0.css?v=20260913-mobile-r2',
                 'styles/agenda_mobile_grid-1.0.0.css?v=20261105-mobile-textos-r3',
                 'styles/agenda_mobile_controls-1.0.0.css?v=20260914-controls-r29',
-                'styles/agenda_mobile_order-1.0.0.css?v=20261105-mobile-textos-r3',
+                'styles/agenda_mobile_order-1.0.0.css?v=20261214-sem-cores-r1',
                 'styles/agenda_profissional_picker-1.0.0.css?v=20260914-r42',
                 'styles/agenda_new_appointment_clean-1.0.0.css?v=20260914-r44'
             ]),
             scripts:Object.freeze([
-                'src/agenda/agenda-1.20.0.js?v=20261104-mobile-dia-r1&compact_time=20260910-r2&data_cache=20260911-r2&patient_autocomplete=20260911-r1&audit=20261026-completa-r1&desvinculo=20261106-r1&confirmacao=20261107-r2',
+                'src/agenda/agenda-1.20.0.js?v=20261104-mobile-dia-r1&compact_time=20260910-r2&data_cache=20260911-r2&patient_autocomplete=20260911-r1&audit=20261026-completa-r1&desvinculo=20261106-r1&confirmacao=20261107-r2&bloqueio-visual=20261214-r1&hoje=20261214-r1',
                 'src/agenda/agenda_profissional_picker-1.0.0.js?v=20260914-r42',
                 'src/agenda/agenda_new_appointment_clean-1.0.0.js?v=20260914-r43',
-                'src/agenda/agenda_lifecycle-1.0.0.js?v=20261105-mobile-textos-r3'
+                'src/agenda/agenda_lifecycle-1.0.0.js?v=20261214-sem-cores-r1'
             ])
         })
     });

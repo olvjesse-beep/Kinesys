@@ -36,8 +36,6 @@ body.ks-design-ready a:focus-visible{outline:3px solid rgba(42,167,157,.20);outl
 .ks-home-stats strong{font-weight:720;margin-top:4px}
 .ks-home-stat-arrow{font-size:var(--kds-font-clinical)!important;color:var(--kds-muted)!important}
 .ks-home-columns{gap:12px}
-.ks-home-crm{border-radius:var(--kds-radius-md);box-shadow:none}
-.ks-home-crm>summary{padding:12px 14px}
 .ks-prontuario-cards{gap:8px}
 .ks-patient-card{border-radius:var(--kds-radius-md)!important;box-shadow:none!important;border-color:var(--kds-line)!important}
 .ks-patient-card:hover{border-color:var(--kds-line-strong)!important;background:var(--kds-surface-soft)}
@@ -565,9 +563,3 @@ html body.ks-design-ready .ks-prontuario-export-modal>h2{padding-right:52px}
 #ks_patient_evaluation_edits pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;padding:12px;background:var(--kds-surface-soft);border-radius:8px}
 #avaliacao_registros_paciente>button{margin:6px 0 6px 12px}
 #avaliacao_registros_paciente input{width:100%;box-sizing:border-box}
-/* Exercícios e Acompanhamento têm um atalho a mais: os itens usam a segunda linha, sem corte. */
-@media(min-width:821px) and (max-width:1700px){
-  body:is([data-tela="tela_exercicios"],[data-tela="tela_acompanhamento"]) .ks-patient-context{flex-wrap:wrap}
-  body:is([data-tela="tela_exercicios"],[data-tela="tela_acompanhamento"]) .ks-patient-main{flex:1 1 auto}
-  body:is([data-tela="tela_exercicios"],[data-tela="tela_acompanhamento"]) .ks-patient-tabs{order:3;flex:1 1 100%}
-}

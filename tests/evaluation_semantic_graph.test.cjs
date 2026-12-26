@@ -93,5 +93,13 @@ caso('coordenação bilateral refere-se ao mesmo local, sem misturar dois locais
  assert.equal(api.analisar('Formigamento nas mãos direita e esquerda.').proposicoes[0].lado,'bilateral');
  const r=api.analisar('Dor no ombro direito e no joelho esquerdo.');assert(r.proposicoes.some(p=>p.regiaoId==='ombro'&&p.lado==='direito'));assert(r.proposicoes.some(p=>p.regiaoId==='joelho'&&p.lado==='esquerdo'));assert(!r.proposicoes.some(p=>p.lado==='bilateral'));
 });
+caso('coordenação com sujeito explícito repetido conserva significado e ainda detecta trocas (20/12/2026)',()=>{
+ const o=api.analisar('Relata que a dor no ombro direito não passou. Relata que a dor irradiou para escápula.');
+ assert(api.validar(o,'Relata que a dor no ombro direito não passou e que a dor irradiou para escápula.').ok);
+ assert(!api.validar(o,'Relata que a dor no ombro esquerdo não passou e que a dor irradiou para escápula.').ok,'troca de lado');
+ assert(!api.validar(o,'Relata que a dor no ombro direito não passou e que a dor irradiou para o braço.').ok,'troca de destino');
+ // A HMA original não é recortada pela regra de conferência.
+ assert.equal(api.analisar('Relata que a dor não passou e que a dor irradiou para escápula.').fatos.length,1);
+});
 console.log(`${total} cenários de significado/origem/realização OK.`);
 module.exports={api};

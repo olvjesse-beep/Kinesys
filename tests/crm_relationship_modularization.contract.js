@@ -16,11 +16,19 @@ const main='<script defer src="src/core/script-1.18.0.js';
 assert(tag&&html.includes(tag),'index não carrega CRM core');
 assert(html.indexOf(input)<html.indexOf(tag),'CRM deve carregar após input helpers');
 assert(html.indexOf(tag)<html.indexOf(main),'CRM deve carregar antes do core consumidor');
-for(const api of ['carregarPacienteCRM','enviarWhatsApp']) assert(html.includes(api),`HTML perdeu consumidor ${api}`);
+// 12/12/2026: a caixa "Mensagens por WhatsApp" do Início foi retirada a pedido do usuário.
+// O módulo continua carregado só para não quebrar os consumidores históricos (login, inicialização e Home),
+// que agora encontram a tela sem o card e saem sem consultar pacientes.
+for(const api of ['carregarPacienteCRM','enviarWhatsApp','buscarPacienteCRM']) assert(!html.includes(api),`HTML não deve voltar a chamar ${api}`);
+assert(!html.includes('id="card_crm"')&&!html.includes('id="crm_paciente_busca"'),'caixa de WhatsApp não deve voltar ao Início');
+{
+  const vmSemCard=require('vm');let consultas=0;
+  const c={console,usuarioLogado:{id:'u',clinica_id:'clinica-a'},document:{getElementById:()=>null,addEventListener(){}},obterPacientesBasicos:async()=>{consultas++;return [];}};
+  vmSemCard.createContext(c);vmSemCard.runInContext(mod,c);
+  c.popularSelectCRM().then(()=>{assert.equal(consultas,0,'sem a caixa no Início, nenhum paciente é carregado para ela');console.log('CRM sem caixa no Início: OK');});
+}
 console.log('CRM relationship modularization contract Phase 4G: OK');
 
-assert(html.includes('id="crm_paciente_busca" type="search"'),'WhatsApp deve permitir digitar o nome');
-assert(/id="crm_paciente_select" hidden/.test(html),'select legado deve permanecer oculto');
 const vm=require('vm');
 async function testarBuscaCRM(){
   function elemento(){return {value:'',textContent:'',innerHTML:'',hidden:true,style:{},attrs:{},children:[],setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},replaceChildren(){this.children=[];},appendChild(el){this.children.push(el);},contains(el){return this.children.includes(el);}};}

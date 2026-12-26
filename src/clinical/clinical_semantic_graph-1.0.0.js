@@ -11,26 +11,26 @@
  const natural=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a.at(-1);
  const sentence=t=>{t=String(t||'').trim().replace(/[.;,\s]+$/,'');return t?t[0].toUpperCase()+t.slice(1)+'.':'';};
  const REGIOES=Object.freeze({
-  cervical:/\b(?:coluna cervical|cervical|cervicalgia|pescoco|nuca)\b/g,
-  ombro:/\b(?:ombros?|escapulas?|escapular|romboides|manguito|glenoumeral|trapezio|serr[aá]til)\b/g,
-  cotovelo:/\b(?:cotovelos?|epicondilos?|epicondilo lateral|epicondilo medial)\b/g,
-  punho_mao:/\b(?:punhos?|maos?|carpo|palma da mao|dedos? da mao|qui rodactilo|quirodactilos?)\b/g,
-  coluna_toracica:/\b(?:coluna toracica|toracica|torax|interescapular|costelas?)\b/g,
-  lombar:/\b(?:lombar|lombossacra|lombalgia|sacroiliaca)\b/g,
-  quadril:/\b(?:quadris|quadril|virilha|pelve|glute[oa]s?|nadegas?|coxartrose)\b/g,
-  joelho:/\b(?:joelhos?|patela|gonartrose)\b/g,
-  tornozelo_pe:/\b(?:tornozelos?|pes?|halux|pododactilos?|calcaneo|calcanhar|plantar|antepe|mediope)\b/g,
+  cervical:/\b(?:coluna cervical|cervical|cervicalgia|cervicobraquialgia|pescoco|nuca|torcicolo)\b/g,
+  ombro:/\b(?:ombros?|omalgia|(?<!entre as )escapulas?|escapular|romboides|manguito|glenoumeral|trapezio|acromio|acromioclavicular|claviculas?|deltoides?|supraespinh?al|infraespinh?al|subescapular|serr[aá]til)\b/g,
+  cotovelo:/\b(?:cotovelos?|olecrano|epitroclea|epitrocleite|epicondil(?:os?|ite|algia)|epicondilo lateral|epicondilo medial)\b/g,
+  punho_mao:/\b(?:punhos?|maos?|carpo|metacarpos?|polegar(?:es)?|escafoide|palma da mao|dedos? da mao|(?:mindinho|dedo minimo|anelar)(?![^.;]*cotovelo)|qui rodactilo|quirodactilos?)\b/g,
+  coluna_toracica:/\b(?:coluna toracica|dorsalgia|toracica|torax|interescapular|entre as escapulas|meio das costas|costelas?|esterno|costocondral)\b/g,
+  lombar:/\b(?:lombar|lombares|ciatica|ciatalgia|lombossacra|lombalgia|lombociatalgia|sacroiliaca|sacro|sacral|coccix|cintura(?! escapular))\b/g,
+  quadril:/\b(?:quadris|quadril|coxalgia|virilha|pelve|bacia|trocanter|trocanterica|isquios?|isquiatica|tuberosidade isquiatica|inguinal|pubis|pubalgia|adutores|glute[oa]s?|nadegas?|coxartrose|lateral da coxa|osso de sentar)\b/g,
+  joelho:/\b(?:joelhos?|patelas?|rotulas?|gonartrose|gonalgia|interlinha|meniscos?|poplitea|fossa poplitea|pata de ganso|tuberosidade (?:da )?tibia|femoropatelar|patelofemoral)\b/g,
+  tornozelo_pe:/\b(?:tornozelos?|(?<!\b(?:em|de|ficar em|ficar de) )pes?(?! (?:de (?:pessoa|gente)))|panturrilhas?|canelite|estresse tibial|talalgia|metatarsalgia|podalgia|tarsalgia|halux|maleolos?|aquiles|metatarsos?|metatarsal|sesamoides?|dedao do pe|tarso|pododactilos?|calcaneo|calcanhar|plantar|antepe|mediope)\b/g,
   cefaleia:/\b(?:cefaleia|dor de cabeca|enxaqueca|migranea)\b/g,
-  atm:/\b(?:mandibula|temporomandibular|atm|orofacial)\b/g
+  atm:/\b(?:mandibula|temporomandibular|atm|orofacial|frente d[ae]s? orelhas?|pre ?auricular|maxilar(?:es)?|queixada)\b/g
  });
  const CONCEITOS=Object.freeze({
-  dor:/\b(?:dor|dores|doi|doem|doendo|dolorimento|fisgada|pontada|desconforto)\b/g,
+  dor:/\b(?:dor|dores|doi|doem|doendo|dolorimento|fisgada|pontada|desconforto|lombalgia|lombalgias|lombociatalgia|cervicalgia|cervicobraquialgia|dorsalgia|gonalgia|omalgia|coxalgia|talalgia|metatarsalgia|podalgia|tarsalgia)\b/g,
   parestesia:/\b(?:dormencia|dormentes?|parestesia|formigamento|formiga|choques?|adormecimento)\b/g,
   fraqueza:/\b(?:fraqueza|perda de forca|reducao da forca|deficit de forca)\b/g,
   cefaleia:/\bcefaleia\b/g,edema:/\b(?:edema|inchaco|inchado)\b/g,
   rigidez:/\brigidez\b/g,instabilidade:/\b(?:instabilidade|falseio)\b/g,
   limitacao:/\b(?:limitacao|incapacidade|dificuldade)\b/g,febre:/\bfebre\b/g,
-  queimacao:/\bqueimacao\b/g,hipersensibilidade:/\bhipersensibilidade\b/g,tontura:/\btontura\b/g,vertigem:/\bvertigem\b/g,
+  queimacao:/\bqueimacao\b/g,estalo:/\b(?:estalo|estalos|estala|estalou|estalando|estalido|estalidos)\b/g,hipersensibilidade:/\bhipersensibilidade\b/g,tontura:/\btontura\b/g,vertigem:/\bvertigem\b/g,
   alteracao_escapular:/\b(?:ombro caido|escapula alada)\b/g
  });
  function matches(text,rx){return Array.from(text.matchAll(new RegExp(rx.source,rx.flags.includes('g')?rx.flags:rx.flags+'g'))).map(m=>({inicio:m.index,fim:m.index+m[0].length,texto:m[0]}));}
@@ -53,6 +53,10 @@
   const trigger=triggers.at(-1)?.texto||'',declaracao=matches(antes,/\b(?:possivel|possibilidade de|suspeita de|hipotese de|talvez|a investigar|se apresentar|se houver)\b/g).at(-1);
   const inicioNegado=/\b(?:nega|negou|sem)\s+(?:inicio|instalacao)\s+(?:subit[oa]|abrupt[oa])\s+(?:d[ao]|de)\s*$/.test(antes);
   let estado=inicioNegado||/^(?:nao neg[ao]|nao sabe se|neg[ao] que|nao pode excluir|nao descarta|(?:sem|neg[ao]) (?:piora|melhora|aumento|reducao|mudanca))$/.test(trigger)?'indeterminado':/^(?:neg[ao]|negou|sem|ausencia|nao)/.test(trigger)||/\bnao\s*$/.test(antes)?'negado':'relatado';
+  // Armadilha (19/12/2026): 'sem trauma, dor ao agachar' — a negativa não atravessa a vírgula quando o novo achado vem logo após ela
+  // e não é item de lista ('sem trauma, inchaço ou falseio' continua negado).
+  if(estado==='negado'&&/^(?:sem|neg[ao]|negou|ausencia)/.test(trigger)){const fimTrig=proposicao.lastIndexOf(trigger)+trigger.length,seg=proposicao.slice(fimTrig),v=seg.lastIndexOf(',');
+   if(v>=0&&seg.slice(v+1).trim().split(/\s+/).filter(Boolean).length<=2&&!/\b(?:ou|nem|e)\b/.test(depois.slice(0,30))&&!/\b(?:ou|nem)\b/.test(seg)&&!/\b(?:e|ou|nem)\b/.test(seg.slice(v+1)))estado='relatado';}
   // Negativa pós-conceito só quando explicitamente predicada; não cruza outro sintoma.
   if(/^\s*(?:(?:foi|esta|e)\s+)?(?:ausente|negad[oa])\b/.test(depois))estado='negado';
   const sujeitos=matches(antes,/\b(?:o paciente|a paciente|paciente|em si|comigo|eu|irma|irmao|mae|pai|avo|filh[oa]|companheir[oa]|historico familiar|antecedente familiar)\b/g);
@@ -60,8 +64,11 @@
   const sujeito=ultimoSujeito&&!/^(?:o paciente|a paciente|paciente|em si|comigo|eu)$/.test(ultimoSujeito)||/^\s+(?:na|no|em|da|do)\s+(?:minha |meu |sua |seu )?(?:mae|pai|irma|irmao|avo|filh[oa])\b/.test(depois)?'outra_pessoa':'paciente';
   return {estado,sujeito,certeza:declaracao?'hipotetica':estado==='indeterminado'?'indeterminada':'relatada',modificadorNegado:/^(?:sem|nega) (?:piora|melhora|aumento|reducao|mudanca)$/.test(trigger)?trigger.replace(/^(?:sem|nega) /,''):''};
  }
- function recortes(texto){
+ function recortes(texto,opcoes={}){
   const raw=String(texto||''),cuts=new Set([0,raw.length]);
+  // Só na conferência do texto gerado (20/12/2026): "Relata que a dor X e que a dor Y" tem duas orações
+  // com o mesmo sujeito explícito repetido. A leitura da HMA original não usa este corte.
+  if(opcoes.coordenacaoExplicita)for(const m of raw.matchAll(/\se\s+(?=que\s+a\s+dor\b)/giu))cuts.add(m.index+1);
   // Decimal, dose e abreviação não são limites de frases.
   for(const cut of root.KineSysClinicalLanguage?.cortesOracoes(raw,entidades)||[])cuts.add(cut);
   for(const m of raw.matchAll(/[;\n!?]+|\.(?=\s|$)/g)){
@@ -126,8 +133,12 @@
    // Adjetivo plural no final de enumeração: ombro e cotovelo esquerdos.
    if(!lado.length&&sites.length>1&&/\b(?:direit[oa]s|esquerd[oa]s)\b/.test(t.slice(sites.at(-1).fim))&&lados(texto).length===1)lado=lados(texto);
    if(lado.length>1)lado=sites.length===1&&/\b(?:direit[oa]\s+e\s+esquerd[oa]|esquerd[oa]\s+e\s+direit[oa])\b/.test(norm(apos))?['bilateral']:[];
-   const ep=escopo(texto,c.inicio,c.fim),temporal=tempo(local),id=`${fatoId}:p${out.length}`;
+   const fimAncora=Math.max(c.fim,b)-inicioContexto,corte=fimAncora>0?local.slice(fimAncora).search(/[,;]/):-1;
+   const oracao=corte>=0?local.slice(0,fimAncora+corte):local;
+   const ep=escopo(texto,c.inicio,c.fim),temporal=tempo(/\b(?:atualmente|hoje|agora|persiste|continua)\b/.test(norm(local))?local:oracao),id=`${fatoId}:p${out.length}`;
    let papel='local';if(trajeto&&sites.length>1)papel=index===0?'origem_trajeto':'destino_trajeto';
+   // Armadilha (19/12/2026): 'formigamento no braço até os dedos, dor no pescoço' — depois da vírgula começa outro sintoma: não é destino do trajeto.
+   if(papel==='destino_trajeto'&&prev){const entre=t.slice(prev.fim,a),v=entre.search(/[,;]/);if(v>=0&&conceitos.some(k=>k.inicio>prev.fim+v&&k.inicio<a))papel='local';}
    if(site&&(root.KineSysClinicalLanguage?.alvoDeMovimento(texto,site)||index>0&&/\b(?:estender|flexionar|girar|rodar|elevar|levantar|movimentar|apertar|extensao d[eo]|flexao d[eo])\s+(?:(?:o|a|os|as)\s+)?$/.test(t.slice(Math.max(0,a-35),a))))papel='movimento_modificador';
    if(site&&/\b(?:biopsia|cirurgia|procedimento|operacao|infiltracao)(?:\s+(?:na|no|da|do|de))?\s+$/.test(t.slice(Math.max(0,a-40),a)))papel='procedimento_modificador';
    const prefixo=site&&!sites.some(s=>s.inicio>c.inicio&&s.inicio<site.inicio)?texto.slice(c.fim,site.inicio):'';
@@ -189,7 +200,7 @@
  }
  function analisar(value,opcoes={}){
   const origem=String(value||''),fatos=[],proposicoes=[],relacoes=[],pendencias=[],marcadoresEstruturais=[];
-  recortes(origem).forEach((parte,indice)=>{
+  recortes(origem,opcoes).forEach((parte,indice)=>{
    const structure=root.KineSysClinicalLanguage?.separarEstrutura(parte.trecho);
    if(structure?.marcador){
     marcadoresEstruturais.push({campo:opcoes.campo||'paciente_hma',inicio:parte.inicio,fim:parte.inicio+structure.offset,trecho:origem.slice(parte.inicio,parte.inicio+structure.offset),tipo:structure.tipo||'rotulo_documental',uso:'estrutura_nao_achado'});
@@ -263,6 +274,18 @@
     });
     const generico=fs.find(f=>f.redacao==='Refere persistência da dor.'),detalhado=fs.find(f=>/^Refere persistência da dor há .+\.$/.test(f.redacao));
     if(generico&&detalhado){omitidos.add(generico.id);generico.realizacoes=[detalhado.redacao];relato.relacoes.push({tipo:'detalhado_por',de:generico.id,para:detalhado.id});}
+    // "Relata que a dor X. Relata que a dor Y." consecutivos e próprios do paciente viram uma oração
+    // coordenada com o sujeito explícito repetido; validada contra as duas origens.
+    fs.forEach((f,i)=>{
+     const anterior=fs[i-1];if(!anterior||omitidos.has(anterior.id)||omitidos.has(f.id))return;
+     const ra=textos.get(anterior.id)||anterior.redacao,rc=textos.get(f.id)||f.redacao,pa=/^Relata que a dor ([^.;]+)\.$/u.exec(ra),pc=/^Relata que a dor ([^.;]+)\.$/u.exec(rc);
+     if(!pa||!pc||/ e que a dor /.test(pa[1])||relato.fatos.indexOf(f)!==relato.fatos.indexOf(anterior)+1)return;
+     if(![anterior,f].every(x=>x.proposicoes.length&&x.proposicoes.every(p=>p.sujeito==='paciente')))return;
+     const frase=`Relata que a dor ${pa[1]} e que a dor ${pc[1]}.`,check=validar(analisar(anterior.origens[0].trecho+' '+f.origens[0].trecho),frase);
+     if(!check.ok)return;
+     textos.set(anterior.id,frase);omitidos.add(f.id);anterior.realizacoes=f.realizacoes=[frase];
+     relato.relacoes.push({tipo:'coordenacao_mesmo_sujeito',de:f.id,para:anterior.id});
+    });
     const sono=fs.find(f=>f.redacao==='A dor piora ao dormir.'),despertar=fs.find(f=>f.redacao==='A dor provoca despertares noturnos.');
     if(sono&&despertar){
      const frase='A dor piora ao dormir e provoca despertares noturnos.',primeiro=fs.indexOf(sono)<fs.indexOf(despertar)?sono:despertar,segundo=primeiro===sono?despertar:sono;
@@ -277,7 +300,7 @@
     const transicao=(relato.marcadoresEstruturais||[]).some(m=>m.tipo==='transicao_discursiva'&&m.inicio>=(fimAnterior??Infinity)&&m.fim<=(inicio??-1));
     if(bloco.texto&&transicao){blocos.push(bloco);bloco={tipo,fatos:[],texto:''};}
     const base=textos.get(f.id)||f.redacao;
-    const texto=root.KineSysDocumentAnalyzer?.redigirFatoPlanejado(f,base,!!bloco.texto||blocos.length>0)||base;
+    const texto=root.KineSysDocumentAnalyzer?.redigirFatoPlanejado(f,base,/(?:^|\. )(?:Relata|Há também) [^.]*\.$/u.test(bloco.texto||blocos.at(-1)?.texto||''))||base;
     // Do not cut a coherent topic at 550 characters or leave an isolated final
     // sentence. Only split a long topic when both sides keep several facts.
     if(bloco.texto.length>900&&bloco.fatos.length>=4&&active.length-index>=3){blocos.push(bloco);bloco={tipo,fatos:[],texto:''};}
@@ -303,7 +326,7 @@
   return a.tempo.every(v=>b.tempo.some(x=>norm(x)===norm(v)))&&a.quantificadores.every(v=>b.quantificadores.includes(v));
  }
  function validar(relato,texto,adicionais=[]){
-  const lido=analisar(texto),originais=[...relato.proposicoes,...adicionais.flatMap(t=>analisar(t).proposicoes)],ausentes=[],introduzidas=[];
+  const lido=analisar(texto,{coordenacaoExplicita:true}),originais=[...relato.proposicoes,...adicionais.flatMap(t=>analisar(t).proposicoes)],ausentes=[],introduzidas=[];
   relato.proposicoes.forEach(p=>{const cs=lido.proposicoes.filter(g=>compativel(p,g));if(!cs.length||!(p.marcadoresTemporais||[]).every(m=>cs.some(g=>(g.marcadoresTemporais||[]).includes(m))))ausentes.push({proposicaoId:p.id,fatoId:p.fatoId,esperado:assinatura(p)});});
   lido.proposicoes.filter(p=>p.regiaoId||p.tipo==='procedimento'||p.tipo==='medicamento'||p.tipo==='sintoma'&&['tontura','vertigem','febre'].includes(p.conceito)).forEach(p=>{const cs=originais.filter(o=>compativel(p,o));if(!cs.length||!(p.marcadoresTemporais||[]).every(m=>cs.some(o=>(o.marcadoresTemporais||[]).includes(m))))introduzidas.push({trecho:p.origem.trecho,observado:assinatura(p)});});
   // Associação regional não autoriza escrever causalidade. Marcadores causais
@@ -315,7 +338,13 @@
  }
  function porRegiao(relato,id){
   // Não leva sintomas/diagnósticos de outra região para uma hipótese local.
-  return relato.fatos.filter(f=>f.proposicoes.some(p=>p.regiaoId===id&&p.sujeito==='paciente'&&p.temporalidade!=='anterior')||
+  // Relato de UMA região só: trecho sem região explícita ("agora ele trava", "dor na parte de dentro") pertence
+  // a ela (19/12/2026). Antes sumia da história regional e a evidência mais forte do caso não chegava às hipóteses.
+  const regioesDoRelato=uniq(relato.fatos.flatMap(f=>f.proposicoes.map(p=>p.regiaoId).concat(entidades(f.origens[0]?.trecho||'').map(e=>e.regiaoId))).filter(Boolean));
+  const herdaRegiao=f=>regioesDoRelato.length===1&&regioesDoRelato[0]===id&&
+    !entidades(f.origens[0]?.trecho||'').some(e=>e.regiaoId||e.segmentoId)&&
+    (!f.proposicoes.length||f.proposicoes.some(p=>!p.regiaoId&&p.sujeito==='paciente'&&p.temporalidade!=='anterior'));
+  return relato.fatos.filter(f=>f.proposicoes.some(p=>p.regiaoId===id&&p.sujeito==='paciente'&&p.temporalidade!=='anterior')||herdaRegiao(f)||
     // Vocabulário não extraído (por exemplo um nome de condição) não deve
     // desaparecer do analisador clínico já existente. Só admite aqui uma região
     // explícita única, deixando negação/sujeito ao analisador clínico original.
