@@ -156,6 +156,7 @@ window.abrirHistoricoAgendamentosPaciente=abrirHistoricoAgendamentosPaciente;
 
 let avaliacaoSaidaDialogAberto=false;
 window.confirmarSaidaAvaliacaoKineSys=function(prosseguir){
+    if(window.confirmarSaidaCadastroKineSys&&!window.confirmarSaidaCadastroKineSys(prosseguir))return false;
     if(!document.getElementById('tela_avaliacao')?.classList.contains('ativa')||!avaliacaoAlteradaKineSys)return true;
     if(avaliacaoSalvandoKineSys){alert('Aguarde a confirmação do salvamento antes de sair.','aviso');return false;}
     const voltarRota=()=>{if(window.location.hash!=='#tela_avaliacao')window.history.replaceState({tela:'tela_avaliacao'},'','#tela_avaliacao');};

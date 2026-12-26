@@ -2,6 +2,32 @@
  * Cache em memória da sessão para dados operacionais leves.
  * Não persiste prontuário nem dados clínicos fora da memória da página.
  */
+// Data civil de Brasília (AAAA-MM-DD). toISOString() devolve o dia seguinte depois das 21h.
+function hojeBrasiliaISO(data = new Date()) {
+    return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(data);
+}
+
+// Pendências guardadas neste navegador pertencem à clínica que as criou.
+// Itens antigos, sem marca, continuam visíveis para não se perderem.
+function pendenciaLocalDaClinica(item) {
+    const dona=String(item?.__clinica||'');
+    return !dona||dona===String((typeof usuarioLogado!=='undefined'&&usuarioLogado?.clinica_id)||'');
+}
+
+// O Supabase corta cada resposta (1.000 linhas por padrão) sem avisar. Busca em partes até o fim.
+// `montar` devolve uma consulta nova a cada parte; erro em qualquer parte invalida o conjunto.
+async function consultarTudoKineSys(montar) {
+    const lote=1000,saida=[];
+    for(;;){
+        const {data,error}=await montar().order('id').range(saida.length,saida.length+lote-1);
+        if(error)return {data:null,error};
+        const parte=data||[];
+        saida.push(...parte);
+        // Teto menor que o lote é número redondo: só continua se a parte puder ter sido cortada.
+        if(!parte.length||(parte.length<lote&&parte.length%100))return {data:saida,error:null};
+    }
+}
+
 (function instalarKineSysDataCache(){
     'use strict';
 

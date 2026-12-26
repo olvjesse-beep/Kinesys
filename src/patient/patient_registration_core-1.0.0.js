@@ -36,6 +36,34 @@ function lerTelefonesAdicionaisCadastro() {
 }
 window.adicionarTelefoneCadastro=adicionarTelefoneCadastro;
 
+let cadastroNovoTentativa = null;
+let cadastroAlteradoKineSys = false;
+let cadastroSaidaDialogAberto = false;
+const telaCadastroAtiva = () => !!document.getElementById('tela_cadastro')?.classList?.contains('ativa');
+['input','change'].forEach(tipo => document.addEventListener?.(tipo, event => {
+    if (event.isTrusted && event.target?.closest?.('#tela_cadastro')) cadastroAlteradoKineSys = true;
+}));
+window.addEventListener?.('beforeunload', event => {
+    if (cadastroAlteradoKineSys && telaCadastroAtiva()) { event.preventDefault(); event.returnValue = ''; }
+});
+// Sair do cadastro com dados digitados exige decisão; ficar conserva tudo.
+window.confirmarSaidaCadastroKineSys = function(prosseguir) {
+    if (!cadastroAlteradoKineSys || !telaCadastroAtiva()) return true;
+    if (window.location.hash !== '#tela_cadastro') window.history.replaceState({ tela: 'tela_cadastro' }, '', '#tela_cadastro');
+    const texto = 'Os dados digitados ainda não foram salvos. Deseja sair sem salvar?';
+    if (typeof prosseguir !== 'function' || typeof window.confirmarKineSys !== 'function') {
+        if (!window.confirm(texto)) return false;
+        cadastroAlteradoKineSys = false;
+        return true;
+    }
+    if (cadastroSaidaDialogAberto) return false;
+    cadastroSaidaDialogAberto = true;
+    Promise.resolve(window.confirmarKineSys(texto, { titulo: 'Sair do cadastro?', confirmar: 'Sair sem salvar', cancelar: 'Continuar no cadastro' })).then(ok => {
+        cadastroSaidaDialogAberto = false;
+        if (ok && telaCadastroAtiva()) { cadastroAlteradoKineSys = false; prosseguir(); }
+    }).catch(() => { cadastroSaidaDialogAberto = false; });
+    return false;
+};
 async function salvarCadastroSomente(redirecionar = true) {
     const nome = document.getElementById('cad_nome').value.trim();
     if (!nome) {
@@ -70,7 +98,9 @@ async function salvarCadastroSomente(redirecionar = true) {
         }
     }
 
-    const idFinal = pacienteAtualId ? pacienteAtualId : "pac_" + Date.now();
+    // Nova tentativa do mesmo cadastro reutiliza o ID: se a resposta se perdeu, não duplica o paciente.
+    const idFinal = pacienteAtualId ? pacienteAtualId : (cadastroNovoTentativa?.nome === nome ? cadastroNovoTentativa.id : "pac_" + Date.now());
+    if (!pacienteAtualId) cadastroNovoTentativa = { id: idFinal, nome };
     const timestampAgra = pacienteAtualId ? undefined : new Date().getTime();
 
     let pacienteExistente = {};
@@ -110,6 +140,8 @@ async function salvarCadastroSomente(redirecionar = true) {
     const sucesso = await salvarPacienteNaNuvem(novoPaciente,{somenteCadastro:true});
 
     if (sucesso) {
+        cadastroNovoTentativa = null;
+        cadastroAlteradoKineSys = false;
         if (redirecionar) {
             alert(pacienteAtualId ? "Cadastro atualizado com sucesso!" : "Cadastro salvo na nuvem e disponível para avaliação!", 'sucesso');
             pacienteAtualId = null;
@@ -155,7 +187,7 @@ async function salvarEIniciarAvaliacao() {
         limparClinicaEstruturada();
 
         document.getElementById('paciente_nome').value = paciente.nome;
-        if (paciente.idade) document.getElementById('paciente_idade').value = paciente.idade.replace(' anos', '').trim();
+        if (paciente.idade) document.getElementById('paciente_idade').value = String(paciente.idade).replace(' anos', '').trim();
         if (paciente.profissao) document.getElementById('paciente_ocupacao').value = paciente.profissao;
         processarRadarEmTempoReal();
     }

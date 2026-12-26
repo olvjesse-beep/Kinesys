@@ -85,18 +85,19 @@ function dataBRBalanco(iso='') {
 function chaveDataBalanco(x, campo) { return String(x?.[campo]||'').slice(0,10); }
 function dentroPeriodoBalanco(x,campo,inicio,fim) { const d=chaveDataBalanco(x,campo); return !!d&&d>=inicio&&d<=fim; }
 
-function lerDespesasLocaisBalanco() {
-    try { return (typeof lerFinanceiroLocal==='function'?lerFinanceiroLocal(FINANCEIRO_LOCAL_DESPESAS):JSON.parse(localStorage.getItem(FINANCEIRO_LOCAL_DESPESAS)||'[]')) || []; }
+function lerDespesasLocaisBalanco(todasClinicas=false) {
+    try { const lista=(typeof lerFinanceiroLocal==='function'?lerFinanceiroLocal(FINANCEIRO_LOCAL_DESPESAS):JSON.parse(localStorage.getItem(FINANCEIRO_LOCAL_DESPESAS)||'[]')) || []; return todasClinicas?lista:lista.filter(pendenciaLocalDaClinica); }
     catch(_) { return []; }
 }
 function gravarDespesasLocaisBalanco(lista) {
+    lista=[...lerDespesasLocaisBalanco(true).filter(x=>!pendenciaLocalDaClinica(x)),...(lista||[])];
     if(typeof gravarFinanceiroLocal==='function') return gravarFinanceiroLocal(FINANCEIRO_LOCAL_DESPESAS,lista);
     try{localStorage.setItem(FINANCEIRO_LOCAL_DESPESAS,JSON.stringify(lista||[]));return true;}catch(_){return false;}
 }
 function salvarDespesaLocalBalanco(row) {
     const lista=lerDespesasLocaisBalanco();
     const i=lista.findIndex(x=>String(x.id||'')===String(row.id||'')||(row.operacao_id&&x.operacao_id===row.operacao_id));
-    const local={...row,__local:true,__pending_sync:true};
+    const local={...row,__local:true,__pending_sync:true,__clinica:String(usuarioLogado?.clinica_id||'')};
     if(i>=0)lista[i]={...lista[i],...local};else lista.push(local);
     if(!gravarDespesasLocaisBalanco(lista)) throw new Error('Não foi possível preservar a despesa neste computador.');
     return local;
@@ -114,7 +115,7 @@ async function sincronizarDespesasFinanceirasLocais() {
     let ok=true;
     for(const desp of pendentes){
         try{
-            const row={...desp};delete row.__local;delete row.__pending_sync;
+            const row={...desp};delete row.__local;delete row.__pending_sync;delete row.__clinica;
             const r=await _supabase.from('despesas_financeiras').upsert([row],{onConflict:'id'});
             if(r.error)throw r.error;
             removerDespesaLocalBalanco(desp.id);
@@ -140,17 +141,17 @@ async function buscarDadosBalancoMensal(inicio,fim,inicioTs,fimExclusivoTs) {
     const locaisDesp=lerDespesasLocaisBalanco().filter(d=>dentroPeriodoBalanco(d,'data_despesa',inicio,fim));
     let locaisAg=[];
     try{if(typeof lerAgendamentosPendentesSync==='function')locaisAg=(lerAgendamentosPendentesSync()||[]).map(x=>x?.payload).filter(Boolean).filter(a=>dentroPeriodoBalanco(a,'data',inicio,fim));}catch(_){}
-    if(!_supabase)return {pagamentos:locaisPag,planos:locaisPlan,despesas:locaisDesp,agendamentos:locaisAg,aviso:'Sem conexão com o Supabase: o balanço usa somente dados preservados neste computador e pode estar incompleto.'};
+    if(!_supabase)return {pagamentos:locaisPag,planos:locaisPlan,despesas:locaisDesp,agendamentos:locaisAg,aviso:'Sem conexão com a nuvem: o balanço usa somente dados deste computador e pode estar incompleto.'};
 
     let pag=[],plan=[],desp=[],ag=[],avisos=[];
-    try{const r=await _supabase.from('pagamentos').select('id,plano_id,paciente_id,valor,forma_pagamento,data_pagamento,criado_em,criado_por').gte('data_pagamento',inicio).lte('data_pagamento',fim);if(r.error)throw r.error;pag=r.data||[];}catch(e){avisos.push('recebimentos');}
+    try{const r=await consultarTudoKineSys(()=>_supabase.from('pagamentos').select('id,plano_id,paciente_id,valor,forma_pagamento,data_pagamento,criado_em,criado_por').gte('data_pagamento',inicio).lte('data_pagamento',fim));if(r.error)throw r.error;pag=r.data||[];}catch(e){avisos.push('recebimentos');}
     try{
-        let r=await _supabase.from('planos_atendimento').select('id,paciente_id,nome,valor_final,desconto_valor,desconto_pacote,desconto_cortesia,status,criado_em,criado_por').gte('criado_em',inicioTs).lt('criado_em',fimExclusivoTs);
-        if(r.error&&/desconto_pacote|desconto_cortesia|column|schema cache/i.test(String(r.error.message||'')))r=await _supabase.from('planos_atendimento').select('id,paciente_id,nome,valor_final,desconto_valor,status,criado_em,criado_por').gte('criado_em',inicioTs).lt('criado_em',fimExclusivoTs);
+        let r=await consultarTudoKineSys(()=>_supabase.from('planos_atendimento').select('id,paciente_id,nome,valor_final,desconto_valor,desconto_pacote,desconto_cortesia,status,criado_em,criado_por').gte('criado_em',inicioTs).lt('criado_em',fimExclusivoTs));
+        if(r.error&&/desconto_pacote|desconto_cortesia|column|schema cache/i.test(String(r.error.message||'')))r=await consultarTudoKineSys(()=>_supabase.from('planos_atendimento').select('id,paciente_id,nome,valor_final,desconto_valor,status,criado_em,criado_por').gte('criado_em',inicioTs).lt('criado_em',fimExclusivoTs));
         if(r.error)throw r.error;plan=r.data||[];
     }catch(e){avisos.push('planos/descontos');}
-    try{let r=await _supabase.from('despesas_financeiras').select('id,descricao,categoria,subcategoria,valor,data_despesa,forma_pagamento,observacoes,criado_por,criado_em,operacao_id').gte('data_despesa',inicio).lte('data_despesa',fim).order('data_despesa',{ascending:false});if(r.error&&/subcategoria|column|schema cache/i.test(String(r.error.message||'')))r=await _supabase.from('despesas_financeiras').select('id,descricao,categoria,valor,data_despesa,forma_pagamento,observacoes,criado_por,criado_em,operacao_id').gte('data_despesa',inicio).lte('data_despesa',fim).order('data_despesa',{ascending:false});if(r.error)throw r.error;desp=r.data||[];}catch(e){if(!/does not exist|schema cache|relation/i.test(String(e?.message||e||'')))avisos.push('despesas');else avisos.push('despesas — execute a migration');}
-    try{const r=await _supabase.from('agendamentos').select('id,status,data').gte('data',inicio).lte('data',fim);if(r.error)throw r.error;ag=r.data||[];}catch(e){avisos.push('agenda');}
+    try{let r=await consultarTudoKineSys(()=>_supabase.from('despesas_financeiras').select('id,descricao,categoria,subcategoria,valor,data_despesa,forma_pagamento,observacoes,criado_por,criado_em,operacao_id').gte('data_despesa',inicio).lte('data_despesa',fim).order('data_despesa',{ascending:false}));if(r.error&&/subcategoria|column|schema cache/i.test(String(r.error.message||'')))r=await consultarTudoKineSys(()=>_supabase.from('despesas_financeiras').select('id,descricao,categoria,valor,data_despesa,forma_pagamento,observacoes,criado_por,criado_em,operacao_id').gte('data_despesa',inicio).lte('data_despesa',fim).order('data_despesa',{ascending:false}));if(r.error)throw r.error;desp=r.data||[];}catch(e){if(!/does not exist|schema cache|relation/i.test(String(e?.message||e||'')))avisos.push('despesas');else avisos.push('despesas');}
+    try{const r=await consultarTudoKineSys(()=>_supabase.from('agendamentos').select('id,status,data').gte('data',inicio).lte('data',fim));if(r.error)throw r.error;ag=r.data||[];}catch(e){avisos.push('agenda');}
     return {
         pagamentos:mesclarBalanco(pag,locaisPag).filter(p=>dentroPeriodoBalanco(p,'data_pagamento',inicio,fim)).filter(p=>typeof pagamentoEstaMarcadoParaExclusao!=='function'||!pagamentoEstaMarcadoParaExclusao(p)),
         planos:mesclarBalanco(plan,locaisPlan).filter(p=>dentroPeriodoBalanco(p,'criado_em',inicio,fim)),
@@ -224,7 +225,7 @@ function abrirModalDespesaFinanceira() {
     const op=document.getElementById('fin_desp_operacao');if(op)op.value=typeof gerarOperacaoFinanceiraId==='function'?gerarOperacaoFinanceiraId('desp'):`desp_${Date.now()}`;
     const desc=document.getElementById('fin_desp_descricao');if(desc)desc.value='';
     const val=document.getElementById('fin_desp_valor');if(val)val.value='';
-    const data=document.getElementById('fin_desp_data');if(data)data.value=typeof financeiroHojeISO==='function'?financeiroHojeISO():new Date().toISOString().slice(0,10);
+    const data=document.getElementById('fin_desp_data');if(data)data.value=hojeBrasiliaISO();
     const cat=document.getElementById('fin_desp_categoria');if(cat)cat.value='Contas fixas';atualizarTiposDespesaFinanceira();
     const forma=document.getElementById('fin_desp_forma');if(forma)forma.value='';
     const obs=document.getElementById('fin_desp_observacoes');if(obs)obs.value='';
@@ -249,8 +250,8 @@ async function salvarDespesaFinanceira() {
     const mes=document.getElementById('fin_bal_mes');if(mes)mes.value=String(data).slice(0,7);
     await carregarBalancoFinanceiroMensal(true);
     if(document.getElementById('financeiro_painel_gastos')&&!document.getElementById('financeiro_painel_gastos').hidden){const gm=document.getElementById('fin_gastos_mes');if(gm)gm.value=String(data).slice(0,7);await carregarLancamentosGastos(true);}
-    const fb=document.getElementById('fin_bal_feedback');if(fb&&erro){fb.className='finance-feedback aviso';fb.textContent='Gasto preservado neste computador; a sincronização com a nuvem será tentada novamente.';}
-    const fbg=document.getElementById('fin_gastos_feedback');if(fbg&&erro&&!document.getElementById('financeiro_painel_gastos')?.hidden){fbg.className='finance-feedback aviso';fbg.textContent='Gasto preservado neste computador; execute a migration se a categoria detalhada ainda não estiver disponível na nuvem.';}
+    const fb=document.getElementById('fin_bal_feedback');if(fb&&erro){fb.className='finance-feedback aviso';fb.textContent='Gasto guardado neste computador. Será enviado quando a conexão voltar.';}
+    const fbg=document.getElementById('fin_gastos_feedback');if(fbg&&erro&&!document.getElementById('financeiro_painel_gastos')?.hidden){fbg.className='finance-feedback aviso';fbg.textContent='Gasto guardado neste computador. Será enviado quando a conexão voltar.';}
     return true;
 }
 
@@ -357,3 +358,5 @@ if(typeof inicializarFinanceiro==='function'&&!inicializarFinanceiro.__balancoWr
         return r;
     };wrapped.__balancoWrapped=true;inicializarFinanceiro=wrapped;
 }
+
+if(typeof protegerFuncaoKineSys==='function')protegerFuncaoKineSys('salvarDespesaFinanceira',()=>'financeiro-despesa',null,'Salvando…');

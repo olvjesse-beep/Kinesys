@@ -128,7 +128,7 @@
             wrap.addEventListener('click',e=>{if(e.target===wrap)resolverDialog(false);});
         }
     }
-    function textoLimpo(msg){ return String(msg??'').replace(/^(?:(?:✅|✓|⚠|❌|🔒|🛡|💾|⧉|📌)\uFE0F?\s*)+/u,'').trim(); }
+    function textoLimpo(msg){ return String(msg??'').replace(/^(?:(?:✅|✓|⚠|❌|🔒|🛡|💾|⧉|📌)\uFE0F?\s*)+/u,'').replace(/(?:TypeError: )?(?:Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.?)/g,'sem conexão com a nuvem').trim(); }
     function classificar(msg,tipoInformado){
         const s=String(msg||'');
         if(tipoInformado==='sucesso'||/✅|^✓|sucesso|salv[oa] com sucesso|registrad[oa]\.?$/i.test(s)) return 'sucesso';
@@ -243,7 +243,7 @@
         });
         if(sair){sair.classList.add('ks-nav-logout'); const a=sair.querySelector('a');if(a)a.innerHTML=`<span class="ks-nav-icon">${icon('logout')}</span><span>Sair</span>`;ul.appendChild(sair);}
         const btn=document.getElementById('menuToggle'); if(btn)btn.innerHTML=`${icon('menu')}<span>Menu</span>`;
-        const welcome=document.getElementById('header_welcome'); if(welcome){welcome.innerHTML=`<span class="ks-user-kicker">USUÁRIO</span><strong id="lbl_usuario_logado">${document.getElementById('lbl_usuario_logado')?.textContent||''}</strong><small id="ks_sidebar_role"></small>`;}
+        const welcome=document.getElementById('header_welcome'); if(welcome){welcome.innerHTML=`<span class="ks-user-kicker">USUÁRIO</span><strong id="lbl_usuario_logado">${escapeHTMLDS(document.getElementById('lbl_usuario_logado')?.textContent||'')}</strong><small id="ks_sidebar_role"></small>`;}
     }
     function criarTopbar(){
         const container=document.querySelector('body > .container'); if(!container||document.getElementById('ks_topbar'))return;
@@ -569,7 +569,9 @@
         const q=String(filtro!==undefined?filtro:document.getElementById('input_busca_paciente')?.value||'').trim().toLowerCase();
         if(q!==filtroProntuariosAtivo){filtroProntuariosAtivo=q;paginaProntuarios=1;}
         try{
-            const lista=pacientesProntuariosCarregados||await window.obterPacientesSalvos();if(revisao!==buscaRevisao)return;pacientesProntuariosCarregados=lista;
+            const lista=pacientesProntuariosCarregados||await window.obterPacientesSalvos();if(revisao!==buscaRevisao)return;
+            if(pacientesConsultaFalhou&&!lista?.length)throw new Error('Consulta de pacientes indisponível');
+            pacientesProntuariosCarregados=pacientesConsultaFalhou?null:lista;
             const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
             const digitos=q.replace(/\D/g,'');
             const busca=norm(q).replace(/\s+/g,' ');
@@ -600,7 +602,7 @@
                 paginacao.hidden=false;
                 paginacao.innerHTML='<span>Mostrando '+(inicio+1)+'–'+Math.min(inicio+10,itens.length)+' de '+itens.length+' pacientes</span><div><button type="button" data-pagina="'+(paginaProntuarios-1)+'" aria-label="Página anterior" '+(paginaProntuarios===1?'disabled':'')+'>‹</button><span>Página '+paginaProntuarios+' de '+totalPaginas+'</span><button type="button" data-pagina="'+(paginaProntuarios+1)+'" aria-label="Próxima página" '+(paginaProntuarios===totalPaginas?'disabled':'')+'>›</button></div>';
             }
-        }catch(e){if(revisao===buscaRevisao)c.innerHTML='<div class="ks-empty">Não foi possível carregar os pacientes.</div>';}
+        }catch(e){if(revisao===buscaRevisao){c.innerHTML='<div class="ks-empty" role="status">Não foi possível carregar os pacientes. <button type="button" class="btn-secondary">Tentar de novo</button></div>';c.querySelector('button').onclick=()=>renderProntuarioCards(filtro);const nav=document.getElementById('ks_prontuario_paginacao');if(nav)nav.hidden=true;}}
     }
     window.renderProntuarioCards=renderProntuarioCards;
     async function atualizarResumoPacienteContexto(){
@@ -663,7 +665,7 @@
     /* -------------------------- Evolução -------------------------- */
     function prepararEvolucao(){
         const tela=document.getElementById('tela_evolucao');if(!tela||tela.dataset.ksPrepared)return;tela.dataset.ksPrepared='1';
-        const data=document.getElementById('evo_data');if(data&&!data.value)data.value=new Date().toISOString().slice(0,10);
+        const data=document.getElementById('evo_data');if(data&&!data.value)data.value=hojeBrasiliaISO();
         const principal=tela.querySelector(':scope > .card');if(principal){
             principal.classList.add('ks-evo-main');const nested=principal.querySelectorAll(':scope > .card');
             if(nested[0])nested[0].classList.add('ks-evo-section','ks-evo-state');

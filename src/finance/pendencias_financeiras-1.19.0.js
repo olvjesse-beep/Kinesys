@@ -49,21 +49,14 @@ function mergePorIdPendencias(nuvem=[], locais=[]) {
 
 async function consultarTabelaPaginadaPendencias(tabela, campos='*', configurar=null) {
     if (!_supabase) return {data:[],error:null,online:false};
-    const saida=[];
-    const lote=1000;
     try {
-        for (let inicio=0; inicio<10000; inicio+=lote) {
-            let q = _supabase.from(tabela).select(campos).range(inicio,inicio+lote-1);
-            if (typeof configurar === 'function') q = configurar(q) || q;
-            const {data,error} = await q;
-            if (error) return {data:saida,error,online:true};
-            const bloco=data||[];
-            saida.push(...bloco);
-            if (bloco.length<lote) break;
-        }
-        return {data:saida,error:null,online:true};
+        const {data,error}=await consultarTudoKineSys(()=>{
+            const q=_supabase.from(tabela).select(campos);
+            return typeof configurar==='function' ? configurar(q)||q : q;
+        });
+        return {data:data||[],error,online:true};
     } catch(err) {
-        return {data:saida,error:err,online:true};
+        return {data:[],error:err,online:true};
     }
 }
 
@@ -135,7 +128,7 @@ function resumoPlanoPendencias(plano, pagamentos, usos, agendamentos) {
 }
 
 function construirPendenciasPorPaciente(pacientes,planos,pagamentos,usos,agendamentos) {
-    const hoje = typeof financeiroHojeISO === 'function' ? financeiroHojeISO() : new Date().toISOString().slice(0,10);
+    const hoje = typeof financeiroHojeISO === 'function' ? financeiroHojeISO() : hojeBrasiliaISO();
     const pacientesMap=new Map((pacientes||[]).map(p=>[String(p.id||''),p]));
     const ids=new Set();
     (planos||[]).forEach(x=>ids.add(String(x.paciente_id||'')));

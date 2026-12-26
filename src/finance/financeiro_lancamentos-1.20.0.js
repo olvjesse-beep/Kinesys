@@ -33,8 +33,8 @@
 
     async function consultar(tabela, colunas, campoData, inicio, fim) {
         const cliente = supabase();
-        if (!cliente) return { data:[], error:new Error('Sem conexão com o Supabase') };
-        return cliente.from(tabela).select(colunas).gte(campoData,inicio).lte(campoData,fim).order(campoData,{ascending:false});
+        if (!cliente) return { data:[], error:new Error('Sem conexão com a nuvem') };
+        return global.consultarTudoKineSys(()=>cliente.from(tabela).select(colunas).gte(campoData,inicio).lte(campoData,fim).order(campoData,{ascending:false}));
     }
 
     async function carregarDados() {
@@ -42,7 +42,7 @@
         const [pagamentos, despesas, pacientes] = await Promise.all([
             consultar('pagamentos','id,paciente_id,plano_id,valor,forma_pagamento,data_pagamento,criado_em,tipo,motivo_estorno,estorno_de','data_pagamento',inicio,fim),
             consultar('despesas_financeiras','id,descricao,categoria,subcategoria,valor,data_despesa,forma_pagamento,observacoes','data_despesa',inicio,fim),
-            (() => { const c=supabase(); return c ? c.from('pacientes').select('id,nome') : Promise.resolve({data:[],error:null}); })()
+            (() => { const c=supabase(); return c ? global.consultarTudoKineSys(()=>c.from('pacientes').select('id,nome')) : Promise.resolve({data:[],error:null}); })()
         ]);
         if (pagamentos.error) throw pagamentos.error;
         if (despesas.error && !/does not exist|schema cache|relation/i.test(texto(despesas.error.message))) throw despesas.error;

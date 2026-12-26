@@ -3,7 +3,7 @@
     'use strict';
 
     const VERSION = '1.0.0';
-    const ASSET_REVISION = '20261226-polimento-r1';
+    const ASSET_REVISION = '20261226-confiavel-r1';
     const STYLE_PATH = 'styles/configuracoes_agendamento_online_layout-1.0.0.css';
     const GLASS_STYLE_PATH = 'styles/navigation_glass-1.0.0.css';
     const STORAGE_KEY = 'kinesys_online_config_stage';
@@ -436,7 +436,7 @@
         return `<div class="ks-online-layout-context" data-online-context="${stageId}">
             <div>
                 <span>Publicação online para</span>
-                <strong data-online-context-name>${nomeProfissionalSelecionado()}</strong>
+                <strong data-online-context-name>${escapeHTML(nomeProfissionalSelecionado())}</strong>
             </div>
             <button type="button" class="btn-secondary" data-online-trocar-profissional>Trocar profissional</button>
         </div>`;

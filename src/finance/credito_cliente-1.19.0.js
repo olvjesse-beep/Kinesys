@@ -409,7 +409,7 @@ salvarPagamentoFinanceiro = async function() {
         if(valor>0&&!formas){alert('Selecione pelo menos uma forma de pagamento.');return false;}
         if(!(valor>0)&&!(creditoUsado>0)){alert('Informe um valor recebido ou marque o uso do crédito disponível.');return false;}
     }
-    const data=document.getElementById('fin_pag_data')?.value||new Date().toISOString().slice(0,10);
+    const data=document.getElementById('fin_pag_data')?.value||hojeBrasiliaISO();
     const obs=document.getElementById('fin_pag_observacoes')?.value.trim()||null;
     const operacaoBase=document.getElementById('fin_pag_operacao')?.value||gerarOperacaoFinanceiraId('pag');
     let pagamentoSalvoNuvem=false, pagamentoErroNuvem=null;

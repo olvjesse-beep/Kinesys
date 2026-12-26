@@ -23,6 +23,7 @@ const vm = require('vm');
   Object.assign(c,{pagamentoEstaMarcadoParaExclusao:()=>false,usoCreditoEstaMarcadoParaExclusao:()=>false,financeiroResumoPagamentoPlano:()=>{},financeiroCreditosUsosCache:[],financeiroHojeISO:()=> '2026-10-19'});
   vm.runInContext(credito.slice(credito.indexOf('function calcularComponentesCreditoPaciente('),credito.indexOf('function calcularCreditoDisponivelPaciente(')),c);
   vm.runInContext(credito.slice(credito.indexOf('const financeiroResumoPagamentoPlanoSemCredito'),credito.indexOf('const metricasPlanoSemCredito')),c);
+  require('./helpers/dados_paginados.cjs')(c);
   vm.runInContext(pendencias.slice(0,pendencias.indexOf('async function carregarDadosPendenciasFinanceiras(')),c);
   const planos=[1,1,2,3,1,1].map((n,i)=>({id:`pl-${i}`,paciente_id:'fixture',nome:'Fisioterapia',sessoes_contratadas:n,valor_tabela:89.9*n,desconto_valor:14.9*n,valor_final:75*n,status:'concluido'}));
   const pagamentos=planos.map((p,i)=>({id:`pag-${i}`,paciente_id:'fixture',plano_id:p.id,valor:p.valor_final}));
@@ -114,7 +115,7 @@ const vm = require('vm');
   nav.window.navegarPara('tela_buscar');assert.equal(nav.paciente,'','menu Pacientes continua abrindo sem seleção anterior');
   const cards={innerHTML:''},paginacao={};
   const lista=[{id:'1',nome:'Dilson José dos Santos'},{id:'2',nome:'João José Vieira Júnior'},{id:'3',nome:'José Antônio Pinheiro Lima'},{id:'4',nome:'Josefina Alves'},{id:'5',nome:'Maria Josefa'}];
-  const c={window:{obterPacientesSalvos:async()=>lista},document:{getElementById:id=>id==='ks_prontuario_cards'?cards:id==='ks_prontuario_paginacao'?paginacao:null},buscaRevisao:0,filtroProntuariosAtivo:'',paginaProntuarios:1,pacientesProntuariosCarregados:null,pacienteContextoId:'',escapeHTMLDS:s=>String(s)};
+  const c={pacientesConsultaFalhou:false,window:{obterPacientesSalvos:async()=>lista},document:{getElementById:id=>id==='ks_prontuario_cards'?cards:id==='ks_prontuario_paginacao'?paginacao:null},buscaRevisao:0,filtroProntuariosAtivo:'',paginaProntuarios:1,pacientesProntuariosCarregados:null,pacienteContextoId:'',escapeHTMLDS:s=>String(s)};
   vm.createContext(c);vm.runInContext(ds.slice(ds.indexOf('async function renderProntuarioCards('),ds.indexOf('window.renderProntuarioCards=renderProntuarioCards;')),c);
   for(const busca of ['jose','JOSÉ','  José  ']){
     await c.renderProntuarioCards(busca);
