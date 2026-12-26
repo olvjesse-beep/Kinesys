@@ -23,7 +23,7 @@
     const sozinho=t=>/,|\bou\b|\se\s/.test(t);
     const HISTORIA=new Set(['h','c','c1','e','x','sh']);
     const plural=v=>v.replace(/^(\S+?)(ou|iu)(?=\s|$)/,(m,raiz,fim)=>raiz+(fim==='ou'?'aram':'iram'));
-    const TITULO_HISTORIA=/^(?:história|fator|relação|relato|idade|critério|impacto|dificuldade|melhora|piora|evolução|tendência|aumento|uso|volume|possível|fase|redução|sinais|início|alívio|duração|predomínio)/;
+    const TITULO_HISTORIA=/^(?:história|fator|relação|relato|idade|critério|impacto|dificuldade|volume|possível|fase|sinais)/;
     function grupoDe(tipo,texto,verbo,resultado){
         if(tipo==='n')return resultado==='positivo'?'negativo:a':'n:'+resultado;
         if(tipo==='r')return `${resultado}:r:${plural(verbo)}`;

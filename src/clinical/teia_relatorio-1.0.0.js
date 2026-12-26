@@ -53,7 +53,7 @@
             if(ant&&!ant.reunida){
                 const local=/^((?:A dor|O sintoma) localiza-se .+)\.$/.exec(ant.texto),piora=/^Os sintomas (pioram ao .+)\.$/.exec(f.texto);
                 if(local&&piora)texto=`${local[1]}${/,| e | ou /.test(local[1])?',':''} e ${piora[1].replace(/^pioram/,'piora')}.`;
-                else if(PERCEBE.test(ant.texto)&&PERCEBE.test(f.texto)&&!/[;.]/.test(ant.texto.slice(0,-1)))texto=`${ant.texto.slice(0,-1)}, e ${minuscula(f.texto)}`;
+                else if(PERCEBE.test(ant.texto)&&PERCEBE.test(f.texto)&&!/[;.]/.test(ant.texto.slice(0,-1)))texto=`${ant.texto.slice(0,-1)}${/,| e | ou /.test(ant.texto)?',':''} e ${minuscula(f.texto)}`;
             }
             if(texto)saida[saida.length-1]={texto,origens:[...ant.origens,...f.origens],reunida:true};
             else saida.push(f);

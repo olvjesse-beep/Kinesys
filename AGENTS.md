@@ -402,3 +402,10 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 - Condição ou cirurgia negada por escrito nunca aumenta a prioridade dela; o texto digitado não muda. "Não descartou", "não nega" e "sem melhora após cirurgia" não são negativas da condição.
 - Sinal de alerta não apaga do relatório a suspeita levantada por teste positivo. Cirurgia ou fratura tratada é "quadro", não "suspeita".
 - Casos permanentes em `tests/entrevista_cobertura.test.cjs` e `tests/evaluation_report_integration.test.cjs`.
+
+## Redação do relatório — 26/12/2026
+
+- Conforme pedido explícito do usuário, o relatório é prosa clínica. Cada teste do banco tem redação própria para positivo, negativo e inconclusivo em `database/exame_redacao-1.0.0.js`, com chave no texto exato do teste; teste novo no banco exige redação própria. `src/clinical/exame_relatorio-1.0.0.js` reúne achados de mesmo resultado; itens com alternativa ficam sozinhos na frase e resultados diferentes nunca se juntam.
+- Não recolocar “houve resposta positiva”, “critério registrado”, “Na avaliação de…”, siglas de catálogo ou barras no texto. A ausência não confirmada não vira presença. A gramática anterior permanece para textos sem redação cadastrada.
+- A suspeita aparece uma vez: na conclusão, com a conduta, quando o critério foi atingido; junto do exame, com a ressalva, quando não foi. Diagnóstico do profissional prevalece e texto manual ou revisado não muda.
+- Frase reunida guarda a origem de todas as respostas e a auditoria exige a frase inteira. Executar `evaluation_report_prose.test.cjs` na barreira hospedada.

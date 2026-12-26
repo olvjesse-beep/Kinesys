@@ -741,7 +741,7 @@
             fatoQueixa.redacao='Paciente refere '+abertura[0].texto.slice('Queixa principal: '.length,-1);
             if(inicio){
                 const demais=entrevistas[0].texto.slice(primeiro.redacao.length).trim();
-                primeiro.redacao=`com início ${inicio[1]}.`;
+                primeiro.redacao=/^de forma gradual/.test(inicio[1])?`de início gradual${inicio[1].slice('de forma gradual'.length)}.`:/^com /.test(inicio[1])?`que teve início ${inicio[1]}.`:`com início ${inicio[1]}.`;
                 abertura[0].texto=`${fatoQueixa.redacao}, ${primeiro.redacao}`;abertura[0].fatos.push(primeiro.id);
                 entrevistas[0].fatos.shift();entrevistas[0].texto=demais;if(!demais)blocos.splice(blocos.indexOf(entrevistas[0]),1);
             }else abertura[0].texto=fatoQueixa.redacao+'.';
@@ -1218,7 +1218,7 @@
         const abrir=(frase)=>/^Ao exame /.test(frase)?frase:`Ao exame físico ${lugar}, ${minusculaInicial(frase)}`;
         if(exame.length)return [abrir(exame[0]),...exame.slice(1),outros,...historia].filter(Boolean).join(' ');
         if(outros)return [`Ao exame físico ${lugar}: ${outros}`,...historia].join(' ');
-        const artigo=lugar.replace(/^do /,'Quanto ao ').replace(/^da /,'Quanto à ').replace(/ e do /g,' e ao ').replace(/ e da(?=[ ])/g,' e à').replace(/^vestibular$/,'Quanto ao exame vestibular').replace(/^de /,'Quanto a ').replace(/, da /g,', à ').replace(/ e das /g,' e às ');
+        const artigo=/cefaleia/.test(lugar)?'Na investigação da cefaleia':lugar.replace(/^do /,'Quanto ao ').replace(/^da /,'Quanto à ').replace(/ e do /g,' e ao ').replace(/ e da(?=[ ])/g,' e à').replace(/^vestibular$/,'Quanto ao exame vestibular').replace(/^de /,'Quanto a ').replace(/, da /g,', à ').replace(/ e das /g,' e às ');
         return [`${artigo}, ${minusculaInicial(historia[0])}`,...historia.slice(1)].join(' ');
     }
     function secaoExame(d,regiaoFiltro,separarAmbiguidades=false){
@@ -1369,7 +1369,7 @@
             // A ressalva de diagnóstico fica na conclusão final, sem repetir aqui (20/12/2026).
             if(criterio===true)return `Os achados do exame físico dão suporte ${alvoIndireto}${indicacao}.`;
             if(positivos&&criterio===false)return `Há achados favoráveis ${alvoIndireto}, mas os resultados ainda não atendem ao critério.`;
-            if(positivos)return`Esses achados são compatíveis com ${alvo}${tratada?'':', sem confirmá-la'}${indicacao}.`;
+            if(positivos)return`${negativos||inconclusivos?'Os achados positivos':'Esses achados'} são compatíveis com ${alvo}${tratada?'':', sem confirmá-la'}${indicacao}.`;
             if(tratada&&negativos&&!inconclusivos)return `Os testes registrados não dão suporte ${alvoIndireto}.`;
             if(negativos&&!inconclusivos)return fraseVariada(c.hipoteseAnamnese,[
                 `Os testes registrados não dão suporte ${alvoIndireto}, sem excluí-la.`,

@@ -670,7 +670,7 @@ const TESTES={
 "Flexão de punho/pronação resistida reproduz dor medial":["r","a flexão do punho ou a pronação resistida","reproduziu a dor medial"],
 "Alongamento passivo dos flexores reproduz dor local":["r","o alongamento passivo dos flexores","reproduziu a dor local"],
 "Moving Valgus Stress Test reproduz dor/instabilidade medial":["r","o teste de estresse em valgo com movimento","reproduziu dor ou instabilidade medial"],
-"Milking Maneuver / valgus stress concordante":["tf","a manobra da ordenha ou o estresse em valgo"],
+"Milking Maneuver / valgus stress concordante":["t","a manobra da ordenha ou o estresse em valgo"],
 "História de arremesso/valgo repetido ou trauma":["h","história de arremesso, valgo repetido ou trauma"],
 "Hook test alterado/ausência do tendão palpável em contexto compatível":["s","O hook test estava alterado, com ausência ou alteração do tendão palpável.","O hook test foi normal, com tendão palpável.","O hook test foi inconclusivo."],
 "Mecanismo excêntrico súbito com estalo ou equimose anterior":["h","mecanismo excêntrico súbito, com estalo ou equimose anterior"],
@@ -722,7 +722,7 @@ const TESTES={
 "Phalen reproduz sintomas em contexto concordante":["r","o teste de Phalen","reproduziu os sintomas"],
 "Alteração sensitiva e/ou fraqueza/atrofia tenar em casos mais avançados":["a","alteração sensitiva, fraqueza ou atrofia tenar"],
 "Dor sobre o 1º compartimento dorsal / estiloide radial":["a","dor sobre o primeiro compartimento dorsal ou o estiloide radial"],
-"Finkelstein reproduz dor típica":["r","o teste de Finkelstein","reproduziu a dor"],
+"Finkelstein reproduz dor típica":["r","o teste de Finkelstein","reproduziu dor típica"],
 "WHAT test / abdução do polegar resistida reproduz sintomas":["r","o teste WHAT ou a abdução resistida do polegar","reproduziu os sintomas"],
 "Tipo de fratura e tratamento confirmados":["c","o tipo de fratura e o tratamento"],
 "Estado de consolidação e restrições de carga documentados":["c","o estado de consolidação e as restrições de carga"],
@@ -980,7 +980,8 @@ const NOMES={
 "Neuralgia Intercostal / Dor em Faixa":"neuralgia intercostal",
 "Costocondrite / Dor Costocondral":"costocondrite",
 "Escoliose (idiopática do adolescente / degenerativa do adulto)":"escoliose",
-"Hipercifose Torácica (postural / Scheuermann)":"hipercifose torácica"
+"Hipercifose Torácica (postural / Scheuermann)":"hipercifose torácica",
+"Tenossinovite de De Quervain":"tenossinovite de De Quervain"
 };
 window.KineSysExameRedacao=Object.freeze({testes:TESTES,nomes:NOMES});
 })();
