@@ -45,4 +45,4 @@ jobs:
       - name: Financeiro pending appointment contract
         run: node tests/financeiro_pendencia_agendamento.contract.js
       - name: Diff whitespace check
-        run: git diff --check
+        run: git -c safe.directory='*' diff --check

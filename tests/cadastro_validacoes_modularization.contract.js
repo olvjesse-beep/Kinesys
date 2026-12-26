@@ -27,12 +27,12 @@ assert(cadastro.includes("document.addEventListener('DOMContentLoaded', configur
 
 const cadastroTag='<script defer src="src/core/cadastro_validacoes_core-1.0.0.js?v=20260911-phase4e-r1"></script>';
 const escapeTag='<script defer src="src/core/html_escape-1.0.0.js?v=20260911-phase4c-r1"></script>';
-const mediaTag='<script defer src="src/core/midias_core-1.0.0.js?v=20260911-phase4d-r1"></script>';
+const mediaTag='<script defer src="src/core/midias_core-1.0.0.js?v=';
 const coreNeedle='<script defer src="src/core/script-1.18.0.js';
-const registrationTag='<script defer src="src/patient/patient_registration_core-1.0.0.js?v=20260911-phase4n-r1"></script>';
+const registrationTag='<script defer src="src/patient/patient_registration_core-1.0.0.js?v=';
 assert(html.includes(cadastroTag), 'index.html não carrega cadastro_validacoes_core');
 assert(html.indexOf(escapeTag)<html.indexOf(cadastroTag), 'HTML escape deve carregar antes das validações cadastrais');
-assert(html.indexOf(cadastroTag)<html.indexOf(mediaTag), 'validações cadastrais devem manter ordem eager determinística antes de Mídias');
+assert(html.includes(mediaTag)&&html.indexOf(cadastroTag)<html.indexOf(mediaTag), 'validações cadastrais devem manter ordem eager determinística antes de Mídias');
 assert(html.indexOf(cadastroTag)<html.indexOf(coreNeedle), 'validações cadastrais devem carregar antes do core consumidor');
 assert(html.includes(registrationTag), 'index.html deve carregar o módulo de cadastro da Phase 4N');
 assert(html.indexOf(cadastroTag)<html.indexOf(registrationTag), 'validações cadastrais devem estar disponíveis antes do módulo de cadastro consumidor');

@@ -46,4 +46,4 @@ jobs:
       - name: Login UI helpers modularization contract
         run: node tests/login_ui_helpers_modularization.contract.js
       - name: Whitespace integrity
-        run: git diff --check HEAD^
+        run: git -c safe.directory='*' diff --check HEAD^

@@ -237,7 +237,9 @@ jobs:
       - name: KDS runtime CSS contracts
         run: |
           python - <<'PY'
+          import json
           import os
+          from collections import Counter
           from html.parser import HTMLParser
           from pathlib import Path
           from urllib.parse import urlsplit
@@ -269,6 +271,9 @@ jobs:
           microtype = []
           noncontract_breakpoints = []
           used_kds = set()
+          # Exceções já existentes em 26/12/2026: não podem aumentar; medida nova fora do padrão reprova.
+          conhecidas = json.loads(Path('tests/fixtures/kds_excecoes.json').read_text(encoding='utf-8'))
+          vistas = Counter()
 
           for path in css_files:
               original = path.read_text(encoding='utf-8')
@@ -276,17 +281,23 @@ jobs:
               for m in re.finditer(r'font-size\s*:\s*([0-9]*\.?[0-9]+)px', text, re.I):
                   if float(m.group(1)) < 12.5:
                       line = text.count('\n', 0, m.start()) + 1
-                      microtype.append(f'{path}:{line}:{m.group(1)}px')
+                      chave = f'{path.as_posix()}:{m.group(1)}px'
+                      vistas[chave] += 1
+                      if vistas[chave] > conhecidas['microtexto'].get(chave, 0):
+                          microtype.append(f'{path.as_posix()}:{line}:{m.group(1)}px')
               for m in re.finditer(r'@media[^\{]*\((max|min)-width\s*:\s*([0-9]+)px\)', text, re.I):
                   kind = m.group(1).lower()
                   value = int(m.group(2))
                   if value not in allowed_breakpoints and not (kind == 'min' and value == 701):
                       line = text.count('\n', 0, m.start()) + 1
-                      noncontract_breakpoints.append(f'{path}:{line}:{kind}-width:{value}px')
-              used_kds.update(re.findall(r'var\(\s*(--kds-[a-z0-9-]+)', original, re.I))
+                      chave = f'{path.as_posix()}:{kind}-width:{value}px'
+                      vistas[chave] += 1
+                      if vistas[chave] > conhecidas['pontos_de_quebra'].get(chave, 0):
+                          noncontract_breakpoints.append(f'{path.as_posix()}:{line}:{kind}-width:{value}px')
+              used_kds.update(re.findall(r'var\(\s*(--kds-[a-z0-9-]+)\s*\)', original, re.I))
 
           index_html = Path('index.html').read_text(encoding='utf-8')
-          used_kds.update(re.findall(r'var\(\s*(--kds-[a-z0-9-]+)', index_html, re.I))
+          used_kds.update(re.findall(r'var\(\s*(--kds-[a-z0-9-]+)\s*\)', index_html, re.I))
 
           token_text = Path('styles/design_tokens.css').read_text(encoding='utf-8')
           static_defined_kds = set(re.findall(r'(--kds-[a-z0-9-]+)\s*:', token_text, re.I))

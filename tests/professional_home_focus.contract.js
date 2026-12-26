@@ -1,8 +1,9 @@
 const assert = require('assert');
+const {revisao}=require('./helpers/revisao_ativo.cjs');
 const fs = require('fs');
 
 const dashboard = fs.readFileSync('src/home/home_profissional_dashboard-1.0.0.js','utf8');
-const bootstrap = fs.readFileSync('src/core/operational_resume_refresh-1.0.0.js','utf8');
+const html = fs.readFileSync('index.html','utf8');
 const css = fs.readFileSync('styles/home_profissional_dashboard-1.0.0.css','utf8');
 
 assert.match(dashboard,/tipo==='FISIOTERAPEUTA'\|\|tipo==='PROFISSIONAL'/,'dashboard deve ficar restrito ao perfil profissional');
@@ -19,8 +20,8 @@ assert.match(dashboard,/\.gte\('data',limites\.inicio\)\.lt\('data',limites\.pro
 assert.match(dashboard,/grupos\.get\(id\)/,'atendimentos mensais devem ser agrupados por paciente');
 assert.match(dashboard,/p\.nascimento/,'notificações devem considerar aniversário cadastrado');
 assert.match(dashboard,/agendaNotificacoesCache/,'notificações da Home devem reutilizar o núcleo de notificações existente');
-assert.match(bootstrap,/home_profissional_dashboard-1\.0\.0\.js/,'bootstrap operacional deve carregar o módulo focado');
-assert.match(bootstrap,/home_profissional_dashboard-1\.0\.0\.css/,'bootstrap operacional deve carregar o estilo focado');
+revisao(html,'src/home/home_profissional_dashboard-1.0.0.js','index deve carregar o módulo focado');
+revisao(html,'styles/home_profissional_dashboard-1.0.0.css','index deve carregar o estilo focado');
 assert.match(css,/\.ks-prof-home-grid/,'layout profissional precisa de grade própria');
 assert.match(css,/\.ks-prof-pending-trigger/,'pendência precisa de tratamento visual compacto');
 assert.match(css,/data-prof-home-legacy-hidden/,'cards legados devem permanecer realmente ocultos no perfil profissional');

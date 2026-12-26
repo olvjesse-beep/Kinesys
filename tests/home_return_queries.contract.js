@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const source=fs.readFileSync('src/home/home_detalhes-1.18.5.js','utf8');
-const handlers={};const context={console,document:{readyState:'loading',addEventListener:(n,f)=>(handlers[n]??=[]).push(f),getElementById:()=>null},usuarioLogado:{id:'a',tipo:'FISIOTERAPEUTA',clinica_id:'c'}};context.window=context;vm.createContext(context);vm.runInContext(source,context);
+const handlers={};const context={console,document:{readyState:'loading',body:{classList:{toggle(){},remove(){},add(){}}},addEventListener:(n,f)=>(handlers[n]??=[]).push(f),getElementById:()=>null},usuarioLogado:{id:'a',tipo:'FISIOTERAPEUTA',clinica_id:'c'}};context.window=context;context.addEventListener=()=>{};vm.createContext(context);vm.runInContext(source,context);
 let calls=0;for(const name of ['prepararHomeCompacta','configurarCardsHomeDetalhes','renderizarPacientesRecentesHome','popularSelectCRM','renderizarPendenciasClinicas','carregarAtendimentosHojeDetalhes','carregarPacientesRecentesDetalhes','fecharAtendimentosHome','fecharPendenciasHome'])context[name]=()=>{calls++;return Promise.resolve();};
 const activate=id=>(handlers['kinesys:tela-ativada']||[]).forEach(f=>f({detail:{id}}));
 activate('tela_home');const initial=calls;assert(initial>0);

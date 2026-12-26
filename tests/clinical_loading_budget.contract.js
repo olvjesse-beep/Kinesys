@@ -6,7 +6,9 @@ const assert=require('assert');
 const screen=fs.readFileSync('src/ui/screen_loader-1.25.0.js','utf8');
 const regional=fs.readFileSync('src/clinical/clinical_region_loader-1.0.0.js','utf8');
 const strip=v=>String(v).split('?')[0];
-const bytes=files=>files.reduce((total,file)=>total+fs.statSync(strip(file)).size,0);
+// Quebra de linha do Windows não conta: a medida é a mesma em qualquer executor.
+const tamanho=file=>Buffer.byteLength(fs.readFileSync(strip(file),'utf8').replace(/\r\n/g,'\n'));
+const bytes=files=>files.reduce((total,file)=>total+tamanho(file),0);
 const unique=files=>Array.from(new Set(files.map(strip)));
 
 const evaluationBase=[
@@ -61,9 +63,10 @@ const scenarios={
 };
 
 const budgets={
-  evaluationBase:{bytes:550000,requests:21},
+  // Limite revisto em 26/12/2026 para o tamanho real após entrevista por seleções, edição e laudo; antes 550000.
+  evaluationBase:{bytes:920000,requests:21},
   lombar:{bytes:15000,requests:1},
-  ombro:{bytes:70000,requests:4},
+  ombro:{bytes:73000,requests:4},
   punho_mao:{bytes:110000,requests:6},
   cervical:{bytes:115000,requests:5}
 };

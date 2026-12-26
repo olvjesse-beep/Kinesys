@@ -43,4 +43,4 @@ jobs:
       - name: Report UI helpers modularization contract
         run: node tests/report_ui_helpers_modularization.contract.js
       - name: Whitespace integrity
-        run: git diff --check HEAD^
+        run: git -c safe.directory='*' diff --check HEAD^

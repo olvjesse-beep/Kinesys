@@ -433,3 +433,10 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 - Rodapé fixo de formulário ocupa toda a largura do painel e não deixa conteúdo aparecer por baixo. No celular, ações do paciente ficam em pares, sem quebrar palavra.
 - Cartões iguais na Agenda (mesmo dia, horário e título) não animam mudança de status: sem identidade não há mudança comprovada. A guirlanda de Natal ocupa só espaço livre do topo e nunca cobre texto ou controle.
 - Executar `admin_polimento.test.cjs` na barreira hospedada.
+
+## Trenó de Natal e verificações secundárias — 26/12/2026
+
+- O trenó voa na altura mais livre do topo e passa por trás de texto e controle; só o trecho sobreposto fica escondido. Não voltar a cobrir título, botão ou cartão de login.
+- Teste de cache usa `tests/helpers/revisao_ativo.cjs`: arquivo carregado uma única vez, com `?v=`, e mesma revisão entre quem carrega. Não congelar revisão.
+- `tests/fixtures/kds_excecoes.json` lista as medidas fora do padrão visual já existentes. A lista só pode diminuir; medida nova fora do padrão reprova. Token sem valor reserva precisa estar definido.
+- Limites de `clinical_loading_budget.contract.js` foram revistos ao tamanho real da Avaliação. Novo aumento exige justificativa, não ajuste automático.

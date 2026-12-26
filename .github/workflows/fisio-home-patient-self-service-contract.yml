@@ -64,4 +64,4 @@ jobs:
           node tests/prontuario_export_lazy.contract.js
           node tests/mensagens_config_bootstrap.contract.js
           node tests/clinical_reasoning_shoulder_elbow.regression.js
-          git diff --check
+          git -c safe.directory='*' diff --check

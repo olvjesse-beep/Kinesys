@@ -53,7 +53,7 @@ jobs:
           node --check src/core/script-1.18.0.js
           node --check tests/home_single_render.contract.js
           node tests/home_single_render.contract.js
-          git diff --check
+          git -c safe.directory='*' diff --check
 
       - name: Publicar correção
         run: |

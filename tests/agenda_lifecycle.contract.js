@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('fs');
 const assert=require('assert');
+const {revisao}=require('./helpers/revisao_ativo.cjs');
 
 const loader=fs.readFileSync('src/ui/screen_loader-1.25.0.js','utf8');
 const lifecycle=fs.readFileSync('src/agenda/agenda_lifecycle-1.0.0.js','utf8');
@@ -11,14 +12,12 @@ const mobileOrderCss=fs.readFileSync('styles/agenda_mobile_order-1.0.0.css','utf
 const htaccess=fs.readFileSync('.htaccess','utf8');
 
 assert.ok(loader.indexOf('src/agenda/agenda-1.20.0.js')<loader.indexOf('src/agenda/agenda_lifecycle-1.0.0.js'),'Agenda lifecycle must load after the Agenda module');
-assert.match(loader,/src\/agenda\/agenda_lifecycle-1\.0\.0\.js\?v=20260914-postgrid-r37/,'Agenda lifecycle must use the current post-grid cache revision');
-assert.match(loader,/styles\/agenda_mobile-1\.0\.0\.css\?v=20260913-mobile-r2/,'Agenda mobile CSS must be part of the lazy Agenda bundle');
-assert.match(loader,/styles\/agenda_mobile_grid-1\.0\.0\.css\?v=20260913-grid-r19/,'deterministic mobile grid CSS must be part of the official Agenda bundle');
-assert.match(loader,/styles\/agenda_mobile_order-1\.0\.0\.css\?v=20260914-postgrid-r37/,'Agenda mobile order CSS must use the current post-grid revision');
+revisao(loader,'src/agenda/agenda_lifecycle-1.0.0.js','Agenda lifecycle must be cache-busted');
+for(const folha of ['styles/agenda_mobile-1.0.0.css','styles/agenda_mobile_grid-1.0.0.css','styles/agenda_mobile_order-1.0.0.css'])assert.equal(revisao(lifecycle,folha).url,revisao(loader,folha).url,`${folha}: lifecycle fallback and loader must use the same revision`);
 assert.ok(loader.indexOf('styles/agenda_referencia-1.20.0.css')<loader.indexOf('styles/agenda_mobile-1.0.0.css'),'Agenda mobile layer must load after the reference stylesheet');
 assert.ok(loader.indexOf('styles/agenda_mobile-1.0.0.css')<loader.indexOf('styles/agenda_mobile_grid-1.0.0.css'),'deterministic mobile grid correction must load after the base mobile layer');
 assert.ok(loader.indexOf('styles/agenda_mobile_grid-1.0.0.css')<loader.indexOf('styles/agenda_mobile_order-1.0.0.css'),'mobile order fallback must load after the grid stylesheet');
-assert.match(loader,/ASSET_REVISION=['"]20260914-agenda-postgrid-r37['"]/,'screen loader must force the current Agenda post-grid asset revision');
+assert.match(loader,/ASSET_REVISION=['"]\d{8}-[\w-]+['"]/,'screen loader must declare an explicit asset revision');
 
 assert.match(lifecycle,/function activate\(/,'Agenda lifecycle must expose activate');
 assert.match(lifecycle,/function suspend\(/,'Agenda lifecycle must expose suspend');
@@ -33,9 +32,6 @@ assert.match(lifecycle,/removeEventListener\('resize',aoResize\)/,'Agenda resize
 assert.match(lifecycle,/document\.visibilityState!==['"]visible['"]/,'Agenda visual work must remain suspended while document is hidden');
 assert.match(lifecycle,/iniciarRelogioAgenda=iniciarRelogioAgendaLifecycle/,'Agenda lifecycle must replace only the visual clock starter');
 
-assert.match(lifecycle,/agenda_mobile-1\.0\.0\.css\?v=20260913-mobile-r2/,'Agenda lifecycle fallback must point to the current mobile stylesheet');
-assert.match(lifecycle,/agenda_mobile_grid-1\.0\.0\.css\?v=20260913-grid-r19/,'Agenda lifecycle fallback must point to the current mobile grid stylesheet');
-assert.match(lifecycle,/agenda_mobile_order-1\.0\.0\.css\?v=20260914-postgrid-r37/,'Agenda lifecycle fallback must point to the current post-grid stylesheet');
 assert.match(lifecycle,/function garantirLinkEstilo\(/,'Agenda lifecycle must use one idempotent stylesheet loader');
 assert.match(lifecycle,/src\.split\('\?'\)\[0\]/,'Agenda lifecycle stylesheet loader must avoid duplicate versions of the same stylesheet');
 assert.match(lifecycle,/function sincronizarEstadoVisualAgenda\(/,'Agenda lifecycle must synchronize the global shell after lazy activation');
@@ -46,16 +42,18 @@ assert.match(lifecycle,/function alinharHojeNaGradeMobile\(/,'Agenda lifecycle m
 assert.match(lifecycle,/agenda-dia-cabecalho\.hoje/,'mobile weekly view must locate the current day header');
 assert.match(lifecycle,/scroll\.scrollLeft=Math\.max\(0,alvo\)/,'mobile weekly view must center today without changing the Agenda data model');
 
-/* Contrato visual r37: os controles superiores não podem voltar ao topo. */
-assert.match(lifecycle,/function removerControlesSuperioresMobileAgenda\(/,'lifecycle must own removal of obsolete top navigation');
+/* Contrato de 25/10/2026: o celular preserva navegação, período e data; os mesmos controles voltam ao desktop. */
+assert.match(lifecycle,/function garantirHostTopo\(/,'lifecycle must own the mobile top host');
 assert.match(lifecycle,/const nav=document\.querySelector\('#tela_agenda \.agenda-semana-nav'\)/,'lifecycle must target the real static weekly navigation node');
-assert.match(lifecycle,/nav\.remove\(\)/,'weekly navigation must be physically removed from the mobile DOM flow');
+assert.doesNotMatch(lifecycle,/\bnav\.remove\(\)/,'weekly navigation must be repositioned, never destroyed');
+assert.match(lifecycle,/hostTopo\.appendChild\(nav\)/,'weekly navigation must move to the mobile top host');
+assert.match(lifecycle,/\[visoes,nav,data,novo,tabs,historico\]\.filter\(Boolean\)\.forEach\(registrarOrigemMobile\)/,'moved controls must keep their origin to be restored on desktop');
 assert.match(lifecycle,/function garantirHostPosGrade\(/,'lifecycle must own the post-grid host');
 assert.match(lifecycle,/painel\.insertAdjacentElement\('afterend',host\)/,'post-grid host must be placed immediately after agenda_painel');
 assert.match(lifecycle,/hostPosGrade\.appendChild\(tabs\)/,'waitlist control must move to the post-grid host');
 assert.match(lifecycle,/hostPosGrade\.appendChild\(historico\)/,'status history must move to the post-grid host');
 assert.doesNotMatch(lifecycle,/\[visoes,novo,nav,periodo,historico,tabs,feedback\]/,'legacy top-order array must not return');
-assert.match(mobileOrderCss,/\.agenda-semana-nav,[\s\S]*\.agenda-periodo-segmentado[\s\S]*display:none!important/,'CSS fallback must hide obsolete top controls on mobile');
+assert.doesNotMatch(mobileOrderCss,/\.agenda-(?:semana-nav|periodo-segmentado)\s*\{[^}]*display:none/,'mobile CSS must keep week navigation and Day/Week visible');
 assert.match(mobileOrderCss,/#ks_agenda_mobile_post_grid[\s\S]*display:flex!important/,'CSS must style the post-grid action host');
 assert.match(mobileOrderCss,/#ks_agenda_mobile_post_grid #ks_agenda_controls[\s\S]*order:10!important/,'waitlist action must precede history after the grid');
 assert.match(mobileOrderCss,/#ks_agenda_mobile_post_grid \.agenda-audit-btn[\s\S]*order:20!important/,'history action must follow waitlist after the grid');
@@ -86,11 +84,8 @@ assert.match(agenda,/function limitesHorariosGrade\(dias, profissionalId\)/,'Age
 assert.match(agenda,/janelasAgendaPara\(d\.diaSemana, profissionalId\)/,'working range must derive from the selected professional schedule');
 assert.match(agenda,/const limites = limitesHorariosGrade\(dias, profissionalFiltro\)/,'weekly rendering must apply the selected professional adaptive range');
 
-assert.match(htaccess,/screen_loader-1\.25\.0\.js/,'screen loader must be revalidated in production');
-assert.match(htaccess,/kinesys_delivery_agenda_runtime_r37/,'Safari cache reset must use the fresh official runtime revision');
-assert.match(htaccess,/src\/ui\/screen_loader-1\.25\.0\.js\?v=20260914-agenda-postgrid-r37/,'server fallback must deliver the current screen loader URL');
-assert.match(htaccess,/styles\/agenda_mobile_grid-1\.0\.0\.css\?v=20260913-density-r20/,'server fallback must keep the compact mobile grid stylesheet');
-assert.match(htaccess,/styles\/agenda_mobile_order-1\.0\.0\.css\?v=20260914-postgrid-r37/,'server fallback must deliver the post-grid order stylesheet');
+assert(htaccess.includes('screen_loader-1\\.25\\.0\\.js'),'screen loader must be revalidated in production');
+assert.doesNotMatch(htaccess.replace(/^\s*#.*$/gm,''),/Substitute|Clear-Site-Data/i,'server must not rewrite HTML nor clear site data');
 
 const syncStart=agenda.indexOf('function configurarSincronizacaoConfiavelAgenda()');
 const syncEnd=agenda.indexOf('async function inicializarAgenda()',syncStart);

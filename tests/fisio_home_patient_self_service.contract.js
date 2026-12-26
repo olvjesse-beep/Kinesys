@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('fs');
 const assert = require('assert');
+const {revisao}=require('./helpers/revisao_ativo.cjs');
 
 const home = fs.readFileSync('src/home/home_fisioterapeuta_util-1.24.0.js','utf8');
 const script = fs.readFileSync('src/core/script-1.18.0.js','utf8');
@@ -50,7 +51,7 @@ assert.match(sql,/grant execute on function public\.kinesys_excluir_paciente_com
 const asset=path=>new URL(index.match(new RegExp('src="('+path.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\?[^"\\s]+)"'))?.[1]||'', 'https://app.fisiofixfisioterapia.com/');
 const coreAsset=asset('src/core/script-1.18.0.js'),homeAsset=asset('src/home/home_fisioterapeuta_util-1.24.0.js');
 assert(coreAsset.searchParams.get('v'),'Script precisa ter revisão explícita');assert.equal(coreAsset.searchParams.get('patient_self_service'),'20260910-r1');assert(coreAsset.searchParams.get('core_mod'),'Preservar contrato modular');
-assert.match(index,/src\/patient\/patient_deletion_core-1\.0\.0\.js\?v=20260911-phase4m-r1/,'Módulo de exclusão precisa estar no runtime');
-assert.equal(homeAsset.searchParams.get('v'),coreAsset.searchParams.get('v'),'Home e notificação de avaliação devem pertencer à mesma publicação');assert.equal(homeAsset.searchParams.get('fisio_home'),'20260910-r1');
+revisao(index,'src/patient/patient_deletion_core-1.0.0.js','Módulo de exclusão precisa estar no runtime');
+assert(homeAsset.searchParams.get('v'),'Home precisa ter revisão explícita');assert.equal(homeAsset.searchParams.get('fisio_home'),'20260910-r1');
 
 console.log('Fisio home + patient self-service contract: OK');

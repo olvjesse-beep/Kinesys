@@ -45,4 +45,4 @@ jobs:
       - name: Document timeline modularization contract
         run: node tests/document_timeline_modularization.contract.js
       - name: Diff hygiene
-        run: git diff --check
+        run: git -c safe.directory='*' diff --check

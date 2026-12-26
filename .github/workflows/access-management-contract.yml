@@ -52,4 +52,4 @@ jobs:
       - name: Access management contract
         run: node tests/access_management.contract.js
       - name: Diff whitespace check
-        run: git diff --check HEAD^
+        run: git -c safe.directory='*' diff --check HEAD^
