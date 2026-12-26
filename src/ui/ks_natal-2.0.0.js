@@ -3,13 +3,13 @@
  * Ele passeia pelos botões e pelo rodapé, senta, lê a lista, cochila, acena, olha para o cursor e pode ser
  * agarrado, balançado e arremessado; depois vai embora no trenó.
  * O corpo é um boneco articulado (cabeça, tronco, braços, antebraços, coxas, pernas e pés). Só visual: assets/natal movidos por transform. Medições só com o navegador ocioso.
- * Liga de 12/11 a 31/12. Desliga: localStorage natal_off=1. Some na impressão. Toque simples passa para o botão de baixo.
+ * Todo ano, entra sozinha em 01/12 e sai em 01/01, inclusive com a página aberta. Desliga: localStorage natal_off=1. Some na impressão. Toque simples passa para o botão de baixo.
  */
 (function () {
   'use strict';
   if (window.__natalAtivo) return; window.__natalAtivo = true;
   var CFG = Object.assign({ alvos: 'button', forcar: false, seed: 0, visita: [75, 170], intervalo: [30, 75], primeira: 4, base: 'assets/natal/' }, window.NATAL_CFG || {});
-  function noPeriodo(d) { var m = d.getMonth(), dia = d.getDate(); return (m === 10 && dia >= 12) || m === 11; }
+  function noPeriodo(d) { return d.getMonth() === 11; } // só dezembro, todo ano: entra em 01/12 e sai em 01/01
   if (!CFG.forcar && !noPeriodo(new Date())) return;
   try { if (localStorage.getItem('natal_off') === '1') return; } catch (e) { }
 
@@ -189,7 +189,7 @@
     if (tarefas.length) ocioso(rodarTarefas);
   }
   function medir() {
-    if (tarefas.length || rolando || document.hidden) return;
+    if (fim || tarefas.length || rolando || document.hidden) return;
     var novas = []; memo = new Map();
     tarefas.push(medirBotoes);
     for (var k = 0; k * PC < W; k++) (function (k) { tarefas.push(function () { var y = 4; while (y < 108 && !ocupado(k * PC, y)) y += 8; novas[k] = y; }); })(k);
@@ -485,7 +485,13 @@
 
   /* ---------------- laço ---------------- */
   var ultimo = 0, rolando = false, fimRol = 0, lentos = 0, leve = false, prontas = false, ultMed = 0, dorme = 0;
+  var fim = false, ultDia = 0;
+  function acabou() { // página aberta na virada do ano: a decoração sai sem precisar recarregar
+    if (!fim && !CFG.forcar && !noPeriodo(new Date())) { fim = true; tarefas = []; mao = null; raiz.remove(); estilo.remove(); }
+    return fim;
+  }
   function laco(ts) {
+    if (ts - ultDia > 5000 || !ultDia) { ultDia = ts || 1; if (acabou()) return; }
     dorme = 0;
     if (document.hidden) { ultimo = 0; return; }
     var dt = ultimo ? (ts - ultimo) / 1000 : 1 / 60; ultimo = ts;
@@ -496,7 +502,7 @@
     if (t - ultMed > 2.5 && P.est !== 'preso') { ultMed = t; medir(); }
     if (P.est === 'fora' && !TR.ativo) { ultimo = 0; dorme = setTimeout(function () { t += .5; ligarLaco(); }, 500); } else requestAnimationFrame(laco); // entre visitas, quase nenhum trabalho
   }
-  function ligarLaco() { if (!document.hidden) requestAnimationFrame(laco); }
+  function ligarLaco() { if (!fim && !document.hidden) requestAnimationFrame(laco); }
   function carregar() {
     var nomes = Object.keys(FIG).concat(['boneco', 'guirlanda', 'laco', 'bola_v', 'bola_o', 'bola_e', 'estrela', 'sino']);
     Promise.all(nomes.map(function (n) { return new Promise(function (ok, erro) { var i = new Image(); i.onload = ok; i.onerror = erro; i.src = url(n); }); })).then(function () {

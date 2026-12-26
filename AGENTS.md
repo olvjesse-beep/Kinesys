@@ -443,7 +443,7 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 
 ## Decoração de Natal 2.0 — 26/12/2026
 
-- `src/ui/ks_natal-2.0.0.js` + `assets/natal/` são somente visuais: 12/11 a 31/12, `localStorage.natal_off=1` desliga, nada na impressão, nada recebe foco. Se uma figura não carregar, nada aparece.
+- `src/ui/ks_natal-2.0.0.js` + `assets/natal/` são somente visuais. Por decisão do usuário, entram sozinhos em 01/12 e saem em 01/01, todo ano, inclusive com a página aberta na virada; `localStorage.natal_off=1` desliga, nada na impressão, nada recebe foco. Se uma figura não carregar, nada aparece.
 - Conforme pedido do usuário, o Papai Noel é realista, anda pela tela e reage. O corpo é um boneco articulado (`boneco.webp`, uma parte por osso): não voltar a figura inteira girando. Agarrado ou jogado, cabeça, braços e pernas se movem por conta própria, os ossos não esticam e ele se levanta da posição em que caiu.
 - Na caminhada, o pé de apoio fica parado no chão: a tabela `MARCHA` e o avanço (`PASSADA`) mudam juntos.
 - Toque simples passa para o controle que estiver embaixo dele. Paradas longas só onde não cobrem texto. Executar `ks_natal.test.cjs` na barreira hospedada.

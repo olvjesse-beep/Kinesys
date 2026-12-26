@@ -27,9 +27,12 @@ function quadros(w, n) { for (let i = 0; i < n; i++) { relogio += 16.7; w.__q.sp
 
 (async () => {
   // período e botão de desligar
-  for (const d of ['2026-11-11T12:00:00', '2027-01-01T12:00:00', '2026-07-10T12:00:00']) assert.equal((await abrir({ data: d })).document.querySelector('.natal-raiz'), null, 'fora do período: ' + d);
-  for (const d of ['2026-11-12T12:00:00', '2026-12-31T12:00:00']) assert.ok((await abrir({ data: d })).document.querySelector('.natal-raiz'), 'no período: ' + d);
+  for (const d of ['2026-11-30T23:59:00', '2027-01-01T00:00:00', '2026-07-10T12:00:00', '2030-11-30T12:00:00', '2031-01-01T00:00:00']) assert.equal((await abrir({ data: d })).document.querySelector('.natal-raiz'), null, 'fora do período: ' + d);
+  for (const d of ['2026-12-01T00:00:00', '2026-12-31T23:59:00', '2030-12-01T00:00:00']) assert.ok((await abrir({ data: d })).document.querySelector('.natal-raiz'), 'no período: ' + d);
   assert.equal((await abrir({ data: '2026-12-20T12:00:00', desligada: true })).document.querySelector('.natal-raiz'), null, 'natal_off desliga');
+  // página aberta na virada do ano: sai sozinha
+  let v = await abrir({ data: '2026-12-31T23:59:50' }); await rodar(v); await espera(); quadros(v, 20); assert.ok(v.document.querySelector('.natal-raiz'));
+  v.eval("(()=>{const D=Date;window.Date=class extends D{constructor(...a){super(...(a.length?a:['2027-01-01T00:00:01']));}};})()"); relogio += 6000; await new Promise(r => setTimeout(r, 700)); quadros(v, 3); assert.equal(v.document.querySelector('.natal-raiz'), null, 'some em 01/01 sem recarregar'); quadros(v, 5);
   // sem alguma figura, nada aparece pela metade
   let w = await abrir({ cfg: { forcar: true }, falha: true }); await rodar(w); await espera(); assert.equal(w.document.querySelector('.natal-raiz'), null);
 
