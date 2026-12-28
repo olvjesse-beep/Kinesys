@@ -1086,6 +1086,7 @@
         const frases=[];
         if(r.procedimento)frases.push(fraseClinica(`Há registro de ${r.procedimento}${r.dataCirurgia?`, realizado em ${dataDocumental(r.dataCirurgia)}`:''}`));
         else if(r.dataCirurgia)frases.push(fraseClinica(`O procedimento cirúrgico foi registrado em ${dataDocumental(r.dataCirurgia)}`));
+        if(r.sinaisAlerta?.length)frases.push(fraseClinica(`Sinais de alerta no pós-operatório: ${unirNatural(r.sinaisAlerta.map(x=>x.charAt(0).toLowerCase()+x.slice(1)))}`));
         if(r.statusCarga)frases.push(fraseClinica(`Carga: ${termoDocumental('carga',r.statusCarga)}`));
         if(r.ortese)frases.push(fraseClinica(`A órtese indicada é ${r.ortese}`));
         if(r.restricaoADM)frases.push(fraseClinica(`As restrições de amplitude de movimento são ${r.restricaoADM}`));

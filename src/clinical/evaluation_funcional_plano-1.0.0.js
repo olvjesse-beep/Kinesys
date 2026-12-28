@@ -232,6 +232,7 @@
     }
     // Restrições ativas (registradas na etapa 1) à vista antes dos testes.
     function renderizarRestricoes(){
+        if(window.KineSysPosOperatorio){window.KineSysPosOperatorio.renderizar();return;}
         const host=node('ks_posop_exame');if(!host)return;
         const r=typeof coletarRestricoesPosOperatorias==='function'?coletarRestricoesPosOperatorias():{};
         const carga=node('posop_carga'),itens=[['Procedimento',r.procedimento],['Carga',r.statusCarga?carga?.selectedOptions?.[0]?.textContent:''],['Órtese',r.ortese],['Amplitude',r.restricaoADM],['Não fazer',r.proibicoes]].filter(([,v])=>limpo(v));
