@@ -461,7 +461,7 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 
 ## Segurança de acesso e LGPD — 26/12/2026
 
-- A tela bloqueia após 15 minutos sem uso (`src/auth/bloqueio_inatividade-1.0.0.js`), inclusive ao recarregar e nas outras abas. O bloqueio não recarrega a página nem apaga o que está sendo digitado. A senha é conferida por cliente separado, sem gravar sessão nem senha; senha de outra conta não libera.
+- A tela bloqueia após 4 horas sem uso, prazo definido pelo usuário em 30/12/2026 (`src/auth/bloqueio_inatividade-1.0.0.js`), inclusive ao recarregar e nas outras abas. O bloqueio não recarrega a página nem apaga o que está sendo digitado. A senha é conferida por cliente separado, sem gravar sessão nem senha; senha de outra conta não libera.
 - Biblioteca de terceiros fica em `assets/vendor`, em versão fixa. Nenhuma página carrega script de outro endereço. Endereço externo novo exige inclusão explícita na regra de conteúdo do `.htaccess`.
 - Arquivos de desenvolvimento respondem 403 em produção. Um erro no `.htaccess` derruba o sistema: testar em Apache antes de publicar.
 - Acesso por país tem duas barreiras: CDN da Hostinger, somente no site `app` (nunca no institucional, para não sair do Google), e filtro no banco (`SUPABASE_SQL/seguranca_02` e `03`; `99` desliga). Só ligar o filtro depois de confirmar que o país lido na clínica é BR. Rotinas do servidor não são filtradas; sem informação de país, o acesso segue.

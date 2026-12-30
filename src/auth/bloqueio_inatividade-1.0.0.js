@@ -3,7 +3,7 @@
    A senha é conferida por um cliente separado, sem trocar a sessão em uso. */
 (function () {
     'use strict';
-    const LIMITE_MS = 15 * 60 * 1000;
+    const LIMITE_MS = 4 * 60 * 60 * 1000;
     const CHAVE_ATIVIDADE = 'kinesys_ultima_atividade';
     const CHAVE_BLOQUEIO = 'kinesys_tela_bloqueada';
     const ESPERA_APOS_ERROS_MS = 30 * 1000;
