@@ -153,7 +153,7 @@ jobs:
           node tests/entrevista_cobertura.test.cjs
           node tests/evaluation_report_prose.test.cjs
           node tests/exame_partes.test.cjs
-          node tests/pos_operatorio.test.cjs
+          node tests/evaluation_report_narrativa.test.cjs
           node tests/relatorio_prontuario.test.cjs
           node tests/radar_armadilhas.test.cjs
           node tests/radar_rodadas_dez2026.test.cjs
@@ -193,6 +193,7 @@ jobs:
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/admin_polimento.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/ks_natal.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/evaluation_fio_tres_etapas.test.cjs
+          JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/pos_operatorio.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/relatorio_prontuario.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/confiabilidade_dados.test.cjs
           JSDOM_MODULE="$RUNNER_TEMP/kinesys-print-regression/node_modules/jsdom" node tests/seguranca_acesso.test.cjs

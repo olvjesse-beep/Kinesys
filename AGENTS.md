@@ -475,3 +475,10 @@ A separação entre `public_html` e `public_html/app` é uma invariável de prod
 - Cirurgia indicada, negada, de familiar ou de outra especialidade não conta. O tempo da dor não vira tempo de cirurgia. Data incompleta usa o dia mais recente possível. Cirurgia antiga sem data pede a data e não trava o exame.
 - Cirurgia recente já escrita na queixa responde às perguntas de início e procedimento da entrevista; a resposta do profissional prevalece.
 - `sinaisAlerta` e `liberacaoTestes` ficam em `restricoesPosOperatorias`, só quando preenchidos. Executar `pos_operatorio.test.cjs` na barreira hospedada.
+
+## História do relatório em ordem clínica — 30/12/2026
+
+- Conforme pedido explícito do usuário, a história é um relato, não a fila das respostas. `narrar` (`src/clinical/teia_relatorio-1.0.0.js`) abre com queixa, local, início e episódio na mesma frase; seguem o evento, a intensidade, o comportamento, os sintomas associados, as negativas e, por último, a triagem de segurança. Depois vêm tratamento anterior, medicação, atividade, objetivo e preocupação.
+- Não recolocar no documento “Queixa principal:”, “Em resposta à pergunta” quando houver redação própria, “Tratamento anterior:”, nem verbo sem conteúdo (“Refere que.”). Pergunta avulsa nova do Radar exige redação para sim e não; resposta com detalhe digitado continua literal.
+- Cada frase composta guarda os fatos que contém e a auditoria exige a frase inteira. Relatos seguidos só se unem quando a camada semântica confirma o mesmo significado; senão, ficam como estavam.
+- Com mais de uma queixa, cada parágrafo trata de uma, e a EVA única não é atribuída a nenhuma. HMA de origem e texto manual ou revisado não mudam. Executar `evaluation_report_narrativa.test.cjs` na barreira hospedada.

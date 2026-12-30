@@ -2,7 +2,7 @@
 (function(){
     'use strict';
     let painel=null,retorno=null,regiaoAtiva='',laudo=null,carregamentoLaudo=null;
-    const REVISAO_SEMANTICA_LAUDO=15;
+    const REVISAO_SEMANTICA_LAUDO=16;
     const clone=value=>JSON.parse(JSON.stringify(value));
     const normalizar=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const contextoAtual=()=>window.obterContextoAvaliacaoKineSys?.()||{pacienteId:typeof pacienteAtualId!=='undefined'?String(pacienteAtualId||''):'',avaliacaoId:typeof avaliacaoEdicaoId!=='undefined'?String(avaliacaoEdicaoId||''):'',usuarioId:typeof usuarioLogado!=='undefined'?String(usuarioLogado?.id||usuarioLogado?.email||''):'',clinicaId:'',revisao:0};
@@ -291,6 +291,7 @@
         let texto=limparTextoClinico(window.KineSysClinicalLanguage?.polirDocumento(value)||value)
             .replace(/\bpacient\s+erelata\b/gi,'Paciente relata')
             .replace(/\bmemsa\b/gi,'mesma')
+            .replace(/\b(?:relalata|relatata|realta)\b/gi,'relata')
             .replace(/\banoite\b/gi,'à noite')
             .replace(/\bcervicogenica\b/gi,'cervicogênica')
             .replace(/\bhernia\b/gi,'hérnia')
@@ -548,6 +549,16 @@
         return t;
     }
     function organizarParagrafosDaHistoria(blocos,plano){
+        const i=blocos.findIndex(b=>b.narrada);
+        if(i>=0){
+            const antes=blocos.slice(0,i).filter(b=>!b.narrada),depois=blocos.slice(i).filter(b=>!b.narrada),juntar=lista=>lista.length?organizarParagrafosDaHistoria(lista,plano):'';
+            const narradas=blocos.filter(b=>b.narrada),texto=narradas.map(b=>b.texto).join('\n\n'),relatoAntes=juntar(antes);
+            // Depois da abertura, o sujeito já é conhecido.
+            const relatoDepois=juntar(depois).replace(/(^|\n\n)Paciente (refere|relata)(?= )/,(m,ini,v)=>{const novo=v==='refere'?'Refere':'Relata';plano.fatos.forEach(f=>[f.redacao,...(f.realizacoes||[])].filter(t=>t.startsWith('Paciente '+v)).forEach(t=>f.realizacoes=[...(f.realizacoes||[]),novo+t.slice(('Paciente '+v).length)]));return ini+novo;});
+            // Uma só queixa: relato e entrevista contam a mesma história, no mesmo parágrafo quando cabe.
+            const inicio=narradas.length===1&&relatoAntes&&relatoAntes.length+texto.length<950?relatoAntes.replace(/\n\n/g,' ')+' '+texto:[relatoAntes,texto].filter(Boolean).join('\n\n');
+            return [inicio,relatoDepois].filter(Boolean).join('\n\n');
+        }
         const unidades=[],extras=[];
         blocos.forEach(b=>{
             const fatos=plano.fatos.filter(f=>f.tipo==='relato'&&b.fatos.includes(f.id));
@@ -571,6 +582,16 @@
             if(t===u.texto||!grafo.validar(grafo.analisar(u.texto),t).ok)return;
             u.fatos.forEach(ft=>{ft.realizacoes=Array.from(new Set([...(ft.realizacoes||[]),t]));});u.texto=t;
         });
+        const seguidos=window.KineSysTeiaRelatorio?.encadear?.(unidades);
+        if(seguidos){
+            // Só une quando o significado confere; senão, as frases daquele trecho continuam como estavam.
+            const finais=seguidos.flatMap(u=>{
+                const originais=unidades.filter(x=>x.fatos.every(f=>u.fatos.includes(f)));
+                if(originais.length<2)return originais.length?originais:[u];
+                return !grafo||grafo.validar(grafo.analisar(originais.map(x=>x.texto).join(' ')),u.texto).ok?[u]:originais;
+            });
+            finais.forEach(u=>u.fatos.forEach(f=>{f.realizacoes=Array.from(new Set([...(f.realizacoes||[]),u.texto]));}));unidades.splice(0,unidades.length,...finais);
+        }
         const paragrafos=[];let chaveAtual='';
         unidades.forEach(u=>{
             const regioes=valoresUnicos(u.fatos.flatMap(f=>(f.proposicoes||[]).filter(p=>p.tipo==='sintoma'&&p.estado==='relatado'&&p.sujeito==='paciente'&&['local','origem_trajeto'].includes(p.papel)).map(p=>p.regiaoId||p.segmentoId||'')).filter(Boolean));
@@ -585,6 +606,56 @@
         });
         // Enumeração de negativas cortada em "… febre. E nega …" volta a ser uma frase só (21/12/2026).
         return paragrafos.join('\n\n').replace(/\. E (nega|negou|refere|relata|apresenta)\b/g,' e $1');
+    }
+    // História em ordem clínica (30/12/2026): as respostas deixam de ser frases enfileiradas e formam um relato.
+    // Cada frase composta entra em "realizacoes" dos fatos que contém; a auditoria continua exigindo todos.
+    function narrarHistoria(d,fatos,blocos,cobertura){
+        const teia=window.KineSysTeiaRelatorio;if(!teia?.narrar)return;
+        const fato=id=>fatos.find(f=>f.id===id),campo=(f,c)=>f.origens?.some(o=>o.campo===c);
+        const retirar=(...lista)=>lista.filter(Boolean).forEach(f=>blocos.slice().forEach(b=>{
+            if(!b.fatos.includes(f.id))return;
+            b.fatos=b.fatos.filter(id=>id!==f.id);b.texto=b.texto.replace(f.redacao,'').replace(/\s{2,}/g,' ').trim();
+            if(!b.fatos.length)blocos.splice(blocos.indexOf(b),1);
+        }));
+        const realizar=(f,texto)=>{f.realizacoes=Array.from(new Set([...(f.realizacoes||[]),texto]));};
+        const noTexto=f=>f&&blocos.some(b=>b.fatos.includes(f.id));
+        const queixas=fatos.filter(f=>f.queixaInformada&&noTexto(f)),grupos=blocos.filter(b=>b.tipo==='entrevista');
+        if(!queixas.length&&!grupos.length)return;
+        const nucleo=t=>limparTextoClinico(t).toLowerCase(),NOMES={joelho:/joelho/,ombro:/ombro/,lombar:/lombar|coluna|costas/,cervical:/cervical|pesco[cç]o/,quadril:/quadril|virilha/,tornozelo_pe:/tornozelo|(?<!\p{L})p[eé]s?(?!\p{L})/u,punho_mao:/punho|m[aã]o/,cotovelo:/cotovelo/,coluna_toracica:/tor[aá]cica|costas/,atm:/mand[ií]bula|atm/,cefaleia:/cabe[cç]a|cefaleia/};
+        const partes=grupos.map(b=>({regiaoId:b.regiaoId,bloco:b,frases:b.fatos.map(id=>({texto:fato(id).redacao,fatos:[id]})),queixa:null}));
+        queixas.forEach(f=>{
+            const regiaoId=cobertura.get(f.queixaInformada.id)?.regiaoId;
+            const livre=partes.filter(p=>!p.queixa),alvo=livre.find(p=>p.regiaoId&&p.regiaoId===regiaoId)||livre.find(p=>NOMES[p.regiaoId]?.test(nucleo(f.queixaInformada.texto)))||(queixas.length===1&&partes.length===1&&!regiaoId?livre[0]:null);
+            if(alvo)alvo.queixa=f;else partes.push({regiaoId:regiaoId||'',frases:[],queixa:f});
+        });
+        partes.sort((a,b)=>(b.queixa?1:0)-(a.queixa?1:0)||queixas.indexOf(a.queixa)-queixas.indexOf(b.queixa));
+        const unica=partes.length===1,EVA=/^Nesta avaliação, a intensidade atual foi registrada em ([\d.,]+)\/10 na EVA\.$/;
+        const eva=unica&&fatos.find(f=>EVA.test(f.redacao)&&noTexto(f)),particular=c=>fatos.find(f=>campo(f,'particularidades.'+c)&&noTexto(f));
+        const irritabilidade=unica&&particular('irritabilidade'),episodio=unica&&particular('episodio');
+        const relatoAntes=!queixas.length&&blocos.some(b=>b.fatos.some(id=>fato(id).tipo==='relato'));
+        const base=f=>f?{texto:f.redacao,fatos:[f.id]}:null,novos=[];
+        partes.forEach((p,i)=>{
+            const frases=teia.narrar({regiaoId:p.regiaoId,frases:p.frases,outra:i>0&&!!p.queixa&&!!partes[i-1].queixa,rotular:!unica&&!p.queixa,
+                queixa:p.queixa&&{texto:p.queixa.queixaInformada.texto,fatos:[p.queixa.id]},eva:eva&&{valor:EVA.exec(eva.redacao)[1],fatos:[eva.id]},irritabilidade:base(irritabilidade),episodio:base(episodio)});
+            if(p.queixa?.queixaInformada.historia&&frases.length){const abertura=frases.find(f=>f.fatos.includes(p.queixa.id));abertura.texto+=' '+p.queixa.queixaInformada.historia;}
+            frases.forEach(f=>f.fatos.forEach(id=>realizar(fato(id),f.texto)));
+            if(frases.length)novos.push({tipo:'entrevista',narrada:true,regiaoId:p.regiaoId,fatos:[...new Set(frases.flatMap(f=>f.fatos))],texto:frases.map(f=>f.texto).join(' ')});
+        });
+        retirar(...queixas,...[eva,irritabilidade,episodio].filter(Boolean));grupos.forEach(b=>blocos.splice(blocos.indexOf(b),1));
+        const primeiro=blocos.findIndex(b=>b.tipo!=='identificacao'),depoisDoRelato=blocos.reduce((n,b,i)=>b.fatos.some(id=>fato(id).tipo==='relato')?i+1:n,0);
+        blocos.splice(relatoAntes?depoisDoRelato:primeiro<0?blocos.length:primeiro,0,...novos);
+        // Contexto: tratamento anterior abre; medicação, atividade, objetivo e preocupação vêm em seguida.
+        const mover=(f,tipo,inicio)=>{if(!f)return;retirar(f);const b={tipo,contextoNarrado:true,fatos:[f.id],texto:f.redacao};if(inicio){const i=blocos.findIndex(x=>['antecedentes','cirurgias','medicamentos','trabalho','atividade','rotina'].includes(x.tipo));blocos.splice(i<0?blocos.length:i,0,b);}else blocos.push(b);return b;};
+        mover(particular('tratamento'),'antecedentes',true);
+        blocos.forEach(b=>{const m=b.tipo==='medicamentos'&&b.fatos.map(fato).find(f=>/^Em uso de /.test(f.redacao));if(m){const t=m.redacao.replace(/^Em uso de /,'Faz uso de ');b.texto=b.texto.replace(m.redacao,t);realizar(m,t);}});
+        const atividade=fatos.find(f=>/^Pratica [^.]+\.$/.test(f.redacao)&&noTexto(f)),retomar=particular('retomar');
+        if(retomar){
+            const esporte=atividade&&/^Pratica ([^.,]+)/.exec(atividade.redacao)[1],b=esporte&&normalizar(retomar.redacao).replace(/[.\s]+$/,'').endsWith(' '+normalizar(esporte).trim())&&blocos.find(x=>x.fatos.includes(atividade.id));
+            if(b){const t=`${atividade.redacao.slice(0,-1)}${/,/.test(atividade.redacao)?',':''} e deseja retomar a atividade.`;retirar(retomar);b.texto=b.texto.replace(atividade.redacao,t);b.fatos.push(retomar.id);[atividade,retomar].forEach(f=>realizar(f,t));}
+            else mover(retomar,'atividade');
+        }
+        ['preocupacao','cuidado'].forEach(c=>mover(particular(c),'atividade'));
+        return true;
     }
     // A leitura do exame fica no mesmo parágrafo dos achados que a sustentam.
     function unirExameESintese(blocos){
@@ -607,14 +678,16 @@
         grupos.forEach(([titulo,tipos])=>{
             const blocos=plano.blocos.filter(b=>tipos.includes(b.tipo));if(!blocos.length)return;blocos.forEach(b=>usados.add(b));
             const rotina=b=>['trabalho','atividade','rotina'].includes(b.tipo);
-            const texto=titulo==='História clínica'?organizarParagrafosDaHistoria(blocos,plano):titulo==='Antecedentes e contexto'?[organizarParagrafosDoContexto(blocos.filter(b=>!rotina(b))),organizarParagrafosDoContexto(blocos.filter(rotina))].filter(Boolean).join('\n\n'):titulo.startsWith('Exame físico')?unirExameESintese(blocos):blocos.map(b=>b.texto).join('\n\n');
+            const texto=titulo==='História clínica'?organizarParagrafosDaHistoria(blocos,plano):titulo==='Antecedentes e contexto'?plano.narrada&&blocos.filter(rotina).map(b=>b.texto).join(' ').length<260?organizarParagrafosDoContexto([...blocos.filter(b=>!rotina(b)),...blocos.filter(rotina)]):[organizarParagrafosDoContexto(blocos.filter(b=>!rotina(b))),organizarParagrafosDoContexto(blocos.filter(rotina))].filter(Boolean).join('\n\n'):titulo.startsWith('Exame físico')?unirExameESintese(blocos):blocos.map(b=>b.texto).join('\n\n');
             // Relatório é texto corrido (pedido de 20/12/2026): o assunto organiza a ordem, sem título por seção.
+            // Uma linha de contexto não fica solta: encerra a história da única queixa.
+            if(plano.narrada&&titulo==='Antecedentes e contexto'&&texto.length<140&&estrutura.length===1&&!estrutura[0].texto.includes('\n\n')){secoes[secoes.length-1]+=' '+texto;estrutura[0].texto+=' '+texto;return;}
             secoes.push(texto);estrutura.push({titulo,texto});
         });
         // Um tipo novo nunca desaparece porque ainda não recebeu uma seção.
         const outros=plano.blocos.filter(b=>b.tipo!=='identificacao'&&!usados.has(b));
         if(outros.length){const texto=outros.map(b=>b.texto).join('\n\n');secoes.push(texto);estrutura.push({titulo:'Informações adicionais',texto});}
-        Object.defineProperty(secoes,'estrutura',{value:estrutura});
+        Object.defineProperty(secoes,'estrutura',{value:estrutura});Object.defineProperty(secoes,'plano',{value:plano});
         return secoes;
     }
     function extrairFatosDoRelato(value){
@@ -623,6 +696,8 @@
                 const base=realizarFatoDoRelato(polirRelatoClinico(t));
                 return window.KineSysDocumentAnalyzer?.analisarFrase(t,base).texto||base;
             }});
+            // "Refere que." não traz informação: fica na HMA e no aviso de revisão, fora do documento.
+            relato.fatos=relato.fatos.filter(f=>!/^(?:Paciente )?(?:(?:Também )?(?:refere|relata|informa))(?: que)?[.\s]*$/i.test(f.redacao));
             relato.fatos.forEach(f=>{const original=f.origens[0].trecho;f.analiseDocumental=f.referencias?.length?{modelo:'referencia_contextual',estado:'realizado_com_origem',origem:original,texto:f.redacao,referencias:clone(f.referencias)}:window.KineSysDocumentAnalyzer?.analisarFrase(original,realizarFatoDoRelato(polirRelatoClinico(original)))||null;});
             if(!relato.manterOrdem)relato.fatos.forEach(f=>{const assunto=window.KineSysDocumentAnalyzer?.classificarAnotacaoLivre(f.origens[0].trecho);if(assunto&&assunto.tipo!=='exame_livre'&&!['indicacoes_relatadas','diagnosticos_relatados','continuidade','informacoes_complementares'].includes(f.categoria)){f.categoria='antecedentes';f.assuntoDocumental=assunto.tipo;}});
             return relato;
@@ -651,7 +726,7 @@
         const motor=window.KineSysMotorClinico3,lista=(motor?.respostasDoCaminho||motor?.respostasAtivas)?.()||[];
         return Array.isArray(lista)?lista:[];
     }
-    function redacaoDaEntrevista(d){return window.KineSysTeiaRelatorio?.redigir(d.respostasEntrevista||[])||[];}
+    function redacaoDaEntrevista(d){return window.KineSysTeiaRelatorio?.redigir(d.respostasEntrevista||[],{separadas:!!window.KineSysTeiaRelatorio.narrar})||[];}
     function planejarRelato(relato){
         if(window.KineSysSemanticGraph&&relato.proposicoes)return window.KineSysSemanticGraph.planejar(relato);
         const ordem=['queixa','associados','repercussoes','diagnosticos_relatados','indicacoes_relatadas','antecedentes','informacoes_complementares','rotina','continuidade'];
@@ -721,6 +796,7 @@
                 return true;
             }).join(' ');
             const id=adicionar('queixa',[titulo,historia].filter(Boolean).join(' '),[origemQueixa]);
+            if(id&&titulo)fatos.find(f=>f.id===id).queixaInformada={id:q.id,texto:q.texto,historia};
             if(id&&!queixa.fatoRelatoId)queixa.fatoRelatoId=id;
         }
         paragrafos.forEach(p=>blocos.push(p));
@@ -733,19 +809,6 @@
             });
             blocos.push({tipo:'entrevista',fatos:ids,texto:grupo.texto,regiaoId:grupo.regiaoId});
         });
-        // Uma só queixa, contada pela entrevista: a queixa e o início formam a frase de abertura.
-        const abertura=blocos.filter(b=>b.tipo==='queixa'),entrevistas=blocos.filter(b=>b.tipo==='entrevista');
-        if(!relato.origem&&abertura.length===1&&entrevistas.length===1&&/^Queixa principal: [^.]+\.$/.test(abertura[0].texto)){
-            const fatoQueixa=fatos.find(f=>f.id===abertura[0].fatos[0]),primeiro=fatos.find(f=>f.id===entrevistas[0].fatos[0]);
-            const inicio=/^O quadro teve início (.+)\.$/.exec(primeiro.redacao);
-            fatoQueixa.redacao='Paciente refere '+abertura[0].texto.slice('Queixa principal: '.length,-1);
-            if(inicio){
-                const demais=entrevistas[0].texto.slice(primeiro.redacao.length).trim();
-                primeiro.redacao=/^de forma gradual/.test(inicio[1])?`de início gradual${inicio[1].slice('de forma gradual'.length)}.`:/^com /.test(inicio[1])?`que teve início ${inicio[1]}.`:`com início ${inicio[1]}.`;
-                abertura[0].texto=`${fatoQueixa.redacao}, ${primeiro.redacao}`;abertura[0].fatos.push(primeiro.id);
-                entrevistas[0].fatos.shift();entrevistas[0].texto=demais;if(!demais)blocos.splice(blocos.indexOf(entrevistas[0]),1);
-            }else abertura[0].texto=fatoQueixa.redacao+'.';
-        }
         // Composição estruturada existente, mas sem copiar a HMA novamente.
         const semRelato={...d,relatoParaDedupe:relato.origem,campos:{...d.campos,paciente_hma:'',hma:''}};
         const grupoContexto=t=>/procedimento|cirúrg|cirurg|trauma|órtese|apoio de carga/i.test(t)?'cirurgias':/medicamento|infiltraç/i.test(t)?'medicamentos':/imagem/i.test(t)?'imagem':/atividade profissional|rotina de trabalho|ocupacional|exposição de/i.test(t)?'trabalho':/pratica |atividade física|prática envolve|carga recente/i.test(t)?'atividade':'antecedentes';
@@ -858,7 +921,8 @@
         adicionar('funcional',secaoFuncional(d),[{campo:'medidasObjetivas/psfs/outcomes'}]);
         adicionar('plano',secaoPlanoRegistrado(d),[{campo:'objetivosPlano'}]);
         adicionar('seguranca',secaoSeguranca(d),[{campo:'sintese.segurancaGlobal'}]);
-        const plano={versao:4,fontes,fatos,relacoes,blocos,proposicoes:relato.proposicoes||[],problemas:relato.problemas||[],marcadoresEstruturais:relato.marcadoresEstruturais||[],coberturaProblemas,coberturaQueixas:[...coberturaQueixas.values()],raciocinio:d.plano?.raciocinio||null,pendenciasInterpretacao:relato.pendencias||[],correlacoes:correlacoes.map(c=>({...c,criterioAtendido:estadoDoCriterio(c)})),origemHMA:relato.origem};
+        const narrada=!!narrarHistoria(d,fatos,blocos,coberturaQueixas);
+        const plano={versao:4,narrada,fontes,fatos,relacoes,blocos,proposicoes:relato.proposicoes||[],problemas:relato.problemas||[],marcadoresEstruturais:relato.marcadoresEstruturais||[],coberturaProblemas,coberturaQueixas:[...coberturaQueixas.values()],raciocinio:d.plano?.raciocinio||null,pendenciasInterpretacao:relato.pendencias||[],correlacoes:correlacoes.map(c=>({...c,criterioAtendido:estadoDoCriterio(c)})),origemHMA:relato.origem};
         plano.analiseDocumental=window.KineSysDocumentAnalyzer?.analisarDocumento(plano,analiseEntrada)||null;
         return plano;
     }
@@ -1422,6 +1486,7 @@
         return pendencias;
     }
     function validarNarrativaClinica(d,secoes){
+        const plano=secoes.plano;
         const pendencias=pendenciasMinimasDoLaudo(d),texto=secoes.join('\n\n'),testesAusentes=[];
         const exameLivrePendente=(d.exameLivre||[]).filter(r=>['rascunho','revisar','divergente'].includes(r.situacao?.tipo)).map(r=>r.situacao.mensagem);
         const lado=ladoDivergenteDoExame(d);if(lado)exameLivrePendente.push(`A queixa é no lado ${lado.queixa}, mas o exame registra o lado ${lado.exame}. Confira a lateralidade.`);
@@ -1431,7 +1496,7 @@
         examesNarrados(d).forEach(item=>(item.achados||[]).filter(a=>RESULTADO_LAUDO[a.resultado]).forEach(a=>{if(!normalizar(texto).includes(normalizar(a.texto))&&!normalizar(texto).includes(normalizar(descricaoDocumentalDoAchado(a.texto)))&&!normalizar(texto).includes(normalizar(fraseDoResultadoRegistrado(a.texto,a.resultado)))&&!oracoesDoExame(d,item.regiao).some(o=>normalizar(texto).includes(normalizar(o.texto))&&o.testes.some(t=>normalizar(t.teste)===normalizar(limparTextoClinico(a.texto))&&t.resultado===a.resultado)))testesAusentes.push(limparTextoClinico(a.texto));}));
         const conflitos=conflitosDoExame(d);
         const relato=extrairFatosDoRelato(primeiroCampo(d,['paciente_hma','hma']));planejarRelato(relato);
-        const relatoAusente=relato.fatos.filter(f=>![f.redacao,coordenarRelatoMesmoSujeito(f.redacao),...(f.realizacoes||[])].some(t=>normalizar(texto).includes(normalizar(t)))).map(f=>f.redacao);
+        const relatoAusente=relato.fatos.filter(f=>![f.redacao,coordenarRelatoMesmoSujeito(f.redacao),...(f.realizacoes||[]),...((plano?.fatos||[]).find(p=>p.tipo==='relato'&&p.redacao===f.redacao)?.realizacoes||[])].some(t=>normalizar(texto).includes(normalizar(t)))).map(f=>f.redacao);
         const contexto=fatosComplementaresDoContexto(d),contextoAusente=[...contexto.itens.filter(item=>!normalizar(texto).includes(normalizar(item.texto))&&!(fragmentoDoProcedimento(item.texto)&&normalizar(texto).includes(normalizar(fragmentoDoProcedimento(item.texto))))).map(item=>item.rotulo),...contexto.extrasSemRegra];
         const itensSeparados=[...(d.complementos.cirurgiasItens||[]),...(d.complementos.medicamentosItens||[])];
         const listasAusentes=itensSeparados.filter(item=>!normalizar(texto).includes(normalizar(item)));

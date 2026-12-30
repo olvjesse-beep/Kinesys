@@ -43,14 +43,17 @@
         episodio:{primeiro:'É o primeiro episódio',resolveu:'Já teve episódio semelhante, com resolução',recorrente:'Tem episódios recorrentes'},
         resposta:{melhorou:'com melhora',sem_efeito:'sem efeito',piorou:'com piora'}};
     const iniciar=t=>/^[A-ZÀ-Ú]{2}/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
+    // Verbo pede "voltar a"; nome conhecido leva o artigo; o restante fica como foi escrito.
+    const NOMES={o:/^(?:motocross|futebol|futsal|crossfit|v[oô]lei|t[eê]nis|basquete|jud[oô]|jiu.jitsu|surfe|ciclismo|pilates|trabalho|treino|esporte|pedal|beach tennis)(?![\p{L}])/iu,a:/^(?:corrida|muscula[cç][aã]o|dan[cç]a|nata[cç][aã]o|academia|caminhada|capoeira|yoga|ioga|rotina|gin[aá]stica)(?![\p{L}])/iu};
+    const retomada=t=>/^[\p{L}-]+(?:ar|er|ir|or)(?:-se)?(?![\p{L}])/iu.test(t)?'Deseja voltar a '+t:'Deseja retomar '+(NOMES.o.test(t)?'o ':NOMES.a.test(t)?'a ':'')+t;
     function redigirParticularidades(p){
         const d=p||{},saida=[],add=(campo,texto)=>saida.push({campo,texto}),txt=k=>limpo(d[k]).replace(/[.;,\s]+$/,'');
         if(FRASES.irritabilidade[d.irritabilidade])add('irritabilidade',FRASES.irritabilidade[d.irritabilidade]);
         if(FRASES.episodio[d.episodio])add('episodio',FRASES.episodio[d.episodio]);
-        if(txt('tratamento'))add('tratamento','Tratamento anterior: '+iniciar(txt('tratamento'))+(FRASES.resposta[d.resposta]?', '+FRASES.resposta[d.resposta]:''));
-        if(txt('retomar'))add('retomar','Quer voltar a '+iniciar(txt('retomar')));
-        if(txt('preocupacao'))add('preocupacao','Principal preocupação: '+iniciar(txt('preocupacao')));
-        if(txt('cuidado'))add('cuidado','A considerar no exame e no tratamento: '+iniciar(txt('cuidado')));
+        if(txt('tratamento'))add('tratamento','Como tratamento anterior, refere '+iniciar(txt('tratamento'))+(FRASES.resposta[d.resposta]?', '+FRASES.resposta[d.resposta]:''));
+        if(txt('retomar'))add('retomar',retomada(iniciar(txt('retomar'))));
+        if(txt('preocupacao'))add('preocupacao','Sua principal preocupação é '+iniciar(txt('preocupacao')));
+        if(txt('cuidado'))add('cuidado','O exame e o tratamento devem considerar '+iniciar(txt('cuidado')));
         return saida;
     }
     const escalas=()=>typeof KINESYS_PROM_DEFS==='undefined'?{}:KINESYS_PROM_DEFS;
