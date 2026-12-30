@@ -23,8 +23,8 @@ function tela({local={},conectado=true,agora=1e12}={}){
 
 (async()=>{
  {const t=tela();t.w.KineSysBloqueio.entrou();
-  t.agora+=14*MIN;t.conferir();assert.equal(t.ativo(),false,'antes de 15 minutos continua aberto');
-  t.agora+=MIN;t.conferir();assert.equal(t.ativo(),true,'com 15 minutos sem uso bloqueia');
+  t.agora+=239*MIN;t.conferir();assert.equal(t.ativo(),false,'antes de 4 horas continua aberto');
+  t.agora+=MIN;t.conferir();assert.equal(t.ativo(),true,'com 4 horas sem uso bloqueia');
   t.resposta={data:{},error:{code:'invalid_credentials',message:'Invalid login credentials'}};await t.enviar('errada');
   assert.equal(t.ativo(),true);assert.equal(t.el('aviso').textContent,'Senha incorreta.');assert.equal(t.el('senha').value,'');
   t.resposta={data:{user:{id:'outra-conta'}},error:null};await t.enviar('x');assert.equal(t.ativo(),true,'senha de outra conta não libera');
@@ -38,8 +38,8 @@ function tela({local={},conectado=true,agora=1e12}={}){
   for(let i=0;i<5;i++)await t.enviar('errada');const n=t.conferencias;
   await t.enviar('errada');assert.equal(t.conferencias,n,'depois de 5 erros precisa aguardar');
   t.agora+=31000;await t.enviar('errada');assert.equal(t.conferencias,n+1);}
- {const t=tela({local:{kinesys_ultima_atividade:1e12-60*MIN}});t.conferir();assert.equal(t.ativo(),true,'sessão restaurada depois do prazo abre bloqueada');}
- {const t=tela({local:{kinesys_ultima_atividade:1e12-60*MIN}});t.w.KineSysBloqueio.entrou();t.conferir();assert.equal(t.ativo(),false,'quem acabou de entrar com senha não é bloqueado');}
+ {const t=tela({local:{kinesys_ultima_atividade:1e12-300*MIN}});t.conferir();assert.equal(t.ativo(),true,'sessão restaurada depois do prazo abre bloqueada');}
+ {const t=tela({local:{kinesys_ultima_atividade:1e12-300*MIN}});t.w.KineSysBloqueio.entrou();t.conferir();assert.equal(t.ativo(),false,'quem acabou de entrar com senha não é bloqueado');}
  {const t=tela({local:{kinesys_tela_bloqueada:1,kinesys_ultima_atividade:1e12}});t.conferir();assert.equal(t.ativo(),true,'recarregar não libera');}
  {const t=tela({conectado:false,local:{kinesys_ultima_atividade:1}});t.conferir();assert.equal(t.ativo(),false,'tela de login não bloqueia');}
  const login=ler('src/auth/login_access-1.18.0.js');
