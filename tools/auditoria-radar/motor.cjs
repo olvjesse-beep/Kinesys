@@ -23,6 +23,8 @@ const ARQUIVOS = [
   'database/perguntas_check-1.0.0.js',
   'database/perguntas_teia-1.0.0.js',
   'database/entrevista_clinica-1.0.0.js',
+  'database/pos_operatorio_fases-1.0.0.js',
+  'src/clinical/pos_operatorio-1.0.0.js',
   'src/clinical/clinical_reasoning_hma-3.0.0.js',
   'src/clinical/clinical_reasoning_shoulder-3.1.0.js',
   'src/clinical/clinical_reasoning_elbow-3.1.0.js',

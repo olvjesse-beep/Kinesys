@@ -847,6 +847,9 @@
             const rotulo=document.createElement('small');rotulo.textContent=' · '+(motor?.rotulosNatureza?.[tipo]||'Verificação');span.appendChild(rotulo);
             const discriminativo=discriminativos.find(t=>removerAcentos(t.texto)===removerAcentos(teste));
             if(discriminativo){span.title=discriminativo.motivoPriorizacao;const motivo=document.createElement('small');motivo.textContent=' · Diferencia hipóteses';span.appendChild(motivo);}
+            // Pós-operatório: o teste continua disponível, com o motivo para esperar.
+            const espera=contextual?null:window.KineSysPosOperatorio?.motivo(teste,idRegiao,item.id);
+            if(espera){linha.classList.add('ks-teste-adiado');const aviso=document.createElement('small');aviso.className='ks-adiado';aviso.textContent='Adiar: '+espera.texto.charAt(0).toLowerCase()+espera.texto.slice(1);span.appendChild(aviso);}
             const criarSelect=valor=>{const select=document.createElement('select');select.className='teste-resultado-select';select.dataset.regiao=idRegiao;select.dataset.grupo=grupo;select.dataset.item=item.id;select.dataset.indice=i;
             [['',contextual?'— Registrar informação —':'— Registrar achado —'],['positivo',contextual?'Presente / concordante':'Positivo'],['negativo',contextual?'Ausente / discordante':'Negativo'],['inconclusivo','Inconclusivo'],['nao_realizado','Não avaliado'],['nao_aplicavel','Não se aplica']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===valor)o.selected=true;select.appendChild(o);});
             atualizarClasseSelectResultado(select);return select;};

@@ -22,6 +22,8 @@
     // "x ou y", "x e y" e itens com vírgula ficam sozinhos na frase: em lista, não se saberia o que pertence a quê.
     const sozinho=t=>/,|\bou\b|\se\s/.test(t);
     const HISTORIA=new Set(['h','c','c1','e','x','sh']);
+    // "o teste de A e o teste de B" vira "os testes de A e de B".
+    const juntarTestes=itens=>itens.length>1&&itens.every(t=>/^o teste d[eo] [^,]+$/.test(t))?['os testes '+itens[0].slice(8),...itens.slice(1).map(t=>t.slice(8))]:itens;
     const plural=v=>v.replace(/^(\S+?)(ou|iu)(?=\s|$)/,(m,raiz,fim)=>raiz+(fim==='ou'?'aram':'iram'));
     const TITULO_HISTORIA=/^(?:história|fator|relação|relato|idade|critério|impacto|dificuldade|volume|possível|fase|sinais)/;
     function grupoDe(tipo,texto,verbo,resultado){
@@ -41,12 +43,12 @@
             case 'n':return inc?`Não foi possível confirmar a ausência de ${lista(itens,'e')}`:`A ausência de ${lista(itens,'e')} não foi confirmada`;
             case 'p':return inc?`A palpação foi inconclusiva quanto a dor ${lista(itens,'e')}`:neg?`A palpação não provocou dor ${lista(itens,'nem')}`:`A palpação provocou dor ${lista(itens,'e')}`;
             case 'r':{
-                const verbo=varios?plural(g.verbo):g.verbo,sujeito=lista(itens,'e');
+                const verbo=varios?plural(g.verbo):g.verbo,sujeito=lista(juntarTestes(itens),'e');
                 return inc?`Não foi possível determinar se ${sujeito} ${verbo}`:neg?`${maiuscula(sujeito)} não ${verbo.split(',')[0]}`:`${maiuscula(sujeito)} ${verbo}`;
             }
             case 't':{
                 const f=g.itens.every(i=>i.tipo==='tf'),fim=varios?(f?'as':'os'):(f?'a':'o'),verbo=inc?(varios?'permaneceram':'permaneceu'):(varios?'foram':'foi');
-                return `${maiuscula(lista(itens,'e'))} ${verbo} ${inc?'inconclusiv':neg?'negativ':'positiv'}${fim}`;
+                return `${maiuscula(lista(juntarTestes(itens),'e'))} ${verbo} ${inc?'inconclusiv':neg?'negativ':'positiv'}${fim}`;
             }
             case 'h':{
                 const de=TITULO_HISTORIA.test(itens[0])?'':'relato de ';

@@ -681,3 +681,22 @@
 #tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha.ks-achado-parte:has(+ :not(.ks-achado-parte)){border-bottom:1px dashed var(--a9-linha)!important;padding-bottom:10px!important}
 .ks-modal-test-row.ks-achado-conjunto>span:only-child{grid-column:1 / -1}
 .ks-modal-test-row.ks-achado-parte{margin-left:14px}
+/* Pós-operatório (28/12/2026) */
+#tela_avaliacao#tela_avaliacao .ks-posop-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:14px 0 18px;padding:12px 0 12px 14px;border-left:3px solid #C98A1B;font:400 13.5px/1.5 var(--a9-fonte);color:#4A3A16}
+#tela_avaliacao#tela_avaliacao .ks-posop-aviso[hidden]{display:none!important}
+#tela_avaliacao#tela_avaliacao .ks-posop-aviso strong{flex:1 1 100%;font-weight:700}
+#tela_avaliacao#tela_avaliacao .ks-posop-aviso p{flex:1 1 240px;margin:0}
+#tela_avaliacao#tela_avaliacao .ks-posop-sinais{border:0;margin:0 0 14px;padding:0;min-width:0}
+#tela_avaliacao#tela_avaliacao .ks-posop-sinais legend{padding:0;margin:0 0 6px;font:600 13px var(--a9-fonte)}
+#tela_avaliacao#tela_avaliacao .ks-posop-conduta{margin:8px 0 0;font-weight:700;color:#9B2C1F}
+#tela_avaliacao#tela_avaliacao .ks-posop-conduta[hidden]{display:none!important}
+#tela_avaliacao#tela_avaliacao .ks-posop-liberado{margin-top:12px}
+#tela_avaliacao#tela_avaliacao .ks-posop-exame details{margin:8px 0 0}
+#tela_avaliacao#tela_avaliacao .ks-posop-exame summary{cursor:pointer;font-weight:600}
+#tela_avaliacao#tela_avaliacao .ks-posop-exame details ul{display:block}
+#tela_avaliacao#tela_avaliacao .ks-posop-exame details li{margin:4px 0}
+#tela_avaliacao#tela_avaliacao .ks-posop-exame .btn-secondary{margin-top:10px}
+#tela_avaliacao#tela_avaliacao #subtela_mapeamento .teste-linha small.ks-adiado{display:block;color:#8A5A0B!important;font-weight:600!important}
+#tela_avaliacao#tela_avaliacao .ks-posop-exame a{color:inherit;text-decoration:underline}
+#tela_avaliacao#tela_avaliacao .ks-posop-sinais .checkbox-group{gap:8px}
+#tela_avaliacao#tela_avaliacao .ks-posop-sinais .checkbox-pill{margin:0!important}

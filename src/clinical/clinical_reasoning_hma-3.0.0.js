@@ -1042,6 +1042,11 @@
         // opção exclusiva ("Nenhum", "Não") não convive com achados positivos
         const exclusivas=arr(pergunta.opcoes).filter(o=>o.exclusiva||arr(o.qpNegado).length).map(o=>o.id);
         const positivas=marcadas.filter(id=>!exclusivas.includes(id));
+        if(!positivas.length&&window.KineSysPosOperatorio){
+            const regiaoId=Object.keys(bancoCheck()).find(r=>arr(bancoCheck()[r]).includes(pergunta));
+            const id=regiaoId&&window.KineSysPosOperatorio.respostaDoRelato(pergunta.id,arr(pergunta.opcoes).map(o=>o.id),regiaoId);
+            if(id)return [id];
+        }
         const final=positivas.length?positivas:marcadas;
         if(pergunta.tipo!=='unica'||final.length<2)return final;
         const especificidade=id=>Math.max(0,...arr(pergunta.opcoes.find(o=>o.id===id)?.qp).filter(t=>termoNaQP(texto,t)==='pos').map(t=>String(t).length));
@@ -1252,6 +1257,11 @@
     function testesCondicao(regiaoId,id){
         try{const reg=banco()?.[regiaoId];const it=[...arr(reg?.clusters),...arr(reg?.diferenciais)].find(x=>x?.id===id);return arr(it?.testes).map(t=>typeof t==='string'?t:(t?.nome||t?.teste||'')).filter(Boolean);}catch(e){return [];}
     }
+    // Adiado só quando nenhuma hipótese da região pode pedir o teste agora.
+    function testeAdiado(texto,regiaoId,plano){
+        const donas=arr(plano?.hipoteses).filter(h=>h.regiaoId===regiaoId&&arr(h.testes).some(t=>n(t)===n(texto))),api=window.KineSysPosOperatorio;
+        return !!api&&(donas.length?donas.every(h=>api.motivo(texto,regiaoId,h.id,plano)):!!api.motivo(texto,regiaoId,'',plano));
+    }
     function teia(plano){return arr(plano?.regioes).map(r=>teiaRegiao(plano,r)).filter(Boolean);}
     // Efeito das respostas marcadas na prioridade de uma hipótese.
     function scoreRespostasCheck(itemId,regiaoId,historia){
@@ -1316,12 +1326,13 @@
                     '<li class="'+(i===0?'is-lider':'')+'"><span>'+esc(h.nome)+'</span><meter min="0" max="'+max.toFixed(2)+'" value="'+Math.max(0,h.score).toFixed(2)+'"></meter></li>').join('')+'</ul>':'')+
                 (t.descartadas.length?'<p class="ks30-teia-descartadas">Menos prováveis: '+t.descartadas.slice(0,6).map(d=>'<s>'+esc(d.nome)+'</s>').join(' · ')+'</p>':'')+
                 (atual?fieldset(atual,'is-atual'):'')+(editar?'<button type="button" class="btn-secondary ks30-teia-pronto" data-teia-pronto>Concluir correção</button>':'')+
-                (t.estado==='fechada'&&t.direcionamento&&!editar?(()=>{const d=t.direcionamento;return '<div class="ks30-teia-direcao" role="status">'+
+                (t.estado==='fechada'&&t.direcionamento&&!editar?(()=>{const d=t.direcionamento,adiados=d.testes.filter(x=>testeAdiado(x,t.regiaoId,plano)),agora=d.testes.filter(x=>!adiados.includes(x));return '<div class="ks30-teia-direcao" role="status">'+
                     '<h4>Direção do exame</h4>'+
                     (d.principal?'<p class="ks30-teia-principal">'+esc(d.principal.nome)+'</p>':'')+
                     (!d.principal?'<p class="ks30-teia-principal">História insuficiente para direcionar</p>':'')+(d.diferenciais.length?'<p class="ks30-teia-dif">'+(d.principal?'Diferenciais: ':'Considerar: ')+d.diferenciais.map(x=>esc(x.nome)).join(' · ')+'</p>':'')+
                     (d.alertas.length?d.alertas.map(a=>'<p class="ks30-check-alerta" role="alert">'+esc(a)+'</p>').join(''):'')+
-                    (d.testes.length?'<p class="ks30-teia-sub">'+(d.principal?'Examinar':'Triagem da região')+'</p><ol class="ks30-teia-testes">'+d.testes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+
+                    (agora.length?'<p class="ks30-teia-sub">'+(d.principal?'Examinar':'Triagem da região')+'</p><ol class="ks30-teia-testes">'+agora.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+
+                    (adiados.length?'<p class="ks30-teia-sub">'+(adiados.length===1?'1 teste adiado':adiados.length+' testes adiados')+' pelo pós-operatório</p>':'')+
                     '<p class="ks30-teia-conduta">'+esc(d.conduta)+'</p></div>';})():'')+
                 (t.outras.length?'<details class="ks30-teia-outras"><summary>Outras perguntas da região ('+t.outras.length+')</summary>'+t.outras.map(q=>fieldset(q)).join('')+'</details>':'')+
             '</section>';}).join('')+'</div>':'';
@@ -1596,6 +1607,8 @@
             });
             planoGerado.hmaOriginal=historiaOriginal;
         }
+        // Pós-operatório: teste que ainda não cabe sai da lista prioritária e fica à parte, com o motivo.
+        window.KineSysPosOperatorio?.aplicar(planoGerado);
         ultimoPlano=planoGerado;
         return ultimoPlano;
     }
@@ -1694,7 +1707,7 @@
             fatores:arr(c?.fatoresPiora).map(n).sort(),
             medicamentos:n(c?.textoMedicamentos||arr(c?.medicamentos).join(' ')),
             cirurgias:n(c?.textoCirurgias||cirurgias.join(' ')),
-            regioes:regioesSelecionadasAtual().slice().sort(),
+            regioes:regioesSelecionadasAtual().slice().sort(),posOperatorio:window.KineSysPosOperatorio?.assinatura()||'',
             exame:achadosRegistrados().map(a=>[a.regiaoId,a.grupo,a.id,arr(a.achados).map(t=>[t.texto,t.resultado])])
         });
     }
